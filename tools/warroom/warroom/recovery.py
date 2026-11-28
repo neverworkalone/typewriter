@@ -395,6 +395,25 @@ class Recovery:
     def _limited(b) -> bool:
         return b["state"] == "PAUSED" and any(m in (b["error"] or "") for m in LIMIT_MARKERS)
 
+    def _batch_limit_evidence(self, ids) -> dict | None:
+        """Every live batch of the case is PAUSED on a plan usage limit: wait for the reported reset, never a recovery run."""
+        batches = [b for i in ids if (b := self.store.batch(i)) is not None and b["method"] != MAINTENANCE_METHOD]
+        if not batches or not all(self._limited(b) for b in batches):
+            return None
+        resets = []
+        for b in batches:
+            for t in self.store.task_rows(b["id"]):
+                run = self.store.run(t["run_id"]) if t["run_id"] else None
+                try:
+                    text = Path(run["log_file"]).read_text("utf-8", errors="replace")[-30000:] if run and run["log_file"] else ""
+                except OSError:
+                    continue
+                if (at := usage_limit_reset_at(text)) is not None:
+                    resets.append(at)
+        until = max(resets) if resets else 0.0
+        # A reset that already passed with the batch still PAUSED (only the owner's Retry releases it): back off, never a past `until`.
+        return {"kind": "limit", "class": "usage_limit", "until": until if until > self.now() else self.now() + BACKOFF_MIN}
+
     def _operator_released(self, m) -> bool:
         """A HELD Maintainer whose linked incidents the operator all took over (OVERRIDDEN): nothing is left to recover."""
         if m["state"] != "HELD" or m["batch_id"]:
@@ -794,8 +813,11 @@ class Recovery:
             owned = [(bid, why) for bid in ids if (b := self.store.batch(bid)) is not None
                      and (why := self._owner_control(b, case))]
             return {"kind": "owner_control", "batches": [bid for bid, _ in owned]} if owned else None
-        if boundary == "limit" and run is not None and ad is not None:
-            return self._limit_evidence(run, ad)
+        if boundary == "limit":
+            if (batch_limit := self._batch_limit_evidence(ids)) is not None:
+                return batch_limit
+            if run is not None and ad is not None:
+                return self._limit_evidence(run, ad)
         if boundary == "denied" and run is not None and ad is not None:
             try:
                 denied = ad.denied_actions(Path(run["log_file"]))
@@ -864,14 +886,19 @@ class Recovery:
         ok, why = self.resolved(case)
         if ok:
             return self._resolve(case, why)
+        released = None
         if case["state"] == "WAITING_OWNER":
             if not self._wait_released(case, now):
                 return
+            released = _json(case["wait_reason"], {}).get("kind")
             self.store.delete(resume_key(case["id"]))
             self.store.update_recovery_case(case["id"], state="OPEN", wait_reason=None,
                                             notes=self._note(case, "오너 대기 해소 — 같은 세션으로 이어갑니다"))
             case = self.store.recovery_case(case["id"])
         ids = self.store.recovery_case_batch_ids(case["id"])
+        if released != "limit" and (limit := self._batch_limit_evidence(ids)) is not None \
+                and not unit.get("took_over_maintainer"):   # the tick that ends a limit wait lets Recovery act
+            return self.store.update_recovery_case(case["id"], state="WAITING_OWNER", wait_reason=limit)
         owned = [bid for bid in ids if (b := self.store.batch(bid)) is not None and self._owner_control(b, case)]
         if owned and len(owned) == len([i for i in ids if self.store.batch(i) is not None]):
             return self.store.update_recovery_case(case["id"], state="WAITING_OWNER",

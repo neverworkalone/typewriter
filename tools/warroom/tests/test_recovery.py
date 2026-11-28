@@ -427,6 +427,20 @@ class Judging(Base):
         self.assertEqual(len(w.adapter.launches), launches + 1)
         self.assertIn("오너 대기 해소", w.store.recovery_case(case["id"])["notes"])
 
+    def test_a_batch_paused_on_a_plan_limit_waits_for_the_reset_instead_of_a_recovery_run(self):
+        w = self.w
+        b, case = self.open_case()
+        w.store.update(b["id"], state="PAUSED", error="Stage 2 병렬 primary 중지: [t01] CLI 사용량 한도에 도달했습니다 — 한도 해제 후 Retry.")
+        self.finish_last(report(status="BLOCKED", boundary="limit", case=case["key"]))
+        self.step()
+        case = w.store.recovery_case(case["id"])
+        self.assertEqual(case["state"], "WAITING_OWNER")
+        self.assertEqual(json.loads(case["wait_reason"])["kind"], "limit")
+        launches = len(w.adapter.launches)
+        w.store.update_recovery_case(case["id"], wait_reason={"kind": "limit", "until": w.now - 1})   # the reset has passed
+        self.step()
+        self.assertEqual(len(w.adapter.launches), launches + 1)   # Recovery acts again instead of flipping back to waiting
+
     def test_blocked_without_a_boundary_is_rejected(self):
         w = self.w
         b, case = self.open_case()
