@@ -436,6 +436,10 @@ class Judging(Base):
         case = w.store.recovery_case(case["id"])
         self.assertEqual(case["state"], "WAITING_OWNER")
         self.assertEqual(json.loads(case["wait_reason"])["kind"], "limit")
+        launches = len(w.adapter.launches)
+        w.store.update_recovery_case(case["id"], wait_reason={"kind": "limit", "until": w.now - 1})   # the reset has passed
+        self.step()
+        self.assertEqual(len(w.adapter.launches), launches + 1)   # Recovery acts again instead of flipping back to waiting
 
     def test_blocked_without_a_boundary_is_rejected(self):
         w = self.w

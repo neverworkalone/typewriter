@@ -410,7 +410,9 @@ class Recovery:
                     continue
                 if (at := usage_limit_reset_at(text)) is not None:
                     resets.append(at)
-        return {"kind": "limit", "class": "usage_limit", "until": max(resets) if resets else self.now() + BACKOFF_MIN}
+        until = max(resets) if resets else 0.0
+        # A reset that already passed with the batch still PAUSED (only the owner's Retry releases it): back off, never a past `until`.
+        return {"kind": "limit", "class": "usage_limit", "until": until if until > self.now() else self.now() + BACKOFF_MIN}
 
     def _operator_released(self, m) -> bool:
         """A HELD Maintainer whose linked incidents the operator all took over (OVERRIDDEN): nothing is left to recover."""
@@ -884,15 +886,18 @@ class Recovery:
         ok, why = self.resolved(case)
         if ok:
             return self._resolve(case, why)
+        released = None
         if case["state"] == "WAITING_OWNER":
             if not self._wait_released(case, now):
                 return
+            released = _json(case["wait_reason"], {}).get("kind")
             self.store.delete(resume_key(case["id"]))
             self.store.update_recovery_case(case["id"], state="OPEN", wait_reason=None,
                                             notes=self._note(case, "오너 대기 해소 — 같은 세션으로 이어갑니다"))
             case = self.store.recovery_case(case["id"])
         ids = self.store.recovery_case_batch_ids(case["id"])
-        if (limit := self._batch_limit_evidence(ids)) is not None and not unit.get("took_over_maintainer"):
+        if released != "limit" and (limit := self._batch_limit_evidence(ids)) is not None \
+                and not unit.get("took_over_maintainer"):   # the tick that ends a limit wait lets Recovery act
             return self.store.update_recovery_case(case["id"], state="WAITING_OWNER", wait_reason=limit)
         owned = [bid for bid in ids if (b := self.store.batch(bid)) is not None and self._owner_control(b, case)]
         if owned and len(owned) == len([i for i in ids if self.store.batch(i) is not None]):
