@@ -452,7 +452,9 @@ class ParallelStage3:
             return self._held(b, row, data, f"[{task}] record 실행이 판정 없이 종료됐습니다(코드 {code}, {cls}). 재실행하지 않고 보류합니다")
         if hard:
             message = (self.sup._fast_unavailable_message(run["log_file"]) if cls == "fast_unavailable" else
-                       f"AI 실행이 {cls}로 실패했습니다 — 자동 전환·재시도 없이 중지합니다.")
+                       {"usage_limit": "CLI 사용량 한도에 도달했습니다 — 자동 전환·재시도 없이 중지합니다. 한도 해제 후 Retry.",
+                        "free_quota": "무료 한도 소진이 확인되었습니다 — 자동 모델 전환 없이 중지합니다."}.get(
+                           cls, f"AI 실행이 {cls}로 실패했습니다 — 자동 전환·재시도 없이 중지합니다."))
             if cls == "usage_limit":
                 data["pause"] = True   # a plan limit is not a defect: PAUSED for the owner's Retry, never a Maintainer incident
             return self._task_failed(b, row, data, f"[{task}] {message}", "hard")

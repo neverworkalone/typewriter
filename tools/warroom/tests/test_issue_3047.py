@@ -360,6 +360,8 @@ class ParallelStage2Recovery(Helpers, unittest.TestCase):
         w.tick(2)
         # A plan limit is not a defect: PAUSED for the owner's Retry, never an ERROR the Maintainer takes as an incident.
         self.assertEqual((w.store.active_batch("claude", S2)["state"], self.tasks(w)[task]["state"]), ("PAUSED", "FAILED"))
+        from warroom.recovery import LIMIT_MARKERS   # Recovery must see this pause as a waited-out limit, not a code failure
+        self.assertTrue(any(m in w.store.active_batch("claude", S2)["error"] for m in LIMIT_MARKERS))
         w.sup._classify_run = lambda _producer, _log: "unknown"
         saves = len(w.git.task_save_calls)
         self.assertTrue(control.retry(w.store, "claude", S2))
