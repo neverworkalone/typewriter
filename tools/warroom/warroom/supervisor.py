@@ -3557,15 +3557,16 @@ class Supervisor:
 
     def rebind_integrated_fix_baseline(self, b, key: str, baseline: dict) -> dict:
         """A review-fix judgment is bound to the HEAD it was written against. When the approved shared-defect fix was
-        integrated into this branch meanwhile (a RELEASED worktree defect whose integrated HEAD is the current HEAD and
+        integrated into this branch meanwhile (a RELEASED worktree defect, or one OVERRIDDEN by a later recurrence of the same Issue, whose integrated HEAD is the current HEAD and
         which contains the old baseline HEAD), move the baseline forward to it; anything else is returned unchanged."""
         wt = Path(b["worktree"])
         try:
             head = self.git.head(wt)
             if head == baseline.get("head") or not isinstance(baseline.get("head"), str):
                 return baseline
-            if not any(d["batch_id"] == b["id"] and d["state"] == "RELEASED" and d["fix_kind"] == "worktree"
-                       and d["integrated_sha"] == head for d in self.store.defects(("RELEASED",))):
+            if not any(d["batch_id"] == b["id"] and d["state"] in ("RELEASED", "OVERRIDDEN")
+                       and d["fix_kind"] == "worktree" and d["integrated_sha"] == head
+                       for d in self.store.defects(("RELEASED", "OVERRIDDEN"))):
                 return baseline
             if (self.git.registered(wt) != b["branch"] or self.git.dirty(wt).strip()
                     or not self.git.contains(wt, baseline["head"])):

@@ -28,6 +28,10 @@ class Rebind(unittest.TestCase):
         self.assertEqual(out["head"], NEW)
         self.assertEqual(json.loads(kv["k"])["head"], NEW)
 
+    def test_rebinds_when_a_recurrence_overrode_the_integrated_defect(self):
+        out, kv = self.run_case(state="OVERRIDDEN")
+        self.assertEqual(out["head"], NEW)
+
     def test_anything_unproven_keeps_the_baseline(self):
         for kw in ({"integrated": "c" * 40}, {"state": "FIX_MERGED"}, {"kind": "runtime"},
                    {"contains": False}, {"dirty": " M x"}):
