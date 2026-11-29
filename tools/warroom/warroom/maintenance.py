@@ -874,6 +874,40 @@ class Maintenance:
             self.store.log(b["id"], f"승인된 Maintainer 통합으로 {stage} 실행 Git 경계 기준을 HEAD {new_head[:10]}로 전환했습니다.")
         return key, json.dumps(base, sort_keys=True)
 
+    def _retargeted_fix_baselines(self, b, new_head: str) -> list[tuple[str, str]] | None:
+        """Review-fix (FIXING) baseline kv rows moved forward to this batch's verified Maintainer integration HEAD (#10779).
+
+        The fix run's baseline records the HEAD its judgment was made on. The apply step resumes only at that exact HEAD
+        (or its own commit directly on it), so an integration that merged the approved fix into the same branch would
+        otherwise leave a stale baseline and the preserved judgment could never be applied. Invariant: only the owned
+        branch/worktree's baseline, and only forward to a HEAD that contains the old one. [] = no baseline exists (a fix
+        not yet started); None = a baseline exists but cannot be proven, so the integration is held."""
+        wt = Path(b["worktree"])
+        keys = [f"s2_fix_start_{b['id']}"] if b["method"] == STAGE2_METHOD else []
+        if b["method"] in REFINE_METHODS:
+            keys = [self.sup._refine_fix(b)._key("start", b)]
+        pairs = []
+        try:
+            for key in keys:
+                raw = self.store.get(key)
+                if raw is None:
+                    continue
+                base = json.loads(raw)
+                if (not isinstance(base, dict) or base.get("branch") != b["branch"] or base.get("worktree") != str(wt)
+                        or not isinstance(base.get("head"), str) or not re.fullmatch(r"[0-9a-f]{40}", base["head"])
+                        or self.sup.git.registered(wt) != b["branch"] or self.sup.git.head(wt) != new_head
+                        or not self.sup.git.contains(wt, base["head"])):
+                    return None
+                if base["head"] != new_head:
+                    base["head"] = new_head
+                    self.store.log(b["id"], f"승인된 Maintainer 통합으로 리뷰 수정 기준을 HEAD {new_head[:10]}로 전환했습니다.")
+                pairs.append((key, json.dumps(base, sort_keys=True)))
+        except GitTransient:
+            raise
+        except Exception:
+            return None
+        return pairs
+
     def _retargeted_s3_parallel(self, b, new_head: str) -> tuple[str, str] | None:
         """Parallel Stage 3: move the one baseline forward and name the pending tasks whose rendered view changed.
 
@@ -2539,7 +2573,9 @@ class Maintenance:
         if head is None:
             return
         if kind == "fix":
-            pairs = []
+            pairs = self._retargeted_fix_baselines(b, head)
+            if pairs is None:
+                return self._hold_unprovable(d, b, "리뷰 수정 실행 기준을 통합 HEAD에 안전하게 재결속할 수 없습니다")
         else:
             pending = self._fix_merged_integration_proof(b, d, old_first, head)
             if pending is None:
