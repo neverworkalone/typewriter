@@ -107,7 +107,12 @@ export function createProductRuntimeAssets({
       allowDirty,
       onProgress,
     });
-    console.log(`Product (Lite) dictionary ready (build cache: ${summary.cache}).`);
+    const { metadata } = summary;
+    console.log(
+      `Product (Lite) dictionary ready (build cache: ${summary.cache}): ${metadata.record_count} records, `
+        + `${metadata.sense_count} senses, ${metadata.relation_count} relations, `
+        + `${metadata.meaning_projection_authored_row_count ?? 0} echoes.`,
+    );
 
     const database = new DatabaseSync(outputPath, { readOnly: true });
     let sourceRevision;
