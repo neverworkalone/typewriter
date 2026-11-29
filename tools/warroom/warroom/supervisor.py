@@ -3564,8 +3564,11 @@ class Supervisor:
             head = self.git.head(wt)
             if head == baseline.get("head") or not isinstance(baseline.get("head"), str):
                 return baseline
-            if not any(d["batch_id"] == b["id"] and d["state"] == "RELEASED" and d["fix_kind"] == "worktree"
-                       and d["integrated_sha"] == head for d in self.store.defects(("RELEASED",))):
+            # Any earlier incident of this batch whose worktree integration produced this HEAD: a later runtime-only
+            # release (or an OVERRIDDEN recurrence) must not strand the judgment bound to the pre-integration HEAD.
+            if not any(d["batch_id"] == b["id"] and d["state"] in ("RELEASED", "OVERRIDDEN")
+                       and d["fix_kind"] == "worktree" and d["integrated_sha"] == head
+                       for d in self.store.defects(("RELEASED", "OVERRIDDEN"))):
                 return baseline
             if (self.git.registered(wt) != b["branch"] or self.git.dirty(wt).strip()
                     or not self.git.contains(wt, baseline["head"])):
