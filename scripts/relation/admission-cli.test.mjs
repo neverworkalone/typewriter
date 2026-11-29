@@ -7,7 +7,7 @@ import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-import { acquireAmendLock, amendLockOwnerAlive, run } from './admission-cli.mjs';
+import { acquireAmendLock, amendLockOwnerAlive, mergeConflictError, run } from './admission-cli.mjs';
 import { parseDropJsonl, parseRelationJsonl, serializeDropJsonl, serializeRelationJsonl } from './persisted-jsonl.mjs';
 
 const REPOSITORY_DIRECTORY = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -3847,4 +3847,12 @@ test('#10265 optional links with every target Skip use the existing skip answer,
   await assert.rejects(() => save('c1 D e'), /optional links not saved/u);
   const saved = await save('c1 skip');
   assert.deepEqual([saved.optional_review_complete, saved.optional_links_saved], [true, 0]);
+});
+
+test('merge refusal reports every conflicting pair at once, first message first (#10779)', () => {
+  const one = mergeConflictError([{ message: 'cannot merge A' }]);
+  assert.equal(one.message, 'cannot merge A');
+  const many = mergeConflictError([{ message: 'cannot merge A' }, { message: 'cannot merge B' }, { message: 'cannot merge A' }]);
+  assert.match(many.message, /^cannot merge A\n/u);
+  assert.match(many.message, /All 2 merge conflicts[\s\S]*- cannot merge A\n- cannot merge B$/u);
 });
