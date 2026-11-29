@@ -198,6 +198,7 @@ class ReviewFixCoordinator:
     def _apply(self, b, baseline) -> None:
         sup, spec, stage = self.sup, self.spec, self.stage
         wt, timings, label = Path(b["worktree"]), {}, self.spec.label
+        baseline = sup.rebind_integrated_fix_baseline(b, self._key("start", b), baseline)
         base_head, allowed = baseline["head"], stage.allowed(b)
         verified = None
 

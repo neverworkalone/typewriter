@@ -3555,9 +3555,34 @@ class Supervisor:
         self._stage2_apply_fix_do(b, baseline)
         return True
 
+    def rebind_integrated_fix_baseline(self, b, key: str, baseline: dict) -> dict:
+        """A review-fix judgment is bound to the HEAD it was written against. When the approved shared-defect fix was
+        integrated into this branch meanwhile (a RELEASED worktree defect whose integrated HEAD is the current HEAD and
+        which contains the old baseline HEAD), move the baseline forward to it; anything else is returned unchanged."""
+        wt = Path(b["worktree"])
+        try:
+            head = self.git.head(wt)
+            if head == baseline.get("head") or not isinstance(baseline.get("head"), str):
+                return baseline
+            if not any(d["batch_id"] == b["id"] and d["state"] == "RELEASED" and d["fix_kind"] == "worktree"
+                       and d["integrated_sha"] == head for d in self.store.defects(("RELEASED",))):
+                return baseline
+            if (self.git.registered(wt) != b["branch"] or self.git.dirty(wt).strip()
+                    or not self.git.contains(wt, baseline["head"])):
+                return baseline
+        except TRANSIENT:
+            raise
+        except Exception:
+            return baseline
+        moved = {**baseline, "head": head}
+        self.store.set(key, json.dumps(moved, sort_keys=True))
+        self.store.log(b["id"], f"승인된 공통 수정 통합으로 리뷰 수정 판정 기준을 HEAD {head[:10]}로 전환했습니다.")
+        return moved
+
     def _stage2_apply_fix_do(self, b, baseline) -> None:
         wt, timings = Path(b["worktree"]), {}
         batch, part = stage2.split_key(b["batch"])
+        baseline = self.rebind_integrated_fix_baseline(b, f"s2_fix_start_{b['id']}", baseline)
         base_head = baseline["head"]
         outputs = None
 
