@@ -952,11 +952,21 @@ function collectMergeConflicts(checkpoint, existingRelations, existingDrops, new
   return { relations: [...baseRelations, ...appendRelations], drops: [...baseDrops, ...appendDrops], conflicts };
 }
 
+// Report every merge conflict at once (first message stays first) so one correction can fix them all,
+// instead of one refusal per conflicting pair exhausting the correction budget.
+function mergeConflictError(conflicts) {
+  const messages = [...new Set(conflicts.map((conflict) => conflict.message))];
+  const shown = messages.slice(0, 50);
+  const extra = messages.length - shown.length;
+  return new Error(messages.length === 1 ? shown[0]
+    : `${shown[0]}\nAll ${messages.length} merge conflicts to fix together:\n${shown.map((m) => `- ${m}`).join('\n')}${extra > 0 ? `\n- ... and ${extra} more` : ''}`);
+}
+
 function assertNoMergeConflicts(checkpoint, existingRelations, existingDrops, newRelations, newRelationCandidates, newDrops, index,
   otherRelationRows = []) {
   const result = collectMergeConflicts(checkpoint, existingRelations, existingDrops, newRelations, newRelationCandidates, newDrops,
     index, otherRelationRows);
-  if (result.conflicts.length) throw new Error(result.conflicts[0].message);
+  if (result.conflicts.length) throw mergeConflictError(result.conflicts);
   return { relations: result.relations, drops: result.drops };
 }
 
@@ -3308,7 +3318,7 @@ async function materializePart(checkpoint, root, baseline, preparedCandidateMerg
   timing?.start('merge_conflicts');
   const merged = collectMergeConflicts(checkpoint, existingRelations, existingDrops, newRelations, relationCandidates, newDrops,
     loaded.index, others, { mergeOtherReciprocals: Boolean(foreign) });
-  if (merged.conflicts.length) throw new Error(merged.conflicts[0].message);
+  if (merged.conflicts.length) throw mergeConflictError(merged.conflicts);
   timing?.end();
   timing?.start('orphan_drops');
   const removedRelationRows = baseline.relation_diff
@@ -4384,7 +4394,7 @@ async function amendCheckpoint(checkpoint, checkpointPath, inputPath, root, timi
   }
 }
 
-export { acquireAmendLock, amendLockOwnerAlive };
+export { acquireAmendLock, amendLockOwnerAlive, mergeConflictError };
 
 function assertCheckpointMerged(checkpoint, relationRows, dropRows, superseded = new Set()) {
   if (!checkpoint.merged) throw new Error('Part checkpoint is not marked merged');
