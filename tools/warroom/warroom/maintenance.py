@@ -1184,7 +1184,7 @@ class Maintenance:
         except (OSError, ValueError, KeyError, TypeError, stage3.Stage3Error):
             return None
 
-    def _preserved(self, b, obs: dict, head_moves: bool) -> str | None:
+    def _preserved(self, b, obs: dict, head_moves: bool, defect=None) -> str | None:
         """Compare the intake-time observations with now. None = preserved; else the reason it cannot be proven."""
         for name, o in obs.items():
             if o["status"] == "unknown":
@@ -1201,6 +1201,12 @@ class Maintenance:
                 now, then = self._git_facts(b), git["value"]
                 for key in ("remote_head", "dirty", "pr_number", "pr_head") + (() if head_moves else ("head",)):
                     if now[key] != then[key]:
+                        # A retry after this Supervisor's own approved integration already pushed (the PR API then lagged
+                        # and raised GitTransient): the remote equals our proven integration head, not a foreign move.
+                        if (key == "remote_head" and head_moves and defect is not None
+                                and now["remote_head"] == now["head"]
+                                and self._fix_merged_integration_proof(b, defect, then[key], now["head"]) is not None):
+                            continue
                         return f"접수 이후 {key}가 바뀌었습니다"
             cp, digests = obs["checkpoint"], (self._scratch_digests(b) if wt_exists else None)
             if cp["status"] == "missing" and digests is not None:
@@ -2478,7 +2484,7 @@ class Maintenance:
                      if kind in ("s2_prepare", "s3_prepare") else self._first_head(b, kind) if kind != "fix" else None)
         if kind != "fix" and not old_first:
             return self._hold_unprovable(d, b, "최초 기준 HEAD를 확인할 수 없습니다")
-        if why := self._preserved(b, env["observed"], head_moves=True):
+        if why := self._preserved(b, env["observed"], head_moves=True, defect=d):
             return self._hold_unprovable(d, b, why)
         if kind in ("s2_prepare", "s3_prepare"):
             if why := (self._s2_prepare_boundary if kind == "s2_prepare" else self._s3_prepare_boundary)(d, b, env):
