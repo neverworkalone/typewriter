@@ -3135,7 +3135,7 @@ test('amend attaches a reciprocal candidate to its foreign owner and recovers sa
   const oldDrops = await readFile(dropPath);
   const oldOwner = await readFile(ownerPath);
   await writeFile(path.join(root, input), `amend w1-s1 @${inspect.digest}\nc1 R mood 4 T${alias}\n`);
-  await assert.rejects(() => quiet(() => run(['amend', '--checkpoint', checkpoint, '--in', input], { root })), /already owned by another shard/u);
+  await assert.rejects(() => quiet(() => run(['amend', '--checkpoint', checkpoint, '--in', input], { root })), /already owned by another shard.*\[Candidate w1-s1\/공통말:/su);
   assert.deepEqual(await readFile(ownerPath), oldOwner);
   assert.deepEqual(await readFile(checkpointPath), oldCheckpoint);
   await writeFile(path.join(root, input), `amend w1-s1 @${inspect.digest}\nc1 R scene 4 T${alias}\n`);
