@@ -917,7 +917,7 @@ class WarRoom(App):
         if adapter in STAGE2_ADAPTERS:
             opts.append(("Stage 2", STAGE2_METHOD))
         if model in refine_models(self.cfg):
-            opts.append((control.REFINE_LABEL, STAGE3_METHOD))
+            opts.append((control.REFINE_OPTION_LABEL, STAGE3_METHOD))
             opts.append((control.DROP_LABEL, DROP_METHOD))
         return opts
 
@@ -932,7 +932,7 @@ class WarRoom(App):
                 sel.value = cur if any(v == cur for _, v in opts) else opts[0][1]
         labels = [label for label, _ in self._method_options("claude")]
         if refine_models(self.cfg):
-            labels.append(control.REFINE_LABEL)
+            labels.append(control.REFINE_OPTION_LABEL)
         sel.styles.width = select_width(labels)
         self._fit_controls()
 
@@ -954,7 +954,7 @@ class WarRoom(App):
         """Static top-bar Selects get a width from their longest label (no mid-word wrap)."""
         for sid, labels in (("adapter", [adapter_label(a) for a in adapters(self.cfg)]),
                             ("method", [label for label, _ in self._method_options("claude")] +
-                             ([control.REFINE_LABEL] if refine_models(self.cfg) else [])),
+                             ([control.REFINE_OPTION_LABEL] if refine_models(self.cfg) else [])),
                             ("mode", ["Single", "Continuous"]),
                             ("drain-all-time", [label for label, _ in SCHEDULE_HOURS])):
             self.query_one(f"#{sid}", Select).styles.width = select_width(labels)
