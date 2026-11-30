@@ -8116,6 +8116,10 @@ class Supervisor:
                                     or current.get("merged") or current.get("mergeable") is not False):
                                 self.store.set(f"last_poll_{b['id']}", "0")
                                 return self.store.log(b["id"], "충돌 확인 중 PR 또는 기준이 바뀌어 다시 감시합니다.", "warn")
+                        if self.store.peek_line(b["producer"], b["method"]).get("force_stop"):
+                            # a Stop (owner or Recovery takeover) written after this tick read its Line: never launch
+                            # a fix that the Stop would kill seconds later (#10779)
+                            return self.store.log_once(b["id"], "Stop 요청 처리 전이라 수정 실행을 시작하지 않습니다.", "warn")
                         self.store.delete(f"maintenance_review_pending_{b['id']}")
                         if b["method"] == STAGE2_METHOD:
                             self._clear_dead_amend_lock(b)
@@ -8137,21 +8141,23 @@ class Supervisor:
         decisions are re-applied key by key onto the latest base by the official CLI (no AI run, no re-judgment); a key the
         latest data changed keeps the latest value. Completed work is never re-checked or reopened by this step."""
         wt, number = Path(b["worktree"]), b["pr_number"]
-        base_ref, base_sha, head = info.get("base_ref"), info.get("base_sha"), info.get("head_sha")
-        if base_ref != self.cfg["base_branch"] or not re.fullmatch(r"[a-f0-9]{40}", base_sha or ""):
+        base_ref, head = info.get("base_ref"), info.get("head_sha")
+        if base_ref != self.cfg["base_branch"]:
             return self._fail(b, "ERROR", "충돌 PR의 기준 브랜치 또는 SHA가 유효하지 않습니다. 보존합니다.")
-        attempt = f"{head}:{base_sha}"
         key = f"relation_replay_{b['id']}"
-        if self.store.get(key) == attempt:
-            return
         try:
+            # GitHub keeps the PR `base.sha` at the base it was opened/pushed on, so it never equals a moved master:
+            # replay onto the fetched base tip (#10779).
+            base_sha = self.git.fetch_base(base_ref)
+            if not re.fullmatch(r"[a-f0-9]{40}", base_sha or ""):
+                return self._fail(b, "ERROR", "충돌 PR의 기준 브랜치 또는 SHA가 유효하지 않습니다. 보존합니다.")
+            attempt = f"{head}:{base_sha}"
+            if self.store.get(key) == attempt:
+                return
             if (self.git.registered(wt) != b["branch"] or self.git.dirty(wt).strip() or self.git.head(wt) != head
                     or self.git.remote_head(b["branch"]) != head):
                 self.store.set(f"last_poll_{b['id']}", "0")
                 return self.store.log(b["id"], "relation replay 전 worktree·원격 HEAD가 PR과 달라 다시 감시합니다.", "warn")
-            if self.git.fetch_base(base_ref) != base_sha:
-                self.store.set(f"last_poll_{b['id']}", "0")
-                return self.store.log(b["id"], "relation replay 확인 중 기준 브랜치가 이동해 다시 감시합니다.", "warn")
             self.store.set(key, attempt)
             owned = (refine.spec_for(b).scope(b["shard"], {f.get("path") for f in self.gh.pull_files(number)}
                                               if refine.spec_for(b).cross_shard else ())

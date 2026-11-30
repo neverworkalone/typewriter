@@ -288,6 +288,16 @@ class MaintainerQueue(unittest.TestCase):
         self.assertEqual(len(w.adapter.launches), count)
         self.assertEqual(w.store.batch(first["id"])["state"], "WAITING_REVIEW")
 
+    def test_a_stop_written_after_the_tick_read_its_line_never_launches_the_fix(self):
+        # #10779: a Recovery takeover Stop landed while a tick was in flight; the fix it launched was killed 4 s later
+        w = self.w
+        first, base = self.conflict_pr()
+        count = len(w.adapter.launches)
+        w.store.set_line(first["producer"], first["method"], force_stop=1)
+        w.sup._watch(first)
+        self.assertEqual(len(w.adapter.launches), count)
+        self.assertEqual(w.store.batch(first["id"])["state"], "WAITING_REVIEW")
+
     def test_conflict_after_master_moved_past_the_pr_base_sha_launches_against_the_tip(self):
         # #10779: GitHub keeps the PR `base.sha` at the base it was opened on; master moving on is the conflict itself
         w = self.w
