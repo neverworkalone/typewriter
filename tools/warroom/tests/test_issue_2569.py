@@ -162,6 +162,23 @@ class RealGitSync(unittest.TestCase):
         self.assertEqual(self.git.head(self.wt), self.local_head)
         self.assertNotEqual(self.git.remote_head(BRANCH), self.local_head)
 
+    def test_second_integration_on_top_of_an_already_pushed_first_one_is_allowed(self):
+        """#10779: the batch record still holds the original PR head after an earlier approved integration was pushed."""
+        self.add_maintainer_commit()
+        first, _, _ = self.sync()
+        (self.repo / "validator.mjs").write_text("after again\n", "utf-8")
+        sh("git", "add", "validator.mjs", cwd=self.repo)
+        sh("git", "commit", "-qm", "second approved Maintainer fix", cwd=self.repo)
+        sh("git", "push", "-q", "origin", "HEAD:refs/heads/master", cwd=self.repo)
+        second_merge = subprocess.run(["git", "rev-parse", "HEAD"], cwd=self.repo, env=ENV, check=True,
+                                      capture_output=True, text=True).stdout.strip()
+        local = self.git.integrate(self.wt, BRANCH, "master", second_merge)
+        self.assertNotEqual(local, first)
+        result = self.git.push_approved_maintainer_integration(
+            self.wt, BRANCH, first, self.pr_head, second_merge, {OUTPUT}, recheck=lambda expected: None)
+        self.assertEqual(result, local)
+        self.assertEqual(self.git.remote_head(BRANCH), local)
+
 
 class SupervisorRelease(unittest.TestCase):
     def setUp(self):
