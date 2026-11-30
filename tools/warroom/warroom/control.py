@@ -122,6 +122,7 @@ def board_line_keys(store: Store, cfg: dict) -> list[tuple[str, str]]:
 
 
 REFINE_LABEL = "Refinement"   # the one shared refinement line; its batches show their own Stage label
+REFINE_OPTION_LABEL = "Stage - Refine"   # the top-bar method dropdown's name for the Refinement line
 DROP_LABEL = "Drop"           # #10171: the second line of the refinement engine (D1, ...), beside Refinement
 
 
