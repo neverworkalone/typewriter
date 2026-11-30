@@ -620,6 +620,25 @@ class Ownership(Base):
         self.assertEqual(w.store.recovery_case(case["id"])["state"], "OPEN")   # our own takeover is not an owner Stop
 
 
+    def test_a_maintainer_pr_conflict_left_alone_stops_the_maintainer_for_takeover(self):
+        # #10779: a Maintainer in WAITING_REVIEW whose PR stays CONFLICTING without a push or fix run is not progressing
+        w = self.w
+        w.cfg["poll_seconds"] = 0
+        mb, src = self.maintainer(state="WAITING_REVIEW", pr_number=7, head_sha=HEAD1)
+        w.pr_info(7, HEAD1, head_ref=mb["branch"])
+        w.gh.prs[7]["mergeable"] = False
+        w.now += 1
+        self.step()
+        self.assertEqual(w.sup.recovery.maintainer_state(101), "progressing")   # first sight: the Maintainer first
+        w.now += 1
+        self.step()
+        self.assertEqual(w.sup.recovery.maintainer_state(101), "stopped")
+        w.store.set(f"maintenance_review_pending_{mb['id']}", "{}")              # waiting for the serial fix slot
+        w.now += 1
+        self.step()
+        self.assertEqual(w.sup.recovery.maintainer_state(101), "progressing")
+
+
 class Legacy(Base):
     def test_open_ledger_cases_are_taken_over_once_and_tracked_while_the_old_tmux_lives(self):
         w = self.w

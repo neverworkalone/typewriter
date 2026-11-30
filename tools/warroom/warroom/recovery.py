@@ -442,6 +442,8 @@ class Recovery:
         obs = obs if obs is not None else self._obs()
         if (obs.get("stall", {}).get(str(mb["id"])) or {}).get("count", 0) >= STALL_CHECKS:
             return "stopped"
+        if mb["pr_number"] and (obs.get("pr", {}).get(str(mb["pr_number"])) or {}).get("stuck"):
+            return "stopped"   # its PR's conflict / CI failure / -1 stays without a push or fix run (#10779)
         return "progressing"
 
     def batch_failure(self, b, obs: dict) -> tuple[str, str] | None:
@@ -650,6 +652,9 @@ class Recovery:
                 problem = "필수 CI(Validate and test Typewriter) 실패가 새 push·수정 run 없이 남아 있습니다"
             elif same and pending and set(pending) <= set(prev.get("pending") or []):
                 problem = f"리뷰 -1 수정이 처리되지 않았습니다 ({', '.join(pending)})"
+            if problem and what == "batch" and row["method"] == MAINTENANCE_METHOD \
+                    and not self.store.get(f"maintenance_review_pending_{row['id']}"):
+                cur["stuck"] = problem   # waiting for the serial Maintainer fix slot is not stuck
             if problem is None and not events and not cur["conflict"] and ci == "SUCCESS" \
                     and not (what == "batch" and row["method"] == MAINTENANCE_METHOD):
                 problem = self._merge_stall(n, head, info, review_list, now)
