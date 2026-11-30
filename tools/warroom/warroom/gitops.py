@@ -1182,6 +1182,13 @@ class Git:
         check_worktree(local)
         if not self.contains(path, merge_sha):
             raise IntegrationBlocked("승인된 Maintainer 수정 commit이 local HEAD에 포함되지 않았습니다")
+        # An earlier approved integration of this same batch may already be pushed while the batch record still holds the
+        # older HEAD (#10779): the PR head is then a descendant of the record and the base of this integration. Protected
+        # outputs are still compared against the recorded original.
+        recorded_head_sha = batch_head_sha
+        if (pr_head_sha != batch_head_sha and self.is_ancestor(batch_head_sha, pr_head_sha, path=path)
+                and self.contains(path, pr_head_sha)):
+            batch_head_sha = pr_head_sha
 
         # Do not accept arbitrary local-only commits. `integrate()` makes only these two shapes.
         if local == batch_head_sha:
@@ -1194,7 +1201,7 @@ class Git:
         if not allowed:
             raise IntegrationBlocked("local HEAD에 이번 승인 Maintainer 통합 외의 추가 commit이 있습니다")
 
-        diff = self._git("diff", "--name-only", "-z", "--no-renames", batch_head_sha, local, "--",
+        diff = self._git("diff", "--name-only", "-z", "--no-renames", recorded_head_sha, local, "--",
                          *sorted(protected_paths), cwd=path)
         changed = {p for p in diff.out.split("\0") if p}
         altered = sorted(changed & protected_paths)
