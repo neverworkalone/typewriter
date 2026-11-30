@@ -3557,13 +3557,15 @@ class Supervisor:
 
     def rebind_integrated_fix_baseline(self, b, key: str, baseline: dict) -> dict:
         """A review-fix judgment is bound to the HEAD it was written against. When the approved shared-defect fix was
-        integrated into this branch meanwhile (a RELEASED worktree defect, or one OVERRIDDEN by a later recurrence of the same Issue, whose integrated HEAD is the current HEAD and
-        which contains the old baseline HEAD), move the baseline forward to it; anything else is returned unchanged."""
+        integrated into this branch meanwhile (a RELEASED worktree defect, or one OVERRIDDEN by a later recurrence of the same Issue, whose
+        integrated HEAD is the current HEAD and which contains the old baseline HEAD), move the baseline forward to it; anything else is returned unchanged."""
         wt = Path(b["worktree"])
         try:
             head = self.git.head(wt)
             if head == baseline.get("head") or not isinstance(baseline.get("head"), str):
                 return baseline
+            # Any earlier incident of this batch whose worktree integration produced this HEAD: a later runtime-only
+            # release (or an OVERRIDDEN recurrence) must not strand the judgment bound to the pre-integration HEAD.
             if not any(d["batch_id"] == b["id"] and d["state"] in ("RELEASED", "OVERRIDDEN")
                        and d["fix_kind"] == "worktree" and d["integrated_sha"] == head
                        for d in self.store.defects(("RELEASED", "OVERRIDDEN"))):
@@ -8024,10 +8026,14 @@ class Supervisor:
                             return self.store.log(b["id"], "CI 조회 중 PR이 변경되어 다음 감시에서 재확인합니다.", "warn")
                         evs.append(ci)
                     if info.get("mergeable") is False:
-                        base_sha = info.get("base_sha")
-                        if (info.get("base_ref") != self.cfg["base_branch"] or
-                                not isinstance(base_sha, str) or not re.fullmatch(r"[a-f0-9]{40}", base_sha)):
+                        if info.get("base_ref") != self.cfg["base_branch"]:
                             return self._fail(b, "ERROR", "충돌 PR의 기준 브랜치 또는 SHA가 유효하지 않습니다. 보존합니다.")
+                        # GitHub's PR `base.sha` stays at the base the PR was opened (or last pushed) on; once master
+                        # moves it never equals origin/<base>. The conflict is with the current base tip (#10779).
+                        base_sha = self.git.fetch_base(info["base_ref"])
+                        if not isinstance(base_sha, str) or not re.fullmatch(r"[a-f0-9]{40}", base_sha):
+                            return self._fail(b, "ERROR", "충돌 PR의 기준 브랜치 또는 SHA가 유효하지 않습니다. 보존합니다.")
+                        info["conflict_base_sha"] = base_sha
                         evs.append({"kind": "conflict", "author": "Supervisor", "key": f"conflict:{base_sha}",
                                     "body": f"소유 PR HEAD {info['head_sha']}와 기준 {info['base_ref']} {base_sha}의 충돌을 해결한다."})
                 fresh = [e for e in evs if not self.store.is_handled(b["id"], b["pr_number"], info["head_sha"], e["key"])]
@@ -8102,7 +8108,8 @@ class Supervisor:
                                 return self.store.log(b["id"], "충돌 확인 중 원격 브랜치 HEAD가 바뀌어 다시 감시합니다.", "warn")
                             fetched = self.git.fetch_base(info["base_ref"])
                             current = self.gh.pull(b["pr_number"])
-                            if (fetched != info["base_sha"] or current.get("base_sha") != fetched
+                            if (fetched != info.get("conflict_base_sha")
+                                    or current.get("base_sha") != info.get("base_sha")
                                     or current.get("head_sha") != info["head_sha"]
                                     or current.get("head_ref") != b["branch"] or current.get("number") != b["pr_number"]
                                     or current.get("base_ref") != info["base_ref"] or current.get("state") != "open"
