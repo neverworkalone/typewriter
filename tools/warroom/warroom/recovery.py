@@ -37,6 +37,7 @@ STALL_CHECKS = 3
 MERGE_STALL_SECONDS = 1800
 BACKOFF_MIN, BACKOFF_MAX = 1800, 6 * 3600
 LAUNCH_GRACE = 60      # a claimed run with neither pid nor `.pid` file after this never started
+TRANSIENT_LOG_PREFIX = "조회 일시 실패"   # supervisor._transient_wait: its own bounded back-off, not a loop
 RUN_STALL_SECONDS = 1800   # a live run whose log has not grown for this long is hung: stopped, then followed up
 REPORT_KEYS = ("STATUS", "CASE", "DONE", "REMAINING", "BLOCKER", "BOUNDARY", "PR")
 STATE_RANK = {"PREPARE": 0, "PRODUCING": 1, "FIXING": 1, "WAITING_REVIEW": 2, "MERGED": 3, "CLEANUP": 4,
@@ -381,7 +382,7 @@ class Recovery:
                     live.append(Path(r["log_file"]).stat().st_size)
                 except OSError:
                     live.append(-1)
-        last_event = self.store.last_event(b["id"])
+        last_event = self.store.last_event(b["id"], progress_only=True)   # a warning loop is never progress
         return _sha({"p": self._progress(b), "runs": [(r["id"], r["ended_at"]) for r in runs[-5:]], "n": len(runs),
                      "tasks": [(t["task"], t["state"], t["updated_at"]) for t in tasks], "live": live,
                      "ev": last_event["id"] if last_event else None})
@@ -464,11 +465,30 @@ class Recovery:
         if mb["state"] in ("ERROR", "PAUSED"):
             return "stopped"
         obs = obs if obs is not None else self._obs()
-        if (obs.get("stall", {}).get(str(mb["id"])) or {}).get("count", 0) >= STALL_CHECKS:
+        if self._stalled(mb["id"], obs):
             return "stopped"
         if mb["pr_number"] and self._pr_stuck(mb["pr_number"], obs):
             return "stopped"   # its PR's conflict / CI failure / -1 stays without a push or fix run (#10779)
         return "progressing"
+
+    @staticmethod
+    def _stalled(bid: int, obs: dict) -> bool:
+        """No progress for STALL_CHECKS observations, or only the same retry warnings for as long (#10779)."""
+        return any((obs.get(k, {}).get(str(bid)) or {}).get("count", 0) >= STALL_CHECKS for k in ("stall", "loop"))
+
+    def _loop_mark(self, b, prev: dict) -> dict:
+        """One observation of a warning loop: since the last observation the batch wrote warnings only (not the
+        transient back-off), no info event, and its official progress did not move. Any state but a stopped/owned one:
+        a WAITING_REVIEW watch that re-polls a never-true guard is a loop too (#10785: 1,234 warnings, 3 h)."""
+        p = _sha(self._progress(b))
+        if prev.get("id") is None:
+            last = self.store.last_event(b["id"])
+            return {"id": last["id"] if last else 0, "p": p, "count": 0}
+        n, info, top, msg = self.store.event_summary_after(b["id"], prev["id"], TRANSIENT_LOG_PREFIX)
+        looping = (n > 0 and info == 0 and prev.get("p") == p and not self._owner_control(b)
+                   and b["state"] not in ("ERROR", "PAUSED", "CLEARING", "COMPLETE"))
+        return {"id": max(top, prev["id"]), "p": p, "count": prev.get("count", 0) + 1 if looping else 0,
+                "msg": msg[:300] if looping else ""}
 
     def _pr_stuck(self, n: int, obs: dict | None = None) -> str | None:
         """The PR problem two scans of THIS instance saw unchanged; a judgment carried over a restart (possibly onto the
@@ -509,6 +529,9 @@ class Recovery:
         stall = (obs.get("stall", {}).get(str(b["id"])) or {}).get("count", 0)
         if b["state"] in STALL_STATES and stall >= STALL_CHECKS:
             return "stall", f"{b['state']} 상태에서 task/run/공식 저장 진전이 {STALL_CHECKS}회 연속 없습니다"
+        loop = obs.get("loop", {}).get(str(b["id"])) or {}
+        if loop.get("count", 0) >= STALL_CHECKS:
+            return "stall", f"{b['state']} 상태에서 진전 없이 같은 경고만 {STALL_CHECKS}회 연속 반복: {loop.get('msg', '')}"
         return None
 
     INTAKE_GRACE = 120
@@ -545,6 +568,7 @@ class Recovery:
     def _observe(self, now: float) -> None:
         obs = self._obs()
         stall = obs.setdefault("stall", {})
+        loops = obs.setdefault("loop", {})
         due = now - float(obs.get("checked_at") or 0) >= float(self.cfg.get("recovery_stall_seconds", 600))
         live = set()
         for b in self.store.incomplete_batches():
@@ -556,8 +580,11 @@ class Recovery:
                 prev = stall.get(str(b["id"])) or {}
                 active = b["state"] in STALL_STATES and not self._owner_control(b)
                 stall[str(b["id"])] = {"fp": fp, "count": (prev.get("count", 0) + 1) if active and prev.get("fp") == fp else 0}
+                loops[str(b["id"])] = self._loop_mark(b, loops.get(str(b["id"])) or {})
         for gone in set(stall) - live:
             del stall[gone]
+        for gone in set(loops) - live:
+            del loops[gone]
         if due:
             obs["checked_at"] = now
         self._save_obs(obs)
@@ -885,6 +912,7 @@ class Recovery:
     def _resolve(self, case, why: str) -> None:
         if self.store.resolve_recovery_case(case["id"], f"RESOLVED: {why}"):
             self.store.delete(resume_key(case["id"]))
+            self.store.delete(control.recovery_hold_key(case["id"]))
             unit = _json(case["blocking_unit"], {})
             if unit.get("took_over_maintainer"):
                 self.store.delete(f"recovery_takeover_{unit['took_over_maintainer']}")
@@ -989,7 +1017,7 @@ class Recovery:
             if b["state"] in ("ERROR", "PAUSED") and not self._owner_control(b, case) and not self._limited(b) \
                     and b["pause_reason"] != "shared_defect" and now_mark != mark:
                 return True   # a new failure since the wait began
-            if (obs.get("stall", {}).get(str(bid)) or {}).get("count", 0) >= STALL_CHECKS:
+            if self._stalled(bid, obs):
                 return True
         kind = wait.get("kind")
         if kind == "pr":
@@ -1103,10 +1131,15 @@ class Recovery:
                                         notes=self._note(case, f"{why} — {int(wait // 60)}분 뒤 다시 확인"))
         self._log(f"case {case['key']}: {why} — {int(wait // 60)}분 뒤 다시 확인", "warn")
 
+    def _hold(self, case, why: str) -> None:
+        """A run cannot start for a reason only the owner can fix: shown on the card, logged once."""
+        self.store.set(control.recovery_hold_key(case["id"]), why[:300])
+        self._log_once(why, "error")
+
     def _launch(self, case, now: float) -> None:
         problem = recovery_problem(self.cfg)
         if problem:
-            return self._log_once(f"설정 오류로 복구 실행을 시작하지 않습니다: {problem}", "error")
+            return self._hold(case, f"설정 오류로 복구 실행을 시작하지 않습니다: {problem}")
         producer = self._producer()
         evidence = _sha(self.evidence(case))
         last = case["last_prompt_hash"]
@@ -1123,17 +1156,17 @@ class Recovery:
         try:
             run = run_spec(self.cfg, producer, RECOVERY)
         except ValueError as e:
-            return self._log_once(f"실행 설정 오류: {e}", "error")
+            return self._hold(case, f"실행 설정 오류: {e}")
         pre = self.sup._preflight_run(producer, run)
         if pre:
             if not pre.startswith("추론 수준 확인 중"):
-                self._log_once(f"실행 전 확인 실패: {pre}", "error")
+                self._hold(case, f"실행 전 확인 실패: {pre}")
             return
         session = case["session_id"]
         try:
             text = self.prompt(case, kind, fresh=not session)
         except prompts.PromptError as e:
-            return self._log_once(f"프롬프트 오류: {e}", "error")
+            return self._hold(case, f"프롬프트 오류: {e}")
         ad = self.sup._adapter(producer)
         ts = int(now)
         log = self.logs_dir() / f"case-{case['id']}-{ts}.log"
@@ -1167,6 +1200,7 @@ class Recovery:
                 self.store.finish_recovery_run(run_id, "launch_error")
                 return self._backoff(case, f"복구 실행 시작 오류: {type(e).__name__}: {e}"[:400])
             self.store.set_recovery_run(run_id, pid=h.pid)
+        self.store.delete(control.recovery_hold_key(case["id"]))
         fields = {"last_prompt_hash": prompt_hash, "state": "OPEN"}
         if repeat:
             turns = (case["no_progress_turns"] or 0) + 1

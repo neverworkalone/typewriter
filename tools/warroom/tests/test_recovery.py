@@ -236,6 +236,61 @@ class Detection(Base):
         self.assertTrue(any("Recovery 예외" in e["msg"] for e in w.store.recent_events()))
 
 
+class WarningLoop(Base):
+    """#10779: a watch that re-polls a never-true guard writes only warnings (1,234 in 3 h) and never progresses."""
+
+    def setUp(self):
+        super().setUp()
+        self.b = make_batch(self.w, "s3", "codex", state="WAITING_REVIEW", head_sha=HEAD1)
+
+    def window(self, *events):
+        for msg, level in events:
+            self.w.store.log(self.b["id"], msg, level)
+        self.w.now += 600
+        self.step()
+
+    def test_only_repeated_warnings_without_progress_open_a_stall_case(self):
+        self.window()                                            # first sight
+        for _ in range(STALL_CHECKS - 1):
+            self.window(("다시 감시합니다", "warn"), ("다시 감시합니다", "warn"))
+            self.assertEqual(self.w.store.open_recovery_cases(), [])
+        self.window(("다시 감시합니다", "warn"))
+        case = self.w.store.recovery_case_by_key(f"batch:{self.b['id']}")
+        self.assertEqual(case["kind"], "stall")
+        self.assertIn("다시 감시합니다", json.loads(case["blocking_unit"])["reason"])
+
+    def test_quiet_waits_info_events_and_the_transient_back_off_are_not_a_loop(self):
+        self.window()
+        for events in [(), (("HEAD 변경 감지", "info"), ("다시 감시합니다", "warn")),
+                       ((recovery.TRANSIENT_LOG_PREFIX + " 4회째", "warn"),)] * STALL_CHECKS:
+            self.window(*events)
+        self.assertEqual(self.w.store.open_recovery_cases(), [])
+
+    def test_a_warning_loop_while_producing_is_a_stall_too(self):
+        w = self.w
+        b = make_batch(w, "s2", "codex", shard="002", state="PRODUCING", pid=4242)
+        for _ in range(STALL_CHECKS + 1):
+            w.store.log(b["id"], "같은 재시도 경고", "warn")
+            w.now += 600
+            self.step()
+        self.assertIsNotNone(w.store.recovery_case_by_key(f"batch:{b['id']}"))
+
+
+class LaunchHold(Base):
+    def test_a_run_that_cannot_start_shows_why_on_the_card_until_it_starts(self):
+        w = self.w
+        error_batch(w)
+        with mock.patch("warroom.recovery.recovery_problem", return_value="모델 프로필 없음"):
+            self.step()
+        self.assertEqual(w.adapter.launches, [])
+        card = control.recovery_card(w.store, w.cfg)
+        self.assertEqual(card["state"], "ERROR")
+        self.assertIn("실행 보류: 설정 오류로 복구 실행을 시작하지 않습니다: 모델 프로필 없음", card["summary"])
+        self.step()
+        self.assertEqual(len(w.adapter.launches), 1)
+        self.assertEqual(control.recovery_card(w.store, w.cfg)["state"], "WORKING")
+
+
 class PrFacts(Base):
     def setUp(self):
         super().setUp()

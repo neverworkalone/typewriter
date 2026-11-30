@@ -628,6 +628,11 @@ def _case_rank(store: Store, case, open_runs) -> tuple[int, int]:
     return {"OPEN": 1, "WAITING_OWNER": 2, "TRACKING": 3, "MAINTAINER": 3}.get(case["state"], 4), case["id"]
 
 
+def recovery_hold_key(case_id: int) -> str:
+    """kv: why Recovery could not start a run for an OPEN case (config / preflight / prompt); shown on the card."""
+    return f"recovery_launch_hold_{case_id}"
+
+
 def recovery_card(store: Store, cfg: dict, watchdog: dict | None = None, now: float | None = None) -> dict:
     """Status-only content of the Recovery card (below the Maintainer card): the case that matters now, its model,
     elapsed time and summary. A watchdog startup failure is an ERROR. It starts nothing."""
@@ -668,6 +673,9 @@ def recovery_card(store: Store, cfg: dict, watchdog: dict | None = None, now: fl
         notes = (case["notes"] or "").strip().splitlines()
         out["summary"] = (report.get("REMAINING") or report.get("DONE") or (notes[-1] if notes else "")
                           or case["kind"])
+        hold = store.get(recovery_hold_key(case["id"])) if run is None and case["state"] == "OPEN" else None
+        if hold:
+            out.update(state="ERROR", summary=f"실행 보류: {hold}")
     model = (run["model"] if run is not None else None) or case["producer"] or ""
     out["model"] = model
     if run is not None:

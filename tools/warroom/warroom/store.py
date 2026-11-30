@@ -1491,10 +1491,22 @@ class Store:
                 (f"{model}/{method}", model, method, limit)).fetchall()
         return list(reversed(rows))
 
-    def last_event(self, batch_id: int):
+    def last_event(self, batch_id: int, progress_only: bool = False):
+        """The batch's latest event; `progress_only` skips warn/error events (a retry loop's noise is no progress)."""
+        where = " AND level NOT IN ('warn','error')" if progress_only else ""
         with self._conn() as c:
-            return c.execute("SELECT * FROM events WHERE batch_id=? ORDER BY id DESC LIMIT 1",
+            return c.execute(f"SELECT * FROM events WHERE batch_id=?{where} ORDER BY id DESC LIMIT 1",
                              (batch_id,)).fetchone()
+
+    def event_summary_after(self, batch_id: int, after_id: int, skip_prefix: str = "") -> tuple[int, int, int, str]:
+        """(events, non-warn events, max id, latest message) of a batch after `after_id`, skipping `skip_prefix`."""
+        with self._conn() as c:
+            row = c.execute("SELECT COUNT(*), COALESCE(SUM(level NOT IN ('warn','error')),0), COALESCE(MAX(id),0) "
+                            "FROM events WHERE batch_id=? AND id>? AND (?='' OR substr(msg,1,length(?))!=?)",
+                            (batch_id, after_id, skip_prefix, skip_prefix, skip_prefix)).fetchone()
+            last = c.execute("SELECT msg FROM events WHERE batch_id=? AND id>? ORDER BY id DESC LIMIT 1",
+                             (batch_id, after_id)).fetchone()
+        return int(row[0]), int(row[1]), int(row[2]), (last[0] if last else "")
 
     def batch_events(self, batch_id: int):
         """The persisted audit trail for one owned batch, in write order."""
