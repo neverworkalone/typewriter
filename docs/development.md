@@ -218,7 +218,10 @@ lanes, any other path, a deletion or a rename keeps the ordinary gates above.
 
 The PR job first checks out only `.github/` and `scripts/` from a blob-less clone with full commit history, so the
 merge-base range stays exact. A data-lane PR fetches only the blobs it reads. Every other PR, and any PR whose lane
-selection fails, restores the full working tree before the schema, Deep-selection and Normal steps. No post-merge
+selection fails, restores every path except `data/` before the schema and Deep-selection steps, which read `data/` only
+from Git objects. `data/` (about 1.7 GB of HEAD blobs, about 160 s to fetch) is then restored for every gate that reads
+it; only a classified documentation-only or War Room-only PR with no selected Deep check and no SQL schema change
+skips it. A classifier failure or the Normal fallback always restores the full working tree. No post-merge
 `master` job re-validates Relations. Cross-shard conflicts from concurrently merged PRs are found by the Deep CI full
 audit.
 
