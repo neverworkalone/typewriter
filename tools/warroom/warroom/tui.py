@@ -22,7 +22,7 @@ from . import auth, control
 from .config import (ROOT_ENV, Paths, RootError, check_runtime_root, adapter_label, adapters, load_config, ordered_models, registry, retired_notice,
                      refine_models, stage2_models, STAGE2_ADAPTERS)
 from .logrender import render_line
-from .views import (CARD_W, _hhmm, _when, control_columns, select_width, card_text, detail_header, maintainer_card_text,
+from .views import (SELECT_CHROME, SELECT_CHROME_TIGHT, CARD_W, _hhmm, _when, control_columns, select_width, card_text, detail_header, maintainer_card_text,
                     recovery_card_text,
                     model_title, board_footer, detail_meta, scheduled_at, usage_text,
                     refine_display_model, pin_view)
@@ -718,7 +718,7 @@ class WarRoom(App):
     #banner { color: $error; }
     #drain-note { color: $warning; }
     #controls, #line-controls { height: auto; }
-    #controls > Button { width: 14; min-width: 14; max-width: 14; }
+    #controls > Button { width: 13; min-width: 13; max-width: 13; }   /* 13, not 14: room for "Stage - Refine"; "Drain All" (9) + line-pad 2 still fits */
     #line-controls > Button { min-width: 8; width: auto; }
     #controls.narrow { layout: grid; grid-size: 3; grid-rows: auto; }
     #line-controls.narrow { layout: grid; grid-rows: auto; }
@@ -933,7 +933,7 @@ class WarRoom(App):
         labels = [label for label, _ in self._method_options("claude")]
         if refine_models(self.cfg):
             labels.append(control.REFINE_OPTION_LABEL)
-        sel.styles.width = select_width(labels)
+        sel.styles.width = select_width(labels, chrome=SELECT_CHROME_TIGHT)
         self._fit_controls()
 
     def _selected_model(self) -> str | None:
@@ -946,18 +946,20 @@ class WarRoom(App):
         opts = self._model_options(adapter)
         sel.set_options(opts)
         sel.display = len(opts) > 1
-        sel.styles.width = select_width(label for label, _ in opts)
+        sel.styles.width = select_width((label for label, _ in opts), chrome=SELECT_CHROME_TIGHT)
         self._fit_controls()
         self.call_after_refresh(self._fit_controls)
 
     def _size_selects(self) -> None:
         """Static top-bar Selects get a width from their longest label (no mid-word wrap)."""
+        tight = {"adapter", "method"}   # Model is sized in _sync_model_select
         for sid, labels in (("adapter", [adapter_label(a) for a in adapters(self.cfg)]),
                             ("method", [label for label, _ in self._method_options("claude")] +
                              ([control.REFINE_OPTION_LABEL] if refine_models(self.cfg) else [])),
                             ("mode", ["Single", "Continuous"]),
                             ("drain-all-time", [label for label, _ in SCHEDULE_HOURS])):
-            self.query_one(f"#{sid}", Select).styles.width = select_width(labels)
+            self.query_one(f"#{sid}", Select).styles.width = select_width(
+                labels, chrome=SELECT_CHROME_TIGHT if sid in tight else SELECT_CHROME)
 
     @staticmethod
     def _declared_width(w) -> int:

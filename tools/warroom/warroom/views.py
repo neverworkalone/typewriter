@@ -121,12 +121,13 @@ def set_cell_size(text: str, width: int) -> str:
 
 
 SELECT_CHROME = 10    # border 2 + padding 4 + arrow/gap 4: a label of N cells needs N + 10 columns on one line
+SELECT_CHROME_TIGHT = 9   # Adapter/Model/Method: one spare cell less, the label still fits on one line
 CONTROLS_MIN_W = 8
 
 
-def select_width(labels, minimum: int = CONTROLS_MIN_W) -> int:
+def select_width(labels, minimum: int = CONTROLS_MIN_W, chrome: int = SELECT_CHROME) -> int:
     """Width of a top-bar Select so its longest option label stays on one line."""
-    return max([cell_len(str(x)) for x in labels] + [minimum]) + SELECT_CHROME
+    return max([cell_len(str(x)) for x in labels] + [minimum]) + chrome
 
 
 def control_columns(widths, total: int) -> int:
