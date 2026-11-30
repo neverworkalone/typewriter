@@ -479,6 +479,22 @@ class Judging(Base):
         self.step()
         self.assertEqual(w.store.recovery_case(case["id"])["state"], "RESOLVED")
 
+    def test_a_merged_batch_data_pr_resolves_without_a_supervisor_reload(self):
+        # batch:8576: #10799 merged and the batch was COMPLETE, but the case stayed TRACKING on loaded_code_sha
+        w = self.w
+        b = error_batch(w, pr_number=90)
+        self.step()
+        case = w.store.recovery_case_for_batch(b["id"])
+        self.assertEqual(case["pr_number"], 90)
+        w.pr_info(90, HEAD2, state="closed", merged=True, merge_sha="d" * 40)
+        w.store.update(b["id"], state="COMPLETE", error=None)
+        w.sup.code_sha = "f" * 40
+        with mock.patch("warroom.restart_controller._ancestor", return_value=False):
+            self.assertTrue(w.sup.recovery.resolved(case)[0])
+            w.store.update_recovery_case(case["id"], pr_number=91)   # a Recovery fix PR still needs its merge loaded
+            w.pr_info(91, HEAD2, state="closed", merged=True, merge_sha="e" * 40)
+            self.assertFalse(w.sup.recovery.resolved(w.store.recovery_case(case["id"]))[0])
+
     def test_a_retry_out_of_error_alone_is_not_progress(self):
         w = self.w
         b, case = self.open_case()

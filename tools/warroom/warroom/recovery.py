@@ -827,7 +827,18 @@ class Recovery:
         self._pulls[n] = (self.now(), info)
         return info
 
-    def _pr_done(self, n: int | None) -> tuple[bool, str]:
+    def _batch_data_pr(self, case, n: int) -> bool:
+        """`n` is the own PR of a production batch in the case: its merge changes data, never the Supervisor's code,
+        so it is done on merge. Waiting for loaded_code_sha kept batch:8576 TRACKING after #10799 merged, because
+        a data merge never replaces the Supervisor. A Recovery or Maintainer fix PR still needs its merge loaded."""
+        for bid in self.store.recovery_case_batch_ids(case["id"]):
+            b = self.store.batch(bid)
+            if b is not None and b["method"] != MAINTENANCE_METHOD and b["pr_number"] == n:
+                return True
+        return False
+
+    def _pr_done(self, case) -> tuple[bool, str]:
+        n = case["pr_number"]
         if not n:
             return True, ""
         try:
@@ -835,7 +846,7 @@ class Recovery:
         except Exception as e:
             return False, f"PR #{n} 조회 실패: {e}"
         if info.get("merged"):
-            if not self._loaded(info.get("merge_commit_sha")):
+            if not self._batch_data_pr(case, n) and not self._loaded(info.get("merge_commit_sha")):
                 return False, f"PR #{n} 머지 {str(info.get('merge_commit_sha'))[:10]}가 loaded_code_sha에 없습니다"
             return True, ""
         if info.get("state") == "closed":
@@ -845,7 +856,7 @@ class Recovery:
     def resolved(self, case) -> tuple[bool, str]:
         """RESOLVED per failure type, against the blocking unit recorded when the case opened."""
         unit = _json(case["blocking_unit"], {})
-        ok, why = self._pr_done(case["pr_number"])
+        ok, why = self._pr_done(case)
         if not ok:
             return False, why
         if case["kind"] == "supervisor":
@@ -1003,7 +1014,8 @@ class Recovery:
             info = self._pull(n)
         except Exception:
             return False   # asked again next turn
-        return bool(info.get("merged")) and not self._loaded(info.get("merge_commit_sha"))
+        return bool(info.get("merged")) and not self._batch_data_pr(case, n) \
+            and not self._loaded(info.get("merge_commit_sha"))
 
     def _tracking_needs_action(self, case, unit: dict) -> bool:
         wait = _json(case["wait_reason"], {})
