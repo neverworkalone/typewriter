@@ -877,6 +877,8 @@ function collectMergeConflicts(checkpoint, existingRelations, existingDrops, new
         relatedCandidates.add(candidateKey);
         addConflict('id-pair-conflict', [...relatedCandidates], [otherPair, row],
           `cannot merge duplicate or reverse-duplicate ID relation ${row.source_sense_id}/${row.target_sense_id}; the pair is already owned by another shard`);
+        // #10791: the owner's type/relevance is the only reciprocal attach shape; name it so the correction can match it exactly.
+        conflicts.at(-1).attach = { type: otherPair.reverse_type ?? otherPair.type, relevance: otherPair.reverse_relevance ?? otherPair.relevance };
         continue;
       }
       const existingPair = idPairs.get(key) ?? idPairs.get(reverse);
@@ -958,7 +960,8 @@ function mergeConflictError(conflicts) {
   // The refusal names the Candidates whose decisions collide, so a corrected judgment changes the right one (#10791).
   const messages = [...new Set(conflicts.map((conflict) => {
     const named = (conflict.candidate_keys ?? []).map((key) => key.replace('\u0000', '/'));
-    return named.length ? `${conflict.message} [Candidate ${named.join(', ')}: change its decision (D e or another target), not other Candidates]` : conflict.message;
+    const attach = conflict.attach ? `; to keep it as a reciprocal of the owner, submit exactly R ${conflict.attach.type} ${conflict.attach.relevance} with the same target (any other type/relevance is refused)` : '';
+    return named.length ? `${conflict.message} [Candidate ${named.join(', ')}: change its decision (D e or another target${attach}), not other Candidates]` : conflict.message;
   }))];
   const shown = messages.slice(0, 50);
   const extra = messages.length - shown.length;
