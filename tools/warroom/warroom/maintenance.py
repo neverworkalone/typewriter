@@ -2332,6 +2332,7 @@ class Maintenance:
         snapshot = self._recovery_snapshot(d, b, self.sup.git.head(Path(b["worktree"])))
         if self.store.release_defect(d["id"], b["id"], None, None, force_run=False, fix_kind="runtime",
                                      applied_code_sha=applied, recovery_snapshot=snapshot):
+            self._reset_fix_apply_attempts(b)
             self.store.log(b["id"], f"공통 수정 {d['merge_sha'][:10]} runtime 반영 확인(code {applied[:10]}, worktree 통합 없음) → "
                            f"{b['paused_from'] or 'PRODUCING'}부터 자동 Retry 1회")
 
@@ -2606,8 +2607,17 @@ class Maintenance:
         snapshot = self._recovery_snapshot(d, b, head)
         if self.store.release_defect(d["id"], b["id"], head, pairs, force_run=False, fix_kind="worktree",
                                      recovery_snapshot=snapshot):
+            self._reset_fix_apply_attempts(b)
             self.store.log(b["id"], f"공통 수정 {d['merge_sha'][:10]} worktree 통합·검증·guard 사전 확인 완료 (HEAD {head[:10]}) → "
                            f"{b['paused_from'] or 'PRODUCING'}부터 자동 Retry 1회")
+
+    def _reset_fix_apply_attempts(self, b) -> None:
+        """An approved shared-defect fix gives a refused review-fix judgment its returns to the AI session back: the
+        counter that stopped the batch measured the defect, not the AI (#10779)."""
+        if self._resume_kind(b) != "fix":
+            return
+        for prefix in ("s2", "s3", "s4", "d1"):
+            self.store.delete(f"{prefix}_fix_apply_attempts_{b['id']}")
 
     def _fix_not_loaded(self, d) -> bool:
         """Fail closed: a fix that changed the Supervisor's own code is applied only when the running process PROVABLY
