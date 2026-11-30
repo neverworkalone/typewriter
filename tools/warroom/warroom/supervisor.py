@@ -418,9 +418,12 @@ class Supervisor:
             return
         # An operator Retry belongs to its producer, even when all Maintainer lines are idle.
         # Otherwise alphabetical default selection can leave another model's request stranded.
+        # A pending Stop is consumed by its own Line too: a stale Retry on another model must not strand it (#10779).
         model = (current[0]["producer"] if current else
                  next((line["model"] for line in self.store.lines() if line["method"] == MAINTENANCE_METHOD
-                       and line["retry_batch"] is not None), None))
+                       and line["force_stop"]), None)
+                 or next((line["model"] for line in self.store.lines() if line["method"] == MAINTENANCE_METHOD
+                          and line["retry_batch"] is not None), None))
         if model is None:
             model = next((line["model"] for line in self.store.lines() if line["method"] == MAINTENANCE_METHOD
                           and line["run"]), None)
@@ -3555,9 +3558,37 @@ class Supervisor:
         self._stage2_apply_fix_do(b, baseline)
         return True
 
+    def rebind_integrated_fix_baseline(self, b, key: str, baseline: dict) -> dict:
+        """A review-fix judgment is bound to the HEAD it was written against. When the approved shared-defect fix was
+        integrated into this branch meanwhile (a RELEASED worktree defect, or one OVERRIDDEN by a later recurrence of the same Issue, whose
+        integrated HEAD is the current HEAD and which contains the old baseline HEAD), move the baseline forward to it; anything else is returned unchanged."""
+        wt = Path(b["worktree"])
+        try:
+            head = self.git.head(wt)
+            if head == baseline.get("head") or not isinstance(baseline.get("head"), str):
+                return baseline
+            # Any earlier incident of this batch whose worktree integration produced this HEAD: a later runtime-only
+            # release (or an OVERRIDDEN recurrence) must not strand the judgment bound to the pre-integration HEAD.
+            if not any(d["batch_id"] == b["id"] and d["state"] in ("RELEASED", "OVERRIDDEN")
+                       and d["fix_kind"] == "worktree" and d["integrated_sha"] == head
+                       for d in self.store.defects(("RELEASED", "OVERRIDDEN"))):
+                return baseline
+            if (self.git.registered(wt) != b["branch"] or self.git.dirty(wt).strip()
+                    or not self.git.contains(wt, baseline["head"])):
+                return baseline
+        except TRANSIENT:
+            raise
+        except Exception:
+            return baseline
+        moved = {**baseline, "head": head}
+        self.store.set(key, json.dumps(moved, sort_keys=True))
+        self.store.log(b["id"], f"승인된 공통 수정 통합으로 리뷰 수정 판정 기준을 HEAD {head[:10]}로 전환했습니다.")
+        return moved
+
     def _stage2_apply_fix_do(self, b, baseline) -> None:
         wt, timings = Path(b["worktree"]), {}
         batch, part = stage2.split_key(b["batch"])
+        baseline = self.rebind_integrated_fix_baseline(b, f"s2_fix_start_{b['id']}", baseline)
         base_head = baseline["head"]
         outputs = None
 
@@ -7998,10 +8029,14 @@ class Supervisor:
                             return self.store.log(b["id"], "CI 조회 중 PR이 변경되어 다음 감시에서 재확인합니다.", "warn")
                         evs.append(ci)
                     if info.get("mergeable") is False:
-                        base_sha = info.get("base_sha")
-                        if (info.get("base_ref") != self.cfg["base_branch"] or
-                                not isinstance(base_sha, str) or not re.fullmatch(r"[a-f0-9]{40}", base_sha)):
+                        if info.get("base_ref") != self.cfg["base_branch"]:
                             return self._fail(b, "ERROR", "충돌 PR의 기준 브랜치 또는 SHA가 유효하지 않습니다. 보존합니다.")
+                        # GitHub's PR `base.sha` stays at the base the PR was opened (or last pushed) on; once master
+                        # moves it never equals origin/<base>. The conflict is with the current base tip (#10779).
+                        base_sha = self.git.fetch_base(info["base_ref"])
+                        if not isinstance(base_sha, str) or not re.fullmatch(r"[a-f0-9]{40}", base_sha):
+                            return self._fail(b, "ERROR", "충돌 PR의 기준 브랜치 또는 SHA가 유효하지 않습니다. 보존합니다.")
+                        info["conflict_base_sha"] = base_sha
                         evs.append({"kind": "conflict", "author": "Supervisor", "key": f"conflict:{base_sha}",
                                     "body": f"소유 PR HEAD {info['head_sha']}와 기준 {info['base_ref']} {base_sha}의 충돌을 해결한다."})
                 fresh = [e for e in evs if not self.store.is_handled(b["id"], b["pr_number"], info["head_sha"], e["key"])]
@@ -8076,13 +8111,18 @@ class Supervisor:
                                 return self.store.log(b["id"], "충돌 확인 중 원격 브랜치 HEAD가 바뀌어 다시 감시합니다.", "warn")
                             fetched = self.git.fetch_base(info["base_ref"])
                             current = self.gh.pull(b["pr_number"])
-                            if (fetched != info["base_sha"] or current.get("base_sha") != fetched
+                            if (fetched != info.get("conflict_base_sha")
+                                    or current.get("base_sha") != info.get("base_sha")
                                     or current.get("head_sha") != info["head_sha"]
                                     or current.get("head_ref") != b["branch"] or current.get("number") != b["pr_number"]
                                     or current.get("base_ref") != info["base_ref"] or current.get("state") != "open"
                                     or current.get("merged") or current.get("mergeable") is not False):
                                 self.store.set(f"last_poll_{b['id']}", "0")
                                 return self.store.log(b["id"], "충돌 확인 중 PR 또는 기준이 바뀌어 다시 감시합니다.", "warn")
+                        if self.store.peek_line(b["producer"], b["method"]).get("force_stop"):
+                            # a Stop (owner or Recovery takeover) written after this tick read its Line: never launch
+                            # a fix that the Stop would kill seconds later (#10779)
+                            return self.store.log_once(b["id"], "Stop 요청 처리 전이라 수정 실행을 시작하지 않습니다.", "warn")
                         self.store.delete(f"maintenance_review_pending_{b['id']}")
                         if b["method"] == STAGE2_METHOD:
                             self._clear_dead_amend_lock(b)
@@ -8104,21 +8144,23 @@ class Supervisor:
         decisions are re-applied key by key onto the latest base by the official CLI (no AI run, no re-judgment); a key the
         latest data changed keeps the latest value. Completed work is never re-checked or reopened by this step."""
         wt, number = Path(b["worktree"]), b["pr_number"]
-        base_ref, base_sha, head = info.get("base_ref"), info.get("base_sha"), info.get("head_sha")
-        if base_ref != self.cfg["base_branch"] or not re.fullmatch(r"[a-f0-9]{40}", base_sha or ""):
+        base_ref, head = info.get("base_ref"), info.get("head_sha")
+        if base_ref != self.cfg["base_branch"]:
             return self._fail(b, "ERROR", "충돌 PR의 기준 브랜치 또는 SHA가 유효하지 않습니다. 보존합니다.")
-        attempt = f"{head}:{base_sha}"
         key = f"relation_replay_{b['id']}"
-        if self.store.get(key) == attempt:
-            return
         try:
+            # GitHub keeps the PR `base.sha` at the base it was opened/pushed on, so it never equals a moved master:
+            # replay onto the fetched base tip (#10779).
+            base_sha = self.git.fetch_base(base_ref)
+            if not re.fullmatch(r"[a-f0-9]{40}", base_sha or ""):
+                return self._fail(b, "ERROR", "충돌 PR의 기준 브랜치 또는 SHA가 유효하지 않습니다. 보존합니다.")
+            attempt = f"{head}:{base_sha}"
+            if self.store.get(key) == attempt:
+                return
             if (self.git.registered(wt) != b["branch"] or self.git.dirty(wt).strip() or self.git.head(wt) != head
                     or self.git.remote_head(b["branch"]) != head):
                 self.store.set(f"last_poll_{b['id']}", "0")
                 return self.store.log(b["id"], "relation replay 전 worktree·원격 HEAD가 PR과 달라 다시 감시합니다.", "warn")
-            if self.git.fetch_base(base_ref) != base_sha:
-                self.store.set(f"last_poll_{b['id']}", "0")
-                return self.store.log(b["id"], "relation replay 확인 중 기준 브랜치가 이동해 다시 감시합니다.", "warn")
             self.store.set(key, attempt)
             owned = (refine.spec_for(b).scope(b["shard"], {f.get("path") for f in self.gh.pull_files(number)}
                                               if refine.spec_for(b).cross_shard else ())

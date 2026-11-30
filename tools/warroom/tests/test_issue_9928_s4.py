@@ -221,7 +221,7 @@ class Stage4Finalize(unittest.TestCase):
 class Stage4RelationReplay(unittest.TestCase):
     """#9929: a conflicting S4 PR is replayed Relation-only; Stage 3 keeps the Candidate/Drop replay."""
 
-    def replay(self, tag):
+    def replay(self, tag, pr_base=None):
         w = world(self)
         path = w.paths.worktrees / f"{tag}-001"
         path.mkdir(parents=True)
@@ -235,7 +235,7 @@ class Stage4RelationReplay(unittest.TestCase):
         w.gh.prs[60] = {"number": 60, "head_sha": head, "head_ref": branch, "state": "open", "merged": False,
                         "base_ref": w.cfg["base_branch"], "base_sha": w.git.base_sha}
         w.gh.files[60] = [{"path": S4_RELATION}, {"path": OTHER}]
-        info = {"base_ref": w.cfg["base_branch"], "base_sha": w.git.base_sha, "head_sha": head}
+        info = {"base_ref": w.cfg["base_branch"], "base_sha": pr_base or w.git.base_sha, "head_sha": head}
         merged = mock.Mock(return_value=("c" * 40, {"ok": True, "files": []}))
         with mock.patch.object(w.git, "replay_relation_merge", merged, create=True), \
                 mock.patch.object(w.sup, "_refine_verify", return_value=(True, "")):
@@ -247,6 +247,11 @@ class Stage4RelationReplay(unittest.TestCase):
         call = self.replay("s4")
         self.assertIs(call.kwargs["relations_only"], True)
         self.assertEqual(call.args[4], {S4_RELATION, OTHER})
+
+    def test_replay_goes_onto_the_fetched_base_tip_not_the_stale_pr_base_sha(self):
+        # #10779: GitHub keeps `base.sha` at the base the PR was opened on; master moving on is the conflict itself
+        call = self.replay("all", pr_base="d" * 40)
+        self.assertEqual(call.args[3], "b" * 40)
 
     def test_stage3_keeps_the_default_replay(self):
         call = self.replay("all")

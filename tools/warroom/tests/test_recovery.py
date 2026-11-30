@@ -236,6 +236,61 @@ class Detection(Base):
         self.assertTrue(any("Recovery 예외" in e["msg"] for e in w.store.recent_events()))
 
 
+class WarningLoop(Base):
+    """#10779: a watch that re-polls a never-true guard writes only warnings (1,234 in 3 h) and never progresses."""
+
+    def setUp(self):
+        super().setUp()
+        self.b = make_batch(self.w, "s3", "codex", state="WAITING_REVIEW", head_sha=HEAD1)
+
+    def window(self, *events):
+        for msg, level in events:
+            self.w.store.log(self.b["id"], msg, level)
+        self.w.now += 600
+        self.step()
+
+    def test_only_repeated_warnings_without_progress_open_a_stall_case(self):
+        self.window()                                            # first sight
+        for _ in range(STALL_CHECKS - 1):
+            self.window(("다시 감시합니다", "warn"), ("다시 감시합니다", "warn"))
+            self.assertEqual(self.w.store.open_recovery_cases(), [])
+        self.window(("다시 감시합니다", "warn"))
+        case = self.w.store.recovery_case_by_key(f"batch:{self.b['id']}")
+        self.assertEqual(case["kind"], "stall")
+        self.assertIn("다시 감시합니다", json.loads(case["blocking_unit"])["reason"])
+
+    def test_quiet_waits_info_events_and_the_transient_back_off_are_not_a_loop(self):
+        self.window()
+        for events in [(), (("HEAD 변경 감지", "info"), ("다시 감시합니다", "warn")),
+                       ((recovery.TRANSIENT_LOG_PREFIX + " 4회째", "warn"),)] * STALL_CHECKS:
+            self.window(*events)
+        self.assertEqual(self.w.store.open_recovery_cases(), [])
+
+    def test_a_warning_loop_while_producing_is_a_stall_too(self):
+        w = self.w
+        b = make_batch(w, "s2", "codex", shard="002", state="PRODUCING", pid=4242)
+        for _ in range(STALL_CHECKS + 1):
+            w.store.log(b["id"], "같은 재시도 경고", "warn")
+            w.now += 600
+            self.step()
+        self.assertIsNotNone(w.store.recovery_case_by_key(f"batch:{b['id']}"))
+
+
+class LaunchHold(Base):
+    def test_a_run_that_cannot_start_shows_why_on_the_card_until_it_starts(self):
+        w = self.w
+        error_batch(w)
+        with mock.patch("warroom.recovery.recovery_problem", return_value="모델 프로필 없음"):
+            self.step()
+        self.assertEqual(w.adapter.launches, [])
+        card = control.recovery_card(w.store, w.cfg)
+        self.assertEqual(card["state"], "ERROR")
+        self.assertIn("실행 보류: 설정 오류로 복구 실행을 시작하지 않습니다: 모델 프로필 없음", card["summary"])
+        self.step()
+        self.assertEqual(len(w.adapter.launches), 1)
+        self.assertEqual(control.recovery_card(w.store, w.cfg)["state"], "WORKING")
+
+
 class PrFacts(Base):
     def setUp(self):
         super().setUp()
@@ -347,6 +402,37 @@ class RestartSurvival(Base):
         w.adapter.running.pop(run["pid"])
         self.step()
         self.assertEqual(w.store.recovery_run(run["id"])["exit_status"], "lost")
+
+    def test_a_hung_run_whose_log_stops_growing_is_stopped_and_closed(self):
+        # one hung run would hold every case under recovery_max_parallel; the watchdog only watches the Supervisor
+        w = self.w
+        error_batch(w)
+        self.step()
+        run = self.open_runs()[0]
+        w.now += 60
+        self.step()                                            # first observation of its log
+        self.assertIn(run["pid"], w.adapter.running)
+        w.now += recovery.RUN_STALL_SECONDS - 1
+        self.step()
+        self.assertIn(run["pid"], w.adapter.running)           # not yet
+        w.now += 1
+        self.step()
+        self.assertNotIn(run["pid"], w.adapter.running)        # stopped
+        self.step()
+        self.assertEqual(w.store.recovery_run(run["id"])["exit_status"], "lost")
+
+    def test_a_growing_log_is_never_hung(self):
+        w = self.w
+        error_batch(w)
+        self.step()
+        run = self.open_runs()[0]
+        for i in range(3):
+            w.now += recovery.RUN_STALL_SECONDS
+            Path(run["log_file"]).parent.mkdir(parents=True, exist_ok=True)
+            with open(run["log_file"], "a") as f:
+                f.write(f"line {i}\n")
+            self.step()
+        self.assertIn(run["pid"], w.adapter.running)
 
     def test_recovery_runs_never_hold_a_batch_or_the_restart_drain(self):
         w = self.w
@@ -618,6 +704,70 @@ class Ownership(Base):
         self.assertEqual(len(w.adapter.launches), 1)
         self.assertIn("took_over_maintainer", w.adapter.launches[0]["prompt"])
         self.assertEqual(w.store.recovery_case(case["id"])["state"], "OPEN")   # our own takeover is not an owner Stop
+
+
+    def test_a_maintainer_pr_conflict_left_alone_stops_the_maintainer_for_takeover(self):
+        # #10779: a Maintainer in WAITING_REVIEW whose PR stays CONFLICTING without a push or fix run is not progressing
+        w = self.w
+        w.cfg["poll_seconds"] = 0
+        mb, src = self.maintainer(state="WAITING_REVIEW", pr_number=7, head_sha=HEAD1)
+        w.pr_info(7, HEAD1, head_ref=mb["branch"])
+        w.gh.prs[7]["mergeable"] = False
+        w.now += 1
+        self.step()
+        self.assertEqual(w.sup.recovery.maintainer_state(101), "progressing")   # first sight: the Maintainer first
+        w.now += 1
+        self.step()
+        self.assertEqual(w.sup.recovery.maintainer_state(101), "stopped")
+        w.store.set(f"maintenance_review_pending_{mb['id']}", "{}")              # waiting for the serial fix slot
+        w.now += 1
+        self.step()
+        self.assertEqual(w.sup.recovery.maintainer_state(101), "progressing")
+
+
+    def test_a_pr_problem_seen_before_a_restart_never_counts_for_the_new_instance(self):
+        # #10779: one scan before and one after `./kwar` took the Maintainer over 3 s after the restart onto the fix
+        w = self.w
+        w.cfg["poll_seconds"] = 0
+        mb, src = self.maintainer(state="WAITING_REVIEW", pr_number=7, head_sha=HEAD1)
+        w.pr_info(7, HEAD1, head_ref=mb["branch"])
+        w.gh.prs[7]["mergeable"] = False
+        for _ in range(2):
+            w.now += 1
+            self.step()
+        self.assertEqual(w.sup.recovery.maintainer_state(101), "stopped")
+        b_sup = w.make_sup()
+        self.assertEqual(b_sup.recovery.maintainer_state(101), "progressing")   # A's judgment is not B's
+        w.now += 1
+        self.step(b_sup)
+        self.assertEqual(b_sup.recovery.maintainer_state(101), "progressing")   # B's first sight
+        w.now += 1
+        self.step(b_sup)
+        self.assertEqual(b_sup.recovery.maintainer_state(101), "stopped")
+
+    def own_pr_case(self, **pr):
+        w = self.w
+        mb, src = self.maintainer()
+        w.pr_info(9, HEAD2, head_ref="recovery-101", **pr)
+        cid = w.store.open_recovery_case("defect:101", "maintainer", batch_ids=[src["id"]], issue=101, pr_number=9)
+        return cid
+
+    def test_a_maintainer_case_still_applies_its_own_merged_but_unloaded_pr(self):
+        # #10779: #10784 merged at 06:48 but stayed unloaded until 10:12 because the case only tracked the Maintainer
+        w = self.w
+        cid = self.own_pr_case(merged=True, state="closed", merge_sha="e" * 40)
+        w.sup.code_sha = "f" * 40
+        with mock.patch("warroom.restart_controller._ancestor", return_value=False):
+            self.step()
+        self.assertEqual(len(w.adapter.launches), 1)
+        self.assertEqual(w.store.recovery_case(cid)["state"], "OPEN")
+
+    def test_a_maintainer_case_with_an_open_healthy_own_pr_only_tracks(self):
+        w = self.w
+        cid = self.own_pr_case()
+        self.step()
+        self.assertEqual(w.adapter.launches, [])
+        self.assertEqual(w.store.recovery_case(cid)["state"], "MAINTAINER")
 
 
 class Legacy(Base):

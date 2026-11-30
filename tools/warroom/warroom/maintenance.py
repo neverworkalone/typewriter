@@ -874,6 +874,40 @@ class Maintenance:
             self.store.log(b["id"], f"승인된 Maintainer 통합으로 {stage} 실행 Git 경계 기준을 HEAD {new_head[:10]}로 전환했습니다.")
         return key, json.dumps(base, sort_keys=True)
 
+    def _retargeted_fix_baselines(self, b, new_head: str) -> list[tuple[str, str]] | None:
+        """Review-fix (FIXING) baseline kv rows moved forward to this batch's verified Maintainer integration HEAD (#10779).
+
+        The fix run's baseline records the HEAD its judgment was made on. The apply step resumes only at that exact HEAD
+        (or its own commit directly on it), so an integration that merged the approved fix into the same branch would
+        otherwise leave a stale baseline and the preserved judgment could never be applied. Invariant: only the owned
+        branch/worktree's baseline, and only forward to a HEAD that contains the old one. [] = no baseline exists (a fix
+        not yet started); None = a baseline exists but cannot be proven, so the integration is held."""
+        wt = Path(b["worktree"])
+        keys = [f"s2_fix_start_{b['id']}"] if b["method"] == STAGE2_METHOD else []
+        if b["method"] in REFINE_METHODS:
+            keys = [self.sup._refine_fix(b)._key("start", b)]
+        pairs = []
+        try:
+            for key in keys:
+                raw = self.store.get(key)
+                if raw is None:
+                    continue
+                base = json.loads(raw)
+                if (not isinstance(base, dict) or base.get("branch") != b["branch"] or base.get("worktree") != str(wt)
+                        or not isinstance(base.get("head"), str) or not re.fullmatch(r"[0-9a-f]{40}", base["head"])
+                        or self.sup.git.registered(wt) != b["branch"] or self.sup.git.head(wt) != new_head
+                        or not self.sup.git.contains(wt, base["head"])):
+                    return None
+                if base["head"] != new_head:
+                    base["head"] = new_head
+                    self.store.log(b["id"], f"승인된 Maintainer 통합으로 리뷰 수정 기준을 HEAD {new_head[:10]}로 전환했습니다.")
+                pairs.append((key, json.dumps(base, sort_keys=True)))
+        except GitTransient:
+            raise
+        except Exception:
+            return None
+        return pairs
+
     def _retargeted_s3_parallel(self, b, new_head: str) -> tuple[str, str] | None:
         """Parallel Stage 3: move the one baseline forward and name the pending tasks whose rendered view changed.
 
@@ -1184,7 +1218,7 @@ class Maintenance:
         except (OSError, ValueError, KeyError, TypeError, stage3.Stage3Error):
             return None
 
-    def _preserved(self, b, obs: dict, head_moves: bool) -> str | None:
+    def _preserved(self, b, obs: dict, head_moves: bool, defect=None) -> str | None:
         """Compare the intake-time observations with now. None = preserved; else the reason it cannot be proven."""
         for name, o in obs.items():
             if o["status"] == "unknown":
@@ -1201,6 +1235,12 @@ class Maintenance:
                 now, then = self._git_facts(b), git["value"]
                 for key in ("remote_head", "dirty", "pr_number", "pr_head") + (() if head_moves else ("head",)):
                     if now[key] != then[key]:
+                        # A retry after this Supervisor's own approved integration already pushed (the PR API then lagged
+                        # and raised GitTransient): the remote equals our proven integration head, not a foreign move.
+                        if (key == "remote_head" and head_moves and defect is not None
+                                and now["remote_head"] == now["head"]
+                                and self._fix_merged_integration_proof(b, defect, then[key], now["head"]) is not None):
+                            continue
                         return f"접수 이후 {key}가 바뀌었습니다"
             cp, digests = obs["checkpoint"], (self._scratch_digests(b) if wt_exists else None)
             if cp["status"] == "missing" and digests is not None:
@@ -2478,7 +2518,7 @@ class Maintenance:
                      if kind in ("s2_prepare", "s3_prepare") else self._first_head(b, kind) if kind != "fix" else None)
         if kind != "fix" and not old_first:
             return self._hold_unprovable(d, b, "최초 기준 HEAD를 확인할 수 없습니다")
-        if why := self._preserved(b, env["observed"], head_moves=True):
+        if why := self._preserved(b, env["observed"], head_moves=True, defect=d):
             return self._hold_unprovable(d, b, why)
         if kind in ("s2_prepare", "s3_prepare"):
             if why := (self._s2_prepare_boundary if kind == "s2_prepare" else self._s3_prepare_boundary)(d, b, env):
@@ -2533,7 +2573,9 @@ class Maintenance:
         if head is None:
             return
         if kind == "fix":
-            pairs = []
+            pairs = self._retargeted_fix_baselines(b, head)
+            if pairs is None:
+                return self._hold_unprovable(d, b, "리뷰 수정 실행 기준을 통합 HEAD에 안전하게 재결속할 수 없습니다")
         else:
             pending = self._fix_merged_integration_proof(b, d, old_first, head)
             if pending is None:

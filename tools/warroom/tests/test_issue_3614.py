@@ -282,10 +282,32 @@ class MaintainerQueue(unittest.TestCase):
         self.assertEqual(w.store.batch(first["id"])["state"], "WAITING_REVIEW")
         w.store.delete(f"last_poll_{first['id']}")
         w.gh.prs[50]["mergeable"] = False
-        w.git.base_sha = "d" * 40
+        tips = iter(["d" * 40, "e" * 40])                     # master moves between the poll and the launch check
+        with mock.patch.object(w.git, "fetch_base", side_effect=lambda base: next(tips)):
+            w.sup._watch(first)
+        self.assertEqual(len(w.adapter.launches), count)
+        self.assertEqual(w.store.batch(first["id"])["state"], "WAITING_REVIEW")
+
+    def test_a_stop_written_after_the_tick_read_its_line_never_launches_the_fix(self):
+        # #10779: a Recovery takeover Stop landed while a tick was in flight; the fix it launched was killed 4 s later
+        w = self.w
+        first, base = self.conflict_pr()
+        count = len(w.adapter.launches)
+        w.store.set_line(first["producer"], first["method"], force_stop=1)
         w.sup._watch(first)
         self.assertEqual(len(w.adapter.launches), count)
         self.assertEqual(w.store.batch(first["id"])["state"], "WAITING_REVIEW")
+
+    def test_conflict_after_master_moved_past_the_pr_base_sha_launches_against_the_tip(self):
+        # #10779: GitHub keeps the PR `base.sha` at the base it was opened on; master moving on is the conflict itself
+        w = self.w
+        first, base = self.conflict_pr()
+        tip = "d" * 40
+        w.git.base_sha = tip
+        w.tick()
+        self.assertEqual(w.store.batch(first["id"])["state"], "FIXING")
+        self.assertIn("conflict:" + tip, w.adapter.launches[-1]["prompt"])
+        self.assertEqual(w.store.handled_event(first["id"], 50, HEAD1, "conflict:" + tip)["status"], "CLAIMED")
 
     def test_conflict_completion_returns_to_existing_review_watch(self):
         w = self.w
