@@ -3557,8 +3557,8 @@ class Supervisor:
 
     def rebind_integrated_fix_baseline(self, b, key: str, baseline: dict) -> dict:
         """A review-fix judgment is bound to the HEAD it was written against. When the approved shared-defect fix was
-        integrated into this branch meanwhile (a RELEASED worktree defect whose integrated HEAD is the current HEAD and
-        which contains the old baseline HEAD), move the baseline forward to it; anything else is returned unchanged."""
+        integrated into this branch meanwhile (a RELEASED worktree defect, or one OVERRIDDEN by a later recurrence of the same Issue, whose
+        integrated HEAD is the current HEAD and which contains the old baseline HEAD), move the baseline forward to it; anything else is returned unchanged."""
         wt = Path(b["worktree"])
         try:
             head = self.git.head(wt)
