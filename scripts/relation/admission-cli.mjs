@@ -955,7 +955,11 @@ function collectMergeConflicts(checkpoint, existingRelations, existingDrops, new
 // Report every merge conflict at once (first message stays first) so one correction can fix them all,
 // instead of one refusal per conflicting pair exhausting the correction budget.
 function mergeConflictError(conflicts) {
-  const messages = [...new Set(conflicts.map((conflict) => conflict.message))];
+  // The refusal names the Candidates whose decisions collide, so a corrected judgment changes the right one (#10791).
+  const messages = [...new Set(conflicts.map((conflict) => {
+    const named = (conflict.candidate_keys ?? []).map((key) => key.replace('\u0000', '/'));
+    return named.length ? `${conflict.message} [Candidate ${named.join(', ')}: change its decision (D e or another target), not other Candidates]` : conflict.message;
+  }))];
   const shown = messages.slice(0, 50);
   const extra = messages.length - shown.length;
   return new Error(messages.length === 1 ? shown[0]
