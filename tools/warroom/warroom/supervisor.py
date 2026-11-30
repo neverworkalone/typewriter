@@ -418,9 +418,12 @@ class Supervisor:
             return
         # An operator Retry belongs to its producer, even when all Maintainer lines are idle.
         # Otherwise alphabetical default selection can leave another model's request stranded.
+        # A pending Stop is consumed by its own Line too: a stale Retry on another model must not strand it (#10779).
         model = (current[0]["producer"] if current else
                  next((line["model"] for line in self.store.lines() if line["method"] == MAINTENANCE_METHOD
-                       and line["retry_batch"] is not None), None))
+                       and line["force_stop"]), None)
+                 or next((line["model"] for line in self.store.lines() if line["method"] == MAINTENANCE_METHOD
+                          and line["retry_batch"] is not None), None))
         if model is None:
             model = next((line["model"] for line in self.store.lines() if line["method"] == MAINTENANCE_METHOD
                           and line["run"]), None)
