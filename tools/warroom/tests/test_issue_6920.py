@@ -247,10 +247,11 @@ class RepairUsageLimitRetry(unittest.TestCase):
         from warroom.supervisor import Supervisor
         from warroom import stage2
 
-        for override, changed, expected, cls in ((2, False, True, 'usage_limit'), (0, False, False, 'usage_limit'),
-                                                 (2, True, False, 'usage_limit'), (2, False, True, 'auth'),
-                                                 (0, False, False, 'auth'), (2, False, False, 'other')):
-            with self.subTest(override=override, changed=changed, cls=cls), tempfile.TemporaryDirectory() as d:
+        for cls, override, changed, expected in (('usage_limit', 2, False, True), ('usage_limit', 0, False, False),
+                                                 ('usage_limit', 2, True, False), ('auth', 2, False, True),
+                                                 ('auth', 0, False, False), ('auth', 2, True, False),
+                                                 ('rate_limit', 2, False, False)):
+            with self.subTest(cls=cls, override=override, changed=changed), tempfile.TemporaryDirectory() as d:
                 root = Path(d)
                 scratch = root / '.warroom-scratch'
                 scratch.mkdir()
