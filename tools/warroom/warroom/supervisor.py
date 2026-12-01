@@ -4573,7 +4573,8 @@ class Supervisor:
             self.store.finish_runs(b["id"], code)
             run = next(row for row in self.store.runs(b["id"]) if row["id"] == run["id"])
         if str(run["exit_status"]) != "0":
-            # An explicit operator Retry authorizes another execution after a usage limit.  Keep the
+            # An explicit operator Retry authorizes another execution after a usage limit or an auth failure (both end
+            # before any model work, e.g. an expired login the operator renewed).  Keep the
             # failed run in the ledger, but release its page reservation only if the checkpoint and
             # exact launch binding still match.  A restart without Retry must never relaunch it.
             try:
@@ -4595,7 +4596,7 @@ class Supervisor:
                 attempts.pop()
                 current["attempts"] = max(0, current.get("attempts", 1) - 1)
                 self._save_stage2_repair_state(b, state)
-                self.store.log(b["id"], "Stage 2 repair 사용량 한도 실행을 보존하고 운영자 Retry로 같은 페이지를 재개합니다", "warn")
+                self.store.log(b["id"], "Stage 2 repair 사용량 한도/인증 실패 실행을 보존하고 운영자 Retry로 같은 페이지를 재개합니다", "warn")
                 return False
             if self._stage2_repair_input_rejected(run, attempt, current):
                 # turn/start refused the oversized page before any model work: drop that attempt so the caller
