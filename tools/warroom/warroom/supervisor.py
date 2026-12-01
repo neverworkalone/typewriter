@@ -4581,7 +4581,7 @@ class Supervisor:
                 baseline = json.loads(self.store.get(stage2.repair_run_start_key(b["id"])) or "{}")
                 bb, pp = stage2.split_key(b["batch"])
                 cp = Path(b["worktree"]) / ".warroom-scratch" / f"relation-admission-{b['shard']}-{bb}-{pp}.json"
-                retry_limit = (override >= run["id"] and self._classify_run(b["producer"], run["log_file"]) == "usage_limit"
+                retry_limit = (override >= run["id"] and self._classify_run(b["producer"], run["log_file"]) in ("usage_limit", "auth")
                                and baseline.get("branch") == b["branch"] and baseline.get("worktree") == str(b["worktree"])
                                and baseline.get("fingerprint") == attempt.get("fingerprint")
                                and baseline.get("cursor") == attempt.get("cursor")
