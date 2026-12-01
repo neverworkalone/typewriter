@@ -247,8 +247,11 @@ class RepairUsageLimitRetry(unittest.TestCase):
         from warroom.supervisor import Supervisor
         from warroom import stage2
 
-        for override, changed, expected in ((2, False, True), (0, False, False), (2, True, False)):
-            with self.subTest(override=override, changed=changed), tempfile.TemporaryDirectory() as d:
+        for cls, override, changed, expected in (('usage_limit', 2, False, True), ('usage_limit', 0, False, False),
+                                                 ('usage_limit', 2, True, False), ('auth', 2, False, True),
+                                                 ('auth', 0, False, False), ('auth', 2, True, False),
+                                                 ('rate_limit', 2, False, False)):
+            with self.subTest(cls=cls, override=override, changed=changed), tempfile.TemporaryDirectory() as d:
                 root = Path(d)
                 scratch = root / '.warroom-scratch'
                 scratch.mkdir()
@@ -272,7 +275,7 @@ class RepairUsageLimitRetry(unittest.TestCase):
                 failures, saves = [], []
                 sup = SimpleNamespace(_adapter=lambda _: SimpleNamespace(alive=lambda _: False),
                     store=SimpleNamespace(runs=lambda _: [run], get=lambda key: values.get(key), log=lambda *a: None),
-                    _classify_run=lambda *_: 'usage_limit', _save_stage2_repair_state=lambda *a: saves.append(True),
+                    _classify_run=lambda *_: cls, _save_stage2_repair_state=lambda *a: saves.append(True),
                     _stage2_repair_input_rejected=lambda *a: False, _fail=lambda *a: failures.append(a))
                 handled = Supervisor._stage2_repair_recover_launched(sup, b, {}, current)
                 self.assertEqual(handled, not expected)
