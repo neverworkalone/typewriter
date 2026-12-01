@@ -260,6 +260,11 @@ class RefineCard(Card):
         self.text_width = CARD_W + (span - 1) * BOARD_COLUMN_W   # one column's content + each further full column
         self.styles.column_span = span
 
+    def get_content_height(self, container, viewport, width: int) -> int:
+        # Textual's grid sizes an `auto` row at one column's width even for a spanning cell: at that width the wide
+        # lines (the progress bar above all) wrap, the row grows and pushes the Drop row down. Measure at our own width.
+        return super().get_content_height(container, viewport, max(width, self.text_width))
+
     def action_open(self) -> None:
         self.app.push_screen(LineDetail(self.owner_model, self.LINE))
 
