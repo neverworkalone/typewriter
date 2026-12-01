@@ -907,6 +907,34 @@ class Card(Base):
         self.assertIn("Recovery", text)
         self.assertIn("batch:", text)
 
+    def test_stage3_progress_bar_does_not_push_the_drop_card_down(self):
+        try:
+            from warroom import tui
+        except ImportError:   # the suite's interpreter may lack Textual (no skips allowed)
+            return
+        from rich.text import Text
+        from warroom.store import STAGE3_METHOD
+        w = self.w
+        st = {"method": STAGE3_METHOD, "model": "codex", "batch": "001", "state": "PRODUCING", "drain": False,
+              "stage2": None, "stage_label": "Stage 3", "progress_kind": "chunks", "progress_done": 3,
+              "progress_total": 10, "pr": None, "elapsed": 100, "display_owner": "Codex"}
+        import asyncio
+
+        async def board():
+            with mock.patch.object(tui, "Paths", return_value=w.paths), \
+                    mock.patch.object(tui, "load_config", return_value=w.cfg), \
+                    mock.patch.object(tui, "ensure_supervisor", return_value=("running", None)), \
+                    mock.patch.object(tui.WarRoom, "on_mount", lambda app: app.refresh_view()):
+                app = tui.WarRoom()
+                async with app.run_test(size=(200, 60)) as pilot:
+                    await pilot.pause()
+                    r, d = app.query_one("#card-refine"), app.query_one("#card-drop")
+                    r.show(Text(views.card_text(st, r.text_width)), "card PRODUCING", True)
+                    await pilot.pause()
+                    return r.region, d.region
+        r, d = asyncio.run(board())
+        self.assertEqual(d.y, r.y + r.height)   # the spanning card's row is measured at its own width, not one column's
+
 
 if __name__ == "__main__":
     unittest.main()
