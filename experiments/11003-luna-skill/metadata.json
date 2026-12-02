@@ -1,0 +1,89 @@
+{
+  "issue": 11003,
+  "experiment": "D1 with the d1-refinement Skill, fixed first 100 Senses",
+  "model": "gpt-6-luna",
+  "effort": "high",
+  "model_effort_configured_by_owner": true,
+  "skill_source_pr": 11006,
+  "base_sha": "59f4a9996eb649870c33aa22fc34cffa15180dc7",
+  "shard": "002",
+  "chunk": "001",
+  "chunk_count_in_full_prepare": 7,
+  "judged_senses": 100,
+  "policy": {
+    "issue": 10171,
+    "sections": [
+      "3.2",
+      "3.3"
+    ],
+    "code_path": "scripts/relation/refine/rules/d1.mjs",
+    "source_revision": "59f4a9996eb649870c33aa22fc34cffa15180dc7"
+  },
+  "input": {
+    "file": "input.txt",
+    "bytes": 14579,
+    "sha256": "47ee5a31fb9f12ece1fb4f6dc49abfd9185a7e8af8365ead3deddd2282987dd3",
+    "ids_file": "target-sense-ids.txt"
+  },
+  "model_prompt": {
+    "file": "model-prompt.txt",
+    "sha256": "97942be3e6fb890584c41decb62730f7c84fa455c0b23a445df9bab7b43ccda3",
+    "d1_prompt_unchanged": true,
+    "skill_appended": true
+  },
+  "skill": {
+    "file": "applied-skill.md",
+    "sha256": "086e1efd0bb664a82611be73080d4986f27c590d4ccfe356d39c830d94b21b3c",
+    "pr_blob_sha": "294bd5f27146bfb872afebf1a55dc0abc512d29e"
+  },
+  "judgment_record": "judgments.jsonl",
+  "judgments": {
+    "D": 61,
+    "N": 39,
+    "H": 0,
+    "by_category": {
+      "1": 22,
+      "2": 10,
+      "3": 9,
+      "4": 7,
+      "5": 12,
+      "11": 1
+    }
+  },
+  "execution": {
+    "sessions": 1,
+    "model_wall_time": "approximately 75 seconds from Codex CLI launch to completion",
+    "token_usage": {
+      "input_tokens": 34506,
+      "cached_input_tokens": 12928,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 4010,
+      "reasoning_output_tokens": 3513
+    },
+    "policy_skip": 0,
+    "no_relations": 580
+  },
+  "apply": {
+    "status": "applied",
+    "removed_relations": 1401,
+    "changed_files": [
+      "data/relations/relation-002.jsonl"
+    ],
+    "method": "A temporary in-memory one-chunk checkpoint copy was passed to the existing D1 applyCheckpoint function; official CLI and validators were not changed.",
+    "data_commit_sha": "9174ad88491b81b2f89cb645809be81769c1abb8"
+  },
+  "verification": {
+    "status": "passed",
+    "verifier": "scripts/relation/refine/rules/d1.mjs verifyDecisions",
+    "scope": "first chunk only; exact data commit diff against experiment base",
+    "base_sha": "59f4a9996eb649870c33aa22fc34cffa15180dc7",
+    "data_commit_sha": "9174ad88491b81b2f89cb645809be81769c1abb8",
+    "result": {
+      "d_senses": 61,
+      "removed_relations": 1401,
+      "kept_latest": 0,
+      "changed_files": 1
+    },
+    "method": "The existing D1 verifyDecisions function received a temporary in-memory one-chunk checkpoint; the official CLI and validators were not changed. The persisted checkpoint remains 1/7."
+  }
+}
