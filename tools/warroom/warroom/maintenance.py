@@ -2262,7 +2262,26 @@ class Maintenance:
             return
         if runtime:
             return self._release_runtime(d, b, env)
+        if b["method"] == "s3" and b["paused_from"] == "CLEANUP":
+            return self._release_verified_s3_cleanup(d, b, env)
         return self._release_worktree(d, b, env)
+
+    def _release_verified_s3_cleanup(self, d, b, env) -> None:
+        """A merged S3 never changes its saved worktree; resume only after the current master passes exact verify."""
+        if self._fix_not_loaded(d):
+            return
+        root = self.sup.code_root
+        if not self.sup.git.is_ancestor(d["merge_sha"], self.sup.git.head(root), path=root):
+            return self._hold_unprovable(d, b, "공통 수정이 검증 checkout에 반영되지 않았습니다")
+        if why := self._preserved(b, env["observed"], head_moves=False):
+            return self._hold_unprovable(d, b, why)
+        if why := self._pr_state_problem(b):
+            return self._hold_unprovable(d, b, why)
+        sha = self.sup.git.fetch_base(self.cfg["base_branch"])
+        ok, detail = self.sup.git.verify_stage2(sha, "shard", b["shard"], None, None)
+        if not ok:
+            return self._hold_unprovable(d, b, f"최신 master {sha[:10]}의 공식 샤드 verify 실패: {detail}")
+        return self._release_runtime(d, b, env)
 
     def _runtime_not_ready(self, d, b, files) -> bool:
         """True = wait (restart / checkout not yet carrying the fix) or held. Python: the loaded code_sha; prompts: the

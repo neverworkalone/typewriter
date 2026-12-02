@@ -1463,6 +1463,30 @@ class IncidentRecoveryProof(unittest.TestCase):
                     self.assertTrue(w.git.contains(Path(b["worktree"]), MERGE))
 
     # ---- Runtime-only ---------------------------------------------------------------------------------------------
+    def test_merged_s3_cleanup_resumes_only_after_exact_master_verify(self):
+        from unittest.mock import patch
+        w = self.w
+        b = make_batch(w, "s3", shard="054", batch="all", run_kind="fix_resume", pr_number=99)
+        d = {"id": 12, "batch_id": b["id"], "merge_sha": MERGE}
+        env = {"observed": {}}
+        maint = w.sup.maint
+        with patch.object(maint, "_fix_not_loaded", return_value=False), \
+             patch.object(maint, "_preserved", return_value=None), \
+             patch.object(maint, "_pr_state_problem", return_value=None), \
+             patch.object(maint, "_hold_unprovable") as hold, \
+             patch.object(maint, "_release_runtime") as release, \
+             patch.object(w.git, "is_ancestor", return_value=True), \
+             patch.object(w.git, "head", return_value=HEAD1), \
+             patch.object(w.git, "fetch_base", return_value=HEAD1), \
+             patch.object(w.git, "verify_stage2", return_value=(False, "duplicate")) as verify:
+            maint._release_verified_s3_cleanup(d, b, env)
+            verify.assert_called_once_with(HEAD1, "shard", "054", None, None)
+            hold.assert_called_once()
+            release.assert_not_called()
+            verify.return_value = (True, "")
+            maint._release_verified_s3_cleanup(d, b, env)
+            release.assert_called_once_with(d, b, env)
+
     def test_prompt_only_fix_resumes_without_restart_integration_or_line_flag_change(self):
         w = self.w
         b, d = self.merged([self.PROMPT], session_id="ses_1")
