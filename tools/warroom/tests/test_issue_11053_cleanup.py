@@ -1,4 +1,5 @@
 """A merged Stage 2 Part resumes cleanup only after the repaired master passes its exact verify."""
+import json
 import unittest
 from unittest.mock import patch
 
@@ -27,3 +28,19 @@ class MergedPartRecovery(unittest.TestCase):
             release.assert_called_once_with(defect, batch, envelope)
             integrate.assert_not_called()
             self.assertEqual(verify.call_args_list[0].args, (HEAD1, "part", "370", "02", "01"))
+
+    def test_cleanup_recovery_is_not_complete_until_cleanup_finishes(self):
+        from tests.test_issue_3614 import MergedFixProgress
+        fixture = MergedFixProgress()
+        fixture.setUp()
+        self.addCleanup(fixture.doCleanups)
+        w = fixture.w
+        batch_id, defect_id = fixture.prepare_released_fix()
+        key = f"defect_recovery_{defect_id}"
+        proof = json.loads(w.store.get(key))
+        proof.update(failed_tasks=[], source_state="CLEANUP")
+        w.store.set(key, json.dumps(proof))
+        w.store.update(batch_id, state="CLEANUP")
+        self.assertFalse(w.store.finish_recovery_progress(defect_id, batch_id))
+        w.store.update(batch_id, state="COMPLETE")
+        self.assertTrue(w.store.finish_recovery_progress(defect_id, batch_id))

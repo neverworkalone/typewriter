@@ -351,27 +351,18 @@ export async function installStaged(root, files, expected, { label = 'Polish app
   }
 }
 
-async function writeAll(root, plan, changed, read) {
-  for (const relative of changed) {
-    const current = await read(relative);
-    if (current !== file(plan, relative).original) throw new Error(`${relative} changed during Polish apply; nothing was written, rerun on the latest files`);
-  }
+async function writeAll(root, plan, changed) {
   const staged = [];
   try {
+    const expected = new Map();
     for (const relative of changed) {
-      const target = path.join(root, relative);
-      const next = plan.text(relative);
-      if (next === null) { staged.push({ target, temporary: null }); continue; }
-      const temporary = `${target}.${randomUUID()}.tmp`;
-      await writeFile(temporary, next, { encoding: 'utf8', flag: 'wx' });
-      staged.push({ target, temporary });
+      const original = file(plan, relative).original;
+      expected.set(relative, original === null ? null : sha256(original));
+      staged.push(await stageText(root, relative, plan.text(relative)));
     }
-    for (const { target, temporary } of staged) {
-      if (temporary) await rename(temporary, target);
-      else await rm(target, { force: true });
-    }
+    await installStaged(root, staged, expected);
   } catch (error) {
-    await Promise.all(staged.filter(({ temporary }) => temporary).map(({ temporary }) => rm(temporary, { force: true })));
+    await discardStaged(staged);
     throw error;
   }
 }
@@ -643,7 +634,7 @@ async function settleRelationsOnly({ root, plan, read, index, rowsByShard, befor
 
 async function finish({ root, plan, read, dryRun, returnTexts, results, sideEffects, affectedShards }) {
   const changed = plan.changed();
-  if (changed.length && !dryRun) await writeAll(root, plan, changed, read);
+  if (changed.length && !dryRun) await writeAll(root, plan, changed);
   return {
     version: 1,
     ok: true,
