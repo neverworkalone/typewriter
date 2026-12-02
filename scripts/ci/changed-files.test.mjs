@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { access, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
@@ -221,6 +221,26 @@ test('CI classifier and workflow changes select this regression test in PR Deep 
 
 test('pure Relation data integration candidates run the cross-shard verifier', async () => {
   const workflow = await readFile(new URL('../../.github/workflows/ci.yml', import.meta.url), 'utf8');
-  assert.match(workflow, /name: Restore data for Relation integration validation\n\s+if: \$\{\{[^\n]*steps\.paths\.outputs\.data_lane == 'relation'[^\n]*\}\}\n\s+run: git sparse-checkout disable/u);
+  assert.match(workflow, /name: Restore data for Relation integration validation\n\s+if: \$\{\{[^\n]*steps\.paths\.outputs\.data_lane == 'relation'[^\n]*\}\}\n\s+run: git sparse-checkout set --no-cone [^\n]*'\/data\/canonical\/'[^\n]*'\/data\/relations\/'/u);
   assert.match(workflow, /name: Validate Relation data on the integration candidate\n\s+if: \$\{\{[^\n]*steps\.paths\.outputs\.data_lane == 'relation'[^\n]*\}\}\n\s+run: node scripts\/ci\/relation-merge-check\.mjs "\$INTEGRATION_BASE_SHA" "\$INTEGRATION_HEAD_SHA"/u);
+});
+
+test('Relation integration checkout includes verifier inputs without restoring Candidate batches', async () => {
+  const directory = await mkdtemp(path.join(os.tmpdir(), 'typewriter-relation-sparse-'));
+  try {
+    git(directory, ['init', '-q', '--initial-branch=master']);
+    git(directory, ['config', 'user.name', 'CI fixture']);
+    git(directory, ['config', 'user.email', 'ci-fixture@example.invalid']);
+    const included = ['scripts/relation/admission-cli.mjs', 'config/test.json', 'schema/test.json',
+      'data/canonical/stdict-0001.jsonl', 'data/relations/relation-001.jsonl', 'data/provenance/stage2-root-references.json'];
+    const excluded = ['data/relation-candidates/001/001_01_a_codex.jsonl', 'data/relation-drops/drop-001.jsonl'];
+    for (const file of [...included, ...excluded]) await writeRepoFile(directory, file, 'fixture\n');
+    await commit(directory, 'fixture');
+    git(directory, ['sparse-checkout', 'set', '--no-cone', '/.github/', '/scripts/', '/config/', '/schema/',
+      '/data/canonical/', '/data/relations/', '/data/provenance/stage2-root-references.json']);
+    for (const file of included) await access(path.join(directory, file));
+    for (const file of excluded) await assert.rejects(access(path.join(directory, file)), { code: 'ENOENT' });
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
 });
