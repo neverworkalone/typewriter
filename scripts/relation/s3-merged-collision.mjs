@@ -1,11 +1,13 @@
 /** Source-bound plan for a merged Stage 3 Link Repair collision. Never changes a production checkout. */
 import { execFileSync } from 'node:child_process';
-import { readFile } from 'node:fs/promises';
+import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
+import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadShardTouchingRelations, selectShardRelationRows } from './admission.mjs';
 import { parseRelationJsonl } from './persisted-jsonl.mjs';
 import { decisionsFromDiff, planMergedLinkCollisions } from './refine/rules/s3.mjs';
+import { run as admission } from './admission-cli.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const SHA = /^[a-f0-9]{40}$/u;
@@ -57,5 +59,37 @@ export async function planMergedCollision({ shard, base, sourceHead, merged, roo
     baseDropLines: lines(baseDrops), headDropLines: lines(sourceDrops), currentLines: lines(currentText),
     priorOtherRelations, currentOtherRelations });
   return { shard, base, sourceHead, merged, currentHead: git(root, ['rev-parse', 'HEAD']).trim(),
-    relation, restored: result.restored, text: result.lines.length ? `${result.lines.join('\n')}\n` : '' };
+    relation, restored: result.restored, originalText: currentText,
+    text: result.lines.length ? `${result.lines.join('\n')}\n` : '' };
+}
+
+/** Apply a proven plan in an owned clean correction checkout, and roll it back if the official shard verify fails. */
+export async function applyMergedCollision(options) {
+  const root = options.root ?? ROOT;
+  const plan = await planMergedCollision({ ...options, root });
+  if (!plan.restored.length) return { ...plan, text: undefined, originalText: undefined, status: 'no-change' };
+  const target = path.join(root, plan.relation);
+  const original = await readFile(target, 'utf8');
+  const scratch = path.join(root, '.warroom-scratch');
+  await mkdir(scratch, { recursive: true });
+  const temp = path.join(scratch, `s3-collision-${randomUUID()}.tmp`);
+  try {
+    await writeFile(temp, plan.text, { encoding: 'utf8', flag: 'wx' });
+    if (original !== plan.originalText || git(root, ['rev-parse', 'HEAD']).trim() !== plan.currentHead || await readFile(target, 'utf8') !== original
+        || git(root, ['status', '--porcelain=v1', '--untracked-files=all', '--', 'data/canonical', 'data/relations', 'data/relation-drops', 'data/relation-candidates']).trim()) {
+      throw new Error('correction inputs changed before installation');
+    }
+    await rename(temp, target);
+    try {
+      await admission(['verify', '--shard', plan.shard, '--json'], { root });
+    } catch (error) {
+      if (await readFile(target, 'utf8') !== plan.text) throw new Error('correction changed during verification; manual recovery required');
+      await writeFile(temp, original, { encoding: 'utf8', flag: 'wx' });
+      await rename(temp, target);
+      throw error;
+    }
+    return { ...plan, text: undefined, originalText: undefined, status: 'applied' };
+  } finally {
+    await rm(temp, { force: true });
+  }
 }

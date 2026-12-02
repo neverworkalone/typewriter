@@ -9,6 +9,7 @@ import { chunkSenseGroups, escapeField, parsePromptView, renderPromptView, run }
 import { parseDropJsonl, parseRelationJsonl, serializeDropJsonl, serializeRelationJsonl } from './persisted-jsonl.mjs';
 import { RefineInputError } from './refine/core.mjs';
 import { planMergedLinkCollisions } from './refine/rules/s3.mjs';
+import { applyMergedCollision } from './s3-merged-collision.mjs';
 
 const jsonl = (rows) => rows.map((row) => JSON.stringify(row)).join('\n') + (rows.length ? '\n' : '');
 
@@ -23,6 +24,37 @@ test('merged Link Repair collision restores only unchanged proven repairs', () =
   assert.deepEqual(planMergedLinkCollisions({ ...args, priorOtherRelations: reverse }).restored, []);
   const changed = linked.replace('"rv":3', '"rv":4');
   assert.deepEqual(planMergedLinkCollisions({ ...args, currentLines: [changed, other] }).lines, [changed, other]);
+});
+
+test('merged collision correction preserves the concurrent row and passes official shard verify', async (t) => {
+  const root = await repository(t, { crossShardTarget: true });
+  const rel = path.join(root, 'data/relations/relation-001.jsonl');
+  const rows = parseRelationJsonl(await readFile(rel, 'utf8'));
+  const linked = rows[0];
+  rows[0] = { source_record_id: 'w1', source_sense_id: 'w1-s1', text: '반짝', type: 'sensory', relevance: 7 };
+  await writeFile(rel, serializeRelationJsonl(rows));
+  git(root, 'add', 'data'); git(root, 'commit', '-qm', 'text baseline');
+  const sha = () => spawnSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).stdout.trim();
+  const base = sha();
+  git(root, 'switch', '-qc', 'source');
+  rows[0] = linked;
+  await writeFile(rel, serializeRelationJsonl(rows));
+  git(root, 'add', 'data'); git(root, 'commit', '-qm', 'link repair');
+  const sourceHead = sha();
+  git(root, 'switch', '-q', 'master');
+  const reverse = { source_record_id: 'w2', source_sense_id: 'w2-s1', target_record_id: 'w1', target_sense_id: 'w1-s1',
+    type: 'near', relevance: 3, reverse_type: 'near', reverse_relevance: 3, candidate_assignment_version: 1,
+    candidate_forms: ['차분하다'], reverse_candidate_forms: [] };
+  const other = path.join(root, 'data/relations/relation-002.jsonl');
+  await writeFile(other, serializeRelationJsonl([reverse]));
+  git(root, 'add', 'data'); git(root, 'commit', '-qm', 'concurrent relation');
+  git(root, 'cherry-pick', '-q', sourceHead);
+  const merged = sha();
+  const result = await quiet(() => applyMergedCollision({ root, shard: '001', base, sourceHead, merged }));
+  assert.equal(result.status, 'applied');
+  assert.deepEqual(result.restored, [1]);
+  assert.equal((await readFile(other, 'utf8')), serializeRelationJsonl([reverse]));
+  assert.equal(parseRelationJsonl(await readFile(rel, 'utf8'))[0].text, '반짝');
 });
 const quiet = async (callback) => {
   const log = console.log;
