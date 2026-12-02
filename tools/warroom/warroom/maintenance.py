@@ -2280,7 +2280,9 @@ class Maintenance:
         sha = self.sup.git.fetch_base(self.cfg["base_branch"])
         ok, detail = self.sup.git.verify_stage2(sha, "shard", b["shard"], None, None)
         if not ok:
-            return self._hold_unprovable(d, b, f"최신 master {sha[:10]}의 공식 샤드 verify 실패: {detail}")
+            self.store.log_once(b["id"], f"최신 master {sha[:10]}의 공식 샤드 verify 실패: {detail}; "
+                                "교정이 승인될 때까지 원 배치를 보존합니다", "warn")
+            return
         return self._release_runtime(d, b, env)
 
     def _runtime_not_ready(self, d, b, files) -> bool:

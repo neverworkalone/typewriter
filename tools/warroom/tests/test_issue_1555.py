@@ -1481,7 +1481,7 @@ class IncidentRecoveryProof(unittest.TestCase):
              patch.object(w.git, "verify_stage2", return_value=(False, "duplicate")) as verify:
             maint._release_verified_s3_cleanup(d, b, env)
             verify.assert_called_once_with(HEAD1, "shard", "054", None, None)
-            hold.assert_called_once()
+            hold.assert_not_called()  # keep FIX_MERGED pending so a later approved correction can be checked
             release.assert_not_called()
             verify.return_value = (True, "")
             maint._release_verified_s3_cleanup(d, b, env)
