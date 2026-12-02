@@ -1329,7 +1329,7 @@ async function runCommand(options, root, timing) {
       allCanonical: await runCached(`canonical\u0000${repositoryRoot}`, () => loadAllCanonical(repositoryRoot)) });
     timing?.end();
     const payload = await verifyRelationIntegrity({ shard: options.shard, root: repositoryRoot, canonicalRows, index,
-      otherRelationRows: await loadApprovedRelations(repositoryRoot, { exceptShard: options.shard }) });
+      otherRelationRows: await otherRelationsForShard(repositoryRoot, options.shard, shardSenseIds(canonicalRows)) });
     console.log(JSON.stringify(payload));
     return payload;
   }

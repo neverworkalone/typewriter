@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -49,6 +50,27 @@ const accounting = async (root, shard) => {
   return verifyAccounting({ canonicalRows: loaded.canonicalRows, candidateFiles: loaded.candidateFiles, relationRows: own,
     dropRows: parseDropJsonl(await read(root, `data/relation-drops/drop-${shard}.jsonl`)), otherRelationRows: others, index: loaded.index });
 };
+
+test('duplicate correction binds both reciprocal rows and keeps the approved pair with Candidate accounting', async (t) => {
+  const root = await repository(t);
+  const reverse = { id: 'w2000', sid: 'w2000-s1', tid: 'w1', tsid: 'w1-s1', tp: 'near', rv: 2, ver: 1, fm: ['고요'], rfm: [] };
+  const kept = { ...R_STAR, rfm: [] };
+  await writeFile(path.join(root, 'data/relations/relation-001.jsonl'), jsonl([R_WAVE, kept]));
+  const reversePath = 'data/relations/relation-002.jsonl';
+  await writeFile(path.join(root, reversePath), jsonl([reverse]));
+  const hash = (row) => createHash('sha256').update(JSON.stringify(row)).digest('hex');
+  const edit = { op: 'deduplicate', source_sense_id: 'w2000-s1', target_sense_id: 'w1-s1',
+    drop_sha256: hash(reverse), keep_sha256: hash(kept), reason: '기존 승인 관계를 보존' };
+  await assert.rejects(() => apply({ edits: [{ ...edit, keep_sha256: '0'.repeat(64) }] }, { root }), /expected hashes changed/u);
+  assert.equal(await read(root, reversePath), jsonl([reverse]));
+  const result = await apply({ edits: [edit] }, { root });
+  assert.equal(result.status, 'applied');
+  assert.deepEqual(result.z_added, [], 'a surviving reciprocal Relation is not a deleted pair');
+  assert.equal(await read(root, reversePath), '');
+  assert.equal(await read(root, 'data/relations/relation-001.jsonl'), jsonl([R_WAVE, R_STAR]));
+  assert.equal((await accounting(root, '001')).missing, 0);
+  assert.equal((await accounting(root, '002')).missing, 0);
+});
 
 test('#8784 Polish Drop/Add keeps both shards\' Candidate accounting, records and clears `p`, and repeats as a no-op', async (t) => {
   const root = await repository(t);

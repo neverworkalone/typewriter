@@ -345,6 +345,7 @@ node scripts/relation/polish-cli.mjs apply --input edits.json [--dry-run]
   - STDICT `direct/antonym`(정·역), 이전 `p`
   - 행 번호는 조회 보조 정보이고, 편집은 relation key로 식별한다.
 - `apply` 입력은 `{"edits":[{op, source_sense_id, target_sense_id|text, type, relevance, reason}]}`이다(`drop`은 `type/relevance` 없음).
+  - 병합된 역방향 중복의 명시적 정정은 `op:"deduplicate"`, 삭제할 행 방향의 `source_sense_id`/`target_sense_id`, `drop_sha256`/`keep_sha256`, `reason`을 지정한다. 두 해시는 `show --json`의 `row_sha256`이다. 정확히 두 역방향 `ver:1` 행과 두 해시가 일치할 때만 처리한다. 유지 행의 Type/Tier를 보존하고 두 행의 Candidate 귀속을 방향에 맞춰 합친다. 삭제된 중복은 관계 전체의 삭제가 아니므로 `p`/`z`를 만들지 않는다. 기존 공통 Relation 및 Candidate 회계 검사를 통과해야 저장되며, 대상·유지 행의 선택은 별도의 명시적 판정이다.
   - `add`는 source 소유 샤드에 `by:"p"`로 쓴다.
   - `set`은 Type/Tier만 바꾸고 기존 출처를 보존한다.
   - `drop`은 저장된 방향 그대로 `p`를 남긴다.

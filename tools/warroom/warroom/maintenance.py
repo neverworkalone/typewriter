@@ -2217,6 +2217,8 @@ class Maintenance:
                 if proof.get("failed_tasks"):
                     tasks = ", ".join(f"{x['task']}/{x['chunk']}" for x in proof["failed_tasks"])
                     detail = f"원래 실패 task {tasks}의 공식 저장을 확인했습니다."
+                elif proof.get("source_state") == "CLEANUP":
+                    detail = "원 배치의 검증된 정리 완료를 확인했습니다."
                 else:
                     detail = "원 배치가 검증된 후속 PR 단계에 진입했습니다."
                 self._comment_once(d["issue_number"], ev, detail + "\n\n" + defects.marker(defects.EVENT_MARK, ev))
@@ -2260,6 +2262,22 @@ class Maintenance:
             return
         if not self._due(f"defect_release_try_{d['id']}"):
             return
+        if b["method"] == STAGE2_METHOD and b["paused_from"] == "CLEANUP":
+            # A merged Part is immutable. A shared fix may include CLI/CI files, but integrating those into its
+            # original worktree would rewrite the ownership boundary. Wait until the approved master data passes the
+            # exact Part gate, then use the preserved runtime release path; cleanup will run its full boundary checks.
+            if self._fix_not_loaded(d):
+                return
+            bb, pp = stage2.split_key(b["batch"])
+            sha = self.sup.git.fetch_base(self.cfg["base_branch"])
+            ok, detail = self.sup.git.verify_stage2(sha, "part", b["shard"], bb, pp)
+            if not ok:
+                key = f"defect_cleanup_wait_{d['id']}"
+                if self.store.get(key) != sha:
+                    self.store.set(key, sha)
+                    self.store.log(b["id"], f"수정 적용 후 최신 master {sha[:10]} Part verify 대기: {detail}", "warn")
+                return
+            return self._release_runtime(d, b, env)
         if runtime:
             return self._release_runtime(d, b, env)
         return self._release_worktree(d, b, env)

@@ -56,6 +56,7 @@ const EDIT_KEYS = {
   add: ['op', 'reason', 'relevance', 'source_sense_id', 'type'],
   set: ['op', 'reason', 'relevance', 'source_sense_id', 'type'],
   drop: ['op', 'reason', 'source_sense_id'],
+  deduplicate: ['op', 'reason', 'source_sense_id', 'drop_sha256', 'keep_sha256'],
 };
 const sha256 = (text) => createHash('sha256').update(text, 'utf8').digest('hex');
 const isPlainObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -196,6 +197,7 @@ export async function show(options, root = REPOSITORY_DIRECTORY) {
           relevance: row.relevance,
           by: provenanceOf(row),
           stored: `${file}:${line}`,
+          row_sha256: sha256(JSON.stringify(serializeRelationRow(row))),
         };
       }),
       polish_exclusions: drops.filter(({ row }) => isExclusionRow(row)
@@ -253,7 +255,11 @@ function parseEdits(input, index) {
       if (target.record.id === source.record.id) throw new PolishInputError(`${at}: a Relation cannot target its own record`);
       Object.assign(row, { target_record_id: target.record.id, target_sense_id: edit.target_sense_id });
     }
-    if (edit.op !== 'drop') {
+    if (edit.op === 'deduplicate') {
+      if ('text' in row || ![edit.drop_sha256, edit.keep_sha256].every((hash) => /^[a-f0-9]{64}$/u.test(hash ?? ''))) {
+        throw new PolishInputError(`${at}: deduplicate needs an ID pair and both exact row SHA-256 values`);
+      }
+    } else if (edit.op !== 'drop') {
       if (!ADMISSION_TYPES.includes(edit.type)) throw new PolishInputError(`${at}: type must be one of ${ADMISSION_TYPES.join('/')}`);
       if (!Number.isInteger(edit.relevance) || edit.relevance < 1 || edit.relevance > 9) throw new PolishInputError(`${at}: relevance must be an integer 1..9`);
       if (edit.type === 'action' && !('text' in row) && !ACTION_TARGET_POS.includes(index.senses.get(row.target_sense_id).sense.pos)) {
@@ -263,7 +269,8 @@ function parseEdits(input, index) {
     const key = relationKey(row);
     if (seen.has(key)) throw new PolishInputError(`${at}: the same relation key is edited twice`);
     seen.add(key);
-    return { position, op: edit.op, reason: edit.reason.trim(), row, key, type: edit.type, relevance: edit.relevance };
+    return { position, op: edit.op, reason: edit.reason.trim(), row, key, type: edit.type, relevance: edit.relevance,
+      drop_sha256: edit.drop_sha256, keep_sha256: edit.keep_sha256 };
   });
 }
 
@@ -344,27 +351,17 @@ export async function installStaged(root, files, expected, { label = 'Polish app
   }
 }
 
-async function writeAll(root, plan, changed, read) {
-  for (const relative of changed) {
-    const current = await read(relative);
-    if (current !== file(plan, relative).original) throw new Error(`${relative} changed during Polish apply; nothing was written, rerun on the latest files`);
-  }
+async function writeAll(root, plan, changed) {
   const staged = [];
   try {
+    const expected = new Map([...plan.files].map(([relative, entry]) =>
+      [relative, entry.original === null ? null : sha256(entry.original)]));
     for (const relative of changed) {
-      const target = path.join(root, relative);
-      const next = plan.text(relative);
-      if (next === null) { staged.push({ target, temporary: null }); continue; }
-      const temporary = `${target}.${randomUUID()}.tmp`;
-      await writeFile(temporary, next, { encoding: 'utf8', flag: 'wx' });
-      staged.push({ target, temporary });
+      staged.push(await stageText(root, relative, plan.text(relative)));
     }
-    for (const { target, temporary } of staged) {
-      if (temporary) await rename(temporary, target);
-      else await rm(target, { force: true });
-    }
+    await installStaged(root, staged, expected);
   } catch (error) {
-    await Promise.all(staged.filter(({ temporary }) => temporary).map(({ temporary }) => rm(temporary, { force: true })));
+    await discardStaged(staged);
     throw error;
   }
 }
@@ -415,6 +412,29 @@ export async function apply(input, { root = REPOSITORY_DIRECTORY, dryRun = false
   const findExclusions = (key) => exclusionsByKey.get(key) ?? [];
   for (const edit of edits) {
     const [existing, ...extra] = findRelation(edit.key);
+    if (edit.op === 'deduplicate') {
+      if (relationsOnly) throw new PolishInputError('deduplicate requires Candidate accounting');
+      const rows = [existing, ...extra].filter(Boolean);
+      const drop = rows.filter(({ row }) => row.source_sense_id === edit.row.source_sense_id && row.target_sense_id === edit.row.target_sense_id);
+      const keep = rows.filter(({ row }) => row.source_sense_id === edit.row.target_sense_id && row.target_sense_id === edit.row.source_sense_id);
+      const hash = (entry) => sha256(JSON.stringify(serializeRelationRow(entry.row)));
+      if (rows.length !== 2 || drop.length !== 1 || keep.length !== 1 || hash(drop[0]) !== edit.drop_sha256 || hash(keep[0]) !== edit.keep_sha256) {
+        throw new PolishInputError(`relation key ${edit.key.replaceAll('\u0000', '|')}: duplicate rows or expected hashes changed`);
+      }
+      if (drop[0].row.candidate_assignment_version !== 1 || keep[0].row.candidate_assignment_version !== 1) {
+        throw new PolishInputError('deduplicate requires explicit version 1 Candidate assignments on both rows');
+      }
+      (await plan.open(root, drop[0].file)).removed.add(drop[0].line);
+      // Preserve both rows' explicit Candidate evidence while retaining the chosen row's type and relevance.
+      const kept = { ...keep[0].row,
+        candidate_forms: [...new Set([...keep[0].row.candidate_forms, ...drop[0].row.reverse_candidate_forms])],
+        reverse_candidate_forms: [...new Set([...keep[0].row.reverse_candidate_forms, ...drop[0].row.candidate_forms])] };
+      (await plan.open(root, keep[0].file)).replaced.set(keep[0].line, JSON.stringify(serializeRelationRow(kept)));
+      // The pair remains; never manufacture an orphan `z` Drop for this operation.
+      results.push({ op: edit.op, key: edit.key.replaceAll('\u0000', '|'), removed: `${drop[0].file}:${drop[0].line}`,
+        kept: `${keep[0].file}:${keep[0].line}`, reason: edit.reason });
+      continue;
+    }
     if (extra.length) throw new Error(`relation key ${edit.key.replaceAll('\u0000', '|')} is stored more than once (${[existing, ...extra].map((entry) => `${entry.file}:${entry.line}`).join(', ')})`);
     const exclusions = findExclusions(edit.key);
     const keyText = edit.key.replaceAll('\u0000', '|');
@@ -613,7 +633,7 @@ async function settleRelationsOnly({ root, plan, read, index, rowsByShard, befor
 
 async function finish({ root, plan, read, dryRun, returnTexts, results, sideEffects, affectedShards }) {
   const changed = plan.changed();
-  if (changed.length && !dryRun) await writeAll(root, plan, changed, read);
+  if (changed.length && !dryRun) await writeAll(root, plan, changed);
   return {
     version: 1,
     ok: true,

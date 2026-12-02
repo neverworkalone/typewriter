@@ -2434,17 +2434,20 @@ test('relation-only integration validation skips incomplete accounting and rejec
   await writeFile(relationOne, relationJsonl([forward]));
   const firstHead = await quiet(() => run(['verify', '--shard', '001', '--relations-only', '--json'], { root }));
   assert.equal(firstHead.scope, 'relation-integrity');
+  assert.deepEqual(firstHead, await quiet(() => run(['verify', '--shard', '001', '--relations-only', '--json'], { root, fullOtherRows: true })));
   await writeFile(relationOne, '');
   await writeFile(relationTwo, relationJsonl([reverse]));
   const secondHead = await quiet(() => run(['verify', '--shard', '002', '--relations-only', '--json'], { root }));
   assert.equal(secondHead.scope, 'relation-integrity');
 
   await writeFile(relationOne, relationJsonl([forward]));
-  await assert.rejects(
-    () => quiet(() => run(['verify', '--shard', '001', '--relations-only', '--json'], { root })),
-    /duplicate or reverse-duplicate ID relation[\s\S]*other shard Relation w3\/w3-s1 -> w1\/w1-s1 \[scene\/4; ver:1; fm:\["출발어"\]; rfm:\[\]\]/u,
-    'the combined integration result reports the exact counterpart row and its classification/provenance',
-  );
+  for (const fullOtherRows of [false, true]) {
+    await assert.rejects(
+      () => quiet(() => run(['verify', '--shard', '001', '--relations-only', '--json'], { root, fullOtherRows })),
+      /duplicate or reverse-duplicate ID relation[\s\S]*other shard Relation w3\/w3-s1 -> w1\/w1-s1 \[scene\/4; ver:1; fm:\["출발어"\]; rfm:\[\]\]/u,
+      'both projected and full validation report the exact counterpart row in the combined result',
+    );
+  }
   await assert.rejects(
     () => quiet(() => run(['verify', '--shard', '002'], { root })),
     /Stage 1 inputs are incomplete/u,
