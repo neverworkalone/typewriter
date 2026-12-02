@@ -3,8 +3,9 @@ import { execFileSync } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadShard, loadShardTouchingRelations, selectShardRelationRows, shardSenseIds } from './admission.mjs';
-import { planMergedLinkCollisions } from './refine/rules/s3.mjs';
+import { loadShardTouchingRelations, selectShardRelationRows } from './admission.mjs';
+import { parseRelationJsonl } from './persisted-jsonl.mjs';
+import { decisionsFromDiff, planMergedLinkCollisions } from './refine/rules/s3.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const SHA = /^[a-f0-9]{40}$/u;
@@ -33,8 +34,14 @@ export async function planMergedCollision({ shard, base, sourceHead, merged, roo
     throw new Error('merged shard does not match the source PR');
   }
   if (git(root, ['status', '--porcelain=v1', '--untracked-files=all']).trim()) throw new Error('checkout must be clean');
-  const { canonicalRows } = await loadShard(shard, root, { candidates: false });
-  const senses = shardSenseIds(canonicalRows);
+  const baseRelations = blob(base, relation);
+  const baseDrops = blob(base, drop);
+  const sourceDrops = blob(sourceHead, drop);
+  const baseRows = parseRelationJsonl(baseRelations, relation);
+  const decisions = decisionsFromDiff({ baseRelations: baseRows, baseLines: lines(baseRelations), headLines: lines(sourceRelations),
+    baseDropLines: lines(baseDrops), headDropLines: lines(sourceDrops) });
+  const senses = new Set(decisions.filter((decision) => decision.action === 'repair')
+    .map((decision) => baseRows[decision.row - 1].source_sense_id));
   const query = [...senses].flatMap((sense) => ['-e', JSON.stringify(sense)]);
   const names = (query.length ? git(root, ['grep', '-l', '-F', ...query, sourceHead, '--', 'data/relations'], true) : '')
     .split('\n').map((line) => line.startsWith(`${sourceHead}:`) ? line.slice(sourceHead.length + 1) : '')
@@ -46,8 +53,8 @@ export async function planMergedCollision({ shard, base, sourceHead, merged, roo
   }
   const currentOtherRelations = await loadShardTouchingRelations(root, { exceptShard: shard, senseIds: senses });
   const currentText = await readFile(path.join(root, relation), 'utf8');
-  const result = planMergedLinkCollisions({ baseLines: lines(blob(base, relation)), headLines: lines(sourceRelations),
-    baseDropLines: lines(blob(base, drop)), headDropLines: lines(blob(sourceHead, drop)), currentLines: lines(currentText),
+  const result = planMergedLinkCollisions({ baseLines: lines(baseRelations), headLines: lines(sourceRelations),
+    baseDropLines: lines(baseDrops), headDropLines: lines(sourceDrops), currentLines: lines(currentText),
     priorOtherRelations, currentOtherRelations });
   return { shard, base, sourceHead, merged, currentHead: git(root, ['rev-parse', 'HEAD']).trim(),
     relation, restored: result.restored, text: result.lines.length ? `${result.lines.join('\n')}\n` : '' };
