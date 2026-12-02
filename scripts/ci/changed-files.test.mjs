@@ -235,6 +235,8 @@ test('Relation integration checkout includes verifier inputs without restoring C
       'data/canonical/stdict-0001.jsonl', 'data/relations/relation-001.jsonl', 'data/provenance/stage2-root-references.json'];
     const excluded = ['data/relation-candidates/001/001_01_a_codex.jsonl', 'data/relation-drops/drop-001.jsonl'];
     await cp(new URL('../../scripts/', import.meta.url), path.join(directory, 'scripts'), { recursive: true });
+    await cp(new URL('../../src/runtime/', import.meta.url), path.join(directory, 'src/runtime'), { recursive: true });
+    await cp(new URL('../../package.json', import.meta.url), path.join(directory, 'package.json'));
     for (const file of [...included.filter((name) => !name.startsWith('scripts/')), ...excluded]) await writeRepoFile(directory, file, 'fixture\n');
     await writeRepoFile(directory, 'data/provenance/stage2-root-references.json', '[]\n');
     await writeRepoFile(directory, 'data/canonical/stdict-0001.jsonl', '{"id":"w1","lemma":"가나","senses":[{"id":"w1-s1","pos":"noun","gloss":"뜻"}]}\n');
@@ -242,7 +244,7 @@ test('Relation integration checkout includes verifier inputs without restoring C
     await writeRepoFile(directory, 'data/relations/relation-001.jsonl', '{"id":"w1","sid":"w1-s1","tid":"w2","tsid":"w2-s1","tp":"near","rv":3}\n');
     await writeRepoFile(directory, 'data/relations/relation-002.jsonl', '{"id":"w2","sid":"w2-s1","tid":"w1","tsid":"w1-s1","tp":"near","rv":3}\n');
     await commit(directory, 'fixture');
-    git(directory, ['sparse-checkout', 'set', '--no-cone', '/.github/', '/scripts/', '/config/', '/schema/',
+    git(directory, ['sparse-checkout', 'set', '--no-cone', '/.github/', '/scripts/', '/config/', '/schema/', '/src/runtime/', '/package.json',
       '/data/canonical/', '/data/relations/', '/data/provenance/stage2-root-references.json']);
     for (const file of included) await access(path.join(directory, file));
     for (const file of excluded) await assert.rejects(access(path.join(directory, file)), { code: 'ENOENT' });

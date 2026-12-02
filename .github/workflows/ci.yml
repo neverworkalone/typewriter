@@ -63,7 +63,7 @@ jobs:
 
       - name: Restore data for Relation integration validation
         if: ${{ steps.paths.outcome == 'success' && steps.paths.outputs.run_level == 'data' && steps.paths.outputs.data_lane == 'relation' }}
-        run: git sparse-checkout set --no-cone '/.github/' '/scripts/' '/config/' '/schema/' '/data/canonical/' '/data/relations/' '/data/provenance/stage2-root-references.json'
+        run: git sparse-checkout set --no-cone '/.github/' '/scripts/' '/config/' '/schema/' '/src/runtime/' '/package.json' '/data/canonical/' '/data/relations/' '/data/provenance/stage2-root-references.json'
 
       - name: Validate Relation data on the integration candidate
         if: ${{ steps.paths.outcome == 'success' && steps.paths.outputs.run_level == 'data' && steps.paths.outputs.data_lane == 'relation' }}
