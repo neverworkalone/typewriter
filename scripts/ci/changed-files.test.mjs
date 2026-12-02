@@ -235,6 +235,7 @@ test('Relation integration checkout includes verifier inputs without restoring C
       'data/canonical/stdict-0001.jsonl', 'data/relations/relation-001.jsonl', 'data/provenance/stage2-root-references.json'];
     const excluded = ['data/relation-candidates/001/001_01_a_codex.jsonl', 'data/relation-drops/drop-001.jsonl'];
     await cp(new URL('../../scripts/', import.meta.url), path.join(directory, 'scripts'), { recursive: true });
+    await cp(new URL('../../config/', import.meta.url), path.join(directory, 'config'), { recursive: true });
     await cp(new URL('../../src/runtime/', import.meta.url), path.join(directory, 'src/runtime'), { recursive: true });
     await cp(new URL('../../package.json', import.meta.url), path.join(directory, 'package.json'));
     for (const file of [...included.filter((name) => !name.startsWith('scripts/')), ...excluded]) await writeRepoFile(directory, file, 'fixture\n');
