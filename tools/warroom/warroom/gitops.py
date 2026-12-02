@@ -1788,6 +1788,24 @@ class Git:
         return res.ok, tail
 
     @_locked("verify_lock")
+    def plan_s3_collision(self, sha: str, shard: str, source: str, merged: str, timeout: int = 900) -> tuple[str, dict]:
+        """Plan on the shared verification checkout while excluding every other checkout/verify user."""
+        if not all(re.fullmatch(r"[a-f0-9]{40}", value or "") for value in (sha, source, merged)) \
+                or not re.fullmatch(r"\d{3}", shard or ""):
+            raise GitError("invalid S3 collision plan identity")
+        checkout = self._verify_checkout(sha)
+        base = self.merge_base(checkout, source, f"{merged}^1")
+        result = self.r.run(["node", "scripts/relation/s3-merged-collision.mjs", shard, base, source, merged, "--plan"],
+                            cwd=checkout, env=self.env, timeout=timeout)
+        if not result.ok:
+            raise GitError(f"collision plan failed: {(result.err or result.out).strip()[-300:]}")
+        try:
+            payload = json.loads(result.out.strip().splitlines()[-1])
+        except (ValueError, IndexError) as error:
+            raise GitError("collision plan did not return JSON") from error
+        return base, payload
+
+    @_locked("verify_lock")
     def verify_refine_outcome(self, sha: str, cli: str, shard: str, base: str, timeout: int = 1800,
                               judgments: Path | None = None) -> VerifyOutcome:
         """A cross-shard refinement PR (#9928): its Stage CLI `verify` runs the official whole-shard admission verify over

@@ -1490,7 +1490,6 @@ class IncidentRecoveryProof(unittest.TestCase):
             release.assert_called_once_with(d, b, env)
 
     def test_s3_collision_plan_is_bound_to_recorded_merged_pr(self):
-        from types import SimpleNamespace
         from unittest.mock import patch
         w = self.w
         b = make_batch(w, "s3", shard="054", batch="all", run_kind="fix_resume", pr_number=99, head_sha=HEAD1)
@@ -1500,15 +1499,17 @@ class IncidentRecoveryProof(unittest.TestCase):
         pr = {"number": 99, "head_ref": b["branch"], "head_sha": HEAD1, "merged": True, "merge_commit_sha": MERGE}
         payload = {"shard": "054", "base": base, "sourceHead": HEAD1, "merged": MERGE,
                    "currentHead": HEAD1, "restored": [3]}
-        with patch.object(w.sup.gh, "pull", return_value=pr), \
-             patch.object(w.git, "_verify_checkout", return_value=Path(b["worktree"]), create=True), \
-             patch.object(w.git, "merge_base", return_value=base), \
-             patch.object(w.sup.runner, "run", return_value=SimpleNamespace(ok=True, out=json.dumps(payload), err="")) as run:
+        with patch.object(w.sup.gh, "pull", return_value={**pr, "head_sha": HEAD2}) as pull, \
+             patch.object(w.git, "plan_s3_collision", return_value=(base, payload), create=True) as plan:
+            w.sup.maint._plan_merged_s3_collision(d, b, env, HEAD1)
+            plan.assert_not_called()
+            self.assertIsNone(w.store.get("s3_collision_plan_12"))
+            pull.return_value = pr
             w.sup.maint._plan_merged_s3_collision(d, b, env, HEAD1)
             self.assertEqual(w.store.get("s3_collision_plan_12"), HEAD1)
-            run.assert_called_once()
+            plan.assert_called_once_with(HEAD1, "054", HEAD1, MERGE)
             w.sup.maint._plan_merged_s3_collision(d, b, env, HEAD1)
-            run.assert_called_once()  # the same master is not rescanned
+            plan.assert_called_once()  # the same master is not rescanned
 
     def test_prompt_only_fix_resumes_without_restart_integration_or_line_flag_change(self):
         w = self.w

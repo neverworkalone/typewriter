@@ -2300,13 +2300,7 @@ class Maintenance:
                     or info.get("merged") is not True or source != recorded or source != b["head_sha"]
                     or not isinstance(merged, str) or not re.fullmatch(r"[a-f0-9]{40}", merged)):
                 raise ValueError("source PR identity or recorded HEAD changed")
-            checkout = self.sup.git._verify_checkout(master)
-            base = self.sup.git.merge_base(checkout, source, f"{merged}^1")
-            result = self.sup.runner.run(["node", "scripts/relation/s3-merged-collision.mjs", b["shard"], base,
-                                          source, merged, "--plan"], cwd=checkout, env=self.sup.env, timeout=900)
-            if not result.ok:
-                raise ValueError(f"collision plan failed: {(result.err or result.out).strip()[-300:]}")
-            payload = json.loads(result.out.strip().splitlines()[-1])
+            base, payload = self.sup.git.plan_s3_collision(master, b["shard"], source, merged)
             if (not isinstance(payload, dict) or payload.get("shard") != b["shard"]
                     or payload.get("base") != base or payload.get("sourceHead") != source
                     or payload.get("merged") != merged or payload.get("currentHead") != master
