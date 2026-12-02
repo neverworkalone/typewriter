@@ -197,6 +197,7 @@ export async function show(options, root = REPOSITORY_DIRECTORY) {
           relevance: row.relevance,
           by: provenanceOf(row),
           stored: `${file}:${line}`,
+          row_sha256: sha256(JSON.stringify(serializeRelationRow(row))),
         };
       }),
       polish_exclusions: drops.filter(({ row }) => isExclusionRow(row)
