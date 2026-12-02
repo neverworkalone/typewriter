@@ -1328,8 +1328,7 @@ async function runCommand(options, root, timing) {
     const { canonicalRows, index } = await loadShard(options.shard, repositoryRoot, { candidates: false,
       allCanonical: await runCached(`canonical\u0000${repositoryRoot}`, () => loadAllCanonical(repositoryRoot)) });
     timing?.end();
-    const payload = await verifyRelationIntegrity({ shard: options.shard, root: repositoryRoot, canonicalRows, index,
-      otherRelationRows: await loadApprovedRelations(repositoryRoot, { exceptShard: options.shard }) });
+    const payload = await verifyRelationIntegrity({ shard: options.shard, root: repositoryRoot, canonicalRows, index });
     console.log(JSON.stringify(payload));
     return payload;
   }
