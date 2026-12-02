@@ -2245,6 +2245,8 @@ class Maintenance:
         self._hold(d, b, f"재개 증명 불가: {b['run_kind'] or b['paused_from']}: {why}")
 
     def _release_incident(self, d, b) -> None:
+        if b["method"] == STAGE3_METHOD and b["batch"] == "all" and b["paused_from"] == "CLEANUP":
+            return self._release_merged_s3_cleanup(d, b)
         if self.store.get(f"stop_pin_{b['producer']}_{b['method']}") or self.store.clear_request(b["producer"], b["method"]):
             return   # the operator's Stop / Clear decides; the release transaction re-checks them as well
         try:
@@ -2281,6 +2283,33 @@ class Maintenance:
         if runtime:
             return self._release_runtime(d, b, env)
         return self._release_worktree(d, b, env)
+
+    def _release_merged_s3_cleanup(self, d, b) -> None:
+        """Wait for the exact merged S3 shard to verify, retaining its original worktree and saved judgments."""
+        if self.store.get(f"stop_pin_{b['producer']}_{b['method']}") or self.store.clear_request(b["producer"], b["method"]):
+            return
+        try:
+            files = self.sup.git.changed_files(d["merge_sha"])
+        except Exception as error:
+            return self.store.log(b["id"], f"수정 변경 파일 조회 실패(재시도 예정): {error}", "warn")
+        env = self._envelope_of(d)
+        if not files or env is None:
+            return self._hold_unprovable(d, b, "수정 파일 또는 접수 관측값을 확인할 수 없습니다")
+        runtime = (all(f.startswith("tools/warroom/") for f in files)
+                   and any(f.startswith(("tools/warroom/warroom/", "tools/warroom/prompts/")) for f in files))
+        if runtime and self._runtime_not_ready(d, b, files):
+            return
+        if not self._due(f"defect_release_try_{d['id']}") or self._fix_not_loaded(d):
+            return
+        sha = self.sup.git.fetch_base(self.cfg["base_branch"])
+        ok, detail = self.sup.git.verify_stage2(sha, "shard", b["shard"], None, None)
+        if not ok:
+            key = f"defect_cleanup_wait_{d['id']}"
+            if self.store.get(key) != sha:
+                self.store.set(key, sha)
+                self.store.log(b["id"], f"수정 적용 후 최신 master {sha[:10]} shard verify 대기: {detail}", "warn")
+            return
+        return self._release_runtime(d, b, env)
 
     def _runtime_not_ready(self, d, b, files) -> bool:
         """True = wait (restart / checkout not yet carrying the fix) or held. Python: the loaded code_sha; prompts: the
