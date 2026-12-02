@@ -85,5 +85,6 @@
       "changed_files": 1
     },
     "method": "The existing D1 verifyDecisions function received a temporary in-memory one-chunk checkpoint; the official CLI and validators were not changed. The persisted checkpoint remains 1/7."
-  }
+  },
+  "process_disclosure": "During input preparation, the coordinating agent accidentally opened a prior experiment artifact named decision-input.txt before recognizing it contained that experiment’s judgment response. It was not included in the new model prompt and was not used in parsing, applying, or verifying this run. The new model session ran separately on the fixed base without that artifact in its worktree."
 }

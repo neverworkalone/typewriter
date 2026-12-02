@@ -26,3 +26,7 @@ The D1 prompt was rendered with the unchanged War Room templates. The Skill was 
 ## Execution measurements
 
 The single Codex CLI session used 34,506 input tokens (12,928 cached), 4,010 output tokens (3,513 reasoning) and approximately 75 seconds from CLI launch through completion. The totals include the appended Skill; its separate token cost was not measured.
+
+## Process disclosure
+
+While preparing the fixed input, the coordinating agent opened a baseline artifact named `decision-input.txt` before realizing it contained the previous experiment’s judgment response. That content was not included in this model prompt and was not used to parse the new response, apply deletions, or verify the data. This records the accidental exposure; the new Luna session ran separately on the fixed base and did not have that artifact in its worktree.
