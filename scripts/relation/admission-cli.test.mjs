@@ -3159,7 +3159,7 @@ test('amend attaches a reciprocal candidate to its foreign owner and recovers sa
 // #6555: verify/preflight/merge/amend read only the other-shard rows that name this shard's Senses. The same
 // scenario on the reference path (every other-shard row) must give the same results, errors and bytes, including
 // a foreign reciprocal update that re-serializes a file holding rows outside the projection.
-test('shard projection of other-shard rows matches the full path for verify, preflight, merge and amend recovery', async (t) => {
+test('shard projection of other-shard rows matches the full path for Part prepare, verify, preflight, merge and amend recovery', async (t) => {
   const scenario = async (fullOtherRows, { emptyBaseline }) => {
     const { root } = await crossShardRepository(t);
     const cli = (argv) => quiet(() => run(argv, { root, fullOtherRows }));
@@ -3192,7 +3192,7 @@ test('shard projection of other-shard rows matches the full path for verify, pre
       { source_record_id: 'w3', source_sense_id: 'w3-s1', candidate: '다른말', reason: 'e' },
     ]));
     const steps = [];
-    await cli(['prepare', '--shard', '001', '--batch', '01', '--part', '01']);
+    const prepared = await cli(['prepare', '--shard', '001', '--batch', '01', '--part', '01']);
     await saveAllPrimaryAsDrops(root, checkpoint);
     await completeOptionalForTest(root, checkpoint);
     await cli(['prepare-merge', '--checkpoint', checkpoint, '--json']);
@@ -3229,7 +3229,7 @@ test('shard projection of other-shard rows matches the full path for verify, pre
         bytes[`${directory}/${name}`] = (await readFile(path.join(root, directory, name), 'utf8')).replaceAll(root, '<root>');
       }
     }
-    return { steps, bytes };
+    return { prepared, steps, bytes };
   };
   for (const emptyBaseline of [false, true]) {
     const projected = await scenario(false, { emptyBaseline });

@@ -1348,8 +1348,8 @@ async function runCommand(options, root, timing) {
   const inventory = options.batch ? candidateInventory(candidateFiles.map((file) => file.name), { batches: [options.batch] }) : loaded.inventory;
   requireComplete(inventory, options.allowPartial);
   timing?.start('load_approved_relations');
-  // `prepare` builds new checkpoints and peer context: it keeps every other-shard row.
-  const others = options.command === 'prepare'
+  // Batch and shard prepare retain the full load. Part checkpoints only use peers touching the shard.
+  const others = options.command === 'prepare' && !options.part
     ? await loadApprovedRelations(repositoryRoot, { exceptShard: options.shard })
     : await otherRelationsForShard(repositoryRoot, options.shard, shardSenseIds(canonicalRows));
   timing?.end();
