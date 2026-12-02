@@ -61,6 +61,14 @@ jobs:
           CHANGE_HEAD_SHA: ${{ steps.revisions.outputs.change_head_sha }}
         run: node scripts/ci/data-pr-check.mjs "$CHANGE_BASE_SHA" "$CHANGE_HEAD_SHA" "$INTEGRATION_HEAD_SHA"
 
+      - name: Restore data for Relation integration validation
+        if: ${{ steps.paths.outcome == 'success' && steps.paths.outputs.run_level == 'data' && steps.paths.outputs.data_lane == 'relation' }}
+        run: git sparse-checkout disable
+
+      - name: Validate Relation data on the integration candidate
+        if: ${{ steps.paths.outcome == 'success' && steps.paths.outputs.run_level == 'data' && steps.paths.outputs.data_lane == 'relation' }}
+        run: node scripts/ci/relation-merge-check.mjs "$INTEGRATION_BASE_SHA" "$INTEGRATION_HEAD_SHA"
+
       - name: Restore working tree except data/ for non-data PRs
         # Also runs when lane selection failed. data/ (~1.7 GB, ~320 MB of blobs) is restored below only for the gates
         # that read it; the schema/path classifiers read Git objects, and War Room tests use no data/ files.
