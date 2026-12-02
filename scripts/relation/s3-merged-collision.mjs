@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { loadShardTouchingRelations, selectShardRelationRows } from './admission.mjs';
 import { parseRelationJsonl } from './persisted-jsonl.mjs';
 import { decisionsFromDiff, planMergedLinkCollisions } from './refine/rules/s3.mjs';
+import { idSensePairKey } from './refine/core.mjs';
 import { run as admission } from './admission-cli.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -23,8 +24,7 @@ export async function planMergedCollision({ shard, base, sourceHead, merged, roo
     throw new Error('shard and full commit IDs are required');
   }
   for (const [older, newer] of [[base, sourceHead], [merged, 'HEAD']]) {
-    if (!git(root, ['merge-base', '--is-ancestor', older, newer], true) &&
-        !git(root, ['merge-base', older, newer]).trim().startsWith(older)) throw new Error('commit ancestry does not match');
+    if (git(root, ['merge-base', older, newer]).trim() !== older) throw new Error('commit ancestry does not match');
   }
   const relation = `data/relations/relation-${shard}.jsonl`;
   const drop = `data/relation-drops/drop-${shard}.jsonl`;
@@ -44,16 +44,21 @@ export async function planMergedCollision({ shard, base, sourceHead, merged, roo
     baseDropLines: lines(baseDrops), headDropLines: lines(sourceDrops) });
   const senses = new Set(decisions.filter((decision) => decision.action === 'repair')
     .map((decision) => baseRows[decision.row - 1].source_sense_id));
-  const query = [...senses].flatMap((sense) => ['-e', JSON.stringify(sense)]);
+  const currentOtherRelations = await loadShardTouchingRelations(root, { exceptShard: shard, senseIds: senses });
+  const pairs = new Set(currentOtherRelations.filter((row) => !('text' in row))
+    .map((row) => idSensePairKey(row.source_sense_id, row.target_sense_id)));
+  const collisionSenses = new Set(decisions.filter((decision) => decision.action === 'repair'
+      && pairs.has(idSensePairKey(baseRows[decision.row - 1].source_sense_id, decision.target_sense_id)))
+    .map((decision) => baseRows[decision.row - 1].source_sense_id));
+  const query = [...collisionSenses].flatMap((sense) => ['-e', JSON.stringify(sense)]);
   const names = (query.length ? git(root, ['grep', '-l', '-F', ...query, sourceHead, '--', 'data/relations'], true) : '')
     .split('\n').map((line) => line.startsWith(`${sourceHead}:`) ? line.slice(sourceHead.length + 1) : '')
     .filter((name) => /^data\/relations\/relation-\d{3}\.jsonl$/u.test(name) && name !== relation);
   const priorOtherRelations = [];
   for (const name of names) {
     const content = blob(sourceHead, name);
-    priorOtherRelations.push(...selectShardRelationRows(content, name, senses).map(({ row }) => row));
+    priorOtherRelations.push(...selectShardRelationRows(content, name, collisionSenses).map(({ row }) => row));
   }
-  const currentOtherRelations = await loadShardTouchingRelations(root, { exceptShard: shard, senseIds: senses });
   const currentText = await readFile(path.join(root, relation), 'utf8');
   const result = planMergedLinkCollisions({ baseLines: lines(baseRelations), headLines: lines(sourceRelations),
     baseDropLines: lines(baseDrops), headDropLines: lines(sourceDrops), currentLines: lines(currentText),
