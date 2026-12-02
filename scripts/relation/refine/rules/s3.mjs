@@ -520,6 +520,40 @@ export function decisionsFromDiff({ baseRelations, baseLines, headLines, baseDro
   return decisions;
 }
 
+/** Plan the narrow restoration of merged Link Repairs which acquired a concurrent reverse ID pair.
+ * Callers must bind these inputs to the original PR and current approved data, then validate accounting before writing.
+ * A current row changed since the PR is never replaced. Unrelated rows keep their original bytes and order.
+ */
+export function planMergedLinkCollisions({ baseLines, headLines, baseDropLines, headDropLines, currentLines,
+  priorOtherRelations, currentOtherRelations }) {
+  const parse = (lines, label) => parseRelationJsonl(lines.length ? `${lines.join('\n')}\n` : '', label);
+  const base = parse(baseLines, 'Stage 3 base');
+  const head = parse(headLines, 'Stage 3 head');
+  const current = parse(currentLines, 'current Relation');
+  const decisions = decisionsFromDiff({ baseRelations: base, baseLines, headLines, baseDropLines, headDropLines });
+  const pairs = (rows) => new Set(rows.filter((row) => !('text' in row))
+    .map((row) => idSensePairKey(row.source_sense_id, row.target_sense_id)));
+  const previousPairs = pairs(priorOtherRelations);
+  const latestPairs = pairs(currentOtherRelations);
+  const replacement = new Map();
+  for (const decision of decisions) {
+    if (decision.action !== 'repair') continue;
+    const original = base[decision.row - 1];
+    const pair = idSensePairKey(original.source_sense_id, decision.target_sense_id);
+    if (previousPairs.has(pair) || !latestPairs.has(pair)) continue;
+    const candidates = head.flatMap((row, index) => isRepairOf(original, row)
+      && row.target_sense_id === decision.target_sense_id ? [index] : []);
+    if (candidates.length !== 1) fail(`ambiguous original Link Repair at row ${decision.row}`);
+    const line = headLines[candidates[0]];
+    const matches = current.flatMap((row, index) => !('text' in row)
+      && idSensePairKey(row.source_sense_id, row.target_sense_id) === pair ? [index] : []);
+    if (matches.length !== 1 || currentLines[matches[0]] !== line) continue;
+    replacement.set(matches[0], { line: baseLines[decision.row - 1], row: decision.row });
+  }
+  return { lines: currentLines.map((line, index) => replacement.get(index)?.line ?? line),
+    restored: [...replacement.values()].map(({ row }) => row) };
+}
+
 /**
  * Apply an amend delta to the current decisions. Rows are 1-based rows of the base Relation file (as `decisions`
  * lists them): `D <row...>` drops, `L <row> <target_sense_id>` links a text-only row, `K <row...>` keeps the base row.

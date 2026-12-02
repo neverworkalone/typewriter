@@ -8,8 +8,22 @@ import test from 'node:test';
 import { chunkSenseGroups, escapeField, parsePromptView, renderPromptView, run } from './edit-cli.mjs';
 import { parseDropJsonl, parseRelationJsonl, serializeDropJsonl, serializeRelationJsonl } from './persisted-jsonl.mjs';
 import { RefineInputError } from './refine/core.mjs';
+import { planMergedLinkCollisions } from './refine/rules/s3.mjs';
 
 const jsonl = (rows) => rows.map((row) => JSON.stringify(row)).join('\n') + (rows.length ? '\n' : '');
+
+test('merged Link Repair collision restores only unchanged proven repairs', () => {
+  const text = '{"id":"w1","sid":"w1-s1","tt":"물결","tp":"near","rv":3}';
+  const linked = '{"id":"w1","sid":"w1-s1","tid":"w2","tsid":"w2-s1","tp":"near","rv":3,"ver":1,"fm":["물결"],"rfm":[]}';
+  const other = '{"id":"w3","sid":"w3-s1","tt":"빛","tp":"mood","rv":4}';
+  const reverse = parseRelationJsonl('{"id":"w2","sid":"w2-s1","tid":"w1","tsid":"w1-s1","tp":"near","rv":2}\n', 'other');
+  const args = { baseLines: [text, other], headLines: [linked, other], baseDropLines: [], headDropLines: [],
+    currentLines: [linked, other], priorOtherRelations: [], currentOtherRelations: reverse };
+  assert.deepEqual(planMergedLinkCollisions(args), { lines: [text, other], restored: [1] });
+  assert.deepEqual(planMergedLinkCollisions({ ...args, priorOtherRelations: reverse }).restored, []);
+  const changed = linked.replace('"rv":3', '"rv":4');
+  assert.deepEqual(planMergedLinkCollisions({ ...args, currentLines: [changed, other] }).lines, [changed, other]);
+});
 const quiet = async (callback) => {
   const log = console.log;
   const write = process.stdout.write;
