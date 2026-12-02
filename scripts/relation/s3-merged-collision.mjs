@@ -23,6 +23,8 @@ export async function planMergedCollision({ shard, base, sourceHead, merged, roo
   if (!/^\d{3}$/u.test(shard) || ![base, sourceHead, merged].every((sha) => SHA.test(sha ?? ''))) {
     throw new Error('shard and full commit IDs are required');
   }
+  const currentHead = git(root, ['rev-parse', 'HEAD']).trim();
+  if (git(root, ['status', '--porcelain=v1', '--untracked-files=all']).trim()) throw new Error('checkout must be clean');
   for (const [older, newer] of [[base, sourceHead], [merged, 'HEAD']]) {
     if (git(root, ['merge-base', older, newer]).trim() !== older) throw new Error('commit ancestry does not match');
   }
@@ -30,12 +32,15 @@ export async function planMergedCollision({ shard, base, sourceHead, merged, roo
   const drop = `data/relation-drops/drop-${shard}.jsonl`;
   const changed = git(root, ['diff', '--name-only', '--no-renames', base, sourceHead]).trim().split('\n').filter(Boolean);
   if (!changed.length || changed.some((file) => file !== relation && file !== drop)) throw new Error('source PR scope is not the Stage 3 shard');
+  const mergedChanges = git(root, ['diff', '--name-only', '--no-renames', `${merged}^1`, merged]).trim().split('\n').filter(Boolean);
+  if (!mergedChanges.length || mergedChanges.some((file) => file !== relation && file !== drop)) {
+    throw new Error('merged commit scope is not the Stage 3 shard');
+  }
   const blob = (sha, file) => git(root, ['show', `${sha}:${file}`]);
   const sourceRelations = blob(sourceHead, relation);
   if (blob(merged, relation) !== sourceRelations || blob(merged, drop) !== blob(sourceHead, drop)) {
     throw new Error('merged shard does not match the source PR');
   }
-  if (git(root, ['status', '--porcelain=v1', '--untracked-files=all']).trim()) throw new Error('checkout must be clean');
   const baseRelations = blob(base, relation);
   const baseDrops = blob(base, drop);
   const sourceDrops = blob(sourceHead, drop);
@@ -63,7 +68,9 @@ export async function planMergedCollision({ shard, base, sourceHead, merged, roo
   const result = planMergedLinkCollisions({ baseLines: lines(baseRelations), headLines: lines(sourceRelations),
     baseDropLines: lines(baseDrops), headDropLines: lines(sourceDrops), currentLines: lines(currentText),
     priorOtherRelations, currentOtherRelations });
-  return { shard, base, sourceHead, merged, currentHead: git(root, ['rev-parse', 'HEAD']).trim(),
+  if (git(root, ['rev-parse', 'HEAD']).trim() !== currentHead
+      || git(root, ['status', '--porcelain=v1', '--untracked-files=all']).trim()) throw new Error('checkout changed while planning');
+  return { shard, base, sourceHead, merged, currentHead,
     relation, restored: result.restored, originalText: currentText,
     text: result.lines.length ? `${result.lines.join('\n')}\n` : '' };
 }
