@@ -2282,8 +2282,42 @@ class Maintenance:
         if not ok:
             self.store.log_once(b["id"], f"최신 master {sha[:10]}의 공식 샤드 verify 실패: {detail}; "
                                 "교정이 승인될 때까지 원 배치를 보존합니다", "warn")
+            self._plan_merged_s3_collision(d, b, env, sha)
             return
         return self._release_runtime(d, b, env)
+
+    def _plan_merged_s3_collision(self, d, b, env, master: str) -> None:
+        """Bind a read-only repair plan to the recorded source PR; never alter its saved worktree."""
+        key = f"s3_collision_plan_{d['id']}"
+        if self.store.get(key) == master:
+            return
+        try:
+            info = self.sup.gh.pull(b["pr_number"])
+            recorded = ((env.get("observed", {}).get("git", {}).get("value") or {}).get("head"))
+            source = info.get("head_sha")
+            merged = info.get("merge_commit_sha")
+            if (info.get("number") != b["pr_number"] or info.get("head_ref") != b["branch"]
+                    or info.get("merged") is not True or source != recorded or source != b["head_sha"]
+                    or not isinstance(merged, str) or not re.fullmatch(r"[a-f0-9]{40}", merged)):
+                raise ValueError("source PR identity or recorded HEAD changed")
+            checkout = self.sup.git._verify_checkout(master)
+            base = self.sup.git.merge_base(checkout, source, f"{merged}^1")
+            result = self.sup.runner.run(["node", "scripts/relation/s3-merged-collision.mjs", b["shard"], base,
+                                          source, merged, "--plan"], cwd=checkout, env=self.sup.env, timeout=900)
+            if not result.ok:
+                raise ValueError(f"collision plan failed: {(result.err or result.out).strip()[-300:]}")
+            payload = json.loads(result.out.strip().splitlines()[-1])
+            if (not isinstance(payload, dict) or payload.get("shard") != b["shard"]
+                    or payload.get("base") != base or payload.get("sourceHead") != source
+                    or payload.get("merged") != merged or payload.get("currentHead") != master
+                    or not isinstance(payload.get("restored"), list)
+                    or any(type(row) is not int or row < 1 for row in payload["restored"])):
+                raise ValueError("collision plan returned unbound evidence")
+            self.store.set(key, master)
+            self.store.log(b["id"], f"병합된 S3 원본에 결속한 충돌 교정 계획: {len(payload['restored'])}행; "
+                           "공식 교정 PR 승인과 최신 master verify를 기다립니다", "warn")
+        except (GitError, OSError, ValueError, TypeError, KeyError, IndexError) as error:
+            self.store.log_once(b["id"], f"병합된 S3 충돌 계획을 확인할 수 없어 원 배치를 보존합니다: {error}", "warn")
 
     def _runtime_not_ready(self, d, b, files) -> bool:
         """True = wait (restart / checkout not yet carrying the fix) or held. Python: the loaded code_sha; prompts: the

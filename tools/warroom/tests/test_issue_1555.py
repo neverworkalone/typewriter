@@ -1473,6 +1473,7 @@ class IncidentRecoveryProof(unittest.TestCase):
         with patch.object(maint, "_fix_not_loaded", return_value=False), \
              patch.object(maint, "_preserved", return_value=None), \
              patch.object(maint, "_pr_state_problem", return_value=None), \
+             patch.object(maint, "_plan_merged_s3_collision") as plan, \
              patch.object(maint, "_hold_unprovable") as hold, \
              patch.object(maint, "_release_runtime") as release, \
              patch.object(w.git, "is_ancestor", return_value=True), \
@@ -1483,9 +1484,31 @@ class IncidentRecoveryProof(unittest.TestCase):
             verify.assert_called_once_with(HEAD1, "shard", "054", None, None)
             hold.assert_not_called()  # keep FIX_MERGED pending so a later approved correction can be checked
             release.assert_not_called()
+            plan.assert_called_once_with(d, b, env, HEAD1)
             verify.return_value = (True, "")
             maint._release_verified_s3_cleanup(d, b, env)
             release.assert_called_once_with(d, b, env)
+
+    def test_s3_collision_plan_is_bound_to_recorded_merged_pr(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        w = self.w
+        b = make_batch(w, "s3", shard="054", batch="all", run_kind="fix_resume", pr_number=99, head_sha=HEAD1)
+        d = {"id": 12, "batch_id": b["id"], "merge_sha": MERGE}
+        env = {"observed": {"git": {"value": {"head": HEAD1}}}}
+        base = "a" * 40
+        pr = {"number": 99, "head_ref": b["branch"], "head_sha": HEAD1, "merged": True, "merge_commit_sha": MERGE}
+        payload = {"shard": "054", "base": base, "sourceHead": HEAD1, "merged": MERGE,
+                   "currentHead": HEAD1, "restored": [3]}
+        with patch.object(w.sup.gh, "pull", return_value=pr), \
+             patch.object(w.git, "_verify_checkout", return_value=Path(b["worktree"]), create=True), \
+             patch.object(w.git, "merge_base", return_value=base), \
+             patch.object(w.sup.runner, "run", return_value=SimpleNamespace(ok=True, out=json.dumps(payload), err="")) as run:
+            w.sup.maint._plan_merged_s3_collision(d, b, env, HEAD1)
+            self.assertEqual(w.store.get("s3_collision_plan_12"), HEAD1)
+            run.assert_called_once()
+            w.sup.maint._plan_merged_s3_collision(d, b, env, HEAD1)
+            run.assert_called_once()  # the same master is not rescanned
 
     def test_prompt_only_fix_resumes_without_restart_integration_or_line_flag_change(self):
         w = self.w
