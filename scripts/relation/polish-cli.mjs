@@ -430,9 +430,16 @@ export async function apply(input, { root = REPOSITORY_DIRECTORY, dryRun = false
       if (rows.length !== 2 || drop.length !== 1 || keep.length !== 1 || hash(drop[0]) !== edit.drop_sha256 || hash(keep[0]) !== edit.keep_sha256) {
         throw new PolishInputError(`relation key ${edit.key.replaceAll('\u0000', '|')}: duplicate rows or expected hashes changed`);
       }
+      if (drop[0].row.candidate_assignment_version !== 1 || keep[0].row.candidate_assignment_version !== 1) {
+        throw new PolishInputError('deduplicate requires explicit version 1 Candidate assignments on both rows');
+      }
       (await plan.open(root, drop[0].file)).removed.add(drop[0].line);
-      // This is a duplicate disposition, not a Relation deletion: the kept row remains. Do not manufacture
-      // orphan `z` Drops; accounting below rejects a Candidate that the surviving row does not actually cover.
+      // Preserve both rows' explicit Candidate evidence while retaining the chosen row's type and relevance.
+      const kept = { ...keep[0].row,
+        candidate_forms: [...new Set([...keep[0].row.candidate_forms, ...drop[0].row.reverse_candidate_forms])],
+        reverse_candidate_forms: [...new Set([...keep[0].row.reverse_candidate_forms, ...drop[0].row.candidate_forms])] };
+      (await plan.open(root, keep[0].file)).replaced.set(keep[0].line, JSON.stringify(serializeRelationRow(kept)));
+      // The pair remains; never manufacture an orphan `z` Drop for this operation.
       results.push({ op: edit.op, key: edit.key.replaceAll('\u0000', '|'), removed: `${drop[0].file}:${drop[0].line}`,
         kept: `${keep[0].file}:${keep[0].line}`, reason: edit.reason });
       continue;

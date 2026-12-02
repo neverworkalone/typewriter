@@ -54,11 +54,13 @@ const accounting = async (root, shard) => {
 test('duplicate correction binds both reciprocal rows and keeps the approved pair with Candidate accounting', async (t) => {
   const root = await repository(t);
   const reverse = { id: 'w2000', sid: 'w2000-s1', tid: 'w1', tsid: 'w1-s1', tp: 'near', rv: 2, ver: 1, fm: ['고요'], rfm: [] };
+  const kept = { ...R_STAR, rfm: [] };
+  await writeFile(path.join(root, 'data/relations/relation-001.jsonl'), jsonl([R_WAVE, kept]));
   const reversePath = 'data/relations/relation-002.jsonl';
   await writeFile(path.join(root, reversePath), jsonl([reverse]));
   const hash = (row) => createHash('sha256').update(JSON.stringify(row)).digest('hex');
   const edit = { op: 'deduplicate', source_sense_id: 'w2000-s1', target_sense_id: 'w1-s1',
-    drop_sha256: hash(reverse), keep_sha256: hash(R_STAR), reason: '기존 승인 관계를 보존' };
+    drop_sha256: hash(reverse), keep_sha256: hash(kept), reason: '기존 승인 관계를 보존' };
   await assert.rejects(() => apply({ edits: [{ ...edit, keep_sha256: '0'.repeat(64) }] }, { root }), /expected hashes changed/u);
   assert.equal(await read(root, reversePath), jsonl([reverse]));
   const result = await apply({ edits: [edit] }, { root });
