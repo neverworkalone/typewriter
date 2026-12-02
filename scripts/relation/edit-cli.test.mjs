@@ -58,6 +58,15 @@ test('merged collision correction preserves the concurrent row and passes offici
   assert.deepEqual(result.restored, [1]);
   assert.equal((await readFile(other, 'utf8')), serializeRelationJsonl([reverse]));
   assert.equal(parseRelationJsonl(await readFile(rel, 'utf8'))[0].text, '반짝');
+
+  // A failed official verify must restore the exact pre-correction bytes.
+  await writeFile(rel, serializeRelationJsonl(rows));
+  await rm(path.join(root, 'data/relation-candidates/001/001_01_a_codex.jsonl'));
+  git(root, 'add', '-A'); git(root, 'commit', '-qm', 'missing input');
+  const before = await readFile(rel, 'utf8');
+  await assert.rejects(() => quiet(() => applyMergedCollision({ root, shard: '001', base, sourceHead, merged })));
+  assert.equal(await readFile(rel, 'utf8'), before);
+  assert.equal(await readFile(other, 'utf8'), serializeRelationJsonl([reverse]));
 });
 const quiet = async (callback) => {
   const log = console.log;
