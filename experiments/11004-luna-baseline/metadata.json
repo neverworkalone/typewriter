@@ -50,7 +50,20 @@
   },
   "execution": {
     "apply_method": "The production CLI requires all seven chunks before apply. For the explicitly scoped first-chunk experiment, an in-memory one-chunk checkpoint copy was passed to the existing D1 applyCheckpoint function; the production CLI and validators were not changed.",
-    "verification": "Pending commit and exact-HEAD verification.",
+    "verification": {
+      "status": "passed",
+      "verifier": "scripts/relation/refine/rules/d1.mjs verifyDecisions",
+      "scope": "first chunk only; exact data commit diff against the experiment base",
+      "base_sha": "59f4a9996eb649870c33aa22fc34cffa15180dc7",
+      "data_commit_sha": "180d73f25ecc0e08a5322fedf5756fc74d12216f",
+      "result": {
+        "d_senses": 61,
+        "removed_relations": 1347,
+        "kept_latest": 0,
+        "changed_files": 1
+      },
+      "note": "The clean-worktree verification used a temporary in-memory one-chunk checkpoint. The persisted official checkpoint remains 1/7; no remaining Sense was marked complete."
+    },
     "token_usage": "Not exposed by the execution surface; input/output/cache token counts unmeasured.",
     "model_wall_time": "Not exposed by the execution surface; unmeasured."
   }
