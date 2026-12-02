@@ -431,7 +431,8 @@ export async function apply(input, { root = REPOSITORY_DIRECTORY, dryRun = false
         throw new PolishInputError(`relation key ${edit.key.replaceAll('\u0000', '|')}: duplicate rows or expected hashes changed`);
       }
       (await plan.open(root, drop[0].file)).removed.add(drop[0].line);
-      removedRows.push(drop[0].row);
+      // This is a duplicate disposition, not a Relation deletion: the kept row remains. Do not manufacture
+      // orphan `z` Drops; accounting below rejects a Candidate that the surviving row does not actually cover.
       results.push({ op: edit.op, key: edit.key.replaceAll('\u0000', '|'), removed: `${drop[0].file}:${drop[0].line}`,
         kept: `${keep[0].file}:${keep[0].line}`, reason: edit.reason });
       continue;

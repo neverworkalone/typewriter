@@ -63,6 +63,7 @@ test('duplicate correction binds both reciprocal rows and keeps the approved pai
   assert.equal(await read(root, reversePath), jsonl([reverse]));
   const result = await apply({ edits: [edit] }, { root });
   assert.equal(result.status, 'applied');
+  assert.deepEqual(result.z_added, [], 'a surviving reciprocal Relation is not a deleted pair');
   assert.equal(await read(root, reversePath), '');
   assert.equal(await read(root, 'data/relations/relation-001.jsonl'), jsonl([R_WAVE, R_STAR]));
   assert.equal((await accounting(root, '001')).missing, 0);
