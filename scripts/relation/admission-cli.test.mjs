@@ -2434,6 +2434,7 @@ test('relation-only integration validation skips incomplete accounting and rejec
   await writeFile(relationOne, relationJsonl([forward]));
   const firstHead = await quiet(() => run(['verify', '--shard', '001', '--relations-only', '--json'], { root }));
   assert.equal(firstHead.scope, 'relation-integrity');
+  assert.deepEqual(firstHead, await quiet(() => run(['verify', '--shard', '001', '--relations-only', '--json'], { root, fullOtherRows: true })));
   await writeFile(relationOne, '');
   await writeFile(relationTwo, relationJsonl([reverse]));
   const secondHead = await quiet(() => run(['verify', '--shard', '002', '--relations-only', '--json'], { root }));
