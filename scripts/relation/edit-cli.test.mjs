@@ -48,7 +48,7 @@ test('merged collision correction preserves the concurrent row and passes offici
   const other = path.join(root, 'data/relations/relation-002.jsonl');
   await writeFile(other, serializeRelationJsonl([reverse]));
   git(root, 'add', 'data'); git(root, 'commit', '-qm', 'concurrent relation');
-  git(root, 'cherry-pick', '-q', sourceHead);
+  git(root, 'cherry-pick', sourceHead);
   const merged = sha();
   const result = await quiet(() => applyMergedCollision({ root, shard: '001', base, sourceHead, merged }));
   assert.equal(result.status, 'applied');
