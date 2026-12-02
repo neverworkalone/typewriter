@@ -110,9 +110,10 @@ jobs:
           fi
 
       - name: Restore data/ for gates that read it
-        # Relation data PRs also need the integration candidate's cross-shard validation.
+        # Skipped only for a classified documentation-only or War Room-only PR with no Deep check or SQL schema
+        # change. Any changed data/ path, a classifier failure or the Normal fallback restores the full tree.
         if: >-
-          ${{ always() && (steps.paths.outcome != 'success' || steps.paths.outputs.run_level != 'data' || steps.paths.outputs.data_lane == 'relation')
+          ${{ always() && (steps.paths.outcome != 'success' || steps.paths.outputs.run_level != 'data')
           && !(steps.changes.outcome == 'success'
             && (steps.changes.outputs.run_level == 'none' || steps.changes.outputs.run_level == 'warroom')
             && steps.changes.outputs.run_deep == 'false'
@@ -120,7 +121,7 @@ jobs:
         run: git sparse-checkout disable
 
       - name: Validate changed Relation shards on the integration candidate
-        if: ${{ steps.paths.outcome != 'success' || steps.paths.outputs.run_level != 'data' || steps.paths.outputs.data_lane == 'relation' }}
+        if: ${{ steps.changes.outcome != 'success' || steps.changes.outputs.run_level != 'data' }}
         run: node scripts/ci/relation-merge-check.mjs "$INTEGRATION_BASE_SHA" "$INTEGRATION_HEAD_SHA"
 
       - name: Set up pnpm
