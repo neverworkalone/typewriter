@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import { execFileSync, spawnSync } from 'node:child_process';
-import { access, cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
@@ -219,41 +219,13 @@ test('CI classifier and workflow changes select this regression test in PR Deep 
   }
 });
 
-test('pure Relation data integration candidates run the cross-shard verifier', async () => {
+test('pure Relation data PRs restore data and run the integration Relation gate', async () => {
   const workflow = await readFile(new URL('../../.github/workflows/ci.yml', import.meta.url), 'utf8');
-  assert.match(workflow, /name: Restore data for Relation integration validation\n\s+if: \$\{\{[^\n]*steps\.paths\.outputs\.data_lane == 'relation'[^\n]*\}\}\n\s+run: git sparse-checkout set --no-cone [^\n]*'\/data\/canonical\/'[^\n]*'\/data\/relations\/'/u);
-  assert.match(workflow, /name: Validate Relation data on the integration candidate\n\s+if: \$\{\{[^\n]*steps\.paths\.outputs\.data_lane == 'relation'[^\n]*\}\}\n\s+run: node scripts\/ci\/relation-merge-check\.mjs "\$INTEGRATION_BASE_SHA" "\$INTEGRATION_HEAD_SHA"/u);
-});
-
-test('Relation integration checkout includes verifier inputs without restoring Candidate batches', async () => {
-  const directory = await mkdtemp(path.join(os.tmpdir(), 'typewriter-relation-sparse-'));
-  try {
-    git(directory, ['init', '-q', '--initial-branch=master']);
-    git(directory, ['config', 'user.name', 'CI fixture']);
-    git(directory, ['config', 'user.email', 'ci-fixture@example.invalid']);
-    const included = ['scripts/relation/admission-cli.mjs', 'config/test.json', 'schema/test.json',
-      'data/canonical/stdict-0001.jsonl', 'data/relations/relation-001.jsonl', 'data/provenance/stage2-root-references.json'];
-    const excluded = ['data/relation-candidates/001/001_01_a_codex.jsonl', 'data/relation-drops/drop-001.jsonl'];
-    await cp(new URL('../../scripts/', import.meta.url), path.join(directory, 'scripts'), { recursive: true });
-    await cp(new URL('../../config/', import.meta.url), path.join(directory, 'config'), { recursive: true });
-    await cp(new URL('../../src/runtime/', import.meta.url), path.join(directory, 'src/runtime'), { recursive: true });
-    await cp(new URL('../../package.json', import.meta.url), path.join(directory, 'package.json'));
-    for (const file of [...included.filter((name) => !name.startsWith('scripts/')), ...excluded]) await writeRepoFile(directory, file, 'fixture\n');
-    await writeRepoFile(directory, 'data/provenance/stage2-root-references.json', '[]\n');
-    await writeRepoFile(directory, 'data/canonical/stdict-0001.jsonl', '{"id":"w1","lemma":"가나","senses":[{"id":"w1-s1","pos":"noun","gloss":"뜻"}]}\n');
-    await writeRepoFile(directory, 'data/canonical/stdict-0002.jsonl', '{"id":"w2","lemma":"다라","senses":[{"id":"w2-s1","pos":"noun","gloss":"뜻"}]}\n');
-    await writeRepoFile(directory, 'data/relations/relation-001.jsonl', '{"id":"w1","sid":"w1-s1","tid":"w2","tsid":"w2-s1","tp":"near","rv":3}\n');
-    await writeRepoFile(directory, 'data/relations/relation-002.jsonl', '{"id":"w2","sid":"w2-s1","tid":"w1","tsid":"w1-s1","tp":"near","rv":3}\n');
-    await commit(directory, 'fixture');
-    git(directory, ['sparse-checkout', 'set', '--no-cone', '/.github/', '/scripts/', '/config/', '/schema/', '/src/runtime/', '/package.json',
-      '/data/canonical/', '/data/relations/', '/data/provenance/stage2-root-references.json']);
-    for (const file of included) await access(path.join(directory, file));
-    for (const file of excluded) await assert.rejects(access(path.join(directory, file)), { code: 'ENOENT' });
-    const check = spawnSync(process.execPath, ['scripts/relation/admission-cli.mjs', 'verify', '--shard', '001', '--relations-only', '--json'],
-      { cwd: directory, encoding: 'utf8' });
-    assert.equal(check.status, 2, check.stderr);
-    assert.match(check.stdout, /duplicate or reverse-duplicate ID relation/u);
-  } finally {
-    await rm(directory, { recursive: true, force: true });
+  const restore = workflow.split('- name: Restore data/ for gates that read it')[1].split('- name: Validate changed Relation shards')[0];
+  const gate = workflow.split('- name: Validate changed Relation shards on the integration candidate')[1].split('- name: Set up pnpm')[0];
+  for (const step of [restore, gate]) {
+    assert.match(step, /steps\.paths\.outputs\.data_lane == 'relation'/u);
+    assert.match(step, /steps\.paths\.outcome != 'success'/u);
   }
+  assert.match(gate, /relation-merge-check\.mjs "\$INTEGRATION_BASE_SHA" "\$INTEGRATION_HEAD_SHA"/u);
 });

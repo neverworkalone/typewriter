@@ -2217,6 +2217,8 @@ class Maintenance:
                 if proof.get("failed_tasks"):
                     tasks = ", ".join(f"{x['task']}/{x['chunk']}" for x in proof["failed_tasks"])
                     detail = f"원래 실패 task {tasks}의 공식 저장을 확인했습니다."
+                elif proof.get("source_state") == "CLEANUP":
+                    detail = "원 배치의 검증된 정리 완료를 확인했습니다."
                 else:
                     detail = "원 배치가 검증된 후속 PR 단계에 진입했습니다."
                 self._comment_once(d["issue_number"], ev, detail + "\n\n" + defects.marker(defects.EVENT_MARK, ev))
@@ -2260,58 +2262,29 @@ class Maintenance:
             return
         if not self._due(f"defect_release_try_{d['id']}"):
             return
+        is_s3 = b["method"] == STAGE3_METHOD and b["batch"] == "all"
+        if (b["method"] == STAGE2_METHOD or is_s3) and b["paused_from"] == "CLEANUP":
+            # A merged Part or S3 shard is immutable. Verify its exact scope on approved master without integrating
+            # the fix into the original worktree; normal cleanup still rechecks ownership and its completion gate.
+            if self._fix_not_loaded(d):
+                return
+            sha = self.sup.git.fetch_base(self.cfg["base_branch"])
+            if is_s3:
+                scope, bb, pp = "shard", None, None
+            else:
+                scope = "part"
+                bb, pp = stage2.split_key(b["batch"])
+            ok, detail = self.sup.git.verify_stage2(sha, scope, b["shard"], bb, pp)
+            if not ok:
+                key = f"defect_cleanup_wait_{d['id']}"
+                if self.store.get(key) != sha:
+                    self.store.set(key, sha)
+                    self.store.log(b["id"], f"수정 적용 후 최신 master {sha[:10]} {scope} verify 대기: {detail}", "warn")
+                return
+            return self._release_runtime(d, b, env)
         if runtime:
             return self._release_runtime(d, b, env)
-        if b["method"] == "s3" and b["batch"] == "all" and b["paused_from"] == "CLEANUP":
-            return self._release_verified_s3_cleanup(d, b, env)
         return self._release_worktree(d, b, env)
-
-    def _release_verified_s3_cleanup(self, d, b, env) -> None:
-        """A merged S3 never changes its saved worktree; resume only after the current master passes exact verify."""
-        if self._fix_not_loaded(d):
-            return
-        root = self.sup.code_root
-        if not self.sup.git.is_ancestor(d["merge_sha"], self.sup.git.head(root), path=root):
-            return self._hold_unprovable(d, b, "공통 수정이 검증 checkout에 반영되지 않았습니다")
-        if why := self._preserved(b, env["observed"], head_moves=False):
-            return self._hold_unprovable(d, b, why)
-        if why := self._pr_state_problem(b):
-            return self._hold_unprovable(d, b, why)
-        sha = self.sup.git.fetch_base(self.cfg["base_branch"])
-        ok, detail = self.sup.git.verify_stage2(sha, "shard", b["shard"], None, None)
-        if not ok:
-            self.store.log_once(b["id"], f"최신 master {sha[:10]}의 공식 샤드 verify 실패: {detail}; "
-                                "교정이 승인될 때까지 원 배치를 보존합니다", "warn")
-            self._plan_merged_s3_collision(d, b, env, sha)
-            return
-        return self._release_runtime(d, b, env)
-
-    def _plan_merged_s3_collision(self, d, b, env, master: str) -> None:
-        """Bind a read-only repair plan to the recorded source PR; never alter its saved worktree."""
-        key = f"s3_collision_plan_{d['id']}"
-        if self.store.get(key) == master:
-            return
-        try:
-            info = self.sup.gh.pull(b["pr_number"])
-            recorded = ((env.get("observed", {}).get("git", {}).get("value") or {}).get("head"))
-            source = info.get("head_sha")
-            merged = info.get("merge_commit_sha")
-            if (info.get("number") != b["pr_number"] or info.get("head_ref") != b["branch"]
-                    or info.get("merged") is not True or source != recorded or source != b["head_sha"]
-                    or not isinstance(merged, str) or not re.fullmatch(r"[a-f0-9]{40}", merged)):
-                raise ValueError("source PR identity or recorded HEAD changed")
-            base, payload = self.sup.git.plan_s3_collision(master, b["shard"], source, merged)
-            if (not isinstance(payload, dict) or payload.get("shard") != b["shard"]
-                    or payload.get("base") != base or payload.get("sourceHead") != source
-                    or payload.get("merged") != merged or payload.get("currentHead") != master
-                    or not isinstance(payload.get("restored"), list)
-                    or any(type(row) is not int or row < 1 for row in payload["restored"])):
-                raise ValueError("collision plan returned unbound evidence")
-            self.store.set(key, master)
-            self.store.log(b["id"], f"병합된 S3 원본에 결속한 충돌 교정 계획: {len(payload['restored'])}행; "
-                           "공식 교정 PR 승인과 최신 master verify를 기다립니다", "warn")
-        except (GitError, OSError, ValueError, TypeError, KeyError, IndexError) as error:
-            self.store.log_once(b["id"], f"병합된 S3 충돌 계획을 확인할 수 없어 원 배치를 보존합니다: {error}", "warn")
 
     def _runtime_not_ready(self, d, b, files) -> bool:
         """True = wait (restart / checkout not yet carrying the fix) or held. Python: the loaded code_sha; prompts: the
