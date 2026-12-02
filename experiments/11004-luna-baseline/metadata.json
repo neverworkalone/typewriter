@@ -1,0 +1,57 @@
+{
+  "issue": 11004,
+  "experiment": "D1 baseline without Skill",
+  "model": "Luna",
+  "effort": "High",
+  "model_effort_configured_by_owner": true,
+  "base_sha": "59f4a9996eb649870c33aa22fc34cffa15180dc7",
+  "shard": "002",
+  "chunk": "001",
+  "chunk_count_in_full_prepare": 7,
+  "judged_senses": 100,
+  "policy": {
+    "issue": 10171,
+    "sections": [
+      "3.2",
+      "3.3"
+    ],
+    "code_path": "scripts/relation/refine/rules/d1.mjs",
+    "source_revision": "59f4a9996eb649870c33aa22fc34cffa15180dc7"
+  },
+  "input": {
+    "file": "input.txt",
+    "bytes": 14579,
+    "sha256": "47ee5a31fb9f12ece1fb4f6dc49abfd9185a7e8af8365ead3deddd2282987dd3",
+    "ids_file": "target-sense-ids.txt"
+  },
+  "judgment_record": "judgments.jsonl",
+  "decision_input": "decision-input.txt",
+  "judgments": {
+    "D": 61,
+    "N": 26,
+    "H": 13,
+    "by_category": {
+      "1": 18,
+      "2": 13,
+      "3": 4,
+      "4": 7,
+      "5": 18,
+      "11": 1
+    }
+  },
+  "apply": {
+    "status": "applied",
+    "removed_relations": 1347,
+    "changed_files": [
+      "data/relations/relation-002.jsonl"
+    ],
+    "no_relations": 580,
+    "policy_skipped": 0
+  },
+  "execution": {
+    "apply_method": "The production CLI requires all seven chunks before apply. For the explicitly scoped first-chunk experiment, an in-memory one-chunk checkpoint copy was passed to the existing D1 applyCheckpoint function; the production CLI and validators were not changed.",
+    "verification": "Pending commit and exact-HEAD verification.",
+    "token_usage": "Not exposed by the execution surface; input/output/cache token counts unmeasured.",
+    "model_wall_time": "Not exposed by the execution surface; unmeasured."
+  }
+}
