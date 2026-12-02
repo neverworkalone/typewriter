@@ -2217,6 +2217,8 @@ class Maintenance:
                 if proof.get("failed_tasks"):
                     tasks = ", ".join(f"{x['task']}/{x['chunk']}" for x in proof["failed_tasks"])
                     detail = f"원래 실패 task {tasks}의 공식 저장을 확인했습니다."
+                elif proof.get("source_state") == "CLEANUP":
+                    detail = "원 배치의 검증된 정리 완료를 확인했습니다."
                 else:
                     detail = "원 배치가 검증된 후속 PR 단계에 진입했습니다."
                 self._comment_once(d["issue_number"], ev, detail + "\n\n" + defects.marker(defects.EVENT_MARK, ev))

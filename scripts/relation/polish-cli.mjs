@@ -354,10 +354,9 @@ export async function installStaged(root, files, expected, { label = 'Polish app
 async function writeAll(root, plan, changed) {
   const staged = [];
   try {
-    const expected = new Map();
+    const expected = new Map([...plan.files].map(([relative, entry]) =>
+      [relative, entry.original === null ? null : sha256(entry.original)]));
     for (const relative of changed) {
-      const original = file(plan, relative).original;
-      expected.set(relative, original === null ? null : sha256(original));
       staged.push(await stageText(root, relative, plan.text(relative)));
     }
     await installStaged(root, staged, expected);
