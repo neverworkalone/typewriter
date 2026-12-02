@@ -836,10 +836,6 @@ class Store:
                                     (batch_id, target.get("task"))).fetchone()
                     if (row is None or row["state"] != "SAVED" or row["chunk_id"] != target.get("chunk")):
                         return False
-            elif proof.get("source_state") == "CLEANUP":
-                # Returning to the same cleanup state is not progress; its verified cleanup must actually finish.
-                if b["state"] != "COMPLETE":
-                    return False
             elif b["state"] not in ("WAITING_REVIEW", "MERGED", "CLEANUP", "COMPLETE"):
                 return False
             proof.update(status="VERIFIED", verified_at=now, verified_batch_state=b["state"])

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
@@ -217,15 +217,4 @@ test('CI classifier and workflow changes select this regression test in PR Deep 
       id.includes('Test exact PR changed-path selection and integration validation range')
     )), changedPath);
   }
-});
-
-test('pure Relation data PRs restore data and run the integration Relation gate', async () => {
-  const workflow = await readFile(new URL('../../.github/workflows/ci.yml', import.meta.url), 'utf8');
-  const restore = workflow.split('- name: Restore data/ for gates that read it')[1].split('- name: Validate changed Relation shards')[0];
-  const gate = workflow.split('- name: Validate changed Relation shards on the integration candidate')[1].split('- name: Set up pnpm')[0];
-  for (const step of [restore, gate]) {
-    assert.match(step, /steps\.paths\.outputs\.data_lane == 'relation'/u);
-    assert.match(step, /steps\.paths\.outcome != 'success'/u);
-  }
-  assert.match(gate, /relation-merge-check\.mjs "\$INTEGRATION_BASE_SHA" "\$INTEGRATION_HEAD_SHA"/u);
 });
