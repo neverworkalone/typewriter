@@ -64,7 +64,8 @@ test('merged collision correction preserves the concurrent row and passes offici
   const before = await readFile(rel, 'utf8');
   await rm(path.join(root, 'data/relation-candidates/001/001_01_a_codex.jsonl'));
   git(root, 'add', '-A'); git(root, 'commit', '-qm', 'missing input');
-  await assert.rejects(() => quiet(() => applyMergedCollision({ root, shard: '001', base, sourceHead, merged })));
+  await assert.rejects(() => quiet(() => applyMergedCollision({ root, shard: '001', base, sourceHead, merged })),
+    /Stage 1 inputs are incomplete/u);
   assert.equal(await readFile(rel, 'utf8'), before);
   assert.equal(await readFile(other, 'utf8'), serializeRelationJsonl([reverse]));
 });
