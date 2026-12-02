@@ -22,6 +22,9 @@ test('merged Link Repair collision restores only unchanged proven repairs', () =
     currentLines: [linked, other], priorOtherRelations: [], currentOtherRelations: reverse };
   assert.deepEqual(planMergedLinkCollisions(args), { lines: [text, other], restored: [1] });
   assert.deepEqual(planMergedLinkCollisions({ ...args, priorOtherRelations: reverse }).restored, []);
+  const assignedReverse = linked.replace('"rfm":[]', '"rfm":["차분하다"]');
+  assert.deepEqual(planMergedLinkCollisions({ ...args, headLines: [assignedReverse, other],
+    currentLines: [assignedReverse, other] }).restored, []);
   const changed = linked.replace('"rv":3', '"rv":4');
   assert.deepEqual(planMergedLinkCollisions({ ...args, currentLines: [changed, other] }).lines, [changed, other]);
 });
@@ -30,7 +33,7 @@ test('merged collision correction preserves the concurrent row and passes offici
   const root = await repository(t, { crossShardTarget: true });
   const rel = path.join(root, 'data/relations/relation-001.jsonl');
   const rows = parseRelationJsonl(await readFile(rel, 'utf8'));
-  const linked = rows[0];
+  const linked = { ...rows[0], reverse_candidate_forms: [] };
   rows[0] = { source_record_id: 'w1', source_sense_id: 'w1-s1', text: '반짝', type: 'sensory', relevance: 7 };
   await writeFile(rel, serializeRelationJsonl(rows));
   git(root, 'add', 'data'); git(root, 'commit', '-qm', 'text baseline');

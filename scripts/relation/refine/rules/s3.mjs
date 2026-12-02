@@ -544,6 +544,11 @@ export function planMergedLinkCollisions({ baseLines, headLines, baseDropLines, 
     const candidates = head.flatMap((row, index) => isRepairOf(original, row)
       && row.target_sense_id === decision.target_sense_id ? [index] : []);
     if (candidates.length !== 1) fail(`ambiguous original Link Repair at row ${decision.row}`);
+    const repaired = head[candidates[0]];
+    // Without an explicit empty reverse assignment, removing the ID may orphan another shard's Candidate.
+    // That requires a separate source-bound accounting repair, not this narrow restoration.
+    if (repaired.candidate_assignment_version !== 1 || !Array.isArray(repaired.reverse_candidate_forms)
+        || repaired.reverse_candidate_forms.length !== 0) continue;
     const line = headLines[candidates[0]];
     const matches = current.flatMap((row, index) => !('text' in row)
       && idSensePairKey(row.source_sense_id, row.target_sense_id) === pair ? [index] : []);

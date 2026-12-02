@@ -93,3 +93,15 @@ export async function applyMergedCollision(options) {
     await rm(temp, { force: true });
   }
 }
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const [shard, base, sourceHead, merged, action] = process.argv.slice(2);
+  if (process.argv.length !== 7 || !['--plan', '--apply'].includes(action)) {
+    console.error('usage: node scripts/relation/s3-merged-collision.mjs <shard> <base> <source-head> <merge-commit> --plan|--apply');
+    process.exitCode = 1;
+  } else {
+    const task = action === '--apply' ? applyMergedCollision : planMergedCollision;
+    task({ shard, base, sourceHead, merged }).then(({ text, originalText, ...result }) => console.log(JSON.stringify(result)))
+      .catch((error) => { console.error(error.message); process.exitCode = 1; });
+  }
+}
