@@ -2262,7 +2262,7 @@ class Maintenance:
             return
         if runtime:
             return self._release_runtime(d, b, env)
-        if b["method"] == "s3" and b["paused_from"] == "CLEANUP":
+        if b["method"] == "s3" and b["batch"] == "all" and b["paused_from"] == "CLEANUP":
             return self._release_verified_s3_cleanup(d, b, env)
         return self._release_worktree(d, b, env)
 
