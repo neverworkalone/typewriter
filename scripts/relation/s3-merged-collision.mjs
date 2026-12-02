@@ -4,7 +4,8 @@ import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadShardTouchingRelations, selectShardRelationRows } from './admission.mjs';
+import { loadOptionalDropJsonl, loadOptionalExclusionJsonl, loadShard, loadShardTouchingRelations,
+  selectShardRelationRows, shardDropPath, shardSenseIds, validateRelationRows, verifyAccounting } from './admission.mjs';
 import { parseRelationJsonl } from './persisted-jsonl.mjs';
 import { decisionsFromDiff, planMergedLinkCollisions } from './refine/rules/s3.mjs';
 import { idSensePairKey } from './refine/core.mjs';
@@ -80,6 +81,18 @@ export async function applyMergedCollision(options) {
   const root = options.root ?? ROOT;
   const plan = await planMergedCollision({ ...options, root });
   if (!plan.restored.length) return { ...plan, text: undefined, originalText: undefined, status: 'no-change' };
+  // Check the proposed bytes through the shared row/accounting validators before replacing any file. The official
+  // CLI is still run after installation; a crash before that run cannot leave an unvalidated proposed Relation set.
+  const loaded = await loadShard(plan.shard, root);
+  if (loaded.inventory.missing.length) throw new Error(`Stage 1 inputs are incomplete: ${loaded.inventory.missing.join(', ')}`);
+  const senses = shardSenseIds(loaded.canonicalRows);
+  const otherRelationRows = await loadShardTouchingRelations(root, { exceptShard: plan.shard, senseIds: senses });
+  const relationRows = parseRelationJsonl(plan.text, plan.relation);
+  const dropPath = shardDropPath(plan.shard, root);
+  const [dropRows, exclusionRows] = await Promise.all([loadOptionalDropJsonl(dropPath), loadOptionalExclusionJsonl(dropPath)]);
+  validateRelationRows({ relationRows, dropRows, exclusionRows, index: loaded.index, shardSenseIds: senses, otherRelationRows });
+  verifyAccounting({ canonicalRows: loaded.canonicalRows, candidateFiles: loaded.candidateFiles, relationRows, dropRows,
+    otherRelationRows, index: loaded.index, scopeRows: loaded.canonicalRows });
   const target = path.join(root, plan.relation);
   const original = await readFile(target, 'utf8');
   const scratch = path.join(root, '.warroom-scratch');
