@@ -10,7 +10,7 @@ import re
 from datetime import datetime
 
 _VERDICT = re.compile(r"^\s*([+-][12])\b")
-_HEAD = re.compile(r"HEAD:\s*([0-9a-f]{40})", re.I)
+_HEAD = re.compile(r"HEAD:\s*(?:https://github\.com/[^\s/]+/[^\s/]+/commit/)?([0-9a-f]{40})(?![0-9a-f])", re.I)
 
 
 def verdict(body: str | None) -> str | None:

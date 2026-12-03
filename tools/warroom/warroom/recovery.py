@@ -686,6 +686,7 @@ class Recovery:
                 ci = self.sup.gh.required_check(head)
                 review_list = self.sup.gh.reviews(n)
                 issue_list = self.sup.gh.issue_comments(n)
+                head_pushed_at = self.sup.gh.commit_time(head)
             except Exception as e:   # one PR's query never stops the others; asked again next scan
                 self._log_once(f"PR #{n} 조회 실패: {type(e).__name__}: {e}"[:300])
                 continue
@@ -693,7 +694,7 @@ class Recovery:
                                           or bool(self.store.open_task_runs(row["id"])))
             if what == "case":
                 fixing = any(r["case_id"] == row["id"] for r in self.store.open_recovery_runs())
-            events = reviews.fix_events(head_sha=head, head_pushed_at=0.0, self_login=self.cfg.get("expected_account", ""),
+            events = reviews.fix_events(head_sha=head, head_pushed_at=head_pushed_at, self_login=self.cfg.get("expected_account", ""),
                                         reviews=review_list, inline=[], issue=issue_list,
                                         trusted=self.cfg.get("trusted_reviewers", []))
             pending = sorted(e["key"] for e in events
