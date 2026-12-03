@@ -317,6 +317,14 @@ class PrFacts(Base):
         self.scan()
         self.assertEqual(self.w.store.open_recovery_cases(), [])
 
+    def test_old_unmarked_comment_does_not_open_a_case_after_push(self):
+        self.w.gh.commit_ts = 2_000_000_000
+        self.w.gh.issue_comments_[7] = [{"id": 42, "body": "-1 old", "user": {"login": "genonfire"},
+                                        "created_at": "2026-10-21T10:00:00Z"}]
+        self.scan()
+        self.scan()
+        self.assertEqual(self.w.store.open_recovery_cases(), [])
+
     def approve(self, minutes_ago=31, head=HEAD1):
         stamp = self.w.now - minutes_ago * 60
         from datetime import datetime, timezone
