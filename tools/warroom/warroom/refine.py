@@ -31,7 +31,9 @@ RESERVED_ROLES = ("maintainer", "recovery")   # assignment roles that are not re
 
 
 class RefineError(ValueError):
-    pass
+    def __init__(self, message: str, full: str | None = None):
+        super().__init__(message)
+        self.full = message if full is None else full   # the uncut CLI refusal; its head names the kind (#11365)
 
 
 class NoJudgment(RefineError):
@@ -336,7 +338,8 @@ class RefineOps:
     def cli(self, runner, env: dict, worktree, *args: str, timeout: int = 900):
         result = runner.run(["node", self.spec.cli, *args], cwd=worktree, env=env, timeout=timeout)
         if not result.ok:
-            raise RefineError(" ".join((result.err or result.out).split())[-500:])
+            full = " ".join((result.err or result.out).split())
+            raise RefineError(full[-500:], full)
         try:
             return json.loads(result.out or "null")
         except ValueError as error:

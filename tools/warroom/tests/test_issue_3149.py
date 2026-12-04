@@ -308,6 +308,20 @@ class SaveRejection(Helpers, unittest.TestCase):
         w.tick()
         self.assertEqual(self.states(w)["002"], "SAVED")
 
+    def test_a_long_refusal_is_still_classified_and_corrected_only_once(self):
+        # The CLI wrapper keeps only a long error's tail; the refusal's kind is at its head.
+        head = "Stage 4 chunk 002 has no valid judgment:"
+        w = self.world(3)
+        w.runner.s4.reject["002"] = head + " A 1 w999999-s1 near 3 (unknown Sense);" * 50
+        launched = len(w.adapter.launches)
+        self.respond(w, "002", "chunk 002\nD 1")
+        w.tick()
+        self.assertEqual((self.states(w)["002"], len(w.adapter.launches)), ("RUNNING", launched + 1))
+        self.assertIn(head, w.adapter.launches[-1]["prompt"])
+        self.respond(w, "002", "chunk 002\nD 1")
+        w.tick()
+        self.assertEqual((self.states(w)["002"], len(w.adapter.launches)), ("FAILED", launched + 1))
+
     def test_a_task_already_failed_is_corrected_after_retry_and_only_once(self):
         w = self.reject_one()   # the preserved state of a batch stopped before the correction existed
         for task in ("001", "003"):

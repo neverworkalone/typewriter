@@ -704,8 +704,8 @@ class ParallelStage3:
                 return self._task_failed(b, row, data, f"[{task}] 이미 다른 판정이 저장돼 있어 덮어쓰지 않습니다: {detail[:300]}", "ownership")
             data["save_failures"] = data.get("save_failures", 0) + 1   # a real strict rejection of this answer
             self.store.log(b["id"], f"[{task}] 저장 거부: {detail[:300]}", "warn")
-            if self._correctable(b, row, data, detail):
-                return self._queue_correction(b, row, data, detail)
+            if self._correctable(b, row, data, error.full):   # `detail` is only the tail of a long refusal
+                return self._queue_correction(b, row, data, error.full)
             return self._task_failed(b, row, data, f"[{task}] 저장이 거부됐습니다(AI 재호출 없음): {detail[:500]}", "save_rejected")
         except (OSError, ValueError) as error:
             return self._task_failed(b, row, data, f"[{task}] 판정 저장 처리 실패: {error}. 응답을 보존합니다.", "run_failed")
