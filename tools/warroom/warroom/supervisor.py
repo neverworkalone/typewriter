@@ -1723,7 +1723,7 @@ class Supervisor:
             self._stage3_log_repair_conflicts(b, result)
             discarded = result.get("discarded", [])
             if discarded:
-                self.store.log_once(b["id"], "저장된 잘못된 action 대상 결정을 적용에서 제외: " +
+                self.store.log_once(b["id"], "저장된 유효하지 않은 결정을 적용에서 제외: " +
                                     json.dumps(discarded, ensure_ascii=False, sort_keys=True))
             report = refine.ops(b).report(self.runner, self.env, wt, b["shard"])
             result.setdefault("removed", len(report.get("deleted_relations", [])))
