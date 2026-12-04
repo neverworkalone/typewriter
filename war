@@ -51,6 +51,6 @@ fi
 if [ -n "$TMUX" ] && [ "$(tmux display-message -p '#S')" = "warroom" ]; then
   eval "$CMD"
 else
-  # -A: attach if the session exists (re-entry after detach), else create it.
-  exec tmux new-session -A -s warroom -e TYPEWRITER_WARROOM_ROOT="$ROOT" "$CMD"
+  # -A: attach if the session exists (re-entry after detach), else create it. The status line is off for this session only.
+  exec tmux new-session -A -s warroom -e TYPEWRITER_WARROOM_ROOT="$ROOT" "$CMD" \; set-option status off
 fi
