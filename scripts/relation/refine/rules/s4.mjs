@@ -607,6 +607,10 @@ export async function applyCheckpoint({ shard, root, checkpoint, readView, base 
     const keys = new Set(adds.map(opKey));
     const ids = new Set(adds.flatMap((op) => [op.source_sense_id, op.target_sense_id].filter(Boolean)));
     const existing = new Set((await scanTouching(root, ids, new Map(), { relationsOnly: true, keys, reader: baseReader })).relations.map(({ row }) => keyOf(row)));
+    if (baseReader) {
+      const headReader = revisionReader(root, 'HEAD', new Set(dataStatus(root)));
+      for (const { row } of (await scanTouching(root, ids, new Map(), { relationsOnly: true, keys, reader: headReader })).relations) existing.add(keyOf(row));
+    }
     for (const decision of rebinds) {
       if (decision.ops.some((op) => op.op === 'add' && existing.has(opKey(op)))) discarded.push(decision);
     }

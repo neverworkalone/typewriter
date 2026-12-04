@@ -453,6 +453,24 @@ test('saved Stage 4 decisions replay over newer relation keys without restoring 
   assert.ok(rows.some((row) => row.source_sense_id === 'w6-s1' && row.text === '적적함'));
 });
 
+test('saved rebind preserves its original when latest data adds its reverse destination', async (t) => {
+  const root = await repository(t, { select: (id) => id === 'w1-s2' ? 's' : selection(id) });
+  const base = head(root);
+  const prepared = await cli(root, 'prepare', '--shard', '001');
+  await save(root, '001', (view) => [`M ${find(view, 'w1-s1', '별빛').relation} w1-s2`,
+    `A ${find(view, 'w6-s1', '').sense} "적적함" mood 3`]);
+  await saveNone(root, 2, prepared.chunk_count);
+  await writeFile(path.join(root, 'data/relations/relation-002.jsonl'),
+    serializeRelationJsonl([...RELATIONS_002, idRow('w2000-s1', 'w1-s2', 'mood', 2, { polish: true })]));
+  commitAll(root, 'Concurrent rebind destination');
+  const result = await cli(root, 'apply', '--shard', '001', '--base', base);
+  assert.ok(result.discarded.some((decision) => decision.action === 'rebind'));
+  const own = await relations(root, '001');
+  assert.ok(own.some((row) => row.source_sense_id === 'w1-s1' && row.target_sense_id === 'w2000-s1'));
+  assert.ok(own.some((row) => row.source_sense_id === 'w6-s1' && row.text === '적적함'));
+  assert.ok((await relations(root, '002')).some((row) => row.source_sense_id === 'w2000-s1' && row.target_sense_id === 'w1-s2'));
+});
+
 test('saved replay refuses a changed selection before writing any relation', async (t) => {
   const root = await repository(t);
   const base = head(root);
