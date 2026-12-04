@@ -436,12 +436,46 @@ class PartialRecovery(Helpers, unittest.TestCase):
         self.first("chunk 001\nN 1 2 3 4\nN 2")
         self.assertEqual((self.states(self.w)["001"], len(self.w.adapter.launches)), ("FAILED", launched))
 
-    def test_no_progress_stops_without_another_run(self):
+    def test_no_progress_gets_one_diagnostic_correction_for_only_open_senses(self):
         self.first()
         launched = len(self.w.adapter.launches)
         self.part("chunk 001\nN 1")
+        self.assertEqual((self.states(self.w)["001"], len(self.w.adapter.launches)), ("RUNNING", launched + 1))
+        launch = self.w.adapter.launches[-1]
+        self.assertEqual(launch["kind"], "start")
+        self.assertIn("no verdict", launch["prompt"])
+        self.assertIn("ONLY S3", launch["prompt"])
+        self.assertNotIn("ONLY S1", launch["prompt"])
+        self.part("chunk 001\nN 3 4")
+        self.assertEqual(self.states(self.w)["001"], "SAVED")
+
+    def test_no_progress_after_correction_stops(self):
+        self.first()
+        self.part("chunk 001\nN 1")
+        launched = len(self.w.adapter.launches)
+        self.part("chunk 001\nN 1")
         self.assertEqual((self.states(self.w)["001"], len(self.w.adapter.launches)), ("FAILED", launched))
-        self.assertIn("진전이 없어", json.loads(self.tasks(self.w)["001"]["data"])["error"])
+
+    def test_preexisting_stalled_failure_resumes_with_bound_partial_and_no_resave(self):
+        self.first()
+        row = self.tasks(self.w)["001"]
+        data = json.loads(row["data"])
+        data["corrections"] = 1  # reproduce the old stop before installing the fallback
+        self.w.sup.s3p._set(self.batch(self.w), "001", data)
+        self.part("chunk 001\nN 1")
+        row = self.tasks(self.w)["001"]
+        data = json.loads(row["data"])
+        data.pop("corrections")
+        self.w.sup.s3p._set(self.batch(self.w), "001", data)
+        saves = len(self.w.runner.s4.saves)
+        self.w.sup.s3p._reset_acknowledged_failures(self.batch(self.w), None)
+        self.assertEqual(self.states(self.w)["001"], "PENDING")
+        self.assertEqual(len(self.w.runner.s4.saves), saves)
+        self.w.store.update(self.batch(self.w)["id"], state="PRODUCING", error=None)
+        self.w.tick()
+        self.assertEqual(self.w.adapter.launches[-1]["kind"], "start")
+        self.part("chunk 001\nN 3 4")
+        self.assertEqual(self.states(self.w)["001"], "SAVED")
 
     def test_a_failed_resume_falls_back_to_a_new_session_for_the_same_part(self):
         self.first()
