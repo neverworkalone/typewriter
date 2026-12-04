@@ -1568,6 +1568,26 @@ class IncidentRecoveryProof(unittest.TestCase):
         apply.assert_called_once_with(d, b, integration_sha=w.sup.code_sha)
         self.assertIn((f"s3_finalize_replay_base_{b['id']}", HEAD1), release.call_args.args[3])
 
+    def test_advanced_finalize_without_supervisor_reflog_is_not_replayed(self):
+        from unittest.mock import patch
+        w = self.w
+        b = make_batch(w, "s3", shard="001", batch="s4", run_kind="s3_finalize")
+        Path(b["worktree"]).mkdir(parents=True, exist_ok=True)
+        maint = w.sup.maint
+        d = {"id": 17, "merge_sha": MERGE}
+        with patch.object(maint, "_resume_kind", return_value="s3_finalize"), \
+             patch.object(maint, "_fix_not_loaded", return_value=False), \
+             patch.object(maint, "_first_head", return_value=HEAD1), \
+             patch.object(maint, "_preserved", return_value=None), \
+             patch.object(maint, "_fix_merged_integration_proof", return_value={"ok": True}), \
+             patch.object(w.git, "head", return_value=HEAD2), \
+             patch.object(w.git, "verified_supervisor_integration", return_value=False), \
+             patch.object(maint, "_apply") as apply, \
+             patch.object(maint, "_hold_unprovable") as hold:
+            maint._release_worktree(d, b, {"observed": {}})
+        apply.assert_not_called()
+        self.assertIn("소유 증거", hold.call_args.args[2])
+
     def test_finalize_fast_forward_checks_saved_inputs_before_moving_head(self):
         from unittest.mock import patch
         w = self.w
