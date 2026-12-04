@@ -1137,17 +1137,19 @@ class Supervisor:
             expected = batches.expected_claim(b)
             for i in open_prs:
                 files = self.gh.pull_files(i["number"])
-                cands = batches.pr_claims(b, {"number": i["number"], "files": files})
-                if cands == [expected]:
-                    continue
-                if b["method"] in REFINE_METHODS and refine.spec_for(b).cross_shard:   # #11415: title shard + scope
+                if b["method"] in REFINE_METHODS:   # #11415: claims ignore non-shard files, so always prove the scope
                     try:
-                        if refine.ops(b).validate_pr(i, files) == b["shard"]:
-                            continue
+                        shard = refine.ops(b).validate_pr(i, files)
                     except refine.RefineError as error:
                         raise RecoveryBlocked(str(error)) from error
-                raise RecoveryBlocked(f"PR #{i['number']}의 Candidate 파일 소유권이 배치와 일치하지 않습니다 "
-                                      f"(기대 {expected}, 확인 {cands})")
+                    if shard != b["shard"]:
+                        raise RecoveryBlocked(f"PR #{i['number']}가 {self._stage(b)} 소유 샤드 {b['shard']}와 다릅니다 ({shard})")
+                    if refine.spec_for(b).cross_shard:   # its claims name every shard it edits (#9928)
+                        continue
+                cands = batches.pr_claims(b, {"number": i["number"], "files": files})
+                if cands != [expected]:
+                    raise RecoveryBlocked(f"PR #{i['number']}의 Candidate 파일 소유권이 배치와 일치하지 않습니다 "
+                                          f"(기대 {expected}, 확인 {cands})")
         # Every ownership proof comes BEFORE the first irreversible step: a failing check must never leave a closed PR.
         remote = self.git.remote_head(branch)
         if remote is not None:

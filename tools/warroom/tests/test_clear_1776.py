@@ -43,6 +43,7 @@ class ClearBase(unittest.TestCase):
     def with_pr(self, n=7, head=HEAD1, **kw):
         w = self.w
         w.pr_info(n, head, head_ref=kw.pop("head_ref", BRANCH), **kw)
+        w.gh.prs[n] |= {"title": "[S4/Sol] 001", "body": "Refs #9929", "base_ref": "master"}
         w.gh.by_branch[BRANCH] = [{"number": n, "state": "OPEN", "headRefOid": head}]
         w.gh.files[n] = [CAND]
         w.git.remote[BRANCH] = head
@@ -188,7 +189,7 @@ class ClearFailClosed(ClearBase):
         cases = {
             "remote branch moved": lambda b: self.w.git.remote.__setitem__(BRANCH, HEAD2),
             "remote lookup fails": lambda b: self.w.git.remote.__setitem__(BRANCH, RuntimeError("net")),
-            "pr for other shard file": lambda b: self.w.gh.files.__setitem__(7, [{"path": "data/relations/relation-002.jsonl"}]),
+            "pr of another shard": lambda b: self.w.gh.prs[7].__setitem__("title", "[S4/Sol] 002"),
             "pr head branch mismatch": lambda b: self.w.pr_info(7, HEAD1, head_ref="other"),
             "fork pr with the same branch name": lambda b: self.w.pr_info(7, HEAD1, head_ref=f"someone/typewriter:{BRANCH}"),
             "merged fork pr with the same branch name": lambda b: self.w.pr_info(7, HEAD1, state="closed", merged=True, head_ref=f"someone/typewriter:{BRANCH}"),
@@ -215,8 +216,9 @@ class ClearFailClosed(ClearBase):
 
     def test_unsafe_conditions_block_and_preserve(self):
         cases = {
-            "pr for other shard file": lambda b: self.w.gh.files.__setitem__(7, [{"path": "data/relations/relation-002.jsonl"}]),
-            "pr with extra output file": lambda b: self.w.gh.files.__setitem__(7, [CAND, {"path": "data/relations/relation-002.jsonl"}]),
+            "pr of another shard": lambda b: self.w.gh.prs[7].__setitem__("title", "[S4/Sol] 002"),
+            # S4 edits other shards' Relation files by design (#9928); a Drop file is outside its Relation-only scope.
+            "pr with extra output file": lambda b: self.w.gh.files.__setitem__(7, [CAND, {"path": "data/relation-drops/drop-001.jsonl"}]),
             "pr head branch mismatch": lambda b: self.w.pr_info(7, HEAD1, head_ref="other"),
             "remote branch moved": lambda b: self.w.git.remote.__setitem__(BRANCH, HEAD2),
             "remote lookup fails": lambda b: self.w.git.remote.__setitem__(BRANCH, RuntimeError("net")),

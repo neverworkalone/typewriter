@@ -9,6 +9,7 @@ from warroom import prompts, refine, s3parallel, stage4
 from warroom.gitops import FastForwardBlocked
 from warroom.adapters import RunSpec
 from warroom.store import STAGE3_METHOD
+from warroom.supervisor import RecoveryBlocked
 
 
 def s3_ok(shard: str) -> str:
@@ -174,9 +175,15 @@ class Stage4Finalize(unittest.TestCase):
             w.gh.files[7] = [{"path": path} for path in files]
             with self.assertRaises(FastForwardBlocked):
                 w.sup._pr_protected_paths(b, info | {"title": title})
-        # Clear proves the same ownership before it closes the cross-shard PR.
-        w.gh.files[7] = [{"path": S4_RELATION}, {"path": OTHER}]
         w.gh.prs[7] |= {"head_sha": pushed}
+        # Clear proves the same ownership before it closes the cross-shard PR. A mixed file list whose only claim is the
+        # batch's own shard is still out of scope: nothing is closed or deleted.
+        w.gh.files[7] = [{"path": S4_RELATION}, {"path": "data/canonical/x.jsonl"}]
+        with self.assertRaisesRegex(RecoveryBlocked, "changed files do not match"):
+            w.sup._clear_teardown(b, {"prior_state": "PAUSED"})
+        self.assertEqual((w.gh.closed, w.git.remote[branch]), ([], pushed))
+        self.assertTrue(Path(b["worktree"]).exists())
+        w.gh.files[7] = [{"path": S4_RELATION}, {"path": OTHER}]
         with mock.patch.object(w.store, "clear_request", return_value={"note": ""}):
             w.sup._clear_teardown(b, {"prior_state": "PAUSED"})
         self.assertEqual(w.gh.closed, [7])
