@@ -515,9 +515,6 @@ class Recovery:
             return None
         if b["retry_after"] and b["retry_after"] > self.now():
             return None
-        if b["state"] == "PRODUCING" and b["run_kind"] == "s3_finalize" and b["pid"] is None \
-                and self.sup.merge_order_blocker(b) is not None:
-            return None   # a bounded, deliberate wait for a cross-shard PR to merge, not a stall
         key, issue = self.group(b)
         if b["method"] == MAINTENANCE_METHOD:
             st = self.maintainer_state(issue, obs)
@@ -590,6 +587,13 @@ class Recovery:
             if control.retired(b, self.cfg):
                 continue
             live.add(str(b["id"]))
+            if b["state"] == "PRODUCING" and b["run_kind"] == "s3_finalize" and b["pid"] is None \
+                    and self.sup.merge_order_blocker(b) is not None:
+                # a bounded, deliberate wait for a cross-shard PR to merge: nothing observed during it counts toward a
+                # stall or a repeated-warning loop, so both start over when it ends
+                stall.pop(str(b["id"]), None)
+                loops.pop(str(b["id"]), None)
+                continue
             if due:
                 fp = self._fingerprint(b)
                 prev = stall.get(str(b["id"])) or {}

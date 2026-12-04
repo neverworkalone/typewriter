@@ -229,16 +229,30 @@ class MergeOrder(unittest.TestCase):
     def blocker(self, bid):
         return self.w.sup.merge_order_blocker(self.w.store.batch(bid))
 
-    def test_the_drop_batch_waits_without_touching_its_worktree_and_is_not_a_stall(self):
+    def test_the_drop_batch_waits_without_touching_its_worktree(self):
         self.assertEqual(self.blocker(self.d1)["id"], self.s4)
         with mock.patch.object(self.w.sup, "_find_recovery_pr", return_value=None), \
                 mock.patch("warroom.refine.ops") as ops:
             self.w.sup._stage3_finalize_do(self.w.store.batch(self.d1))
         ops.assert_not_called()   # no checkpoint read, apply, commit or PR while it waits
         self.assertIsNone(self.w.store.batch(self.d1)["error"])
-        obs = {"stall": {str(self.d1): {"count": 99}}}
-        self.assertIsNone(self.w.sup.recovery.batch_failure(self.w.store.batch(self.d1), obs))
         self.assertIsNone(self.blocker(self.s4))   # the cross-shard batch itself never waits
+
+    def test_the_wait_is_not_counted_and_a_real_stall_after_it_is_still_detected(self):
+        recovery, now = self.w.sup.recovery, self.w.sup.clock()
+        key = str(self.d1)
+
+        def observe(turn):
+            recovery._observe(now + turn * 100_000)
+            return recovery._obs()["stall"].get(key, {}).get("count", 0)
+
+        recovery._save_obs({"stall": {key: {"fp": recovery._fingerprint(self.w.store.batch(self.d1)), "count": 99}}})
+        with mock.patch.object(recovery, "batch_failure", return_value=None):
+            for turn in range(1, 6):
+                self.assertEqual(observe(turn), 0)
+            self.w.store.set(f"merge_order_{self.s4}", str(self.w.sup.clock() - self.hold - 1))   # the wait expired
+            self.assertEqual(observe(6), 0)   # a new observation window
+            self.assertEqual([observe(turn) for turn in range(7, 10)], [1, 2, 3])
 
     def test_the_wait_ends_on_merge_pause_or_the_time_bound(self):
         self.assertIsNotNone(self.blocker(self.d1))
