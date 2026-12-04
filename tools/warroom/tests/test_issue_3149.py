@@ -425,6 +425,39 @@ class PartialRecovery(Helpers, unittest.TestCase):
         self.part("chunk 001\nN 4")
         self.assertEqual(self.states(self.w)["001"], "SAVED")
 
+    def test_incident_prompt_is_delivered_when_a_partial_session_resumes(self):
+        self.w.store.set(f"s3_resume_prompt_{self.batch(self.w)['id']}", "1")
+        self.first()
+        launch = self.w.adapter.launches[-1]
+        self.assertEqual(launch["kind"], "resume")
+        self.assertIn("ONLY S3", launch["prompt"])
+        self.assertIn("<<<STAGE3_CHUNK_BEGIN>>>", launch["prompt"])
+        self.assertIn("나머지 판정은 이미 보존", launch["prompt"])
+        self.assertIn("보이는 Sense만", launch["prompt"])
+        self.assertNotIn("ONLY S1", launch["prompt"])
+        self.assertNotIn("아무것도 저장되지 않았다", launch["prompt"])
+        self.assertNotIn("청크 전체를 처음부터 다시 판정", launch["prompt"])
+        self.assertNotIn("새 AI 세션", launch["prompt"])
+
+    def test_released_d1_partial_reuses_bound_headerless_answer(self):
+        from dataclasses import replace
+        self.first()
+        self.part("N 3 4")
+        self.part("N 3 4")
+        self.assertEqual(self.states(self.w)["001"], "FAILED")
+        before = len(self.w.adapter.launches)
+        b = self.batch(self.w)
+        self.w.store.set(f"s3_resume_prompt_{b['id']}", "1")
+        spec = replace(refine.spec_for(b), id="d1")
+        with mock.patch.object(stage4, "_LINE", stage_d1._LINE, create=True), \
+             mock.patch.object(refine, "spec_for", return_value=spec):
+            self.w.sup.s3p._reset_acknowledged_failures(b, None)
+        self.assertEqual(self.states(self.w)["001"], "RESPONDED")
+        self.w.store.update(b["id"], state="PRODUCING", error=None)
+        self.w.tick()
+        self.assertEqual(self.states(self.w)["001"], "SAVED")
+        self.assertEqual(len(self.w.adapter.launches), before)
+
     def test_nothing_unresolved_is_cleaned_and_saved_without_another_run(self):
         launched = len(self.w.adapter.launches)
         self.first("chunk 001\nN 1 2 3 4\nN 2")

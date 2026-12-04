@@ -8,6 +8,7 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from tests.fakes import HEAD1, HEAD2
 from tests.test_lines import PRODUCERS, multi_world
@@ -1494,6 +1495,20 @@ class IncidentRecoveryProof(unittest.TestCase):
         d = self.settle(d)
         self.assertEqual(d["state"], "HELD")
         self.assertIn("prompt 집합을 정할 수 없어", d["hold_reason"])
+
+    def test_parallel_prompt_fix_releases_with_atomic_delivery_marker(self):
+        w = self.w
+        b, d = self.merged([self.PROMPT], run_kind="s3_parallel")
+        w.store.set(refine.mode_key(b["id"]), refine.PARALLEL)
+        w.store.set(refine.plan_key(b["id"]), "open")
+        w.store.add_tasks(b["id"], [("001", "001")])
+        self.assertEqual(w.sup.resume_prompt_names(b), {"s4_chunk", "s4_policy_card"})
+        with mock.patch.object(w.sup.maint, "_preserved", return_value=None), \
+             mock.patch.object(w.sup.maint, "_verify", return_value=None), \
+             mock.patch.object(w.sup.maint, "_archive_report", return_value=True):
+            w.sup.maint._release_incident(d, b)
+        self.assertEqual(w.store.defect(d["id"])["state"], "RELEASED")
+        self.assertEqual(w.store.get(f"s3_resume_prompt_{b['id']}"), "1")
 
 
     def test_changed_or_unobserved_state_holds(self):
