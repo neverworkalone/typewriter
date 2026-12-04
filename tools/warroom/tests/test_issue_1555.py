@@ -1544,6 +1544,26 @@ class IncidentRecoveryProof(unittest.TestCase):
 
     # ---- Worktree integration ---------------------------------------------------------------------------------------
 
+    def test_finalize_fast_forward_checks_saved_inputs_before_moving_head(self):
+        from unittest.mock import patch
+        w = self.w
+        b = make_batch(w, "s3", shard="001", batch="s4", run_kind="s3_finalize")
+        wt = Path(b["worktree"])
+        wt.mkdir(parents=True, exist_ok=True)
+        w.git.changed_between_paths = ["data/relations/relation-002.jsonl"]
+        maint = w.sup.maint
+        with patch.object(maint, "_resume_kind", return_value="s3_finalize"), \
+             patch.object(maint, "_fix_not_loaded", return_value=False), \
+             patch.object(maint, "_first_head", return_value=HEAD1), \
+             patch.object(maint, "_preserved", return_value=None), \
+             patch.object(maint, "_s3_finalize_boundary", return_value=None), \
+             patch.object(w.git, "is_ancestor", return_value=True), \
+             patch.object(maint, "_apply") as apply, \
+             patch.object(maint, "_hold_unprovable") as hold:
+            maint._release_worktree({"merge_sha": MERGE}, b, {"observed": {}})
+        apply.assert_not_called()
+        self.assertIn("relation-002.jsonl", hold.call_args.args[2])
+
     def test_a_failed_pre_run_guard_holds_and_leaves_the_baseline_alone(self):
         w = self.w
         w.start("single", "codex", "s3")   # a real Stage 4 chunk run records its start baseline
