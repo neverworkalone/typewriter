@@ -1237,8 +1237,10 @@ class Supervisor:
     def _clear_teardown(self, b, req):
         branch, wt = b["branch"], Path(b["worktree"])
         maint = b["method"] == MAINTENANCE_METHOD
+        spec = refine.spec_for(b) if b["method"] in REFINE_METHODS else None
         if not (re.fullmatch(rf"maint-{re.escape(str(b['batch']))}(?:-[0-9]+)?", branch) if maint
-                else branch == f"{b['method']}-{b['producer']}-{b['shard']}-{b['batch']}"):
+                else branch == (spec.branch(b["producer"], b["shard"]) if spec
+                                else f"{b['method']}-{b['producer']}-{b['shard']}-{b['batch']}")):
             raise RecoveryBlocked(f"브랜치 {branch!r}가 War Room 소유 이름이 아닙니다")
         if maint:   # the Issue's task row must still point at exactly this execution (never another Issue's)
             row = self.store.maintenance(int(b["batch"])) if str(b["batch"]).isdigit() else None
@@ -1261,8 +1263,14 @@ class Supervisor:
         if not maint:   # a Maintainer PR is Issue-scoped: its ownership proof is the head branch checked above
             expected = batches.expected_claim(b)
             for i in open_prs:
-                cands = batches.pr_claims(b, {"number": i["number"], "files": self.gh.pull_files(i["number"])})
-                if cands != [expected]:
+                files = self.gh.pull_files(i["number"])
+                cands = batches.pr_claims(b, {"number": i["number"], "files": files})
+                paths = [(f or {}).get("path") for f in files]
+                if spec and spec.cross_shard:   # a cross-shard Stage also edits other shards' files within its scope
+                    owned = expected in cands and set(paths) <= spec.scope(b["shard"], paths)
+                else:
+                    owned = cands == [expected]
+                if not owned:
                     raise RecoveryBlocked(f"PR #{i['number']}의 Candidate 파일 소유권이 배치와 일치하지 않습니다 "
                                           f"(기대 {expected}, 확인 {cands})")
         # Every ownership proof comes BEFORE the first irreversible step: a failing check must never leave a closed PR.
