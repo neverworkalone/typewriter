@@ -1497,7 +1497,6 @@
 {"id":"w116037","sid":"w116037-s1","tid":"w328102","tsid":"w328102-s1","tp":"scene","rv":7,"ver":1,"fm":["창문"],"rfm":[]}
 {"id":"w116037","sid":"w116037-s1","tt":"좀벌레","tp":"association","rv":7}
 {"id":"w116038","sid":"w116038-s1","tid":"w472900","tsid":"w472900-s1","tp":"near","rv":1,"ver":1,"fm":["이장"],"rfm":[]}
-{"id":"w116038","sid":"w116038-s1","tid":"w10421","tsid":"w10421-s2","tp":"near","rv":2,"ver":1,"fm":["개장"],"rfm":[]}
 {"id":"w116038","sid":"w116038-s1","tid":"w423377","tsid":"w423377-s2","tp":"scene","rv":4,"ver":1,"fm":["묘지"],"rfm":[]}
 {"id":"w116038","sid":"w116038-s1","tid":"w181404","tsid":"w181404-s1","tp":"association","rv":6,"ver":1,"fm":["상여"],"rfm":[]}
 {"id":"w116038","sid":"w116038-s1","tid":"w432824","tsid":"w432824-s1","tp":"association","rv":4,"ver":1,"fm":["봉분"],"rfm":[]}
@@ -1998,11 +1997,9 @@
 {"id":"w116065","sid":"w116065-s2","tid":"w140432","tsid":"w140432-s1","tp":"association","rv":3,"ver":1,"fm":["법조문"],"rfm":[]}
 {"id":"w116065","sid":"w116065-s2","tid":"w371240","tsid":"w371240-s1","tp":"association","rv":6,"ver":1,"fm":["헌법"],"rfm":[]}
 {"id":"w116065","sid":"w116065-s2","tid":"w140471","tsid":"w140471-s1","tp":"association","rv":5,"ver":1,"fm":["법전"],"rfm":[]}
-{"id":"w116065","sid":"w116065-s2","tid":"w10287","tsid":"w10287-s1","tp":"association","rv":6,"ver":1,"fm":["개정"],"rfm":[]}
 {"id":"w116065","sid":"w116065-s2","tid":"w440667","tsid":"w440667-s1","tp":"association","rv":4,"ver":1,"fm":["성문화"],"rfm":[]}
 {"id":"w116065","sid":"w116065-s2","tid":"w141651","tsid":"w141651-s1","tp":"association","rv":3,"ver":1,"fm":["법률"],"rfm":[]}
 {"id":"w116065","sid":"w116065-s2","tid":"w421969","tsid":"w421969-s1","tp":"near","rv":4,"ver":1,"fm":["명기되다"],"rfm":[]}
-{"id":"w116065","sid":"w116065-s2","tid":"w10288","tsid":"w10288-s1","tp":"action","rv":6,"ver":1,"fm":["개정되다"],"rfm":[]}
 {"id":"w116065","sid":"w116065-s2","tt":"법령화되다","tp":"near","rv":4}
 {"id":"w116065","sid":"w116065-s2","tid":"w400354","tsid":"w400354-s1","tp":"association","rv":4,"ver":1,"fm":["규정"],"rfm":[]}
 {"id":"w116066","sid":"w116066-s1","tid":"w404934","tsid":"w404934-s1","tp":"association","rv":5,"ver":1,"fm":["기록"],"rfm":[]}
@@ -2031,7 +2028,6 @@
 {"id":"w116066","sid":"w116066-s2","tid":"w475713","tsid":"w475713-s1","tp":"association","rv":4,"ver":1,"fm":["입법"],"rfm":[]}
 {"id":"w116066","sid":"w116066-s2","tid":"w304050","tsid":"w304050-s1","tp":"association","rv":3,"ver":1,"fm":["조항"],"rfm":[]}
 {"id":"w116066","sid":"w116066-s2","tid":"w299145","tsid":"w299145-s1","tp":"association","rv":5,"ver":1,"fm":["제정"],"rfm":[]}
-{"id":"w116066","sid":"w116066-s2","tid":"w10287","tsid":"w10287-s1","tp":"association","rv":6,"ver":1,"fm":["개정"],"rfm":[]}
 {"id":"w116066","sid":"w116066-s2","tid":"w429958","tsid":"w429958-s1","tp":"near","rv":4,"ver":1,"fm":["법제화하다"],"rfm":[]}
 {"id":"w116066","sid":"w116066-s2","tid":"w440668","tsid":"w440668-s1","tp":"near","rv":4,"ver":1,"fm":["성문화하다"],"rfm":[]}
 {"id":"w116066","sid":"w116066-s2","tt":"조문화하다","tp":"near","rv":2}
@@ -2048,7 +2044,7 @@
 {"id":"w116066","sid":"w116066-s2","tid":"w141651","tsid":"w141651-s1","tp":"association","rv":3,"ver":1,"fm":["법률"],"rfm":[]}
 {"id":"w116066","sid":"w116066-s2","tid":"w114947","tsid":"w114947-s1","tp":"near","rv":3,"ver":1,"fm":["명기하다"],"rfm":[]}
 {"id":"w116066","sid":"w116066-s2","tid":"w204052","tsid":"w204052-s2","tp":"action","rv":6,"ver":1,"fm":["시행하다"],"rfm":[]}
-{"id":"w116066","sid":"w116066-s2","tid":"w10289","tsid":"w10289-s1","tp":"action","rv":5,"ver":1,"fm":["개정하다"],"rfm":[]}
+{"id":"w116066","sid":"w116066-s2","tid":"w10289","tsid":"w10289-s1","tp":"association","rv":5,"ver":1,"fm":["개정하다"],"rfm":[]}
 {"id":"w116066","sid":"w116066-s2","tt":"법령화하다","tp":"near","rv":4}
 {"id":"w116066","sid":"w116066-s2","tid":"w275331","tsid":"w275331-s1","tp":"near","rv":4,"ver":1,"fm":["입법화하다"],"rfm":[]}
 {"id":"w116066","sid":"w116066-s2","tid":"w490391","tsid":"w490391-s1","tp":"association","rv":7,"ver":1,"fm":["칙령"],"rfm":[]}
@@ -8640,7 +8636,6 @@
 {"id":"w116333","sid":"w116333-s1","tt":"권리자","tp":"association","rv":3}
 {"id":"w116333","sid":"w116333-s1","tid":"w451114","tsid":"w451114-s1","tp":"association","rv":4,"ver":1,"fm":["소유권"],"rfm":[]}
 {"id":"w116333","sid":"w116333-s1","tid":"w141651","tsid":"w141651-s1","tp":"association","rv":7,"ver":1,"fm":["법률"],"rfm":[]}
-{"id":"w116333","sid":"w116333-s1","tid":"w9311","tsid":"w9311-s1","tp":"association","rv":6,"ver":1,"fm":["개명"],"rfm":[]}
 {"id":"w116333","sid":"w116333-s1","tid":"w400468","tsid":"w400468-s2","tp":"association","rv":4,"ver":1,"fm":["권리"],"rfm":[]}
 {"id":"w116333","sid":"w116333-s1","tid":"w179725","tsid":"w179725-s2","tp":"association","rv":4,"ver":1,"fm":["상속"],"rfm":[]}
 {"id":"w116333","sid":"w116333-s1","tid":"w116336","tsid":"w116336-s2","tp":"association","rv":3,"ver":1,"fm":["명의인"],"rfm":[]}
@@ -12423,7 +12418,6 @@
 {"id":"w116483","sid":"w116483-s1","tid":"w465272","tsid":"w465272-s2","tp":"association","rv":6,"ver":1,"fm":["윗사람"],"rfm":[]}
 {"id":"w116483","sid":"w116483-s1","tid":"w403203","tsid":"w403203-s1","tp":"association","rv":6,"ver":1,"fm":["권위"],"rfm":[]}
 {"id":"w116483","sid":"w116483-s1","tid":"w495410","tsid":"w495410-s1","tp":"association","rv":6,"ver":1,"fm":["통제"],"rfm":[]}
-{"id":"w116483","sid":"w116483-s1","tid":"w9512","tsid":"w9512-s1","tp":"association","rv":6,"ver":1,"fm":["강제"],"rfm":[]}
 {"id":"w116483","sid":"w116483-s1","tid":"w477143","tsid":"w477143-s1","tp":"association","rv":5,"ver":1,"fm":["전달"],"rfm":[]}
 {"id":"w116483","sid":"w116483-s1","tid":"w490391","tsid":"w490391-s1","tp":"near","rv":5,"ver":1,"fm":["칙령"],"rfm":[]}
 {"id":"w116483","sid":"w116483-s1","tid":"w488062","tsid":"w488062-s1","tp":"association","rv":6,"ver":1,"fm":["지휘관"],"rfm":[]}
@@ -13816,7 +13810,7 @@
 {"id":"w116530","sid":"w116530-s1","tid":"w347172","tsid":"w347172-s1","tp":"near","rv":4,"ver":1,"fm":["퇴직"],"rfm":[]}
 {"id":"w116530","sid":"w116530-s1","tid":"w364779","tsid":"w364779-s1","tp":"near","rv":3,"ver":1,"fm":["해고"],"rfm":[]}
 {"id":"w116530","sid":"w116530-s1","tid":"w443285","tsid":"w443285-s1","tp":"association","rv":5,"ver":1,"fm":["사표"],"rfm":[]}
-{"id":"w116530","sid":"w116530-s1","tid":"w9461","tsid":"w9461-s1","tp":"near","rv":4,"ver":1,"fm":["강등"],"rfm":[]}
+{"id":"w116530","sid":"w116530-s1","tid":"w9461","tsid":"w9461-s1","tp":"association","rv":4,"ver":1,"fm":["강등"],"rfm":[]}
 {"id":"w116530","sid":"w116530-s1","tt":"직위해제","tp":"association","rv":4}
 {"id":"w116530","sid":"w116530-s1","tid":"w20592","tsid":"w20592-s1","tp":"near","rv":3,"ver":1,"fm":["경질"],"rfm":[]}
 {"id":"w116530","sid":"w116530-s1","tid":"w499296","tsid":"w499296-s1","tp":"near","rv":2,"ver":1,"fm":["파직"],"rfm":[]}
@@ -14016,7 +14010,6 @@
 {"id":"w116538","sid":"w116538-s1","tid":"w175726","tsid":"w175726-s1","tp":"association","rv":3,"ver":1,"fm":["색채 대비"],"rfm":[]}
 {"id":"w116538","sid":"w116538-s1","tid":"w442023","tsid":"w442023-s1","tp":"association","rv":5,"ver":1,"fm":["색채"],"rfm":[]}
 {"id":"w116538","sid":"w116538-s1","tid":"w444028","tsid":"w444028-s2","tp":"near","rv":5,"ver":1,"fm":["선명도"],"rfm":[]}
-{"id":"w116538","sid":"w116538-s1","tid":"w9290","tsid":"w9290-s1","tp":"association","rv":5,"ver":1,"fm":["강조"],"rfm":[]}
 {"id":"w116538","sid":"w116538-s1","tid":"w424512","tsid":"w424512-s1","tp":"near","rv":5,"ver":1,"fm":["명료성"],"rfm":[]}
 {"id":"w116538","sid":"w116538-s1","tid":"w305285","tsid":"w305285-s1","tp":"association","rv":5,"ver":1,"fm":["주목도"],"rfm":[]}
 {"id":"w116538","sid":"w116538-s1","tt":"두드러짐","tp":"near","rv":3}
@@ -20546,7 +20539,6 @@
 {"id":"w116815","sid":"w116815-s1","tid":"w124399","tsid":"w124399-s1","tp":"scene","rv":5,"ver":1,"fm":["문단"],"rfm":[]}
 {"id":"w116815","sid":"w116815-s1","tid":"w481065","tsid":"w481065-s1","tp":"association","rv":5,"ver":1,"fm":["존경"],"rfm":[]}
 {"id":"w116815","sid":"w116815-s1","tid":"w291898","tsid":"w291898-s1","tp":"association","rv":5,"ver":1,"fm":["제자"],"rfm":[]}
-{"id":"w116815","sid":"w116815-s1","tid":"w9327","tsid":"w9327-s1","tp":"scene","rv":6,"ver":1,"fm":["강단"],"rfm":[]}
 {"id":"w116815","sid":"w116815-s1","tid":"w440857","tsid":"w440857-s1","tp":"scene","rv":6,"ver":1,"fm":["서재"],"rfm":[]}
 {"id":"w116815","sid":"w116815-s1","tid":"w494052","tsid":"w494052-s2","tp":"association","rv":6,"ver":1,"fm":["책"],"rfm":[]}
 {"id":"w116815","sid":"w116815-s1","tid":"w408811","tsid":"w408811-s2","tp":"association","rv":5,"ver":1,"fm":["논문"],"rfm":[]}
@@ -24025,7 +24017,6 @@
 {"id":"w116942","sid":"w116942-s1","tid":"w487664","tsid":"w487664-s1","tp":"near","rv":5,"ver":1,"fm":["진술"],"rfm":[]}
 {"id":"w116942","sid":"w116942-s1","tid":"w400685","tsid":"w400685-s1","tp":"near","rv":5,"ver":1,"fm":["공표"],"rfm":[]}
 {"id":"w116942","sid":"w116942-s1","tid":"w115237","tsid":"w115237-s1","tp":"near","rv":4,"ver":1,"fm":["명시"],"rfm":[]}
-{"id":"w116942","sid":"w116942-s1","tid":"w9290","tsid":"w9290-s1","tp":"association","rv":6,"ver":1,"fm":["강조"],"rfm":[]}
 {"id":"w116942","sid":"w116942-s1","tid":"w487857","tsid":"w487857-s1","tp":"near","rv":4,"ver":1,"fm":["직설"],"rfm":[]}
 {"id":"w116942","sid":"w116942-s1","tid":"w304461","tsid":"w304461-s1","tp":"near","rv":5,"ver":1,"fm":["주장"],"rfm":[]}
 {"id":"w116942","sid":"w116942-s1","tid":"w67031","tsid":"w67031-s1","tp":"near","rv":6,"ver":1,"fm":["논변"],"rfm":[]}
@@ -24743,7 +24734,6 @@
 {"id":"w116968","sid":"w116968-s1","tid":"w488462","tsid":"w488462-s1","tp":"association","rv":6,"ver":1,"fm":["지정"],"rfm":[]}
 {"id":"w116968","sid":"w116968-s1","tt":"일컬어지다","tp":"near","rv":2}
 {"id":"w116968","sid":"w116968-s1","tid":"w421784","tsid":"w421784-s1","tp":"association","rv":4,"ver":1,"fm":["명명법"],"rfm":[]}
-{"id":"w116968","sid":"w116968-s1","tid":"w9311","tsid":"w9311-s1","tp":"association","rv":4,"ver":1,"fm":["개명"],"rfm":[]}
 {"id":"w116968","sid":"w116968-s1","tt":"칭해지다","tp":"near","rv":2}
 {"id":"w116968","sid":"w116968-s1","tid":"w505304","tsid":"w505304-s1","tp":"association","rv":5,"ver":1,"fm":["호명"],"rfm":[]}
 {"id":"w116968","sid":"w116968-s1","tid":"w147170","tsid":"w147170-s1","tp":"association","rv":4,"ver":1,"fm":["별칭"],"rfm":[]}
