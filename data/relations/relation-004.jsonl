@@ -2405,7 +2405,6 @@
 {"id":"w3125","sid":"w3125-s1","tid":"w364816","tsid":"w364816-s1","tp":"near","rv":1,"ver":1,"fm":["해조류"],"rfm":["각시서실"]}
 {"id":"w3125","sid":"w3125-s1","tid":"w501466","tsid":"w501466-s1","tp":"association","rv":5,"ver":1,"fm":["해양 생태계"],"rfm":["각시서실"]}
 {"id":"w3125","sid":"w3125-s1","tid":"w430018","tsid":"w430018-s1","tp":"scene","rv":3,"ver":1,"fm":["바다"],"rfm":["각시서실"]}
-{"id":"w3125","sid":"w3125-s1","tid":"w11207","tsid":"w11207-s1","tp":"scene","rv":3,"ver":1,"fm":["갯바위"],"rfm":["각시서실"]}
 {"id":"w3125","sid":"w3125-s1","tid":"w376275","tsid":"w376275-s1","tp":"association","rv":2,"ver":1,"fm":["홍조류"],"rfm":["각시서실"]}
 {"id":"w3125","sid":"w3125-s1","tid":"w482449","tsid":"w482449-s1","tp":"scene","rv":3,"ver":1,"fm":["조간대"],"rfm":["각시서실"]}
 {"id":"w3125","sid":"w3125-s1","tid":"w231899","tsid":"w231899-s1","tp":"scene","rv":4,"ver":1,"fm":["연안"],"rfm":["각시서실"]}
@@ -3319,7 +3318,6 @@
 {"id":"w3223","sid":"w3223-s1","tt":"혈통 관리","tp":"action","rv":5}
 {"id":"w3223","sid":"w3223-s1","tid":"w506290","tsid":"w506290-s2","tp":"association","rv":3,"ver":1,"fm":["품종"],"rfm":["가축 등록","가축등록"]}
 {"id":"w3223","sid":"w3223-s1","tid":"w358464","tsid":"w358464-s1","tp":"association","rv":3,"ver":1,"fm":["품종 개량"],"rfm":["가축 등록","가축등록"]}
-{"id":"w3223","sid":"w3223-s1","tid":"w10946","tsid":"w10946-s1","tp":"association","rv":5,"ver":1,"fm":["개량"],"rfm":["가축 등록","가축등록"]}
 {"id":"w3223","sid":"w3223-s1","tt":"개량 사업","tp":"association","rv":5}
 {"id":"w3223","sid":"w3223-s1","tid":"w307026","tsid":"w307026-s1","tp":"association","rv":3,"ver":1,"fm":["종축"],"rfm":["가축 등록","가축등록"]}
 {"id":"w3223","sid":"w3223-s1","tid":"w307316","tsid":"w307316-s1","tp":"association","rv":3,"ver":1,"fm":["종축 개량"],"rfm":["가축 등록","가축등록"]}
@@ -5342,7 +5340,6 @@
 {"id":"w3305","sid":"w3305-s1","tid":"w424975","tsid":"w424975-s1","tp":"association","rv":5,"ver":1,"fm":["물통"],"rfm":["가축우리"]}
 {"id":"w3305","sid":"w3305-s1","tid":"w436644","tsid":"w436644-s1","tp":"sensory","rv":5,"ver":1,"fm":["분뇨"],"rfm":["가축우리"]}
 {"id":"w3305","sid":"w3305-s1","tt":"분뇨 처리","tp":"action","rv":6}
-{"id":"w3305","sid":"w3305-s1","tid":"w11566","tsid":"w11566-s1","tp":"association","rv":5,"ver":1,"fm":["거름"],"rfm":["가축우리"]}
 {"id":"w3305","sid":"w3305-s1","tid":"w349723","tsid":"w349723-s1","tp":"association","rv":5,"ver":1,"fm":["퇴비"],"rfm":["가축우리"]}
 {"id":"w3305","sid":"w3305-s1","tid":"w63069","tsid":"w63069-s1","tp":"sensory","rv":4,"ver":1,"fm":["냄새"],"rfm":["가축우리"]}
 {"id":"w3305","sid":"w3305-s1","tid":"w141980","tsid":"w141980-s1","tp":"scene","rv":5,"ver":1,"fm":["방목지"],"rfm":["가축우리"]}
@@ -5618,7 +5615,6 @@
 {"id":"w3328","sid":"w3328-s1","tid":"w203674","tsid":"w203674-s1","tp":"near","rv":3,"ver":1,"fm":["습지"],"rfm":["갈늪"]}
 {"id":"w3328","sid":"w3328-s1","tid":"w203676","tsid":"w203676-s1","tp":"near","rv":3,"ver":1,"fm":["습지대"],"rfm":["갈늪"]}
 {"id":"w3328","sid":"w3328-s1","tid":"w392773","tsid":"w392773-s1","tp":"scene","rv":7,"ver":1,"fm":["갯벌"],"rfm":["갈늪"]}
-{"id":"w3328","sid":"w3328-s1","tid":"w11325","tsid":"w11325-s2","tp":"scene","rv":7,"ver":1,"fm":["갯가"],"rfm":["갈늪"]}
 {"id":"w3328","sid":"w3328-s1","tid":"w11941","tsid":"w11941-s1","tp":"scene","rv":7,"ver":1,"fm":["개펄"],"rfm":["갈늪"]}
 {"id":"w3328","sid":"w3328-s1","tid":"w124629","tsid":"w124629-s1","tp":"scene","rv":7,"ver":1,"fm":["물가"],"rfm":["갈늪"]}
 {"id":"w3328","sid":"w3328-s1","tid":"w447784","tsid":"w447784-s1","tp":"near","rv":5,"ver":1,"fm":["수렁"],"rfm":["갈늪"]}
@@ -7006,7 +7002,7 @@
 {"id":"w3385","sid":"w3385-s1","tt":"정식 영업","tp":"association","rv":7}
 {"id":"w3385","sid":"w3385-s1","tt":"본격 영업","tp":"association","rv":7}
 {"id":"w3385","sid":"w3385-s1","tt":"본영업","tp":"association","rv":7}
-{"id":"w3385","sid":"w3385-s1","tid":"w10654","tsid":"w10654-s1","tp":"action","rv":5,"ver":1,"fm":["개업"],"rfm":["가영업"]}
+{"id":"w3385","sid":"w3385-s1","tid":"w10654","tsid":"w10654-s1","tp":"association","rv":4,"ver":1,"fm":["개업"],"rfm":["가영업"]}
 {"id":"w3385","sid":"w3385-s1","tid":"w390067","tsid":"w390067-s1","tp":"action","rv":5,"ver":1,"fm":["개점"],"rfm":["가영업"]}
 {"id":"w3385","sid":"w3385-s1","tt":"개업 준비","tp":"action","rv":5}
 {"id":"w3385","sid":"w3385-s1","tt":"임시 개장","tp":"near","rv":3}
@@ -7112,7 +7108,6 @@
 {"id":"w3392","sid":"w3392-s1","tt":"상호주관","tp":"near","rv":1}
 {"id":"w3392","sid":"w3392-s1","tid":"w181708","tsid":"w181708-s1","tp":"near","rv":1,"ver":1,"fm":["상호주관성"],"rfm":["간주관적"]}
 {"id":"w3392","sid":"w3392-s1","tid":"w481948","tsid":"w481948-s1","tp":"association","rv":5,"ver":1,"fm":["주관성"],"rfm":["간주관적"]}
-{"id":"w3392","sid":"w3392-s1","tid":"w11600","tsid":"w11600-s1","tp":"association","rv":7,"ver":1,"fm":["객관"],"rfm":["간주관적"]}
 {"id":"w3392","sid":"w3392-s1","tid":"w12632","tsid":"w12632-s2","tp":"association","rv":7,"ver":1,"fm":["객관성"],"rfm":["간주관적"]}
 {"id":"w3392","sid":"w3392-s1","tid":"w31638","tsid":"w31638-s1","tp":"near","rv":3,"ver":1,"fm":["공통"],"rfm":["간주관적"]}
 {"id":"w3392","sid":"w3392-s1","tid":"w30592","tsid":"w30592-s1","tp":"near","rv":3,"ver":1,"fm":["공통성"],"rfm":["간주관적"]}
@@ -7160,7 +7155,6 @@
 {"id":"w3392","sid":"w3392-s1","tt":"공유의미","tp":"near","rv":3}
 {"id":"w3392","sid":"w3392-s2","tt":"상호주관적","tp":"near","rv":1}
 {"id":"w3392","sid":"w3392-s2","tid":"w481948","tsid":"w481948-s1","tp":"association","rv":5,"ver":1,"fm":["주관성"],"rfm":[]}
-{"id":"w3392","sid":"w3392-s2","tid":"w11600","tsid":"w11600-s1","tp":"association","rv":5,"ver":1,"fm":["객관"],"rfm":[]}
 {"id":"w3392","sid":"w3392-s2","tid":"w12632","tsid":"w12632-s2","tp":"association","rv":5,"ver":1,"fm":["객관성"],"rfm":[]}
 {"id":"w3392","sid":"w3392-s2","tid":"w31638","tsid":"w31638-s1","tp":"near","rv":3,"ver":1,"fm":["공통"],"rfm":[]}
 {"id":"w3392","sid":"w3392-s2","tid":"w30462","tsid":"w30462-s2","tp":"near","rv":2,"ver":1,"fm":["공통적"],"rfm":[]}
@@ -12863,7 +12857,6 @@
 {"id":"w3831","sid":"w3831-s1","tid":"w34642","tsid":"w34642-s1","tp":"association","rv":5,"ver":1,"fm":["교리"],"rfm":[]}
 {"id":"w3831","sid":"w3831-s1","tid":"w207332","tsid":"w207332-s1","tp":"near","rv":2,"ver":1,"fm":["신교"],"rfm":[]}
 {"id":"w3831","sid":"w3831-s1","tid":"w329554","tsid":"w329554-s1","tp":"association","rv":6,"ver":1,"fm":["청교도"],"rfm":[]}
-{"id":"w3831","sid":"w3831-s1","tid":"w10658","tsid":"w10658-s1","tp":"association","rv":6,"ver":1,"fm":["개혁파"],"rfm":[]}
 {"id":"w3831","sid":"w3831-s1","tid":"w360011","tsid":"w360011-s1","tp":"association","rv":5,"ver":1,"fm":["하나님"],"rfm":[]}
 {"id":"w3831","sid":"w3831-s1","tt":"칼빈","tp":"association","rv":4}
 {"id":"w3831","sid":"w3831-s1","tt":"개혁교","tp":"near","rv":4}
@@ -13134,7 +13127,6 @@
 {"id":"w3859","sid":"w3859-s1","tt":"물받침","tp":"association","rv":4}
 {"id":"w3859","sid":"w3859-s1","tid":"w429077","tsid":"w429077-s1","tp":"association","rv":5,"ver":1,"fm":["물뿌리개"],"rfm":[]}
 {"id":"w3859","sid":"w3859-s1","tid":"w117166","tsid":"w117166-s1","tp":"association","rv":6,"ver":1,"fm":["모종"],"rfm":[]}
-{"id":"w3859","sid":"w3859-s1","tid":"w11566","tsid":"w11566-s1","tp":"association","rv":6,"ver":1,"fm":["거름"],"rfm":[]}
 {"id":"w3859","sid":"w3859-s1","tt":"각진 화분","tp":"near","rv":2}
 {"id":"w3859","sid":"w3859-s1","tid":"w430898","tsid":"w430898-s1","tp":"association","rv":4,"ver":1,"fm":["받침"],"rfm":[]}
 {"id":"w3859","sid":"w3859-s1","tid":"w141743","tsid":"w141743-s1","tp":"association","rv":5,"ver":1,"fm":["배수구"],"rfm":[]}
@@ -16394,7 +16386,6 @@
 {"id":"w3632","sid":"w3632-s1","tid":"w027","tsid":"w027-s1","tp":"near","rv":2,"by":"p"}
 {"id":"w4034","sid":"w4034-s1","tid":"w10356","tsid":"w10356-s2","tp":"mood","rv":4,"by":"p"}
 {"id":"w4034","sid":"w4034-s1","tid":"w111223","tsid":"w111223-s1","tp":"association","rv":6,"by":"p"}
-{"id":"w3525","sid":"w3525-s1","tid":"w11137","tsid":"w11137-s1","tp":"near","rv":2,"by":"p"}
 {"id":"w3319","sid":"w3319-s1","tid":"w115786","tsid":"w115786-s3","tp":"near","rv":2,"by":"p"}
 {"id":"w4166","sid":"w4166-s1","tid":"w115880","tsid":"w115880-s1","tp":"near","rv":4,"by":"p"}
 {"id":"w3271","sid":"w3271-s1","tid":"w116356","tsid":"w116356-s1","tp":"near","rv":2,"by":"p"}
