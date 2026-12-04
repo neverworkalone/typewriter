@@ -310,6 +310,16 @@ class PrFacts(Base):
         case = self.w.store.recovery_case_by_key(f"batch:{self.b['id']}")
         self.assertEqual((case["kind"], case["pr_number"]), ("pr", 7))
 
+    def test_a_conflict_the_running_replay_resolves_does_not_open_a_case(self):
+        self.w.gh.prs[7]["mergeable"] = False
+        self.w.sup.replaying.add(self.b["id"])
+        self.scan()
+        self.scan()
+        self.assertEqual(self.w.store.open_recovery_cases(), [])
+        self.w.sup.replaying.discard(self.b["id"])
+        self.scan()   # the replay ended and the conflict stayed unchanged
+        self.assertIsNotNone(self.w.store.recovery_case_by_key(f"batch:{self.b['id']}"))
+
     def test_a_new_push_between_scans_is_not_a_failure(self):
         self.w.gh.checks = {HEAD1: "FAILURE", HEAD2: "FAILURE"}
         self.scan()

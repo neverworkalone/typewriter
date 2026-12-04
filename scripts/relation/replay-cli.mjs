@@ -40,7 +40,7 @@ import { exclusionKey, parseDropExclusionJsonl, parseDropJsonl, parseRelationJso
 import {
   dataFileFamily, deltaKeyText, keptRelationExclusions, mergeJsonl, removeKeys, supersededDrops,
 } from './relation-delta.mjs';
-import { opsBetween, pureDeletion, structuralShards } from './refine/rules/s4.mjs';
+import { opsBetween, pureDeletion, structuralShards, touchingContexts } from './refine/rules/s4.mjs';
 
 const REPOSITORY_DIRECTORY = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const RELATION_FILE = (shard) => `data/relations/relation-${shard}.jsonl`;
@@ -114,19 +114,19 @@ export async function checkRelationShards(root, before, after, { reader = null }
   const { index, rowsByShard } = canonical;
   const shards = await structuralShards({ ops, changed, baseRead: read(before), headRead: read(after), canonical });
   if (!shards.length) return;
-  const shardSenses = new Set(shards.flatMap((shard) => (rowsByShard.get(shard) ?? [])
-    .flatMap((record) => record.senses.map((sense) => sense.id))));
-  const afterAll = await scanTouching(root, shardSenses, after, { relationsOnly: true, reader });
+  const sensesByShard = new Map(shards.map((shard) => [shard, new Set((rowsByShard.get(shard) ?? [])
+    .flatMap((record) => record.senses.map((sense) => sense.id)))]));
+  // One pass over the Relation files, as Stage 4 `verify` does: filtering one corpus-wide row list again for every
+  // shard is quadratic and outran the Supervisor's replay timeout on a PR that changed hundreds of files.
+  const contexts = await touchingContexts(root, sensesByShard, { overrides: after, reader });
   for (const shard of shards) {
-    const canonicalRows = rowsByShard.get(shard);
-    if (!canonicalRows) throw new ReplayInputError(`shard ${shard} has no Canonical file`);
-    const senseIds = new Set(canonicalRows.flatMap((record) => record.senses.map((sense) => sense.id)));
+    if (!rowsByShard.get(shard)) throw new ReplayInputError(`shard ${shard} has no Canonical file`);
+    const senseIds = sensesByShard.get(shard);
     const relationText = after.has(RELATION_FILE(shard)) ? after.get(RELATION_FILE(shard))
       : reader ? await reader(RELATION_FILE(shard))
       : existsSync(path.join(root, RELATION_FILE(shard))) ? await readFile(path.join(root, RELATION_FILE(shard)), 'utf8') : null;
     validateRelationRows({ relationRows: relationText ? parseRelationJsonl(relationText, RELATION_FILE(shard)) : [], index,
-      shardSenseIds: senseIds, otherRelationRows: afterAll.relations.filter((entry) => entry.file !== RELATION_FILE(shard)
-        && relationTouchesSenses(entry.row, senseIds)).map(({ row }) => row) });
+      shardSenseIds: senseIds, otherRelationRows: contexts.get(shard) });
   }
 }
 
