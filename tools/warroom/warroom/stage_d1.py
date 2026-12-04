@@ -115,10 +115,30 @@ def normalize_decisions(answer: str | None, chunk: str, context: dict) -> tuple[
         raise RefineError(f"D1 decision context does not match chunk {chunk}")
     lines = _lines(answer, chunk, NoJudgment)
     accepted, warnings = [], []
+    numbers = {s["n"] for s in context["senses"]}
     for line in lines[1:]:
         if any(pattern.fullmatch(line) for pattern in _LINE.values()):
             accepted.append(" ".join(line.split()))
         else:
+            # Expand only explicit, ascending N/H ranges entirely within this view. The CLI still checks
+            # duplicates, conflicts and coverage; no verdict is inferred for an unmentioned Sense.
+            parts = line.split()
+            expanded = []
+            if len(parts) > 1 and parts[0] in ("N", "H"):
+                for part in parts[1:]:
+                    match = re.fullmatch(r"([1-9]\d*)-([1-9]\d*)", part)
+                    if match:
+                        start, end = map(int, match.groups())
+                        if start > end or end - start >= len(numbers) or not set(range(start, end + 1)) <= numbers:
+                            break
+                        expanded.extend(map(str, range(start, end + 1)))
+                    elif re.fullmatch(r"[1-9]\d*", part):
+                        expanded.append(part)
+                    else:
+                        break
+                else:
+                    accepted.append(" ".join([parts[0], *expanded]))
+                    continue
             warnings.append(f"형식이 잘못된 판정 줄 폐기: {line[:100]}")
     if not accepted:
         raise NoJudgment("유효한 D/N/H 판정이 없는 응답입니다")
