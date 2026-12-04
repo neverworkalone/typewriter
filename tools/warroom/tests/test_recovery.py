@@ -759,6 +759,22 @@ class Ownership(Base):
         self.assertEqual(w.adapter.launches, [])
         self.assertIsNone(w.store.recovery_case_by_key("defect:101"))
 
+    def test_a_batch_case_follows_the_later_incident_so_its_maintainer_owns_the_boundary(self):
+        w = self.w
+        mb, src = self.maintainer()
+        cid = w.store.open_recovery_case(f"batch:{src['id']}", "pr", batch_ids=[src["id"]], issue=100)
+        r = w.sup.recovery
+        self.assertIsNone(r.boundary_evidence(w.store.recovery_case(cid), "ownership"))   # Issue 100 has no Maintainer
+        case = r._follow_issue(w.store.recovery_case(cid))
+        self.assertEqual(case["issue"], 101)
+        self.assertEqual(r.boundary_evidence(case, "ownership"), {"kind": "ownership", "issue": 101})
+
+    def test_a_defect_case_keeps_its_own_issue(self):
+        w = self.w
+        mb, src = self.maintainer()
+        cid = w.store.open_recovery_case("defect:100", "maintainer", batch_ids=[src["id"]], issue=100)
+        self.assertEqual(w.sup.recovery._follow_issue(w.store.recovery_case(cid))["issue"], 100)
+
     def test_a_stopped_maintainer_is_taken_over_through_the_official_stop_and_one_case_per_group(self):
         w = self.w
         mb, src = self.maintainer()
