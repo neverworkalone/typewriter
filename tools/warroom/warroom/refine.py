@@ -412,8 +412,9 @@ class RefineOps:
             raise RefineError(f"{self.cli_name} save-chunk returned an invalid result")
         return result
 
-    def apply(self, runner, env: dict, worktree, shard: str) -> dict:
-        result = self.cli(runner, env, worktree, "apply", "--shard", shard)
+    def apply(self, runner, env: dict, worktree, shard: str, *, base: str | None = None) -> dict:
+        args = ("--base", base) if base is not None else ()
+        result = self.cli(runner, env, worktree, "apply", "--shard", shard, *args)
         if not isinstance(result, dict):
             raise RefineError(f"{self.cli_name} apply returned an invalid result")
         return result

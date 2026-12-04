@@ -1544,6 +1544,30 @@ class IncidentRecoveryProof(unittest.TestCase):
 
     # ---- Worktree integration ---------------------------------------------------------------------------------------
 
+    def test_advanced_finalize_releases_with_original_base_for_key_replay(self):
+        from unittest.mock import patch
+        w = self.w
+        b = make_batch(w, "s3", shard="001", batch="s4", run_kind="s3_finalize")
+        Path(b["worktree"]).mkdir(parents=True, exist_ok=True)
+        maint = w.sup.maint
+        d = {"id": 17, "merge_sha": MERGE}
+        with patch.object(maint, "_resume_kind", return_value="s3_finalize"), \
+             patch.object(maint, "_fix_not_loaded", return_value=False), \
+             patch.object(maint, "_first_head", return_value=HEAD1), \
+             patch.object(maint, "_preserved", return_value=None), \
+             patch.object(maint, "_s3_finalize_boundary", return_value=None), \
+             patch.object(maint, "_fix_merged_integration_proof", return_value={"ok": True}), \
+             patch.object(w.git, "head", return_value=HEAD2), \
+             patch.object(w.git, "is_ancestor", return_value=True), \
+             patch.object(w.git, "verified_supervisor_integration", return_value=True), \
+             patch.object(maint, "_apply", return_value=(HEAD2, None)) as apply, \
+             patch.object(maint, "_archive_report", return_value=True), \
+             patch.object(maint, "_recovery_snapshot", return_value={}), \
+             patch.object(w.store, "release_defect", return_value=True) as release:
+            maint._release_worktree(d, b, {"observed": {}})
+        apply.assert_called_once_with(d, b, integration_sha=w.sup.code_sha)
+        self.assertIn((f"s3_finalize_replay_base_{b['id']}", HEAD1), release.call_args.args[3])
+
     def test_finalize_fast_forward_checks_saved_inputs_before_moving_head(self):
         from unittest.mock import patch
         w = self.w

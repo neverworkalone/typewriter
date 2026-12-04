@@ -1701,7 +1701,13 @@ class Supervisor:
                 if reviewed is not None:
                     pre["reviewed"] = reviewed
                 self.store.set(pre_key, json.dumps(pre, sort_keys=True))
-                result = refine.ops(b).apply(self.runner, self.env, wt, b["shard"])
+                replay_base = self.store.get(f"s3_finalize_replay_base_{b['id']}")
+                if replay_base is None:
+                    result = refine.ops(b).apply(self.runner, self.env, wt, b["shard"])
+                else:
+                    result = refine.ops(b).apply(self.runner, self.env, wt, b["shard"], base=replay_base)
+                    self.store.log_once(b["id"], "最新承認 Relation を保持した replay 衝突: " +
+                                        json.dumps(result.get("replay_conflicts", []), ensure_ascii=False, sort_keys=True))
                 result.update(pre)
                 self.store.set(result_key, json.dumps(result, sort_keys=True))
             elif self.store.get(applied_key) == "1":
