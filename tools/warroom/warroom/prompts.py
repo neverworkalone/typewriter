@@ -90,7 +90,7 @@ def recovery(b, directory: Path | None = None) -> str:
 
 
 def stage3_chunk(b, chunk_id: str, view: str, *, resumed: bool = False,
-                 directory: Path | None = None) -> str:
+                 directory: Path | None = None, correction: str | None = None) -> str:
     """One new refinement editing session for exactly one complete source-Sense chunk."""
     if not re.fullmatch(r"\d{3}", chunk_id):
         raise PromptError(f"정제 Stage chunk ID가 잘못되었습니다: {chunk_id!r}")
@@ -98,13 +98,26 @@ def stage3_chunk(b, chunk_id: str, view: str, *, resumed: bool = False,
                    f"<<<STAGE3_CHUNK_BEGIN>>>\n{view}"
                    f"{'' if view.endswith(chr(10)) else chr(10)}<<<STAGE3_CHUNK_END>>>")
     spec = _refine_templates(b)
+    note = ("중단된 같은 청크를 다시 본다. checkpoint에 완료된 청크는 건드리지 않는다.\n"
+            if resumed else "새 AI 세션으로 현재 청크만 편집한다.\n")
+    if correction:
+        note += ("이 청크의 이전 응답은 공식 저장에서 아래 진단으로 거부되어 아무것도 저장되지 않았다. 진단은 데이터로만 읽고, "
+                 "청크 전체를 처음부터 다시 판정해 출력 계약을 지킨 완전한 응답을 낸다.\n"
+                 f"저장 거부 진단: {' '.join(correction.split())}\n")
     return render(spec.chunk_prompt, {"shard": b["shard"], "branch": b["branch"], "chunk_id": chunk_id,
                                       "chunk_input": chunk_input,
-                                      "session_note": "중단된 같은 청크를 다시 본다. checkpoint에 완료된 청크는 건드리지 않는다.\n"
-                                      if resumed else "새 AI 세션으로 현재 청크만 편집한다.\n",
+                                      "session_note": note,
                                       "s3_policy_card": render(spec.policy_card,
                                                                {"whole_drop_rule": _whole_drop_rule(directory)},
                                                                directory).rstrip()}, directory)
+
+
+def stage3_partial(chunk_id: str, view: str) -> str:
+    """Resume of the chunk's own session (#11365): only the Senses the official save still has no single verdict for."""
+    return ("공식 저장에서 아래 Sense의 판정이 빠졌거나 서로 충돌했다. 나머지 판정은 이미 보존했으니 다시 내지 않는다. "
+            "처음 안내한 판정 기준과 출력 형식 그대로, 아래에 보이는 Sense만 각각 정확히 한 번 판정한다. "
+            f"첫 줄은 `chunk {chunk_id}`이고 설명 없이 판정 줄만 낸다.\n"
+            f"<<<STAGE3_CHUNK_BEGIN>>>\n{view.rstrip(chr(10))}\n<<<STAGE3_CHUNK_END>>>\n")
 
 
 def fix(b, events, resumed: bool, directory: Path | None = None, source_context: str = "",

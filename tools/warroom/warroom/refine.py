@@ -31,7 +31,9 @@ RESERVED_ROLES = ("maintainer", "recovery")   # assignment roles that are not re
 
 
 class RefineError(ValueError):
-    pass
+    def __init__(self, message: str, full: str | None = None):
+        super().__init__(message)
+        self.full = message if full is None else full   # the uncut CLI refusal; its head names the kind (#11365)
 
 
 class NoJudgment(RefineError):
@@ -336,7 +338,8 @@ class RefineOps:
     def cli(self, runner, env: dict, worktree, *args: str, timeout: int = 900):
         result = runner.run(["node", self.spec.cli, *args], cwd=worktree, env=env, timeout=timeout)
         if not result.ok:
-            raise RefineError(" ".join((result.err or result.out).split())[-500:])
+            full = " ".join((result.err or result.out).split())
+            raise RefineError(full[-500:], full)
         try:
             return json.loads(result.out or "null")
         except ValueError as error:
@@ -446,6 +449,17 @@ class RefineOps:
         context = rule.decision_context(view, chunk) if record is None else rule.decision_context(view, chunk, record)
         rule.validate_prompt_view(result.get("prompt_view"), context, state["chunk_total"])
         return view, result["prompt_view"], result["view_sha256"], result["completed"]
+
+    def salvage_chunk(self, runner, env: dict, worktree, shard: str, chunk: str, input_rel: str, view_sha256: str,
+                      keep_rel: str | None = None) -> dict:
+        """Read-only (#11365): the settled verdicts, unresolved Sense numbers and their input for a Stage that can."""
+        keep = ("--keep", keep_rel) if keep_rel is not None else ()
+        result = self.cli(runner, env, worktree, "salvage-chunk", "--shard", shard, "--chunk", chunk, "--in", input_rel,
+                          "--expect-view-sha256", view_sha256, *keep)
+        if (not isinstance(result, dict) or result.get("chunk") != chunk or not isinstance(result.get("text"), str)
+                or not isinstance(result.get("prompt_view"), str) or not isinstance(result.get("unresolved"), list)):
+            raise RefineError(f"{self.cli_name} salvage-chunk returned an invalid result")
+        return result
 
     def save_chunk_by_number(self, runner, env: dict, worktree, shard: str, chunk: str, input_rel: str,
                              view_sha256: str) -> dict:

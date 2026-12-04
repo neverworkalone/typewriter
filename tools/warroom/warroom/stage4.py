@@ -113,6 +113,12 @@ def validate_prompt_view(prompt_view, context: dict, total: int) -> None:
         raise RefineError(f"Stage 4 prompt_view is missing Senses or Relations in chunk {chunk}")
 
 
+def correctable_rejection(detail: str, chunk: str) -> bool:
+    """True when the save refused the answer's own judgments (S4 discards single bad lines; it refuses only an answer
+    left with none). Identity, view, Policy Skip and checkpoint refusals are not corrected."""
+    return re.search(rf"\bStage 4 chunk {re.escape(chunk)} has no (?:valid )?judgment", detail) is not None
+
+
 def normalize_decisions(answer: str | None, chunk: str, context: dict) -> tuple[str, list[str]]:
     """Discard lines that cannot bind to this chunk (unknown numbers, a move to another record's Sense, two edits of one
     Relation number); keep every other line. No usable judgment is `NoJudgment`, never an implicit `none`."""

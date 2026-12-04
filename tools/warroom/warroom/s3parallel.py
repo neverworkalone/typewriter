@@ -48,6 +48,7 @@ TRANSIENT = (GhTransient, GitTransient)
 _ERRORS = (GitError, RefineError, OSError, ValueError, KeyError, TypeError)
 HARD = ("auth", "usage_limit", "free_quota", "effort", "fast_unavailable")
 MAX_SAVE_FAILURES = 2
+MAX_CORRECTIONS = 1
 RECORD_DONE = ("RESPONDED", "POLICY", "MERGED")
 
 
@@ -376,8 +377,8 @@ class ParallelStage3:
             if answer.exists():
                 answer.replace(answer.with_name(f"superseded-{old}.txt"))
             data.setdefault("superseded", []).append({"view_sha256": old, "run_id": row["run_id"]})
-            for key in ("response", "save_failures", "failure_kind", "error", "ack"):
-                data.pop(key, None)
+            for key in ("response", "save_failures", "failure_kind", "error", "ack", "correction", "partial", "resumed"):
+                data.pop(key, None)   # `correction` named Senses of the old view
             self._set(b, task, data, state="PENDING", run_id=None, session_id=None, view_sha256=None)
             self.store.log(b["id"], f"[{task}] 승인된 통합으로 view가 바뀌어 이전 응답을 superseded로 보존하고 새 세션으로 다시 판정합니다", "warn")
         base["invalidated"] = remaining
@@ -436,7 +437,10 @@ class ParallelStage3:
         self.store.log(b["id"], f"[{task}] AI 종료 코드 {code}, 분류={cls}", "warn")
         hard = cls in HARD
         # Stage 4 keeps editorial Skip and a refusal apart (#9928) and binds a refusal to records instead (#10047).
-        if not hard and refine.spec_for(b).refusal_records and self._policy_refusal_records(b, row, data, run):
+        if data.get("partial"):   # a record split would re-judge the settled Senses: a refused part is only held
+            if not hard and self._adapter(b).confirmed_prompt_refusal(Path(run["log_file"])):
+                return self._held(b, row, data, f"[{task}] 부분 복구 입력이 정책 거부됐습니다. 보존 판정을 두고 보류합니다")
+        elif not hard and refine.spec_for(b).refusal_records and self._policy_refusal_records(b, row, data, run):
             return
         if not hard:   # a complete current answer with a proven run identity survives an ordinary non-zero exit
             ad, log = self._adapter(b), Path(run["log_file"])
@@ -445,6 +449,11 @@ class ParallelStage3:
                     and ad.output_identity_problem(log, taskruns.recorded_spec(run), sid, b["worktree"], self.sup.env) is None:
                 self.store.log(b["id"], f"[{task}] 비정상 종료지만 현재 청크의 완전한 응답과 실행 identity를 확인해 저장 경로로 진행합니다", "warn")
                 return self._accept_answer(b, row, data, run)
+        if data.get("resumed") and not hard and cls not in ("rate_limit", "network"):
+            data["partial"]["session_id"] = None
+            data["resumed"] = False
+            self._set(b, task, data, state="PENDING", run_id=None, session_id=None)
+            return self.store.log(b["id"], f"[{task}] 세션 resume 실패 — 미해결 부분만 새 세션으로 판정합니다", "warn")
         if is_record(row):   # one record run only (#10047): no transient retry, no PAUSED relaunch
             return self._held(b, row, data, f"[{task}] record 실행이 판정 없이 종료됐습니다(코드 {code}, {cls}). 재실행하지 않고 보류합니다")
         if hard:
@@ -664,6 +673,16 @@ class ParallelStage3:
             return self._missing_answer(b, row, data, "유효한 D/L 제안이나 명시적 `none`이 없는 응답입니다.")
         if warnings:
             self.store.log(b["id"], f"[{task}] 판정 정규화: {'; '.join(warnings)}", "warn")
+        if data.get("partial"):   # the official CLI joins this answer to the settled verdicts of the same view
+            part = self._decisions(b, task).with_name("partial-answer.txt")
+            part.parent.mkdir(parents=True, exist_ok=True)
+            part.write_text(normalized, "utf-8")
+            try:
+                normalized = refine.ops(b).salvage_chunk(
+                    self.sup.runner, self._env(b), self._wt(b), b["shard"], chunk, refine.task_path(task, part.name), sha,
+                    refine.task_path(task, "partial.txt"))["text"]
+            except RefineError as error:
+                return self._task_failed(b, row, data, f"[{task}] 부분 판정을 보존 판정과 합치지 못했습니다: {error}", "no_response")
         path = self._decisions(b, task)
         path.parent.mkdir(parents=True, exist_ok=True)
         tmp = path.with_name(path.name + ".tmp")
@@ -681,6 +700,8 @@ class ParallelStage3:
             return self._held(b, row, data, f"[{task}] record 실행에서 판정을 확보하지 못했습니다 ({why}). 재실행하지 않고 보류합니다")
         if data.get("fresh_retries", 0) < 1:
             data["fresh_retries"] = 1
+            if data.get("partial"):
+                data["partial"]["session_id"] = None
             self._set(b, task, data, state="PENDING", run_id=None, session_id=None)
             return self.store.log(b["id"], f"[{task}] 응답 누락 — 이 task만 새 세션으로 1회 재실행합니다 ({why})", "warn")
         self._task_failed(b, row, data, f"[{task}] {why} 기록을 보존합니다.", "no_response")
@@ -701,8 +722,12 @@ class ParallelStage3:
                 return self._task_failed(b, row, data, f"[{task}] 실행 시 입력 view가 바뀌어 저장하지 않았습니다. 응답을 보존합니다: {detail[:300]}", "input_changed")
             if "already saved with different decisions" in detail or "outside 001" in detail:
                 return self._task_failed(b, row, data, f"[{task}] 이미 다른 판정이 저장돼 있어 덮어쓰지 않습니다: {detail[:300]}", "ownership")
-            data["save_failures"] = data.get("save_failures", 0) + 1   # a real strict rejection: never retried by the AI
+            data["save_failures"] = data.get("save_failures", 0) + 1   # a real strict rejection of this answer
             self.store.log(b["id"], f"[{task}] 저장 거부: {detail[:300]}", "warn")
+            if self._salvageable(b, row, data, error.full):
+                return self._recover_part(b, row, data, detail, round_)
+            if self._correctable(b, row, data, error.full):   # `detail` is only the tail of a long refusal
+                return self._queue_correction(b, row, data, error.full)
             return self._task_failed(b, row, data, f"[{task}] 저장이 거부됐습니다(AI 재호출 없음): {detail[:500]}", "save_rejected")
         except (OSError, ValueError) as error:
             return self._task_failed(b, row, data, f"[{task}] 판정 저장 처리 실패: {error}. 응답을 보존합니다.", "run_failed")
@@ -710,6 +735,97 @@ class ParallelStage3:
             return self._task_failed(b, row, data, f"[{task}] 저장 결과가 checkpoint에 반영되지 않았습니다", "ownership")
         self._set(b, task, data, state="SAVED")
         self.store.log(b["id"], f"[{task}] 판정이 save-chunk --chunk를 통과해 저장됐습니다" + (" (already_saved)" if result.get("already_saved") else ""))
+
+    # ---- partial recovery (#11365) ------------------------------------------------------------------------------------
+    def _salvageable(self, b, row, data, detail: str) -> bool:
+        rule = refine.spec_for(b).rule
+        return (getattr(rule, "salvages", False) and not data.get("split") and not (data.get("response") or {}).get("composed")
+                and rule.correctable_rejection(detail, row["chunk_id"]))
+
+    def _recover_part(self, b, row, data, detail: str, round_: _Round) -> None:
+        """Three outcomes of what the refused answer settles. Nothing unresolved: the CLI's cleaned text goes to the
+        strict save, without the AI. A strictly smaller unresolved set (so recovery ends): only those Senses are queued.
+        Otherwise the task fails with every answer preserved."""
+        task, response = row["task"], data.get("response") or {}
+        try:
+            result = refine.ops(b).salvage_chunk(self.sup.runner, self._env(b), self._wt(b), b["shard"], row["chunk_id"],
+                                                 refine.task_path(task, "decisions.txt"), row["view_sha256"])
+        except RefineError as error:
+            return self._task_failed(b, row, data, f"[{task}] 거부된 답변의 정상 판정을 확인하지 못했습니다: {error}", "save_rejected")
+        open_, before = result["unresolved"], (data.get("partial") or {}).get("unresolved")
+        named = ", ".join(map(str, open_[:20]))
+        if not open_:
+            return self._resave_cleaned(b, row, data, result["text"], detail, round_)
+        if before is not None and not set(open_) < set(before):
+            return self._task_failed(b, row, data, f"[{task}] 부분 복구에 진전이 없어 중단합니다 (미해결 Sense {named}): "
+                                                   f"{detail[:300]}", "save_rejected")
+        kept = self._decisions(b, task).with_name("partial.txt")
+        tmp = kept.with_name(kept.name + ".tmp")
+        tmp.write_text(result["text"], "utf-8")
+        tmp.replace(kept)
+        self._reconcile_submit_failures(b, row, data)
+        data["partial"] = {"unresolved": open_, "view_sha256": row["view_sha256"],
+                           "sha256": hashlib.sha256(result["text"].encode("utf-8")).hexdigest(),
+                           **{key: response.get(key) for key in ("session_id", "model", "effort")}}
+        for key in ("response", "save_failures", "failure_kind", "error", "ack"):
+            data.pop(key, None)
+        self._set(b, task, data, state="PENDING", run_id=None, session_id=None, view_sha256=None)
+        self.store.log(b["id"], f"[{task}] 정상 판정은 보존하고 미해결 Sense {len(open_)}개만 다시 판정합니다: {named}", "warn")
+
+    def _resave_cleaned(self, b, row, data, text: str, detail: str, round_: _Round) -> None:
+        """Repeats and unknown numbers were all that was wrong: keep the refused answer aside and save the cleaned one.
+        A refusal of text that cleaning no longer changes is no progress, so this cannot repeat."""
+        task, path = row["task"], self._decisions(b, row["task"])
+        old = path.read_bytes()
+        if old == text.encode("utf-8"):
+            return self._task_failed(b, row, data, f"[{task}] 교정할 것이 없는 답변이 거부돼 중단합니다: {detail[:300]}",
+                                     "save_rejected")
+        path.with_name(f"previous-{hashlib.sha256(old).hexdigest()[:12]}.txt").write_bytes(old)
+        tmp = path.with_name(path.name + ".tmp")
+        tmp.write_text(text, "utf-8")
+        tmp.replace(path)
+        self._reconcile_submit_failures(b, row, data)
+        data.pop("save_failures", None)
+        data["response"]["sha256"] = hashlib.sha256(text.encode("utf-8")).hexdigest()
+        self._set(b, task, data, state="RESPONDED")
+        self.store.log(b["id"], f"[{task}] 중복·미지 번호만 정리한 답변을 AI 호출 없이 다시 저장합니다", "warn")
+        self._save_task(b, self.store.task_row(b["id"], task), round_)
+
+    def _open_part(self, b, row, data, sha: str) -> str | None:
+        """The input of a partial task's unresolved Senses, or None after failing it: the view and the settled verdicts
+        must be exactly the ones recorded."""
+        task, partial = row["task"], data["partial"]
+        rel = refine.task_path(task, "partial.txt")
+        try:
+            if sha != partial["view_sha256"] or hashlib.sha256((self._wt(b) / rel).read_bytes()).hexdigest() != partial["sha256"]:
+                raise RefineError("view 또는 보존 판정이 기록과 다릅니다")
+            result = refine.ops(b).salvage_chunk(self.sup.runner, self._env(b), self._wt(b), b["shard"], row["chunk_id"], rel, sha)
+            if result["unresolved"] != partial["unresolved"]:
+                raise RefineError("미해결 Sense 집합이 기록과 다릅니다")
+        except (RefineError, OSError) as error:
+            self._task_failed(b, row, data, f"[{task}] 부분 복구를 안전하게 이어갈 수 없습니다: {error}", "ownership")
+            return None
+        return result["prompt_view"]
+
+    def _correctable(self, b, row, data, detail: str) -> bool:
+        """One correction per task, only for a refusal of the answer's own content. A composed answer is never
+        resubmitted: it holds a refused record (#10047)."""
+        if data.get("corrections", 0) >= MAX_CORRECTIONS or data.get("split") or (data.get("response") or {}).get("composed"):
+            return False
+        check = getattr(refine.spec_for(b).rule, "correctable_rejection", None)
+        return check is not None and check(detail, row["chunk_id"])
+
+    def _queue_correction(self, b, row, data, detail: str) -> None:
+        """Judge the same chunk again in a new session that is told the official refusal; the refused answer is kept
+        aside at launch and nothing is filled in for it."""
+        task = row["task"]
+        self._reconcile_submit_failures(b, row, data)   # counted on the refused answer's run before it is forgotten
+        data["corrections"] = data.get("corrections", 0) + 1
+        data["correction"] = detail[:500]
+        for key in ("response", "save_failures", "failure_kind", "error", "ack"):
+            data.pop(key, None)
+        self._set(b, task, data, state="PENDING", run_id=None, session_id=None, view_sha256=None)
+        self.store.log(b["id"], f"[{task}] 저장 거부 진단을 전달해 이 청크만 새 세션에서 1회 교정합니다", "warn")
 
     def _reconcile_submit_failures(self, b, row, data) -> None:
         """Count a real rejection on the answer's own run exactly once, however often the Supervisor restarted."""
@@ -731,7 +847,8 @@ class ParallelStage3:
         busy = {r["task"] for r in taskruns.open_runs(self.store, b["id"])}
         due = [r for r in sorted(rows.values(), key=lambda r: r["task"])
                if r["state"] == "PENDING" and r["task"] not in busy and _data(r).get("retry_after", 0) <= now]
-        retried = lambda r: bool(_data(r).get("fresh_retries") or _data(r).get("transient_retries") or _data(r).get("superseded"))
+        retried = lambda r: bool(_data(r).get("fresh_retries") or _data(r).get("transient_retries") or _data(r).get("superseded")
+                                  or _data(r).get("corrections") or _data(r).get("partial"))
         queue = [r for r in due if retried(r)] + [r for r in due if not retried(r)]
         if not queue:
             return
@@ -791,7 +908,16 @@ class ParallelStage3:
                 if parent is None or parent["state"] != "SPLIT" or sha != parent["view_sha256"]:
                     self._held(b, row, data, f"[{task}] 거부된 청크 view와 record view의 결속을 증명하지 못해 실행하지 않고 보류합니다")
                     return True
-            prompt = prompts.stage3_chunk(b, chunk, prompt_view)
+            partial, resume_sid, note = data.get("partial"), None, data.get("correction")
+            if partial:   # only the unresolved Senses of the same view; the settled ones stay in `partial.txt`
+                rest = self._open_part(b, row, data, sha)
+                if rest is None:
+                    return True
+                prompt_view = rest
+                note = f"Sense {', '.join(map(str, partial['unresolved']))}의 판정이 없거나 충돌. 입력에 보이는 Sense만 판정한다"
+                if (partial.get("model"), partial.get("effort")) == (run.model, run.effort):
+                    resume_sid = partial.get("session_id")
+            prompt = prompts.stage3_chunk(b, chunk, prompt_view, correction=note)
             old = self._decisions(b, task)
             if old.exists():   # an earlier attempt's answer is kept aside, never read as this run's answer
                 old.replace(old.with_name(f"previous-{hashlib.sha256(old.read_bytes()).hexdigest()[:12]}.txt"))
@@ -803,10 +929,22 @@ class ParallelStage3:
             run_id = self.store.add_run(b["id"], RUN_RECORD_KIND, None, None, log, ex, model=run.model,
                                         effort=run.effort, permission_profile=run.permission_profile, task=task,
                                         fast_mode=run.fast)
-            self._set(b, task, data, state="RUNNING", run_id=run_id, session_id=None, view_sha256=sha,
+            data["resumed"] = bool(resume_sid)
+            self._set(b, task, data, state="RUNNING", run_id=run_id, session_id=resume_sid, view_sha256=sha,
                       attempts=row["attempts"] + 1)
             try:
-                handle = ad.start(prompt, wt, env, run, f"{refine.spec_for(b).label} {b['shard']} chunk {task}", log, ex, **extra)
+                handle = None
+                if resume_sid:
+                    try:
+                        handle = ad.resume(resume_sid, prompts.stage3_partial(chunk, prompt_view), wt, env, run, log, ex, **extra)
+                    except LaunchDenied:
+                        raise
+                    except Exception as error:   # this session cannot be resumed: a new one gets the same part only
+                        self.store.log(b["id"], f"[{task}] 세션 resume 불가, 미해결 부분만 새 세션으로 판정합니다: {error}", "warn")
+                        data["resumed"] = False
+                        self._set(b, task, data, session_id=None)
+                if handle is None:
+                    handle = ad.start(prompt, wt, env, run, f"{refine.spec_for(b).label} {b['shard']} chunk {task}", log, ex, **extra)
             except LaunchDenied:
                 raise   # denial happens before the first write (the permit is held), never through this rollback
             except BaseException:

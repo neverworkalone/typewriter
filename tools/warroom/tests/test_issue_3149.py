@@ -5,10 +5,12 @@ covered by the Stage CLI's Node tests), not a real model run. Stage 4 is the reg
 import json
 import unittest
 from pathlib import Path
+from unittest import mock
 
+from tests.fake_s3 import Result
 from tests.fakes import HEAD1, HEAD2, REFINE_PRODUCERS as PRODUCERS, World, assign_profiles, stage3_done
 from warroom.adapters import classify_codex_failure
-from warroom import control, refine, s3parallel, taskruns
+from warroom import control, refine, s3parallel, stage4, stage_d1, taskruns
 from warroom.store import STAGE3_METHOD, Store
 
 S3 = STAGE3_METHOD
@@ -291,6 +293,60 @@ class SaveRejection(Helpers, unittest.TestCase):
         self.assertEqual(json.loads(self.tasks(w)["002"]["data"])["save_failures"], 2)   # not a third save
         self.assertEqual(w.runner.s4.saves.count("002"), 0)
 
+    def test_refused_answer_content_is_corrected_once_in_a_new_session(self):
+        # #11365: an answer that skips Senses is refused by the official save; the same chunk is judged once more.
+        refusal = "Stage 4 chunk 002 has no valid judgment: x"
+        w = self.world(3)
+        w.runner.s4.reject["002"] = refusal
+        self.respond(w, "002", "chunk 002\nD 1")
+        first = self.tasks(w)["002"]["run_id"]
+        w.tick()
+        self.assertEqual((self.states(w)["002"], self.batch(w)["state"]), ("RUNNING", "PRODUCING"))
+        self.assertNotEqual(self.tasks(w)["002"]["run_id"], first)
+        self.assertIn(refusal, w.adapter.launches[-1]["prompt"])
+        self.assertEqual(w.store.run(first)["submit_failures"], 1)
+        w.runner.s4.reject.clear()
+        self.respond(w, "002", "chunk 002\nD 1")
+        w.tick()
+        self.assertEqual(self.states(w)["002"], "SAVED")
+
+    def test_a_long_refusal_is_still_classified_and_corrected_only_once(self):
+        # The CLI wrapper keeps only a long error's tail; the refusal's kind is at its head.
+        head = "Stage 4 chunk 002 has no valid judgment:"
+        w = self.world(3)
+        w.runner.s4.reject["002"] = head + " A 1 w999999-s1 near 3 (unknown Sense);" * 50
+        launched = len(w.adapter.launches)
+        self.respond(w, "002", "chunk 002\nD 1")
+        w.tick()
+        self.assertEqual((self.states(w)["002"], len(w.adapter.launches)), ("RUNNING", launched + 1))
+        self.assertIn(head, w.adapter.launches[-1]["prompt"])
+        self.respond(w, "002", "chunk 002\nD 1")
+        w.tick()
+        self.assertEqual((self.states(w)["002"], len(w.adapter.launches)), ("FAILED", launched + 1))
+
+    def test_a_task_already_failed_is_corrected_after_retry_and_only_once(self):
+        w = self.reject_one()   # the preserved state of a batch stopped before the correction existed
+        for task in ("001", "003"):
+            self.respond(w, task)
+        w.tick(2)
+        w.runner.s4.reject["002"] = "Stage 4 chunk 002 has no valid judgment: x"
+        self.assertTrue(control.retry(w.store, "claude", S3))
+        w.tick(2)   # the preserved answer is re-saved first, then judged again
+        self.assertEqual(self.states(w)["002"], "RUNNING")
+        launched = len(w.adapter.launches)
+        self.respond(w, "002", "chunk 002\nD 1")
+        w.tick(2)
+        self.assertEqual((self.states(w)["002"], self.batch(w)["state"]), ("FAILED", "ERROR"))
+        self.assertEqual(len(w.adapter.launches), launched)
+
+    def test_only_d1_refusals_of_the_answer_itself_are_correctable(self):
+        for detail in ("has no verdict for Sense 47, 77, 81", "judges Sense 3 more than once (N 3)",
+                       "names unknown Sense 101 (N 101)", "has no judgment"):
+            self.assertTrue(stage_d1.correctable_rejection(f"D1 chunk 005 {detail}", "005"), detail)
+        for detail in ("D1 chunk 005 is already saved", "D1 chunk 005 view changed since it was launched",
+                       "D1 prepared view contains non-Skip Sense w1-s1", "D1 chunk 004 has no judgment"):
+            self.assertFalse(stage_d1.correctable_rejection(detail, "005"), detail)
+
     def test_answer_file_alone_never_retries_when_pins_or_view_changed(self):
         w = self.reject_one()
         w.runner.s4.salt["002"] = 1   # the prepared view changed after launch
@@ -303,6 +359,98 @@ class SaveRejection(Helpers, unittest.TestCase):
         self.assertEqual(self.states(w)["002"], "FAILED")
         self.assertEqual(w.runner.s4.saves.count("002"), 0)
         self.assertIn("재저장 불가", json.loads(self.tasks(w)["002"]["data"])["error"])
+
+
+class PartialRecovery(Helpers, unittest.TestCase):
+    """#11365: a salvaging Stage re-judges only the unresolved Senses, for as long as that set shrinks. The scheduler
+    is driven with a four-Sense fake of `salvage-chunk`; the real verdict rules are covered by the D1 CLI test."""
+
+    def setUp(self):
+        for name, value in (("salvages", True), ("correctable_rejection", lambda detail, chunk: "no verdict" in detail),
+                            ("normalize_decisions", lambda answer, chunk, context: (answer.strip() + "\n", []))):
+            patcher = mock.patch.object(stage4, name, value, create=True)
+            patcher.start()
+            self.addCleanup(patcher.stop)
+        self.w = w = self.world(1)
+        cli = w.runner.s4
+        original, save = cli.run, cli.save
+
+        def listed(cwd, name):
+            return [int(n) for line in (Path(cwd) / name).read_text("utf-8").splitlines()[1:] for n in line.split()[1:]]
+
+        def numbers(cwd, name):
+            return set(listed(cwd, name))
+
+        self.refuse_all = False
+
+        def run(argv, cwd):
+            if argv[2] != "salvage-chunk":
+                return original(argv, cwd)
+            args = dict(zip(argv[3::2], argv[4::2]))
+            done = numbers(cwd, args["--in"]) | (numbers(cwd, args["--keep"]) if "--keep" in args else set())
+            rest = [n for n in range(1, 5) if n not in done]
+            return Result(0, json.dumps({"chunk": args["--chunk"], "unresolved": rest,
+                                         "text": f"chunk {args['--chunk']}\nN {' '.join(map(str, sorted(done)))}\n",
+                                         "prompt_view": "".join(f"ONLY S{n}\n" for n in rest)}))
+
+        def strict(cwd, shard, state, args):
+            if len(numbers(cwd, args["--in"])) < 4 or self.refuse_all:
+                return Result(1, "", "chunk 001 has no verdict for Sense")
+            if len(listed(cwd, args["--in"])) > 4:
+                return Result(1, "", "chunk 001 has no verdict: judges a Sense more than once")
+            return save(cwd, shard, state, args)
+
+        cli.run, cli.save = run, strict
+
+    def first(self, text="chunk 001\nN 1 2"):
+        pid = self.pid_of(self.w, "001")
+        self.w.adapter.running[pid]["session"] = "sess-1"
+        self.w.adapter.running[pid]["text"] = answer(text)
+        self.w.adapter.finish(pid)
+        self.w.tick()
+
+    def part(self, text):
+        self.respond(self.w, "001", text)
+        self.w.tick()
+
+    def test_only_the_open_senses_are_resumed_and_progress_continues_past_one_round(self):
+        self.first()
+        launch = self.w.adapter.launches[-1]
+        self.assertEqual((launch["kind"], launch["session"]), ("resume", "sess-1"))
+        self.assertIn("ONLY S3\nONLY S4", launch["prompt"])
+        self.assertNotIn("ONLY S1", launch["prompt"])
+        self.part("chunk 001\nN 3")   # still one missing, but the set shrank: continue
+        self.assertEqual(self.states(self.w)["001"], "RUNNING")
+        self.assertNotIn("ONLY S3", self.w.adapter.launches[-1]["prompt"])
+        self.part("chunk 001\nN 4")
+        self.assertEqual(self.states(self.w)["001"], "SAVED")
+
+    def test_nothing_unresolved_is_cleaned_and_saved_without_another_run(self):
+        launched = len(self.w.adapter.launches)
+        self.first("chunk 001\nN 1 2 3 4\nN 2")
+        self.assertEqual((self.states(self.w)["001"], len(self.w.adapter.launches)), ("SAVED", launched))
+
+    def test_a_refusal_that_cleaning_cannot_change_stops_without_another_run(self):
+        self.refuse_all = True
+        launched = len(self.w.adapter.launches)
+        self.first("chunk 001\nN 1 2 3 4\nN 2")
+        self.assertEqual((self.states(self.w)["001"], len(self.w.adapter.launches)), ("FAILED", launched))
+
+    def test_no_progress_stops_without_another_run(self):
+        self.first()
+        launched = len(self.w.adapter.launches)
+        self.part("chunk 001\nN 1")
+        self.assertEqual((self.states(self.w)["001"], len(self.w.adapter.launches)), ("FAILED", launched))
+        self.assertIn("진전이 없어", json.loads(self.tasks(self.w)["001"]["data"])["error"])
+
+    def test_a_failed_resume_falls_back_to_a_new_session_for_the_same_part(self):
+        self.first()
+        self.respond(self.w, "001", "session not found", code=1)
+        self.w.tick(2)
+        launch = self.w.adapter.launches[-1]
+        self.assertEqual(launch["kind"], "start")
+        self.assertIn("ONLY S3", launch["prompt"])
+        self.assertNotIn("ONLY S1", launch["prompt"])
 
 
 class Restart(Helpers, unittest.TestCase):
