@@ -453,6 +453,20 @@ test('saved Stage 4 decisions replay over newer relation keys without restoring 
   assert.ok(rows.some((row) => row.source_sense_id === 'w6-s1' && row.text === '적적함'));
 });
 
+test('saved replay refuses a changed selection before writing any relation', async (t) => {
+  const root = await repository(t);
+  const base = head(root);
+  const prepared = await cli(root, 'prepare', '--shard', '001');
+  await save(root, '001', (view) => [`A ${find(view, 'w6-s1', '').sense} "적적함" mood 3`]);
+  await saveNone(root, 2, prepared.chunk_count);
+  const file = path.join(root, 'data/relation-selection/selection-002.jsonl');
+  await writeFile(file, (await readFile(file, 'utf8')).replace('"d":"p"', '"d":"s"'));
+  commitAll(root, 'Changed selection');
+  const before = await read(root, 'data/relations/relation-001.jsonl');
+  await assert.rejects(cli(root, 'apply', '--shard', '001', '--base', base), /Canonical or selection inputs changed/u);
+  assert.equal(await read(root, 'data/relations/relation-001.jsonl'), before);
+});
+
 test('#9929 Stage 4 prepares, saves every chunk, applies and verifies without any Candidate or Drop file', async (t) => {
   const root = await repository(t, { candidates: false });
   const prepared = await cli(root, 'prepare', '--shard', '001');
