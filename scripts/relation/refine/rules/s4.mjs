@@ -20,6 +20,7 @@ import { ACTION_TARGET_POS, normalizeCandidate, sameSpellingTargets } from '../.
 import { ADMISSION_TYPES, exclusionKey, parseRelationJsonl, parseRelationJsonlLinesMatching } from '../../persisted-jsonl.mjs';
 import { apply as polishApply, discardStaged, installStaged, loadCanonical, PolishInputError, scanTouching, stageText } from '../../polish-cli.mjs';
 import { readSelection, SelectionError } from '../../selection-cli.mjs';
+import { deltaKeyText, mergeJsonl } from '../../relation-delta.mjs';
 import { escapeField, fail, gitHead, RefineInputError } from '../core.mjs';
 
 export const label = 'Stage 4';
@@ -555,9 +556,24 @@ const counts = (ops) => ({ add: ops.filter((op) => op.op === 'add').length, drop
   set: ops.filter((op) => op.op === 'set').length });
 
 /** `apply`: every saved chunk decision, resolved, through one Polish plan from HEAD. */
-export async function applyCheckpoint({ shard, root, checkpoint, readView }) {
-  gitHead(root);
+export async function applyCheckpoint({ shard, root, checkpoint, readView, base = null }) {
+  const head = gitHead(root);
   assertCleanSources(root);
+  let baseReader = null;
+  let latestChanges = new Set();
+  if (base !== null) {
+    if (!/^[a-f0-9]{40}$/u.test(base)) fail(`${label} apply --base requires a full commit SHA`);
+    try { execFileSync('git', ['merge-base', '--is-ancestor', base, head], { cwd: root, stdio: 'ignore' }); }
+    catch { fail(`${label} apply base is not an ancestor of HEAD`); }
+    const inputs = execFileSync('git', ['diff', '--name-only', '--no-renames', base, head, '--', 'data/canonical', ...inputPaths],
+      { cwd: root, encoding: 'utf8' }).trim();
+    if (inputs) fail(`${label} Canonical or selection inputs changed since the saved decisions`);
+    latestChanges = new Set(execFileSync('git', ['diff', '--name-only', '--no-renames', base, head, '--', 'data/relations'],
+      { cwd: root, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 }).split('\n').filter((file) => RELATION_DATA_FILE.test(file)));
+    const differing = new Set(latestChanges);
+    for (const file of dataStatus(root)) differing.add(file);
+    baseReader = revisionReader(root, base, differing);
+  }
   const canonical = await loadCanonical(root);
   const selection = await loadSelection(root, shard, canonical.rowsByShard.get(shard));
   const seen = new Set();
@@ -590,7 +606,11 @@ export async function applyCheckpoint({ shard, root, checkpoint, readView }) {
   if (adds.length) {
     const keys = new Set(adds.map(opKey));
     const ids = new Set(adds.flatMap((op) => [op.source_sense_id, op.target_sense_id].filter(Boolean)));
-    const existing = new Set((await scanTouching(root, ids, new Map(), { relationsOnly: true, keys })).relations.map(({ row }) => keyOf(row)));
+    const existing = new Set((await scanTouching(root, ids, new Map(), { relationsOnly: true, keys, reader: baseReader })).relations.map(({ row }) => keyOf(row)));
+    if (baseReader && latestChanges.size) {
+      const headReader = revisionReader(root, 'HEAD', new Set(dataStatus(root)));
+      for (const { row } of (await scanTouching(root, ids, new Map(), { relationsOnly: true, keys, reader: headReader, only: latestChanges })).relations) existing.add(keyOf(row));
+    }
     for (const decision of rebinds) {
       if (decision.ops.some((op) => op.op === 'add' && existing.has(opKey(op)))) discarded.push(decision);
     }
@@ -600,8 +620,49 @@ export async function applyCheckpoint({ shard, root, checkpoint, readView }) {
   const ops = applied.flatMap((decision) => decision.ops);
   assertScope(ops, selection, shard, canonical, [...originals.values()], await decisionLookup(root, selection, canonical, opSenseIds(ops)));
   const differing = new Set(dataStatus(root));
-  const planned = await planOps({ root, shard, ops, revision: 'HEAD', differing, canonical });
-  const expected = new Map(planned.files.map((file) => [file.path, file.original_sha256]));
+  for (const file of latestChanges) differing.add(file);
+  const planned = await planOps({ root, shard, ops, revision: base ?? 'HEAD', differing, canonical });
+  let expected = new Map(planned.files.map((file) => [file.path, file.original_sha256]));
+  const replayConflicts = [];
+  if (base !== null && planned.files.length) {
+    const before = new Map();
+    const after = new Map();
+    const files = new Map(planned.files.map((file) => [file.path, file]));
+    const replacements = [];
+    const headReader = revisionReader(root, 'HEAD', new Set(dataStatus(root)));
+    try {
+      // The original Polish plan already validates all of its files. Only files that changed on HEAD need a
+      // three-way replay; all other planned files remain staged and are read one at a time by the shared validator.
+      const plannedReader = async (relative) => {
+        const file = files.get(relative);
+        return file ? (file.temporary ? readFile(file.temporary, 'utf8') : null) : baseReader(relative);
+      };
+      for (const relative of latestChanges) {
+        const original = await baseReader(relative);
+        const ours = await plannedReader(relative);
+        const latest = await headReader(relative);
+        const merged = mergeJsonl({ base: original, ours, theirs: latest, family: 'Relation', label: relative });
+        before.set(relative, ours);
+        after.set(relative, merged.text);
+        replayConflicts.push(...merged.conflicts.map((key) => ({ path: relative, key: deltaKeyText(key) })));
+        if (files.has(relative)) {
+          replacements.push(await stageText(root, relative, merged.text));
+          expected.set(relative, sha256(latest));
+        }
+      }
+      const { checkRelationShards } = await import('../../replay-cli.mjs');
+      await checkRelationShards(root, before, after, { reader: plannedReader });
+    } catch (error) {
+      await discardStaged(replacements);
+      await discardStaged(planned.files);
+      throw error;
+    }
+    for (const replacement of replacements) {
+      await discardStaged([files.get(replacement.path)]);
+      files.set(replacement.path, replacement);
+    }
+    planned.files = [...files.values()];
+  }
   const changedFiles = planned.files.map((file) => file.path).sort();
   const sensesOf = (action) => new Set(checkpoint.decisions.filter((decision) => decision.action === action).map((decision) => decision.sense)).size;
   const policySkipped = sensesOf('policy');
@@ -614,6 +675,7 @@ export async function applyCheckpoint({ shard, root, checkpoint, readView }) {
     decisions: Object.fromEntries(['add', 'drop', 'set', 'rebind'].map((action) => [action, applied.filter((decision) => decision.action === action).length])),
     edits: counts(ops),
     conflicts,
+    replay_conflicts: replayConflicts,
     discarded,
     affected_shards: planned.affected_shards,
     changed_files: changedFiles,
