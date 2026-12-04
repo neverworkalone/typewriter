@@ -761,6 +761,8 @@ class ParallelStage3:
         if not open_:
             return self._resave_cleaned(b, row, data, result["text"], detail, round_)
         if before is not None and not set(open_) < set(before):
+            if set(open_) == set(before) and self._correctable(b, row, data, detail):
+                return self._correct_partial(b, row, data, detail)
             return self._task_failed(b, row, data, f"[{task}] 부분 복구에 진전이 없어 중단합니다 (미해결 Sense {named}): "
                                                    f"{detail[:300]}", "save_rejected")
         kept = self._decisions(b, task).with_name("partial.txt")
@@ -775,6 +777,11 @@ class ParallelStage3:
             data.pop(key, None)
         self._set(b, task, data, state="PENDING", run_id=None, session_id=None, view_sha256=None)
         self.store.log(b["id"], f"[{task}] 정상 판정은 보존하고 미해결 Sense {len(open_)}개만 다시 판정합니다: {named}", "warn")
+
+    def _correct_partial(self, b, row, data, detail: str) -> None:
+        """One diagnostic correction in a new session, preserving the bound settled verdicts."""
+        data["partial"]["session_id"] = None
+        self._queue_correction(b, row, data, detail)
 
     def _resave_cleaned(self, b, row, data, text: str, detail: str, round_: _Round) -> None:
         """Repeats and unknown numbers were all that was wrong: keep the refused answer aside and save the cleaned one.
@@ -918,7 +925,8 @@ class ParallelStage3:
                 if rest is None:
                     return True
                 prompt_view = rest
-                note = f"Sense {', '.join(map(str, partial['unresolved']))}의 판정이 없거나 충돌. 입력에 보이는 Sense만 판정한다"
+                note = (f"Sense {', '.join(map(str, partial['unresolved']))}의 판정이 없거나 충돌. "
+                        f"입력에 보이는 Sense만 판정한다. {note or ''}")
                 if (partial.get("model"), partial.get("effort")) == (run.model, run.effort):
                     resume_sid = partial.get("session_id")
             prompt = prompts.stage3_chunk(b, chunk, prompt_view, correction=note)
@@ -940,7 +948,7 @@ class ParallelStage3:
                 handle = None
                 if resume_sid:
                     try:
-                        handle = ad.resume(resume_sid, prompts.stage3_partial(chunk, prompt_view), wt, env, run, log, ex, **extra)
+                        handle = ad.resume(resume_sid, prompts.stage3_partial(chunk, prompt_view, d1=refine.spec_for(b).id == "d1"), wt, env, run, log, ex, **extra)
                     except LaunchDenied:
                         raise
                     except Exception as error:   # this session cannot be resumed: a new one gets the same part only
@@ -1006,6 +1014,10 @@ class ParallelStage3:
                 if problem:
                     data["error"] = f"[{row['task']}] 동일 답변 재저장 불가: {problem}"
                     self._set(b, row["task"], data)
+                    continue
+                if data.get("partial") and "부분 복구에 진전이 없어" in data.get("error", ""):
+                    if self._open_part(b, row, data, row["view_sha256"]) is not None and self._correctable(b, row, data, data["error"]):
+                        self._correct_partial(b, row, data, data["error"])
                     continue
                 for key in ("ack", "error", "failure_kind", "pause"):
                     data.pop(key, None)
