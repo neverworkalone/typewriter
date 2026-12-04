@@ -432,6 +432,12 @@ class PartialRecovery(Helpers, unittest.TestCase):
         self.assertEqual(launch["kind"], "resume")
         self.assertIn("ONLY S3", launch["prompt"])
         self.assertIn("<<<STAGE3_CHUNK_BEGIN>>>", launch["prompt"])
+        self.assertIn("나머지 판정은 이미 보존", launch["prompt"])
+        self.assertIn("보이는 Sense만", launch["prompt"])
+        self.assertNotIn("ONLY S1", launch["prompt"])
+        self.assertNotIn("아무것도 저장되지 않았다", launch["prompt"])
+        self.assertNotIn("청크 전체를 처음부터 다시 판정", launch["prompt"])
+        self.assertNotIn("새 AI 세션", launch["prompt"])
 
     def test_released_d1_partial_reuses_bound_headerless_answer(self):
         from dataclasses import replace

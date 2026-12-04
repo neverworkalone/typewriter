@@ -950,7 +950,7 @@ class ParallelStage3:
                     try:
                         resume_prompt = prompts.stage3_partial(chunk, prompt_view, d1=refine.spec_for(b).id == "d1")
                         if sup.store.get(f"s3_resume_prompt_{b['id']}"):
-                            resume_prompt += "\n\n" + prompt
+                            resume_prompt += "\n\n" + prompts.stage3_chunk(b, chunk, prompt_view, resumed=True)
                         handle = ad.resume(resume_sid, resume_prompt, wt, env, run, log, ex, **extra)
                     except LaunchDenied:
                         raise
