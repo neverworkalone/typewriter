@@ -1,6 +1,6 @@
-"""Parallel Stage 3 chunk judgment (Issue #3149, PR 2): dynamic chunk-task scheduler with a single-writer save.
+"""Parallel refinement chunk judgment (Issue #3149, PR 2): dynamic chunk-task scheduler with a single-writer save.
 
-A *new* shard (`s3_mode_<batch>` = "parallel") judges its prepared `edit-cli` chunks as independent answer-only
+A *new* shard (`s3_mode_<batch>` = "parallel") judges its prepared Stage CLI chunks as independent answer-only
 sessions, up to the shard's fixed cap (`refine_max_parallel` when its plan began) at once. The batch stays PRODUCING with `run_kind="s3_parallel"` and `pid=None`;
 the real executions are task runs (`runs.task`, `s2_tasks`). Each tick, in this fixed order:
 
@@ -15,7 +15,7 @@ the real executions are task runs (`runs.task`, `s2_tasks`). Each tick, in this 
    in the shard's parallel baseline when its plan begins, so a config reload or Supervisor restart changes only the
    plan of the NEXT new shard.
 
-Task states: PENDING, RUNNING, RESPONDED (answer preserved, save pending), SAVED, FAILED. Stage 3 has no same-session
+Task states: PENDING, RUNNING, RESPONDED (answer preserved, save pending), SAVED, FAILED. A refinement shard has no same-session
 correction loop: a missing answer gets exactly one new session; a strict save rejection never calls the AI again.
 
 Record-bound Policy Skip (#10047, a spec with `refusal_records`, i.e. Stage 4): a provider prompt refusal of a chunk
@@ -35,17 +35,17 @@ import hashlib
 import json
 from pathlib import Path
 
-from . import prompts, refine, stage3, taskruns
+from . import prompts, refine, taskruns
 from .gitops import GitError, GitTransient
 from .launch_gate import LaunchDenied, task_launch_scope
 from .github import GhTransient
-from .stage3 import Stage3Error
-from .store import REFINE_METHODS, STAGE3_METHOD
+from .refine import RefineError
+from .store import REFINE_METHODS
 
 RUN_KIND = "s3_parallel"
 RUN_RECORD_KIND = "s3_chunk_new"
 TRANSIENT = (GhTransient, GitTransient)
-_ERRORS = (GitError, Stage3Error, OSError, ValueError, KeyError, TypeError)
+_ERRORS = (GitError, RefineError, OSError, ValueError, KeyError, TypeError)
 HARD = ("auth", "usage_limit", "free_quota", "effort", "fast_unavailable")
 MAX_SAVE_FAILURES = 2
 RECORD_DONE = ("RESPONDED", "POLICY", "MERGED")
@@ -65,11 +65,11 @@ def record_task(chunk: str, record: str) -> str:
 
 
 def is_parallel(store, b) -> bool:
-    return b["method"] in REFINE_METHODS and store.get(stage3.mode_key(b["id"])) == stage3.PARALLEL
+    return b["method"] in REFINE_METHODS and store.get(refine.mode_key(b["id"])) == refine.PARALLEL
 
 
 def plan_state(store, b) -> str | None:
-    return store.get(stage3.plan_key(b["id"])) if is_parallel(store, b) else None
+    return store.get(refine.plan_key(b["id"])) if is_parallel(store, b) else None
 
 
 def _data(row) -> dict:
@@ -145,11 +145,11 @@ class ParallelStage3:
         self.store.update_task(b["id"], task, **fields)
 
     def _decisions(self, b, task: str) -> Path:
-        return self._wt(b) / stage3.task_path(task, "decisions.txt")
+        return self._wt(b) / refine.task_path(task, "decisions.txt")
 
     def _baseline(self, b) -> dict | None:
         try:
-            value = json.loads(self.store.get(stage3.parallel_start_key(b["id"])) or "null")
+            value = json.loads(self.store.get(refine.parallel_start_key(b["id"])) or "null")
         except ValueError:
             return None
         return value if isinstance(value, dict) else None
@@ -157,7 +157,7 @@ class ParallelStage3:
     def cap(self, b) -> int:
         """This shard's concurrent-session cap, fixed in its parallel baseline: recorded when the plan begins; a shard
         planned before #9934 records the effective `refine_max_parallel` once, the first time it is read here."""
-        key = stage3.parallel_start_key(b["id"])
+        key = refine.parallel_start_key(b["id"])
         base = self._baseline(b)
         cap = base.get("cap") if base is not None else None
         if type(cap) is int and cap >= 1:
@@ -205,8 +205,8 @@ class ParallelStage3:
             raise
         except _ERRORS as error:
             return self.sup._fail(b, "ERROR", f"{refine.spec_for(b).label} 병렬 청크 계획 준비 실패: {error}. worktree를 보존합니다.")
-        if self.store.get(stage3.parallel_start_key(b["id"])) is None:   # not the serial s3_run_start baseline
-            self.store.set(stage3.parallel_start_key(b["id"]), json.dumps(
+        if self.store.get(refine.parallel_start_key(b["id"])) is None:   # not the serial s3_run_start baseline
+            self.store.set(refine.parallel_start_key(b["id"]), json.dumps(
                 {"branch": b["branch"], "worktree": str(b["worktree"]), "head": head, "remote_head": remote,
                  "invalidated": [], "cap": self.cfg["refine_max_parallel"]}, sort_keys=True))
         total = state["chunk_total"]
@@ -215,9 +215,9 @@ class ParallelStage3:
                           retry_after=None, error=None, progress_kind="chunks", progress_done=len(state["completed_chunks"]),
                           progress_total=total)
         if total == 0:
-            self.store.set(stage3.plan_key(b["id"]), "closed")
+            self.store.set(refine.plan_key(b["id"]), "closed")
             return self.continue_after_close(self.store.batch(b["id"]))
-        self.store.set(stage3.plan_key(b["id"]), "open")
+        self.store.set(refine.plan_key(b["id"]), "open")
         self.store.log(b["id"], f"{refine.spec_for(b).label} 병렬 청크 계획: {total}개 청크 · 동시 상한 {self.cap(b)}")
         self.poll(self.store.batch(b["id"]))
 
@@ -232,16 +232,16 @@ class ParallelStage3:
         self.sup.maint.adopt_released_baseline(b)   # a crash between a Maintainer release and its baseline write
         b = self.store.batch(b["id"])
         self.sup._record_progress(b)
-        if self.store.get(stage3.plan_key(b["id"])) == "closed":
+        if self.store.get(refine.plan_key(b["id"])) == "closed":
             return self.continue_after_close(b)
         try:
             state = refine.ops(b).checkpoint(self._wt(b), b["shard"])
-        except Stage3Error as error:
+        except RefineError as error:
             return self.sup._fail(b, "ERROR", f"{error}. worktree를 보존합니다.")
         if state is None:
             return self.begin(b)
         if state["chunk_total"] == 0:   # a restart between the batch update and the plan write of a zero-chunk shard
-            self.store.set(stage3.plan_key(b["id"]), "closed")
+            self.store.set(refine.plan_key(b["id"]), "closed")
             return self.continue_after_close(b)
         self.store.add_tasks(b["id"], [(f"{n:03d}", f"{n:03d}") for n in range(1, state["chunk_total"] + 1)])
         round_ = _Round(self, b)
@@ -283,7 +283,7 @@ class ParallelStage3:
             return False
         try:
             state = refine.ops(b).checkpoint(self._wt(b), b["shard"])
-        except Stage3Error:
+        except RefineError:
             return False
         return state is not None and sorted(state["completed_chunks"]) == sorted(chunks)
 
@@ -333,7 +333,7 @@ class ParallelStage3:
             if is_record(row) or row["state"] == "SAVED" or task not in done or task in busy:
                 continue
             data = _data(row)
-            rel = stage3.task_path(task, "decisions.txt")
+            rel = refine.task_path(task, "decisions.txt")
             if not (self._wt(b) / rel).exists() or not row["view_sha256"]:
                 self._task_failed(b, row, data, f"[{task}] checkpoint에는 완료됐지만 보존된 응답 또는 view 증거가 없어 SAVED로 복원할 수 없습니다",
                                   "ownership")
@@ -341,7 +341,7 @@ class ParallelStage3:
             try:
                 result = refine.ops(b).save_chunk_by_number(self.sup.runner, self._env(b), self._wt(b), b["shard"], task, rel,
                                                      row["view_sha256"])
-            except Stage3Error as error:
+            except RefineError as error:
                 self._task_failed(b, row, data, f"[{task}] 완료 청크의 저장 응답을 확인하지 못했습니다: {error}", "ownership")
                 continue
             if result.get("already_saved") is not True:
@@ -381,7 +381,7 @@ class ParallelStage3:
             self._set(b, task, data, state="PENDING", run_id=None, session_id=None, view_sha256=None)
             self.store.log(b["id"], f"[{task}] 승인된 통합으로 view가 바뀌어 이전 응답을 superseded로 보존하고 새 세션으로 다시 판정합니다", "warn")
         base["invalidated"] = remaining
-        self.store.set(stage3.parallel_start_key(b["id"]), json.dumps(base, sort_keys=True))
+        self.store.set(refine.parallel_start_key(b["id"]), json.dumps(base, sort_keys=True))
 
     def _adopt(self, b) -> None:
         """An open run whose task link was not written (crash right after the run was recorded) is re-attached; a run
@@ -435,11 +435,8 @@ class ParallelStage3:
         cls = self.sup._classify_run(b["producer"], run["log_file"])
         self.store.log(b["id"], f"[{task}] AI 종료 코드 {code}, 분류={cls}", "warn")
         hard = cls in HARD
-        # Only a Stage whose spec allows it turns a prompt refusal into Keep-all; Stage 4 keeps editorial Skip and a
-        # refusal apart (#9928) and binds a refusal to records instead (#10047).
+        # Stage 4 keeps editorial Skip and a refusal apart (#9928) and binds a refusal to records instead (#10047).
         if not hard and refine.spec_for(b).refusal_records and self._policy_refusal_records(b, row, data, run):
-            return
-        if not hard and refine.spec_for(b).refusal_keep_all and self._policy_refusal_skip(b, row, data, run):
             return
         if not hard:   # a complete current answer with a proven run identity survives an ordinary non-zero exit
             ad, log = self._adapter(b), Path(run["log_file"])
@@ -468,53 +465,6 @@ class ParallelStage3:
             return self.store.log(b["id"], f"[{task}] 일시 실패 — 이 task만 {retries + 1}번째 재시도 예약", "warn")
         self._task_failed(b, row, data, f"[{task}] AI 실행 실패(코드 {code}, {cls}) 재시도 한도 초과", "transient")
 
-    def _policy_refusal_skip(self, b, row, data, run) -> bool:
-        """An exact provider refusal of this chunk's prompt (never retried: the same prompt is refused again) is saved as
-        an explicit Keep-all `none` - no Relation is dropped - and the chunk is handed to the owner as a manual Issue
-        request, like the A/B policy skip (#2292). True when handled (saved path entered or the batch failed closed)."""
-        task, ad = row["task"], self._adapter(b)
-        log = Path(run["log_file"])
-        if not ad.confirmed_prompt_refusal(log):
-            return False
-        sid = run["session_id"] or row["session_id"] or ad.session_id(log)
-        if problem := ad.output_identity_problem(log, taskruns.recorded_spec(run), sid, b["worktree"], self.sup.env):
-            self._task_failed(b, row, data, f"[{task}] 정책 거부 실행의 소유권/핀 확인 실패: {problem[1]}", "ownership")
-            return True
-        try:
-            view, _prompt, sha, completed = refine.ops(b).read_chunk_by_number(self.sup.runner, self._env(b), self._wt(b), b["shard"], task)
-        except Stage3Error as error:
-            self._task_failed(b, row, data, f"[{task}] 정책 거부 청크 view를 확인하지 못했습니다: {error}", "no_response")
-            return True
-        if completed or sha != row["view_sha256"]:
-            self._task_failed(b, row, data, f"[{task}] 정책 거부 청크가 이미 저장됐거나 view가 바뀌어 Keep-all을 저장하지 않습니다", "input_changed")
-            return True
-        senses = view.get("senses") or []
-        lines = [f"{self.sup._stage(b)} {b['shard']} chunk {task}: 정책 거부로 AI 판정 없이 Keep-all(`none`) 저장됨 — 사람 검토 필요",
-                 f"relation_count={view.get('relation_count')}"]
-        for sense in senses:
-            src = sense.get("source") or {}
-            for rel in sense.get("relations") or []:
-                lines.append(f"{src.get('lemma')}\t{src.get('pos')}\t#{rel.get('n')}\t{rel.get('type')}\t{rel.get('target') or rel.get('text') or ''}")
-        title = f"[Policy Skip][S3/{b['producer']}] {b['shard']} Chunk {task}"
-        event_key = f"s3-policy-skip:{b['shard']}:{b['batch']}:{b['producer']}:{task}"
-        try:
-            request_id = self.sup.maint.report_issue(title, "\n".join(lines), urgent=False, event_key=event_key)
-        except Exception as error:   # persist the request before the effect; otherwise keep everything
-            self._task_failed(b, row, data, f"[{task}] 정책 Skip 수동 Issue 요청을 영속화하지 못했습니다: {error}", "run_failed")
-            return True
-        normalized = f"chunk {task}\nnone\n"
-        path = self._decisions(b, task)
-        path.parent.mkdir(parents=True, exist_ok=True)
-        tmp = path.with_name(path.name + ".tmp")
-        tmp.write_text(normalized, "utf-8")
-        tmp.replace(path)
-        data["response"] = {"run_id": run["id"], "session_id": run["session_id"], "model": run["model"],
-                            "effort": run["effort"], "sha256": hashlib.sha256(normalized.encode("utf-8")).hexdigest(),
-                            "view_sha256": sha}
-        data.pop("failure_kind", None)
-        self._set(b, task, data, state="RESPONDED")
-        self.store.log(b["id"], f"[{task}] Codex 정책 거부: Keep-all `none` 저장 경로로 진행하고 수동 Issue 요청 #{request_id}를 남겼습니다", "warn")
-        return True
 
     # ---- record-bound Policy Skip (#10047) --------------------------------------------------------------------------------
     def _held(self, b, row, data, message: str) -> None:
@@ -540,7 +490,7 @@ class ParallelStage3:
         try:
             view, _prompt, sha, completed = refine.ops(b).read_chunk_by_number(self.sup.runner, self._env(b), self._wt(b),
                                                                                b["shard"], chunk, record)
-        except Stage3Error as error:
+        except RefineError as error:
             self._held(b, row, data, f"[{task}] 정책 거부 view를 확인하지 못해 거부 범위를 record에 결속할 수 없습니다: {error}")
             return True
         records = list(dict.fromkeys(sense.get("record_id") for sense in view.get("senses") or []))
@@ -613,7 +563,7 @@ class ParallelStage3:
         split = data["split"]
         try:
             view, _prompt, sha, completed = refine.ops(b).read_chunk_by_number(self.sup.runner, self._env(b), self._wt(b), b["shard"], chunk)
-        except Stage3Error as error:
+        except RefineError as error:
             return self._held(b, parent, data, f"[{chunk}] 합성할 청크 view를 확인하지 못했습니다: {error}")
         if completed or sha != parent["view_sha256"]:
             return self._held(b, parent, data, f"[{chunk}] 거부된 청크가 이미 저장됐거나 view가 바뀌어 합성하지 않습니다")
@@ -707,7 +657,7 @@ class ParallelStage3:
             normalized, warnings = rule.normalize_decisions(final, chunk, context)
         except refine.NoJudgment as error:   # no usable judgment: the missing-answer path, never Keep-all
             return self._missing_answer(b, row, data, str(error))
-        except Stage3Error as error:
+        except RefineError as error:
             return self._task_failed(b, row, data, f"[{task}] 응답을 정규화하지 못했습니다: {error}", "no_response")
         body = [line.strip() for line in final.strip().splitlines() if line.strip()][1:]
         if normalized == f"chunk {chunk}\nnone\n" and body != ["none"]:   # prose or only-invalid proposals: not an explicit Keep-all
@@ -738,14 +688,14 @@ class ParallelStage3:
     # ---- saving ---------------------------------------------------------------------------------------------------------------
     def _save_task(self, b, row, round_: _Round) -> None:
         task, data = row["task"], _data(row)
-        rel = stage3.task_path(task, "decisions.txt")
+        rel = refine.task_path(task, "decisions.txt")
         try:
             result = refine.ops(b).save_chunk_by_number(self.sup.runner, self._env(b), self._wt(b), b["shard"], task, rel,
                                                  row["view_sha256"])
             state = refine.ops(b).checkpoint(self._wt(b), b["shard"])
         except TRANSIENT:
             raise
-        except Stage3Error as error:
+        except RefineError as error:
             detail = str(error)
             if "view changed since it was launched" in detail:
                 return self._task_failed(b, row, data, f"[{task}] 실행 시 입력 view가 바뀌어 저장하지 않았습니다. 응답을 보존합니다: {detail[:300]}", "input_changed")
@@ -940,7 +890,7 @@ class ParallelStage3:
             if hashlib.sha256(path.read_bytes()).hexdigest() != response.get("sha256"):
                 return "보존된 응답 파일이 응답 identity와 다릅니다"
             _view, _prompt, sha, completed = refine.ops(b).read_chunk_by_number(self.sup.runner, self._env(b), self._wt(b), b["shard"], task)
-        except (Stage3Error, OSError, ValueError, KeyError) as error:
+        except (RefineError, OSError, ValueError, KeyError) as error:
             return f"응답/view를 확인하지 못했습니다: {error}"
         if completed or sha != row["view_sha256"] or sha != response.get("view_sha256"):
             return "현재 prepared view가 최초 view digest와 다릅니다"
@@ -955,7 +905,7 @@ class ParallelStage3:
             total = len(tasks)
             self.store.update(b["id"], progress_kind="chunks", progress_done=total, progress_total=total,
                               records_done=None)
-        self.store.set(stage3.plan_key(b["id"]), "closed")
+        self.store.set(refine.plan_key(b["id"]), "closed")
         self.store.log(b["id"], f"{self.sup._stage(b)} 병렬 청크 판정 완료: 모든 청크 저장, plan 종료. 최종화(apply → verify → PR)로 진행합니다.")
         self.store.update(b["id"], retries=0, retry_after=None, error=None, session_id=None)
         self.continue_after_close(self.store.batch(b["id"]))

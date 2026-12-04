@@ -9,7 +9,7 @@ from unittest import mock
 
 from tests.fakes import HEAD1, World, assign_profiles
 from tests.test_issue_1555 import MERGE, report, review_source, world
-from warroom import stage3
+from warroom import refine, stage4
 from warroom.gitops import Git, GitTransient, IntegrationBlocked
 from warroom.shell import Runner
 from warroom.store import STAGE3_METHOD
@@ -17,7 +17,7 @@ from warroom.store import STAGE3_METHOD
 ENV = {**os.environ, "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t",
        "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@t",
        "GIT_CONFIG_GLOBAL": "/dev/null", "GIT_CONFIG_SYSTEM": "/dev/null"}
-BRANCH = "s2-codex-001-01-01"
+BRANCH = "s4-codex-001"
 OUTPUT = "data/relations/relation-001.jsonl"
 
 
@@ -183,7 +183,7 @@ class RealGitSync(unittest.TestCase):
 class SupervisorRelease(unittest.TestCase):
     def setUp(self):
         self.w = world(maintainer=None)
-        review_source(self.w)   # a Stage 2 Part whose finalized PR #7 waits for review
+        review_source(self.w)   # a Stage 4 shard whose finalized PR waits for review
         body = ("-1\nHEAD: " + HEAD1 + "\n공통 수정 필요\n```warroom-shared-defect\n" +
                 json.dumps(report()) + "\n```\n")
         self.w.gh.reviews_ = [{"id": 31, "user": {"login": "genonfire"}, "body": body,
@@ -299,25 +299,26 @@ class SupervisorRelease(unittest.TestCase):
         self.assertEqual(w.store.batch(batch["id"])["state"], "PAUSED")
 
 
-class Stage3FinalizeRelease(unittest.TestCase):
+class RefineFinalizeRelease(unittest.TestCase):
+    """A finalized refinement PR (Stage 4) paused by a shared defect is released onto the same updated PR."""
     relation = "data/relations/relation-001.jsonl"
-    drops = "data/relation-drops/drop-001.jsonl"
 
     def setUp(self):
         self.w = World()
         self.addCleanup(self.w.tmp.cleanup)
         self.w.cfg["producers"] = {"codex": {"adapter": "codex", "model": "gpt-x", "effort": "high"}}
         assign_profiles(self.w.cfg)
-        self.path = self.w.paths.worktrees / "s3-001"
+        self.path = self.w.paths.worktrees / "s4-001"
         self.path.mkdir(parents=True)
-        self.branch = "s3-codex-001"
+        self.branch = "s4-codex-001"
         self.w.git.reg[str(self.path)] = self.branch
         self.w.git.remote[self.branch] = None
-        self.batch_id = self.w.store.create_batch(method=STAGE3_METHOD, producer="codex", shard="001", batch="all",
+        self.batch_id = self.w.store.create_batch(method=STAGE3_METHOD, producer="codex", shard="001", batch="s4",
                                                   branch=self.branch, worktree=str(self.path))
         self.w.store.update(self.batch_id, state="PRODUCING", run_kind="s3_finalize")
-        self.w.gh.issues[2450] = {"state": "open", "labels": [], "title": "Stage 3", "body": ""}
-        checkpoint_path = stage3.checkpoint_path(self.path, "001")
+        self.w.gh.issues[9929] = {"state": "open", "labels": [], "title": "Stage 4", "body": ""}
+        ops = refine.ops_for(stage4.SPEC)
+        checkpoint_path = ops.checkpoint_path(self.path, "001")
         checkpoint_path.parent.mkdir(parents=True, exist_ok=True)
         checkpoint_path.write_text(json.dumps({"version": 1, "shard": "001", "chunk_total": 1,
                                                "completed_chunks": ["001"], "decisions": []}), "utf-8")
@@ -325,12 +326,11 @@ class Stage3FinalizeRelease(unittest.TestCase):
         def apply(_runner, _env, worktree, shard):
             self.assertEqual((Path(worktree), shard), (self.path, "001"))
             checkpoint_path.unlink()
-            self.w.git.dirty_text = f" M {self.relation}\n M {self.drops}\n"
-            return {"removed": 0, "repaired": 0, "edit_drops_added": 0}
+            self.w.git.dirty_text = f" M {self.relation}\n"
+            return {"status": "applied", "senses": {}, "affected_shards": ["001"], "conflicts": []}
 
-        with mock.patch.object(stage3, "apply", side_effect=apply), \
-                mock.patch.object(stage3, "report", return_value={"shard": "001", "deleted_relations": [],
-                                                                     "link_repairs": [], "added_drops": []}), \
+        with mock.patch.object(ops, "apply", side_effect=apply), \
+                mock.patch.object(ops, "report", return_value={"shard": "001"}), \
                 mock.patch.object(self.w.sup, "_stage3_finalize_verify", return_value=None):
             self.w.sup._stage3_finalize_do(self.w.store.batch(self.batch_id))
 
@@ -360,7 +360,7 @@ class Stage3FinalizeRelease(unittest.TestCase):
         self.w.gh.prs[self.pr_number] = info | {"head_sha": sha}
         self.w.gh.by_branch[self.branch] = [{"number": self.pr_number, "state": "OPEN", "headRefOid": sha}]
 
-    def test_completed_stage3_pr_preflights_then_releases_on_the_same_updated_pr(self):
+    def test_completed_refine_pr_preflights_then_releases_on_the_same_updated_pr(self):
         w = self.w
         launches = len(w.adapter.launches)
         w.git.maintainer_after_push = self._reflect_push_in_github
@@ -377,14 +377,14 @@ class Stage3FinalizeRelease(unittest.TestCase):
         self.assertEqual(w.gh.pull(self.pr_number)["head_sha"], MERGE)
         self.assertEqual(len(w.git.maintainer_pushes), 1)
 
-        # The trusted -1 belongs to the previous Stage 3 PR HEAD and must not replay after the safe rebind.
+        # The trusted -1 belongs to the previous Stage 4 PR HEAD and must not replay after the safe rebind.
         w.sup._watch(current)
         self.assertEqual(w.store.batch(self.batch_id)["head_sha"], MERGE)
         self.assertEqual(w.store.batch(self.batch_id)["state"], "WAITING_REVIEW")
         self.assertEqual(len(w.adapter.launches), launches)
         self.assertEqual(len(w.git.maintainer_pushes), 1)
 
-    def test_damaged_stage3_finalize_remote_baseline_blocks_before_pr_push(self):
+    def test_damaged_refine_finalize_remote_baseline_blocks_before_pr_push(self):
         w = self.w
         w.store.set(f"s3_commit_remote_head_{self.batch_id}", "damaged-baseline")
         w.git.maintainer_after_push = self._reflect_push_in_github
@@ -397,7 +397,7 @@ class Stage3FinalizeRelease(unittest.TestCase):
         self.assertEqual(w.store.defect(self.defect["id"])["state"], "HELD")
         self.assertEqual(w.store.batch(self.batch_id)["state"], "PAUSED")
 
-    def test_stage3_api_lag_retry_reuses_the_completed_push_and_preflight(self):
+    def test_refine_api_lag_retry_reuses_the_completed_push_and_preflight(self):
         w = self.w
         w.git.maintainer_after_push = None
 
@@ -423,7 +423,7 @@ class Stage3FinalizeRelease(unittest.TestCase):
         self.assertEqual(w.store.batch(self.batch_id)["state"], "WAITING_REVIEW")
         self.assertEqual(w.store.get(f"s3_finalize_released_head_{self.batch_id}"), MERGE)
 
-    def test_incomplete_stage3_finalize_cannot_use_completed_pr_rebind(self):
+    def test_incomplete_refine_finalize_cannot_use_completed_pr_rebind(self):
         w = self.w
         w.store.update(self.batch_id, paused_from="PRODUCING")
         w.git.maintainer_after_push = self._reflect_push_in_github

@@ -17,7 +17,7 @@ PIN = RunSpec("sonnet", "medium")
 SESSION = "3bbf1f2a-27f9-4a7e-a8ec-400dc799c0f3"
 HEAD1 = "a" * 40
 HELP_NO_PERMISSION_FLAGS = "  --model <model>  --effort <level>  --output-format <format> stream-json\n  -r, --resume  -n, --name <name>  --verbose\n"
-BRANCH = "s2-claude-001-01-01"
+BRANCH = "s4-claude-001"
 # War Room passes no permission option at all: the local Claude settings decide, never a flag from here.
 FORBIDDEN = ("--dangerously-skip-permissions", "--allow-dangerously-skip-permissions", "--permission-mode",
              "bypassPermissions", "dontAsk", "--allowedTools", "--disallowedTools", "--yolo")
@@ -61,7 +61,7 @@ class Argv(unittest.TestCase):
                 self.assertEqual(resume[resume.index("--resume") + 1], SESSION)
                 self.assertNotIn("--resume", start)
 
-    def test_stage2_chunk_sessions_force_5m_prompt_cache(self):
+    def test_refine_chunk_sessions_force_5m_prompt_cache(self):
         a = Recording("claude")
         for chunk_env, expected in (({"WARROOM_STAGE2_CHUNK": "1"}, "1"), ({}, None)):
             with self.subTest(env=chunk_env):
@@ -301,9 +301,9 @@ class SupervisorStopsOnContradiction(unittest.TestCase):
         session_id = ProcessAdapter.session_id   # the stream carries "session_id" on every event
 
     def setUp(self):
-        from tests.test_reload import stage2_world
-        self.w = stage2_world()   # the run under test is a Claude Stage 2 chunk
-        self.w.cfg["producers"] = {"claude": {"label": "Sonnet", "adapter": "claude", "model": "sonnet", "effort": "medium"}}
+        from tests.fakes import refine_world
+        self.w = refine_world(producers={"claude": {"label": "Sonnet", "adapter": "claude", "model": "sonnet",
+                                                    "effort": "medium"}})   # the run under test is a Stage 4 chunk
         self.w.adapter = self.Reporting()
         self.w.sup.adapter = self.w.adapter
 
@@ -312,39 +312,39 @@ class SupervisorStopsOnContradiction(unittest.TestCase):
 
     def test_opus_report_stops_the_run_before_a_pr_is_accepted(self):
         w = self.w
-        w.start("single", "claude", "s2")
+        w.start("single", "claude", "s3")
         w.adapter.plan.append({"code": 0, "text": stream(init("claude-opus-5-5"))})   # the run's output, set before launch
         w.tick()
         w.adapter.finish(w.adapter.launches[-1]["pid"])
         w.tick()
-        row = w.row("claude", "s2")
+        row = w.row("claude", "s3")
         self.assertEqual(row["state"], "ERROR")
         self.assertIn("다릅니다", row["error"])
         self.assertIsNone(w.adapter.running.get(w.adapter.launches[-1]["pid"]))   # the run was stopped
 
     def test_finished_run_without_a_session_is_not_accepted_even_with_a_pr(self):
         w = self.w
-        w.start("single", "claude", "s2")
+        w.start("single", "claude", "s3")
         w.pr_info(7, HEAD1)
         w.gh.by_branch[BRANCH] = [{"number": 7, "state": "OPEN", "headRefOid": HEAD1}]
         w.adapter.plan.append({"code": 0, "text": stream(result())})     # exits 0, never reported its session
         w.tick()
         w.adapter.finish(w.adapter.launches[-1]["pid"])
         w.tick()
-        self.assertEqual(w.row("claude", "s2")["state"], "ERROR")
-        self.assertIn("세션", w.row("claude", "s2")["error"])
+        self.assertEqual(w.row("claude", "s3")["state"], "ERROR")
+        self.assertIn("세션", w.row("claude", "s3")["error"])
 
     def test_exit0_with_an_empty_log_and_a_pr_is_not_accepted(self):
         w = self.w
-        w.start("single", "claude", "s2")
+        w.start("single", "claude", "s3")
         w.pr_info(7, HEAD1)
         w.gh.by_branch[BRANCH] = [{"number": 7, "state": "OPEN", "headRefOid": HEAD1}]
         w.adapter.plan.append({"code": 0, "text": ""})            # exits 0 having written nothing parsable
         w.tick()
         w.adapter.finish(w.adapter.launches[-1]["pid"])
         w.tick()
-        self.assertEqual(w.row("claude", "s2")["state"], "ERROR")
-        self.assertIn("세션", w.row("claude", "s2")["error"])
+        self.assertEqual(w.row("claude", "s3")["state"], "ERROR")
+        self.assertIn("세션", w.row("claude", "s3")["error"])
 
     # An open PR still passes the final result and denial gates. A merged PR can stop the producer immediately, but
     # cleanup remains owned by the Supervisor and waits for its separate cleanup state.
@@ -364,15 +364,15 @@ class SupervisorStopsOnContradiction(unittest.TestCase):
                 self.tearDown()
                 self.setUp()
                 w = self.w
-                w.start("single", "claude", "s2")
+                w.start("single", "claude", "s3")
                 w.pr_info(7, HEAD1)
                 w.gh.by_branch[BRANCH] = [{"number": 7, "state": "OPEN", "headRefOid": HEAD1}]
                 w.adapter.plan.append({"code": 0, "text": text})
                 w.tick()
                 w.adapter.finish(w.adapter.launches[-1]["pid"])
                 w.tick()
-                self.assertEqual(w.row("claude", "s2")["state"], "ERROR")
-                self.assertIsNone(w.row("claude", "s2")["pr_number"])
+                self.assertEqual(w.row("claude", "s3")["state"], "ERROR")
+                self.assertIsNone(w.row("claude", "s3")["pr_number"])
 
 class RealProcessLaunch(unittest.TestCase):
     def test_pins_reach_the_real_child_process(self):

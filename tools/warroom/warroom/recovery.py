@@ -539,7 +539,7 @@ class Recovery:
     def _intake_pending(self, b, obs: dict) -> bool:
         """The Maintainer's own ERROR intake gets the first turn: an ERROR it may still take is a failure only after
         it stayed un-taken for INTAKE_GRACE (observed on two turns), never raced on the same tick."""
-        if self.cfg.get("maintainer") is None or not b["error_seq"] or b["method"] not in ("s2", "s3", "drop"):
+        if self.cfg.get("maintainer") is None or not b["error_seq"] or b["method"] not in ("s3", "drop"):
             return False
         if self.store.defect_by_event(f"incident:{b['id']}:e{b['error_seq']}") is not None:
             return False

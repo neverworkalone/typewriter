@@ -12,13 +12,13 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from tests.fakes import FakeAdapter, World
-from tests.test_issue_1684 import ready
+from tests.fakes import FakeAdapter, World, assign_profiles, stage3_done
 
 
-def s2_ready(w):
-    """The World's only shard has its preserved Stage 2 inputs, so a Codex Stage 2 Line can start a Part."""
-    w.runner.set_batches(canon={1: 1000}, done={**ready("01", 500), **ready("02", 500)})
+def refine_ready(w):
+    """The World's Refinement line can start Stage 4 shard 001 (the kept Stage 3 records are complete)."""
+    stage3_done(w.store)
+    w.runner.s4.chunks = 2
     return w
 from warroom.adapters import (ClaudeCodeAdapter, CodexCLIAdapter, Handle, RunSpec,
                               classify_codex_failure, classify_failure)
@@ -224,13 +224,6 @@ class ChunkDisabledFeatures(unittest.TestCase):
             a.start("p", d, {}, LAUNCH, "t", d / "l.log", d / "l.exit", git_dir=GIT_DIR)
             self.assertNotIn("--disable", a.cmd, "non-chunk runs keep every feature")
             self.assertNotIn("skills.include_instructions=false", a.cmd)
-
-
-class FreshTaskFix(unittest.TestCase):
-    def test_only_codex_corrects_a_task_in_a_new_session(self):
-        # #7827: a Codex resume re-reads the thread mostly uncached; Claude's 5m-cached resume stays cheaper.
-        self.assertTrue(CodexCLIAdapter("codex").fresh_task_fix)
-        self.assertFalse(ClaudeCodeAdapter("claude").fresh_task_fix)
 
 
 class Preflight(unittest.TestCase):
@@ -468,17 +461,18 @@ class Classification(unittest.TestCase):
                 self.assertEqual(classify_codex_failure(text, QUOTA), want)
 
     def test_explicit_fast_rejection_errors_once_without_standard_retry(self):
-        w = s2_ready(World())
+        w = refine_ready(World())
         self.addCleanup(w.tmp.cleanup)
         w.cfg["producers"] = {"codex": {"label": "Luna", "adapter": "codex", "model": "gpt-6-luna",
                                          "effort": "xhigh", "fast": True}}
+        assign_profiles(w.cfg)
         w.adapter.name = "codex"
         w.adapter.plan.append({"code": 1, "text": "Error: unknown config key `service_tier`"})
-        w.start("single", "codex", "s2")
+        w.start("single", "codex", "s3")
         w.tick()
         w.adapter.finish(w.adapter.launches[-1]["pid"])
         w.tick()
-        row = w.row("codex", "s2")
+        row = w.row("codex", "s3")
         self.assertEqual(row["state"], "ERROR")
         self.assertEqual(len(w.adapter.launches), 1)
         self.assertIn("자동 Standard 재시도도 하지 않습니다", row["error"])
@@ -555,8 +549,9 @@ class SupervisorStopsOnRecordedDrift(unittest.TestCase):
         denied_actions = CodexCLIAdapter.denied_actions
 
     def world(self):
-        w = s2_ready(World())
+        w = refine_ready(World())
         w.cfg["producers"] = {"codex": {"label": "Luna", "adapter": "codex", "model": "gpt-6-luna", "effort": "xhigh"}}
+        assign_profiles(w.cfg)
         w.adapter = self.Reporting()
         w.sup.adapter = w.adapter
         return w
@@ -565,13 +560,13 @@ class SupervisorStopsOnRecordedDrift(unittest.TestCase):
         w = self.world()
         try:
             with tempfile.TemporaryDirectory() as home, mock.patch.dict(os.environ, {"CODEX_HOME": home}):
-                w.start("single", "codex", "s2")
+                w.start("single", "codex", "s3")
                 w.adapter.plan.append({"code": 0, "text": lines(started(), completed())})
                 w.tick()
                 w.adapter.finish(w.adapter.launches[-1]["pid"])
                 w.tick()
-            self.assertEqual(w.row("codex", "s2")["state"], "ERROR")
-            self.assertIn("turn_context", w.row("codex", "s2")["error"])
+            self.assertEqual(w.row("codex", "s3")["state"], "ERROR")
+            self.assertIn("turn_context", w.row("codex", "s3")["error"])
         finally:
             w.tmp.cleanup()
 
@@ -581,7 +576,7 @@ class SupervisorStopsOnRecordedDrift(unittest.TestCase):
         w = self.world()
         try:
             with tempfile.TemporaryDirectory() as home, mock.patch.dict(os.environ, {"CODEX_HOME": home}):
-                w.start("single", "codex", "s2")
+                w.start("single", "codex", "s3")
                 w.tick()
                 pid = w.adapter.launches[-1]["pid"]
                 run = w.adapter.running[pid]
@@ -590,10 +585,10 @@ class SupervisorStopsOnRecordedDrift(unittest.TestCase):
                 run["log"].write_text(run["text"])                  # the failure is in the live log
                 w.tick()
                 self.assertIn(pid, w.adapter.running)              # not stopped
-                self.assertEqual(w.row("codex", "s2")["state"], "PRODUCING")
+                self.assertEqual(w.row("codex", "s3")["state"], "PRODUCING")
                 w.adapter.finish(pid)
                 w.tick()
-            row = w.row("codex", "s2")
+            row = w.row("codex", "s3")
             self.assertEqual(row["state"], "ERROR")                # no turn.completed: never accepted as finished
             self.assertIn("turn.completed", row["error"])
             self.assertIsNotNone(row["worktree"])                  # worktree, branch and session are kept
@@ -694,7 +689,7 @@ class MaintainerPermissionFailure(unittest.TestCase):
         w = self.w
         case = StructuredContinuation()
         case.w = w
-        case.batch_id, case.defect_id, case.m, case.request = t3614.NoCodeRecovery.prepare_failed_s2_task(case)
+        case.batch_id, case.defect_id, case.m, case.request = t3614.NoCodeRecovery.prepare_failed_task(case)
         StructuredContinuation.submit(case)
         launches = len(w.adapter.launches)
         w.adapter.running[w.adapter.launches[-1]["pid"]]["text"] = lines(started(), self.PS)
@@ -811,9 +806,10 @@ class SupervisorGitDir(unittest.TestCase):
             return h
 
     def world(self):
-        w = s2_ready(World())
+        w = refine_ready(World())
         w.cfg["producers"] = {"codex": {"label": "Luna", "adapter": "codex", "model": "gpt-6-luna", "effort": "xhigh",
                                         "permission_profile": "worktree"}}
+        assign_profiles(w.cfg)
         w.adapter = self.Adapter()
         w.sup.adapter = w.adapter
         return w
@@ -821,13 +817,13 @@ class SupervisorGitDir(unittest.TestCase):
     def test_start_and_resume_launches_receive_the_worktree_gitdir(self):
         w = self.world()
         try:
-            w.start("single", "codex", "s2")
+            w.start("single", "codex", "s3")
             w.tick()
-            row = w.row("codex", "s2")
+            row = w.row("codex", "s3")
             first = w.adapter.launches[-1]
             self.assertEqual(first["kind"], "start")
             self.assertEqual(Path(first["git_dir"]), Path("/repo/.git/worktrees") / Path(row["worktree"]).name)
-            for kind, want in [("produce_resume", "resume"), ("produce_recover", "start")]:
+            for kind, want in [("s3_chunk_resume", "resume"), ("s3_chunk_fallback_new", "start")]:
                 with self.subTest(kind):
                     w.store.update(row["id"], session_id="s-1")
                     w.sup._launch(w.store.batch(row["id"]), kind)
@@ -842,16 +838,16 @@ class SupervisorGitDir(unittest.TestCase):
         w = self.world()
         try:
             w.git.gitdir_error = "not a War Room worktree"
-            w.start("single", "codex", "s2")
+            w.start("single", "codex", "s3")
             w.tick()
-            row = w.row("codex", "s2")
+            row = w.row("codex", "s3")
             self.assertEqual(row["state"], "ERROR")
             self.assertIn("Git 관리 디렉터리", row["error"])
             self.assertIn("not a War Room worktree", row["error"])
             self.assertEqual(w.adapter.launches, [])             # the AI never started
             self.assertIsNotNone(row["worktree"])                 # worktree and branch are kept
             w.git.gitdir_error = ""
-            self.assertTrue(control.retry(w.store, "codex", "s2"))
+            self.assertTrue(control.retry(w.store, "codex", "s3"))
             w.tick(); w.tick()
             self.assertEqual(len(w.adapter.launches), 1)
         finally:
@@ -1009,14 +1005,15 @@ class LaunchLogIsOwn(unittest.TestCase):
             self.assertFalse(_baseline_path(log).exists())
 
     def test_launches_in_the_same_second_get_distinct_logs(self):
-        for kind in ("produce_resume", "produce_recover"):
+        for kind in ("s3_chunk_resume", "s3_chunk_fallback_new"):
             with self.subTest(kind):
-                w = s2_ready(World())
+                w = refine_ready(World())
                 w.cfg["producers"] = {"codex": {"adapter": "codex", "model": "gpt-x", "effort": "high"}}
+                assign_profiles(w.cfg)
                 try:
-                    w.start("single", "codex", "s2")
+                    w.start("single", "codex", "s3")
                     w.tick()
-                    b = w.row("codex", "s2")
+                    b = w.row("codex", "s3")
                     first = Path(b["log_file"])
                     first.write_text("earlier run\n")
                     first.with_suffix(".exit").write_text("0")
@@ -1105,16 +1102,6 @@ class ChunkLaunchArgs(unittest.TestCase):
                 for bad in NEVER_PASSED:
                     self.assertNotIn(bad, joined)
 
-    def test_stage2_repair_keeps_configured_profile_without_overrides(self):
-        for kind in ("start", "resume"):
-            with self.subTest(kind=kind):
-                env = self.env(WARROOM_ANSWER_ONLY="1", WARROOM_STAGE2_REPAIR="1")
-                a = self.launch(kind, env)
-                self.assertNotIn("approval_policy", " ".join(a.cmd))
-                self.assertNotIn("--ask-for-approval", a.cmd)
-                self.assertNotIn("--sandbox", a.cmd)
-                self.assertNotIn("--add-dir", a.cmd)
-                self.assertEqual(a.cmd.count("default_permissions=worktree"), 1)
 
     def test_codex_chunk_is_not_wrapped_in_an_outer_sandbox(self):
         with tempfile.TemporaryDirectory() as d, mock.patch("warroom.adapters.subprocess.Popen") as popen:

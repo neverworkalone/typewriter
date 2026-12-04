@@ -20,14 +20,14 @@ import time
 
 from . import auth, control
 from .config import (ROOT_ENV, Paths, RootError, check_runtime_root, adapter_label, adapters, load_config, ordered_models, registry, retired_notice,
-                     refine_models, stage2_models, STAGE2_ADAPTERS)
+                     refine_models)
 from .logrender import render_line
 from .views import (SELECT_CHROME, SELECT_CHROME_TIGHT, CARD_W, _hhmm, _when, control_columns, select_width, card_text, detail_header, maintainer_card_text,
                     recovery_card_text,
                     model_title, board_footer, detail_meta, scheduled_at, usage_text,
                     refine_display_model, pin_view)
 from .logtail import LogTail, redact
-from .store import DROP_METHOD, MAINTENANCE_METHOD, REFINE_METHODS, STAGE2_METHOD, STAGE3_METHOD, Store
+from .store import DROP_METHOD, MAINTENANCE_METHOD, REFINE_METHODS, STAGE3_METHOD, Store
 
 TMUX_SUP = "warroom-supervisor"
 SUPERVISOR_STARTUP_GRACE_SECONDS = 20
@@ -183,12 +183,12 @@ class Card(Static, can_focus=True):
     BINDINGS = [("enter", "open", "Open"), ("left", "move(0,-1)", ""), ("right", "move(0,1)", ""),
                 ("up", "move(-1,0)", ""), ("down", "move(1,0)", "")]
 
-    ROW = 0   # board row: Stage 2 (and the Maintainer) 0, Refinement 1, Drop 2
+    ROW = 0   # board row (#10357): Refinement and the Maintainer 0, Drop and Recovery 1
 
     def __init__(self, model: str, method: str, card_id: str | None = None, column: str | None = None):
-        # Stage 2/3 cards start neutral: colour belongs to a task that exists, never to an idle slot.
+        # Refinement/Drop cards start neutral: colour belongs to a task that exists, never to an idle slot.
         super().__init__("", id=card_id or f"card-{model}-{method}",
-                         classes="card empty" if method in (STAGE2_METHOD, *REFINE_METHODS) else "card")
+                         classes="card empty" if method in REFINE_METHODS else "card")
         self.model, self.method = model, method
         self.column = column or model   # the (first) board column this card sits in
         self.span = 1                   # board columns it covers
@@ -207,11 +207,12 @@ class Card(Static, can_focus=True):
         self.app.push_screen(LineDetail(self.model, self.method))
 
     def action_move(self, drow: int, dcol: int) -> None:
-        """Arrow keys move through the board's columns and rows over visible cards; up from the top returns to the
-        controls. A vertical move prefers the same column, else the nearest visible card of that row."""
+        """Arrow keys move through the board's card columns and rows over visible cards; up from the top returns to the
+        controls. A vertical move prefers the same column, else the nearest visible card of that row. A spanning card
+        is one card column (#10357: Refinement/Drop on the left, Maintainer/Recovery on the right)."""
         cards = [c for c in self.app.query(Card) if c.can_focus]
         columns = list(dict.fromkeys(c.column for c in self.app.query(Card)))
-        col = columns.index(self.column) + (self.span - 1 if dcol > 0 else 0)
+        col = columns.index(self.column)
         if dcol:
             row_cards = {c.column: c for c in cards if c.ROW == self.ROW}
             col += dcol
@@ -231,25 +232,12 @@ class Card(Static, can_focus=True):
             targets[0].focus()
 
 
-class Stage2Card(Card):
-    """The Stage 2 card of one Claude/Codex column (board row 1): that model's own Stage 2 Line, shown as an empty
-    card while it has no batch."""
-    ROW = 0
-
-    def __init__(self, column_model: str):
-        super().__init__(column_model, STAGE2_METHOD, card_id=f"card-stage2-{column_model}")
-        self.owner_model = column_model
-
-    def action_open(self) -> None:
-        self.app.push_screen(LineDetail(self.owner_model, STAGE2_METHOD))
-
-
 class RefineCard(Card):
-    """The one Refinement card (every registered refinement Stage), board row 2 under Stage 2, spanning the Claude and
-    Codex columns so its counts fit on one line. Its title is the current batch's own Stage label and the owner model
-    is named inside; its detail target follows that owner."""
+    """The one Refinement card (every registered refinement Stage), the board's top-left card spanning the Claude and
+    Codex columns so its counts fit on one line (#10357). Its title is the current batch's own Stage label and the owner
+    model is named inside; its detail target follows that owner."""
 
-    ROW = 1
+    ROW = 0
     LINE = STAGE3_METHOD
     CARD_ID = "card-refine"
 
@@ -270,20 +258,20 @@ class RefineCard(Card):
 
 
 class DropCard(RefineCard):
-    """The one Drop card (#10171: D1, ...), board row 3 under Refinement, spanning the same columns. The Drop line is
-    the refinement engine's second line and runs beside Refinement; the card shows its own owner and Stage label."""
+    """The one Drop card (#10171: D1, ...), directly under Refinement with the same width. The Drop line is the
+    refinement engine's second line and runs beside Refinement; the card shows its own owner and Stage label."""
 
-    ROW = 2
+    ROW = 1
     LINE = DROP_METHOD
     CARD_ID = "card-drop"
 
 
 class MaintainerCard(Card):
-    """Card of the hidden #1555 Maintainer, fixed in the board's third (Maintainer) column. It is a Card for focus,
+    """Card of the hidden #1555 Maintainer, the board's top-right card (Maintainer column). It is a Card for focus,
     arrow keys, Tab and click; Enter/click opens the same Batch Detail as every Line, over the Maintainer Line (#2022)."""
 
     def __init__(self, model: str):
-        super().__init__(model, STAGE2_METHOD, card_id="card-maintainer", column=MAINTAINER_COLUMN)
+        super().__init__(model, MAINTENANCE_METHOD, card_id="card-maintainer", column=MAINTAINER_COLUMN)
 
     def action_open(self) -> None:
         # The model shown is the producer that really runs the Maintainer, not the Board column the card sits in.
@@ -297,7 +285,7 @@ class RecoveryCard(Card):
     ROW = MaintainerCard.ROW + 1
 
     def __init__(self):
-        super().__init__("recovery", STAGE2_METHOD, card_id="card-recovery", column=MAINTAINER_COLUMN)
+        super().__init__("recovery", "recovery", card_id="card-recovery", column=MAINTAINER_COLUMN)
         self.set_classes("card empty")
 
     def action_open(self) -> None:
@@ -358,7 +346,7 @@ def _watchdog_record(paths) -> dict | None:
     return data if isinstance(data, dict) else None
 
 
-MAINTAINER_COLUMN = "maintainer"   # the board's fixed third column
+MAINTAINER_COLUMN = "maintainer"   # the board's right column, after the Refinement/Drop span
 BOARD_COLUMN_W = 40                # one board column (card text CARD_W + border, padding and margin)
 
 
@@ -669,7 +657,7 @@ class LineDetail(Screen):
                 if not control.retry(store, m, me, cfg=self.app.cfg):
                     self.notify("재시도할 배치가 현재 상태와 다릅니다.", severity="warning")
         elif e.button.id == "stop":
-            what = "Maintainer의 현재 실행(worktree·PR·Issue·세션·로그 보존, 다른 라인/Stage 2는 영향 없음)" if self.maint \
+            what = "Maintainer의 현재 실행(worktree·PR·Issue·세션·로그 보존, 다른 라인은 영향 없음)" if self.maint \
                 else f"{m} / {control.method_label(me)} 라인의 AI 실행"
             bid = self._status()["batch_id"] if self.maint else None
             self.app.push_screen(Confirm(f"{what}을 즉시 중지합니다."), lambda yes, b=bid: self._stopped(yes, b))
@@ -738,7 +726,7 @@ class WarRoom(App):
     .card.empty { border: round #444444; color: #777777; }
     .card.empty:focus { border: round #888888; }
     .card.ERROR:focus, .card.PAUSED:focus, .card.COMPLETE:focus { border: heavy $accent; }
-    #board Stage2Card, #board RefineCard, #board DropCard { height: auto; min-height: 7; }   /* beats `.card { height: 7 }` */
+    #board RefineCard, #board DropCard { height: auto; min-height: 7; }   /* beats `.card { height: 7 }` */
     .spacer { height: 1; }
     .card.ghost { visibility: hidden; }
     #info { border: round $accent; padding: 0 1; height: auto; }
@@ -765,11 +753,6 @@ class WarRoom(App):
         self._reload_token: str | None = None
         self._reload_fail = ""
         self.models = ordered_models(self.cfg)   # board order: adapter label, never config order
-
-    @property
-    def stage2_capable(self) -> set:
-        """Claude / Codex columns that can run Stage 2."""
-        return set(stage2_models(self.cfg))
 
     @property
     def refine_capable(self) -> set:
@@ -810,39 +793,29 @@ class WarRoom(App):
             yield Select(SCHEDULE_HOURS, value=DEFAULT_SCHEDULE_HOUR, allow_blank=False, id="drain-all-time")
             yield Button("Schedule", id="schedule-all")
         with HorizontalScroll(id="columns"):
-            # Fixed columns: Claude, Codex (board order), then the Maintainer as the third; any further model after it.
-            # Row 1: Stage 2 in the column of the model that really runs it, and the Maintainer. Row 2: the one
-            # Refinement card, spanning the Claude and Codex columns.
-            lines = self._lines()
-            columns = lines[:2] + ([MAINTAINER_COLUMN] if self.models else []) + lines[2:]
+            # #10357: two rows. Left, spanning the Claude and Codex columns: Refinement on top, Drop below at the same
+            # width. Right, in the Maintainer column: the Maintainer on top, Recovery below.
+            refine = [model for model in self._lines()[:2] if model in self.refine_capable]
+            span = max(len(refine), 1)
+            has_maint = bool(self.models)
             board = Grid(id="board")
-            board.styles.grid_size_columns = max(len(columns), 1)
+            board.styles.grid_size_columns = span + (1 if has_maint else 0)
             board.styles.grid_columns = str(BOARD_COLUMN_W)
             with board:
-                for model in columns:
-                    title = "Maintainer" if model == MAINTAINER_COLUMN else registry(self.cfg).get(model, {}).get("label", model)
-                    yield Static(model_title(title), classes="coltitle", id=f"title-{model}")
-                for model in columns:
-                    if model == MAINTAINER_COLUMN:
-                        yield MaintainerCard(control.maintainer_id(self.cfg) or self.models[0])
-                    elif model in self.stage2_capable:
-                        yield Stage2Card(model)
+                title = Static(model_title(" · ".join(registry(self.cfg)[m]["label"] for m in refine) or "Refinement"),
+                               classes="coltitle", id="title-refine")
+                title.styles.column_span = span
+                yield title
+                if has_maint:
+                    yield Static(model_title("Maintainer"), classes="coltitle", id=f"title-{MAINTAINER_COLUMN}")
+                for card, right in ((RefineCard, MaintainerCard), (DropCard, RecoveryCard)):
+                    if refine:
+                        yield card(refine[0], span=span)
                     else:
                         yield Static("", classes="spacer")
-                refine = [model for model in lines[:2] if model in self.refine_capable]
-                has_maint = MAINTAINER_COLUMN in columns
-                if refine:
-                    for card in (RefineCard, DropCard):
-                        yield card(refine[0], span=len(refine))
-                        for column in columns[len(refine):]:
-                            # The Recovery card: the cell directly below the Maintainer card (its column, the next row).
-                            if has_maint and column == MAINTAINER_COLUMN and card.ROW == RecoveryCard.ROW:
-                                yield RecoveryCard()
-                            else:
-                                yield Static("", classes="spacer")
-                elif has_maint:
-                    for column in columns:
-                        yield RecoveryCard() if column == MAINTAINER_COLUMN else Static("", classes="spacer")
+                    if has_maint:
+                        yield (MaintainerCard(control.maintainer_id(self.cfg) or self.models[0]) if right is MaintainerCard
+                               else RecoveryCard())
         yield Static(id="banner")
         yield Static(id="drain-note")
         yield BoardFooter(show_command_palette=False)
@@ -917,10 +890,8 @@ class WarRoom(App):
                 if reg[pid]["adapter"] == adapter]
 
     def _method_options(self, adapter: str, model: str | None = None):
-        """Stage 2 and the refinement line on Claude/Codex models."""
+        """The refinement lines (Refinement, Drop) on Claude/Codex models."""
         opts = []
-        if adapter in STAGE2_ADAPTERS:
-            opts.append(("Stage 2", STAGE2_METHOD))
         if model in refine_models(self.cfg):
             opts.append((control.REFINE_OPTION_LABEL, STAGE3_METHOD))
             opts.append((control.DROP_LABEL, DROP_METHOD))
@@ -935,9 +906,7 @@ class WarRoom(App):
             sel.set_options(opts)
             if opts:
                 sel.value = cur if any(v == cur for _, v in opts) else opts[0][1]
-        labels = [label for label, _ in self._method_options("claude")]
-        if refine_models(self.cfg):
-            labels.append(control.REFINE_OPTION_LABEL)
+        labels = [control.REFINE_OPTION_LABEL, control.DROP_LABEL] if refine_models(self.cfg) else []
         sel.styles.width = select_width(labels, chrome=SELECT_CHROME_TIGHT)
         self._fit_controls()
 
@@ -1032,20 +1001,14 @@ class WarRoom(App):
         statuses = {}
         for model, me in self._line_keys():
             st = statuses[(model, me)] = control.line_status(store, model, me)
-            if me in (STAGE2_METHOD, *REFINE_METHODS):
-                continue   # Stage 2/3 lines remain independent; each Board role card is shared
+            if me in REFINE_METHODS:
+                continue   # each refinement line has one shared Board card
             try:
                 card = root.query_one(f"#card-{model}-{me}", Card)
             except Exception:
                 continue
             card.update(card_text(st))
             card.set_classes("card " + (st["state"] if st["batch"] else "empty"))
-        for card in root.query(Stage2Card):   # every Claude/Codex column shows its own Stage 2 Line (idle: empty card)
-            st = statuses.get((card.column, STAGE2_METHOD)) or control.line_status(store, card.column, STAGE2_METHOD)
-            label = adapter_label(registry(self.cfg).get(card.column, {}).get("adapter", ""))
-            card.owner_model = card.column
-            card.show(Text(card_text({**st, "display_owner": label})),
-                      "card " + (st["state"] if st["batch"] else "empty"), True)
         for line in REFINE_METHODS:   # Refinement, then Drop (#10171): each a shared card across the Claude/Codex columns
             line_statuses = {model: statuses.get((model, line)) or control.line_status(store, model, line)
                              for model in self.refine_capable}

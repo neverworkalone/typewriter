@@ -5,8 +5,7 @@ import unittest
 from pathlib import Path
 
 from tests.fakes import HEAD1
-from tests.test_issue_1555 import make_batch, world
-from tests.test_issue_1908 import write_state
+from tests.test_issue_1555 import STAGE4_PR, make_batch, world
 from warroom import control
 from warroom.gitops import GitError
 
@@ -15,11 +14,9 @@ class Recovery(unittest.TestCase):
     def test_cleanup_proof_survives_supervisor_restart_and_retry(self):
         w = world(maintainer=None)
         self.addCleanup(w.tmp.cleanup)
-        b = make_batch(w, state="MERGED", run_kind="s2_deterministic_finalize", pr_number=1870,
-                       head_sha=HEAD1, merged=1)
-        write_state(b, decided=2, total=2, merged=True)
-        w.git.verified.add(("part", "001", "01", "01"))   # the merged Part re-verifies on latest master
-        w.pr_info(1870, HEAD1, state="closed", merged=True, head_ref=b["branch"])
+        b = make_batch(w, state="MERGED", run_kind="s3_finalize", pr_number=1870, head_sha=HEAD1, merged=1)
+        w.pr_info(1870, HEAD1, state="closed", merged=True, head_ref=b["branch"], merge_sha="c" * 40)
+        w.gh.prs[1870].update(STAGE4_PR)   # the merged Stage 4 shard PR re-verifies on latest master
         w.gh.by_branch[b["branch"]] = [{"number": 1870, "state": "CLOSED", "headRefOid": HEAD1}]
         w.tick()  # MERGED -> CLEANUP
 
@@ -42,7 +39,7 @@ class Recovery(unittest.TestCase):
 
         w.sup = w.make_sup()  # same durable Store, a new Supervisor instance
         w.sup_runner_ok()
-        self.assertTrue(control.retry(w.store, "codex", "s2", cfg=w.sup.cfg))
+        self.assertTrue(control.retry(w.store, "codex", "s3", cfg=w.sup.cfg))
         w.tick()  # Retry restores CLEANUP; no producer launch
         w.tick()  # the saved proof lets cleanup resume
 

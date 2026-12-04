@@ -8,7 +8,6 @@ from pathlib import Path
 from unittest import mock
 
 from warroom import realgit
-from warroom import batches
 from warroom.gitops import Git, GitError
 from warroom.realgit import resolve_git
 from warroom.shell import Runner
@@ -76,9 +75,6 @@ class PoisonedStub(unittest.TestCase):
                 git._git("fetch", "origin", "master")
             with self.assertRaises(GitError):
                 git.fetch_base("master")
-        with self.subTest("batches"):
-            with self.assertRaises(batches.BatchError):
-                batches._counts(runner, self.tmp.name, env, "origin/master", "x")
         runner.run.assert_not_called()
         self.assertFalse(marker.exists())
 

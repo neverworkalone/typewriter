@@ -6,8 +6,8 @@ import threading
 import unittest
 from pathlib import Path
 
-from tests.fakes import World, assign_profiles
-from warroom import control, stage2, taskruns
+from tests.fakes import REFINE_PRODUCERS as PRODUCERS, World, assign_profiles, stage3_done
+from warroom import control
 
 
 def db_lines(w):
@@ -27,7 +27,6 @@ def tree(w):
 # nested=True the loop runs under the `_guarded("prelaunch")` permit of the batch start; otherwise it is the
 # steady-state refill after two running tasks completed (no enclosing permit).
 def build_s3(case, nested):
-    from tests.test_issue_2450_stage3 import PRODUCERS
     from tests.test_issue_3149 import Helpers
     from warroom.store import STAGE3_METHOD
     h = Helpers()
@@ -37,9 +36,9 @@ def build_s3(case, nested):
     assign_profiles(w.cfg)
     w.parallel_s3 = True
     w.sup.parallel_new_s3 = True
-    w.runner.edit.chunks = 3 if nested else 4
+    w.runner.s4.chunks = 3 if nested else 4
     w.cfg["refine_max_parallel"] = 2   # two slots: the second task is the one a closing gate must stop
-    w.store.set(stage2.ok_key("001", None), w.git.base_sha)
+    stage3_done(w.store)
     assert control.start(w.store, "claude", STAGE3_METHOD, "single", cfg=w.cfg)[0]
     if not nested:
         w.tick(2)
@@ -47,26 +46,14 @@ def build_s3(case, nested):
     return w, w.tick
 
 
-def build_s2(case, nested):
-    from tests.test_issue_3047 import PREFIX, Helpers
-    h = Helpers()
-    h.addCleanup = case.addCleanup
-    w = h.world([(f"sense-{i}", 240) for i in range(3 if nested else 4)], cap=2)
-    h.launch(w, 4)
-    if not nested:
-        w.tick()
-        h.respond(w, f"{PREFIX}-t01"), h.respond(w, f"{PREFIX}-t02")
-    return w, w.tick
 
-
-BUILDERS = {"s2": build_s2, "s3": build_s3}
+BUILDERS = {"s3": build_s3}
 
 
 class UnitAdmission(unittest.TestCase):
     # Where the first task is held while another thread closes the gate: inside the adapter's spawn, or earlier,
     # in its own preparation (after its unit was admitted, before the launcher runs).
-    PREPARE = {"s2": ("s2p", "_start_allowed"), "d": ("dp", "_prepare"), "c": ("cp", "_render_new"),
-               "s3": ("s3p", "_start_allowed")}
+    PREPARE = {"s3": ("s3p", "_start_allowed")}
 
     def scenario(self, name, nested, point="spawn"):
         w, trigger = BUILDERS[name](self, nested)
@@ -153,17 +140,9 @@ class UnitAdmission(unittest.TestCase):
         w, first = self.scenario(name, nested, point)
         self.restart_is_exactly_once(w, first)
 
-    def test_s2_nested_spawn(self):
-        self.check("s2", True, "spawn")
 
-    def test_s2_nested_prepare(self):
-        self.check("s2", True, "prepare")
 
-    def test_s2_steady_spawn(self):
-        self.check("s2", False, "spawn")
 
-    def test_s2_steady_prepare(self):
-        self.check("s2", False, "prepare")
 
     def test_s3_nested_spawn(self):
         self.check("s3", True, "spawn")

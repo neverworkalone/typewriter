@@ -1,7 +1,8 @@
-"""Fake `edit-cli.mjs` for the parallel Stage 3 scheduler tests (#3149): explicit chunk read/save over a checkpoint file.
+"""Fake refinement chunk CLI for the parallel scheduler tests (#3149): explicit chunk read/save over a checkpoint file.
 
 It reproduces the contract the Supervisor depends on (view digest binding, idempotent `already_saved`, strict
-rejection, pending digests), not the real Relation logic - that is covered by edit-cli.test.mjs."""
+rejection, pending digests), not the real Relation logic - that is covered by the Stage CLI's own Node tests.
+`FakeEditCli` is the shared base of the retired Stage 3 CLI fake (#10357); `FakeS4Cli` is the one a runner serves."""
 from __future__ import annotations
 
 import hashlib
@@ -60,6 +61,13 @@ class FakeEditCli:
                                          "resumed": False}))
         state = self.load(cwd, shard)
         if command == "read-chunk":
+            if "--chunk" not in args:   # the serial path's next checkpoint chunk: the bare view, as `refresh-pending` shows it
+                chunk = next((f"{n:03d}" for n in range(1, self.chunks + 1) if f"{n:03d}" not in state["completed_chunks"]),
+                             None)
+                if chunk is None:
+                    return Result(0, json.dumps({"shard": shard, "complete": True, "remaining_chunks": 0}))
+                view = self.view(shard, chunk)
+                return Result(0, json.dumps({**view, "prompt_view": self.prompt_view(view)}))
             chunk = args["--chunk"]
             view = self.view(shard, chunk)
             return Result(0, json.dumps({**view, "prompt_view": self.prompt_view(view), "view_sha256": self.digest(shard, chunk),
@@ -159,6 +167,8 @@ class FakeS4Cli(FakeEditCli):
                 return Result(1, "", f"Stage 4 chunk {chunk} is already saved with different decisions")
             return Result(0, json.dumps({"shard": shard, "chunk": chunk, "already_saved": True,
                                          "completed_chunks": len(state["completed_chunks"]), "total_chunks": self.chunks}))
+        if self.reject.get(chunk):
+            return Result(1, "", self.reject[chunk])
         state["completed_chunks"] = sorted([*state["completed_chunks"], chunk])
         self.write(cwd, shard, state)
         self.saved[chunk] = text

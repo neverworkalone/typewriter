@@ -4,12 +4,12 @@ and starved the Maintainer job, e.g. a merged Maintainer PR stuck in MERGED)."""
 import re
 import unittest
 
-from tests.test_reload import stage2_world
+from tests.test_reload import stage_world
 
 
 class IssueRequestLookupBound(unittest.TestCase):
     def setUp(self):
-        self.w = stage2_world()
+        self.w = stage_world()
         self.w.cfg["producers"] = {"codex": {"adapter": "codex", "model": "gpt-x", "effort": "high"}}
 
     def tearDown(self):

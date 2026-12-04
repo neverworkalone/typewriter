@@ -105,13 +105,9 @@ def is_answer_only(env) -> bool:
     return env.get("WARROOM_ANSWER_ONLY") == "1"
 
 
-def is_stage2_repair(env) -> bool:
-    """Stage 2 local repair is an answer-only run with adapter-enforced write restrictions."""
-    return env.get("WARROOM_STAGE2_REPAIR") == "1"
-
 
 def is_stage2_chunk(env) -> bool:
-    """The Supervisor marks a Stage 2 chunk launch in its worker environment (`_launch_env`)."""
+    """The Supervisor marks a refinement chunk launch in its worker environment (`_launch_env`; historical name)."""
     return env.get("WARROOM_STAGE2_CHUNK") == "1"
 
 
@@ -120,17 +116,17 @@ def stage2_git_executables(env) -> list[str]:
     try:
         items = json.loads(env.get("WARROOM_GIT_EXECUTABLES") or "[]")
     except json.JSONDecodeError as e:
-        raise RuntimeError("Stage 2 청크의 Git 차단 경로가 손상되었습니다") from e
+        raise RuntimeError("정제 청크의 Git 차단 경로가 손상되었습니다") from e
     if not isinstance(items, list):
-        raise RuntimeError("Stage 2 청크의 Git 차단 경로가 올바르지 않습니다")
+        raise RuntimeError("정제 청크의 Git 차단 경로가 올바르지 않습니다")
     paths = set()
     for item in items:
         if not isinstance(item, str) or not item or not Path(item).is_absolute():
-            raise RuntimeError("Stage 2 청크를 시작하지 않습니다: Git 실행 경로가 절대 경로가 아닙니다")
+            raise RuntimeError("정제 청크를 시작하지 않습니다: Git 실행 경로가 절대 경로가 아닙니다")
         paths.add(str(Path(item)))
         paths.add(str(Path(item).resolve()))
     if not paths:
-        raise RuntimeError("Stage 2 청크를 시작하지 않습니다: 차단할 Git 실행 파일 경로를 확인하지 못했습니다")
+        raise RuntimeError("정제 청크를 시작하지 않습니다: 차단할 Git 실행 파일 경로를 확인하지 못했습니다")
     return sorted(paths)
 
 
@@ -139,16 +135,16 @@ def stage2_protected_paths(env) -> list[str]:
     try:
         items = json.loads(env.get("WARROOM_PROTECTED_PATHS") or "[]")
     except json.JSONDecodeError as e:
-        raise RuntimeError("Stage 2 청크의 보호 경로 설정이 손상되었습니다") from e
+        raise RuntimeError("정제 청크의 보호 경로 설정이 손상되었습니다") from e
     if not isinstance(items, list) or not items:
-        raise RuntimeError("Stage 2 청크를 시작하지 않습니다: Supervisor 보호 경로를 확인하지 못했습니다")
+        raise RuntimeError("정제 청크를 시작하지 않습니다: Supervisor 보호 경로를 확인하지 못했습니다")
     paths = set()
     for item in items:
         if not isinstance(item, str) or not item or not Path(item).is_absolute():
-            raise RuntimeError("Stage 2 청크를 시작하지 않습니다: 보호 경로가 절대 경로가 아닙니다")
+            raise RuntimeError("정제 청크를 시작하지 않습니다: 보호 경로가 절대 경로가 아닙니다")
         resolved = Path(item).resolve()
         if not resolved.exists():
-            raise RuntimeError("Stage 2 청크를 시작하지 않습니다: 보호 경로가 없습니다")
+            raise RuntimeError("정제 청크를 시작하지 않습니다: 보호 경로가 없습니다")
         paths.add(str(resolved))
     return sorted(paths)
 
@@ -161,7 +157,7 @@ def stage2_chunk_sandbox_command(cmd: list[str], git_executables: list[str], pro
     if sys.platform == "darwin":
         sandbox = shutil.which("sandbox-exec", path=path)
         if not sandbox:
-            raise RuntimeError("Stage 2 청크를 시작하지 않습니다: macOS sandbox-exec를 찾을 수 없습니다")
+            raise RuntimeError("정제 청크를 시작하지 않습니다: macOS sandbox-exec를 찾을 수 없습니다")
         protected_rules = [
             f"(deny file-write* ({'subpath' if Path(item).is_dir() else 'literal'} {json.dumps(item)}))"
             for item in protected
@@ -173,12 +169,12 @@ def stage2_chunk_sandbox_command(cmd: list[str], git_executables: list[str], pro
     if sys.platform.startswith("linux"):
         bubblewrap = shutil.which("bwrap", path=path)
         if not bubblewrap:
-            raise RuntimeError("Stage 2 청크를 시작하지 않습니다: Git 실행을 차단할 bwrap을 찾을 수 없습니다")
+            raise RuntimeError("정제 청크를 시작하지 않습니다: Git 실행을 차단할 bwrap을 찾을 수 없습니다")
         masked = [arg for item in paths for arg in ("--ro-bind", "/dev/null", item)]
         readonly = [arg for item in protected for arg in ("--ro-bind", item, item)]
         return [bubblewrap, "--die-with-parent", "--new-session", "--bind", "/", "/", *masked, *readonly,
                 "--", *cmd]
-    raise RuntimeError(f"Stage 2 청크를 시작하지 않습니다: {sys.platform}용 Git 실행 샌드박스가 없습니다")
+    raise RuntimeError(f"정제 청크를 시작하지 않습니다: {sys.platform}용 Git 실행 샌드박스가 없습니다")
 
 
 _SESSION = re.compile(r"\bses_[A-Za-z0-9]+")
@@ -212,9 +208,6 @@ class ProcessAdapter(AgentAdapter):
     # True: do not wrap this adapter in the common chunk sandbox. Its own CLI policy (or compatibility needs)
     # defines the boundary; macOS also refuses nested sandbox_apply calls.
     native_stage2_chunk_sandbox = False
-    # True: a Stage 2 task correction runs as a NEW session with a view of only the failing candidates instead of a
-    # resume. For Codex a resume re-reads the whole thread mostly uncached (~44K/fix, more than a new task, #7827).
-    fresh_task_fix = False
     # Opt-in seam for #3787, after every task launcher has been connected.
     required_launch_gate = None
 
@@ -425,8 +418,6 @@ class ClaudeCodeAdapter(ProcessAdapter):
         flags = self._help_flags
         if flags is None or "--tools" not in flags:
             raise RuntimeError("답변 전용 청크를 시작하지 않습니다: 설치된 Claude CLI가 --tools 로 도구를 제거하는 것을 지원하는지 확인하지 못했습니다")
-        if is_stage2_repair(env) and "--strict-mcp-config" not in flags:
-            raise RuntimeError("Stage 2 repair를 시작하지 않습니다: 설치된 Claude CLI가 strict MCP 제한을 지원하는지 확인하지 못했습니다")
         args = ["--tools", ""]
         for optional in ("--strict-mcp-config", "--disable-slash-commands"):
             if optional in flags:
@@ -437,7 +428,7 @@ class ClaudeCodeAdapter(ProcessAdapter):
 
     @staticmethod
     def _cache_env(env):
-        """Stage 2/3 chunk sessions are one-shot (a fix resumes within minutes), so their unique view is never
+        """Refinement chunk sessions are one-shot (a fix resumes within minutes), so their unique view is never
         re-read an hour later; the CLI's default 1h cache write costs 2x base input vs 1.25x for 5m (#7825 analysis)."""
         return {**env, "FORCE_PROMPT_CACHING_5M": "1"} if is_stage2_chunk(env) else env
 
@@ -712,7 +703,6 @@ class CodexCLIAdapter(ProcessAdapter):
     requires_final_result_for_pr = True   # a PR is taken over only after the run exited and its final result was checked
     needs_git_dir = True
     native_stage2_chunk_sandbox = True
-    fresh_task_fix = True
 
     # Features a chunk run never uses whose instructions/tool schemas ride in every task's fixed prefix. Off, the
     # prefix is ~7.6K tokens smaller and the shared policy card becomes cacheable across tasks (#7827 measurement:
@@ -755,7 +745,7 @@ class CodexCLIAdapter(ProcessAdapter):
     def _launch_args(self, env, run: RunSpec, grant: list[str]) -> list[str]:
         """Pin the configured run profile; chunks add only input optimizations and omit Git admin grants."""
         pins = self._pins(run)
-        if is_stage2_repair(env) or is_stage2_chunk(env):
+        if is_stage2_chunk(env):
             return [*pins, *self._chunk_args()]
         return [*pins, *grant]
 

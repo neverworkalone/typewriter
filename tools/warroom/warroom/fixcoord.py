@@ -123,7 +123,7 @@ class ReviewFixCoordinator:
         (Path(b["worktree"]) / self.spec.response).unlink(missing_ok=True)
         sup.store.log(b["id"], f"{self.spec.label} 리뷰 수정 판정 적용 거부 ({attempts + 1}/{self.spec.attempts}): {problem} "
                       "— 같은 세션에 사유를 전달합니다", "warn")
-        return sup._launch(sup.store.batch(b["id"]), "fix_resume", baseline["events"], s2_fix_note=problem)
+        return sup._launch(sup.store.batch(b["id"]), "fix_resume", baseline["events"], fix_note=problem)
 
     # --- the reply --------------------------------------------------------------------------------------------------
     def _marker(self, baseline) -> str:

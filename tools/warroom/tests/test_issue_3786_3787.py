@@ -1,12 +1,12 @@
-"""Parallel Stage 2/Stage 3 task launchers hold admission from first write through PID evidence."""
+"""The parallel refinement task launcher holds admission from first write through PID evidence."""
 import threading
 import unittest
 
 from tests.fakes import World
-from warroom import adapters, s2parallel, s3parallel
+from warroom import adapters, s3parallel
 from warroom.launch_gate import LaunchDenied, LaunchGate, task_launch_scope
 
-LAUNCHERS = [(s2parallel.ParallelStage2, '_launch_task'), (s3parallel.ParallelStage3, '_launch_task')]
+LAUNCHERS = [(s3parallel.ParallelStage3, '_launch_task')]
 
 
 class _Sup:

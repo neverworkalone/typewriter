@@ -9,7 +9,7 @@ from pathlib import Path
 from tests.fakes import HEAD1
 from tests.test_issue_1555 import maintainer_row, produce_and_report, report as shared_report, world
 from tests.test_supervisor import review
-from warroom import control, defects, stage2
+from warroom import control, defects, refine
 from warroom.restart_controller import (_request_files, handle_pending_restart, has_pending_restart, record_runtime,
                                         request_operator_restart, update_restart_request, write_restart_request)
 
@@ -442,63 +442,49 @@ class MaintainerQueue(unittest.TestCase):
 class NoCodeRecovery(unittest.TestCase):
     def test_batch_investigation_allows_saved_tasks_at_finalize_only(self):
         from warroom.maintenance import Maintenance
-        for method, kind in (("s2", "s2_deterministic_finalize"), ("s3", "s3_finalize")):
+        for method, kind in (("drop", "s3_finalize"), ("s3", "s3_finalize")):
             with self.subTest(method=method):
                 source = {"method": method, "run_kind": kind}
                 self.assertTrue(Maintenance._batch_investigation_scope(source, [{"state": "SAVED"}]))
                 self.assertFalse(Maintenance._batch_investigation_scope(source, [{"state": "FAILED"}]))
                 self.assertFalse(Maintenance._batch_investigation_scope(source, [{"state": "SAVED"}, {"state": "RUNNING"}]))
-        self.assertFalse(Maintenance._batch_investigation_scope({"method": "s3", "run_kind": "s2_deterministic_finalize"},
+        self.assertFalse(Maintenance._batch_investigation_scope({"method": "s3", "run_kind": "s3_parallel"},
                                                                 [{"state": "SAVED"}]))
 
-    def test_batch_investigation_allows_saved_s2_tasks_only_for_repair(self):
-        from warroom.maintenance import Maintenance
-        source = {"method": "s2", "run_kind": "s2_repair_new"}
-        self.assertTrue(Maintenance._batch_investigation_scope(source, [{"state": "SAVED"}]))
-        self.assertFalse(Maintenance._batch_investigation_scope(source, [{"state": "FAILED"}]))
-        self.assertFalse(Maintenance._batch_investigation_scope({"method": "s3", "run_kind": "s2_repair_new"}, [{"state": "SAVED"}]))
-    def test_s2_review_fix_investigation_requires_all_tasks_saved(self):
-        from warroom.maintenance import Maintenance
-        for kind in ("fix_new", "fix_resume"):
-            with self.subTest(kind=kind):
-                source = {"method": "s2", "run_kind": kind}
-                self.assertTrue(Maintenance._batch_investigation_scope(source, [{"state": "SAVED"}]))
-                self.assertFalse(Maintenance._batch_investigation_scope(source, [{"state": "SAVED"}, {"state": "FAILED"}]))
-                self.assertFalse(Maintenance._batch_investigation_scope({"method": "s3", "run_kind": kind}, [{"state": "SAVED"}]))
 
     def setUp(self):
         self.w = world()
         self.addCleanup(self.w.tmp.cleanup)
 
-    def prepare_failed_s2_task(self):
-        """A parallel Stage 2 Part whose task 002 FAILED (acknowledged) and whose report paused it for Issue 101."""
+    def prepare_failed_task(self):
+        """A parallel Stage 4 shard whose task 002 FAILED (acknowledged) and whose report paused it for Issue 101."""
         w = self.w
-        source_wt = w.paths.worktrees / "s2-codex-081-01-01"
-        branch = "s2-codex-081-01-01"
+        source_wt = w.paths.worktrees / "s4-081"
+        branch = "s4-codex-081"
         w.git.create_worktree(source_wt, branch, HEAD1)
-        batch_id = w.store.create_batch(method="s2", producer="codex", shard="081", batch="01-01",
+        batch_id = w.store.create_batch(method="s3", producer="codex", shard="081", batch="s4",
                                         branch=branch, worktree=str(source_wt), state="PREPARE")
-        w.store.line("codex", "s2")
-        w.store.update(batch_id, state="PRODUCING", run_kind="s2_parallel")
-        w.store.set(stage2.mode_key(batch_id), stage2.PARALLEL)
-        report = '{"version":1,"defect_class":"s2-task-report","summary":"저장 결과의 Sense ID 대조 필요"}'
+        w.store.line("codex", "s3")
+        w.store.update(batch_id, state="PRODUCING", run_kind="s3_parallel")
+        w.store.set(refine.mode_key(batch_id), refine.PARALLEL)
+        report = '{"version":1,"defect_class":"s4-task-report","summary":"저장 결과의 Sense ID 대조 필요"}'
         report_path = source_wt / defects.REPORT_FILE
         report_path.parent.mkdir(parents=True, exist_ok=True)
         report_path.write_text(report, "utf-8")
         defect_id = w.store.report_defect(batch_id, defects.report_event_key(batch_id, report), "report",
-                                          "s2-task-report", "LINKED", report, "shared_defect", None)
+                                          "s4-task-report", "LINKED", report, "shared_defect", None)
         self.assertIsNotNone(defect_id)
         w.store.update_defect(defect_id, issue_number=101)
 
-        run_log = w.paths.logs / "source-s2-002.log"
+        run_log = w.paths.logs / "source-s4-002.log"
         run_log.parent.mkdir(parents=True, exist_ok=True)
         run_log.write_text("official save-chunk rejected task 002", "utf-8")
         w.store.add_tasks(batch_id, [("002", "002")])
-        run_id = w.store.add_run(batch_id, "s2_chunk_new", "s2-session-002", None,
+        run_id = w.store.add_run(batch_id, "s3_chunk_new", "s4-session-002", None,
                                  run_log, run_log.with_suffix(".exit"), task="002")
         w.store.finish_run(run_id, 0)
         w.store.update_task(batch_id, "002", state="FAILED", run_id=run_id,
-                            session_id="s2-session-002", data='{"ack":true}')
+                            session_id="s4-session-002", data='{"ack":true}')
 
         w.cfg["maintainer"] = "sonnet"
         w.gh.issues[101] = {"state": "open", "labels": ["urgent"], "title": "Issue 101", "body": "diagnosis"}
@@ -514,11 +500,11 @@ class NoCodeRecovery(unittest.TestCase):
 
     def test_structured_no_code_result_releases_only_the_bound_task_and_waits_for_saved_progress(self):
         w = self.w
-        batch_id, defect_id, maintainer, request = self.prepare_failed_s2_task()
+        batch_id, defect_id, maintainer, request = self.prepare_failed_task()
         scope = {"task": "002", "chunk": "002"}
         summary = "s22의 실제 검색 hit 때문에 Z 저장이 올바르게 거부된 false report였다."
         cause = "원 Sense ID와 저장 거부 진단을 다시 대조했다."
-        action = "Stage 2 task 002를 기존 session의 같은 청크에서 다시 판정한다."
+        action = "Stage 4 task 002를 기존 session의 같은 청크에서 다시 판정한다."
         next_action = "공식 save-chunk가 task를 SAVED로 만들 때까지 같은 task를 추적한다."
         result = {
             "version": 2, "issue": 101, "attempt": maintainer["id"], "round": request["round"],
@@ -550,7 +536,7 @@ class NoCodeRecovery(unittest.TestCase):
         w.store.update_task(batch_id, "002", state="SAVED")
         w.tick()
         self.assertEqual(w.store.defect(defect_id)["state"], "RECOVERING")
-        run = w.store.add_run(batch_id, "s2_chunk_resume", "s2-session-002", None, "", "", task="002")
+        run = w.store.add_run(batch_id, "s3_chunk_resume", "s4-session-002", None, "", "", task="002")
         w.store.finish_run(run, 0)
         w.tick()
         self.assertEqual(w.store.defect(defect_id)["state"], "RELEASED")
@@ -679,18 +665,18 @@ class MergedFixProgress(unittest.TestCase):
 
     def prepare_released_fix(self):
         w = self.w
-        source_wt = w.paths.worktrees / "s2-codex-081-01-01"
-        branch = "s2-codex-081-01-01"
+        source_wt = w.paths.worktrees / "s4-081"
+        branch = "s4-codex-081"
         w.git.create_worktree(source_wt, branch, HEAD1)
-        batch_id = w.store.create_batch(method="s2", producer="codex", shard="081", batch="01-01",
+        batch_id = w.store.create_batch(method="s3", producer="codex", shard="081", batch="s4",
                                         branch=branch, worktree=str(source_wt), state="PREPARE")
-        w.store.line("codex", "s2")
-        w.store.update(batch_id, state="PRODUCING", run_kind="s2_parallel")
+        w.store.line("codex", "s3")
+        w.store.update(batch_id, state="PRODUCING", run_kind="s3_parallel")
         w.store.add_tasks(batch_id, [("002", "002")])
         w.store.update_task(batch_id, "002", state="FAILED", data='{"ack":true}')
-        raw = json.dumps(shared_report(defect_class="s2-merged-recovery", summary="Stage 2 task failure needs shared code repair"))
+        raw = json.dumps(shared_report(defect_class="s4-merged-recovery", summary="Stage 4 task failure needs shared code repair"))
         defect_id = w.store.report_defect(batch_id, defects.report_event_key(batch_id, raw), "report",
-                                          "s2-merged-recovery", "LINKED", raw, "shared_defect", None)
+                                          "s4-merged-recovery", "LINKED", raw, "shared_defect", None)
         w.store.update_defect(defect_id, issue_number=101)
         w.gh.issues[101] = {"state": "open", "labels": ["urgent"], "title": "Issue 101", "body": "fix"}
         w.store.ensure_maintenance(101)

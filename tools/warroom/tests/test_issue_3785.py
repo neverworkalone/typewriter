@@ -9,6 +9,13 @@ from warroom.launch_gate import LaunchDenied
 from warroom.adapters import ProcessAdapter
 
 
+def prepared(w):
+    """A Stage 4 shard in PREPARE whose chunk checkpoint exists: its next launch is a serial chunk start."""
+    b = make_batch(w, run_kind=None, state='PREPARE')
+    w.runner.run(['node', 'scripts/relation/s4-cli.mjs', 'prepare', '--shard', '001'], cwd=b['worktree'])
+    return b
+
+
 class SingleLaunchPermit(unittest.TestCase):
     def setUp(self):
         self.w = world()
@@ -16,13 +23,11 @@ class SingleLaunchPermit(unittest.TestCase):
 
     def test_closed_gate_rejects_before_single_run_or_repair_writes(self):
         w = self.w
-        b = make_batch(w, run_kind=None, state='PREPARE')
+        b = prepared(w)
         before = dict(w.store.batch(b['id']))
         w.sup.launch_gate.close()
         with self.assertRaises(LaunchDenied):
-            w.sup._launch(b, 'produce')
-        with self.assertRaises(LaunchDenied):
-            w.sup._launch_stage2_repair_page(b)
+            w.sup._launch(b, 's3_chunk_new')
         with self.assertRaises(LaunchDenied):
             w.sup.maint._continue_investigation(b, {}, '', '')
         self.assertEqual(dict(w.store.batch(b['id'])), before)
@@ -42,24 +47,24 @@ class SingleLaunchPermit(unittest.TestCase):
         w = self.w
         make_batch(w, run_kind=None, state='PREPARE')
         w.sup.launch_gate.close()
-        w.sup._tick_line('codex', 's2')
+        w.sup._tick_line('codex', 's3')
         w.sup.launch_gate.open()
         with patch.object(w.sup, '_tick_line_locked') as tick:
-            w.sup._tick_line('codex', 's2')
+            w.sup._tick_line('codex', 's3')
             tick.assert_not_called()
 
     def test_actual_spawn_error_uses_existing_error_handling(self):
         w = self.w
-        b = make_batch(w, run_kind=None, state='PREPARE')
+        b = prepared(w)
         with patch.object(w.adapter, 'start', side_effect=RuntimeError('spawn failed')):
-            w.sup._launch(b, 'produce')
+            w.sup._launch(b, 's3_chunk_new')
         self.assertEqual(w.store.batch(b['id'])['state'], 'ERROR')
         self.assertIn('spawn failed', w.store.batch(b['id'])['error'])
         self.assertEqual(w.store.runs(b['id']), [])
 
     def test_close_waits_until_started_process_pid_is_persisted(self):
         w = self.w
-        b = make_batch(w, run_kind=None, state='PREPARE')
+        b = prepared(w)
         entering, release, closed = threading.Event(), threading.Event(), threading.Event()
         original = w.adapter.start
         def start(*args, **kwargs):
@@ -70,7 +75,7 @@ class SingleLaunchPermit(unittest.TestCase):
             w.sup.launch_gate.close()
             closed.set()
         with patch.object(w.adapter, 'start', side_effect=start):
-            worker = threading.Thread(target=w.sup._launch, args=(b, 'produce'))
+            worker = threading.Thread(target=w.sup._launch, args=(b, 's3_chunk_new'))
             worker.start()
             self.assertTrue(entering.wait(5))
             closer = threading.Thread(target=close)

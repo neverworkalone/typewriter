@@ -50,8 +50,8 @@ Recovery 카드에서 `Enter`로 case 상세·로그·대기 사유를 확인합
 ## 설정
 
 - 운영 설정: `tools/warroom/.local/config.json` ([설정 예제](config.example.json))
-- 모델 배정: `model_profiles`, `assignments.stage2`, `assignments.stage3`, `assignments.stage4`, `assignments.d1`, `maintainer`, `recovery`.
-- 병렬 실행 수: `stage2_max_parallel`, `refine_max_parallel`, `recovery_max_parallel`, `supervisor_workers`.
+- 모델 배정: `model_profiles`, `assignments.stage4`, `assignments.d1`, `maintainer`, `recovery`.
+- 병렬 실행 수: `refine_max_parallel`, `recovery_max_parallel`, `supervisor_workers`.
 - 설정 저장 후 TUI에서 `r`로 리로드합니다. 코드 반영은 `./kwar` 또는 위의 코드 반영 요청을 사용합니다.
 
 ## 실행 로그
@@ -65,16 +65,42 @@ sqlite3 -readonly -noheader tools/warroom/.local/warroom.db \
    ORDER BY r.started_at, r.id;" | paste -sd ' ' - | pbcopy
 ```
 
-**샤드·배치로 조회** (S2 Codex `001`, Part `02-02` 예시):
+**샤드·배치로 조회** (S4 Codex `001` 예시):
 
 ```sh
 sqlite3 -readonly -noheader tools/warroom/.local/warroom.db \
   "SELECT r.log_file FROM runs r JOIN batches b ON b.id=r.batch_id
-   WHERE b.method='s2' AND b.shard='001' AND b.batch='02-02'
+   WHERE b.method='s3' AND b.shard='001' AND b.batch='s4'
      AND b.producer='codex' AND r.log_file IS NOT NULL
    ORDER BY r.started_at, r.id;" | paste -sd ' ' - | pbcopy
 ```
 
-S3는 `method='s3'`, `batch='all'`; S4는 `method='s3'`, `batch='s4'`; D1은 `method='drop'`, `batch='d1'`로 바꿉니다. 터미널에 출력하려면 `| paste -sd ' ' - | pbcopy`를 빼고, 로그는 `less` 또는 `tail -f`로 읽습니다.
+D1은 `method='drop'`, `batch='d1'`로 바꿉니다. S1–S3 기록은 V2 전환에서 정리됩니다(아래). 터미널에 출력하려면 `| paste -sd ' ' - | pbcopy`를 빼고, 로그는 `less` 또는 `tail -f`로 읽습니다.
 
 미완료 배치·Recovery의 로그, `.exit`, `.exit.pid`, checkpoint는 보존합니다. 운영 DB를 수동 초기화하거나 Supervisor를 직접 종료하지 않습니다.
+
+## V2 전환 (1회, #10357)
+
+S1/S2/S3 운영 기록을 War Room DB에서 은퇴시키는 1회 절차입니다. `data/**`는 바꾸지 않고, `s3_ok_001..428`과 S4/D1/Maintainer 상태는 유지합니다. 머지된 코드를 운영 checkout에 반영한 뒤 오너가 실행합니다.
+
+1. 정지: `./recovery stop` → TUI 종료(`q`) → `tmux kill-session -t '=warroom-supervisor'`. 실행 중인 AI run, 대기 중인 정리 요청, 미완료 S1/S2/S3 배치가 있으면 도구가 아무것도 지우지 않고 중단합니다.
+2. 계획 확인(쓰기 없음):
+
+   ```sh
+   (cd tools/warroom && .local/venv/bin/python -m warroom.retire_v2 --dry-run)
+   ```
+
+3. 전환: 백업(`.local/backups/warroom-pre-v2-*.db`, integrity·행 수 확인) → 한 트랜잭션 삭제 → `VACUUM`. 운영 설정의 S2/S3 키만 빼고 원본은 `config.json.pre-v2`로 남깁니다. 출력에 전후 크기·행 수, 보류한 배치, 파일 목록(manifest) 경로가 나옵니다. 다시 실행해도 더 지울 것이 없으면 아무것도 바뀌지 않습니다.
+
+   ```sh
+   (cd tools/warroom && .local/venv/bin/python -m warroom.retire_v2)
+   ```
+
+4. V2 기동: `./war`. S4/D1 라인은 미완료 배치가 없으면 정지 상태로 뜨므로 TUI에서 직접 시작합니다. `./recovery start`.
+5. 정상 기동을 확인한 뒤 은퇴 배치의 로그·worktree를 정리합니다(`.local`와 worktree 안의 파일만 지움):
+
+   ```sh
+   (cd tools/warroom && .local/venv/bin/python -m warroom.retire_v2 --clean-files .local/backups/warroom-v2-files-<stamp>.json)
+   ```
+
+미해결 결함이나 진행 중인 Maintainer가 참조하는 은퇴 배치는 지우지 않고 보류하며, 출력의 `held_batches`에 사유와 함께 남습니다.

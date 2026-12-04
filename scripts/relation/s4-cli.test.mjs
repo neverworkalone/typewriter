@@ -9,6 +9,7 @@ import { AdmissionVerifyError } from './admission.mjs';
 import { parseRelationJsonl, serializeDropJsonl, serializeRelationJsonl } from './persisted-jsonl.mjs';
 import { RefineInputError } from './refine/core.mjs';
 import { run } from './s4-cli.mjs';
+import { run as verifyRelations } from './verify-cli.mjs';
 
 const jsonl = (rows) => rows.map((row) => JSON.stringify(row)).join('\n') + (rows.length ? '\n' : '');
 const quiet = async (callback) => {
@@ -206,6 +207,10 @@ test('Stage 4 shows selected Polish Senses in both directions and applies Add/Dr
   assert.ok(merged.some((row) => row.target_sense_id === 'w2001-s1' && row.polish === true), 'the other S4 edits apply');
   commitAll(root, 'replay');
   assert.equal((await cli(root, 'verify', '--shard', '001', '--base', theirs)).ok, true);
+  // #10357: the public Relation integrity verify (CI's merge check) accepts the replayed shards.
+  const integrity = await quiet(() => verifyRelations(['--shard', '001,002', '--json'], { root }));
+  assert.deepEqual(integrity.map((entry) => [entry.shard, entry.ok, entry.scope]),
+    [['001', true, 'relation-integrity'], ['002', true, 'relation-integrity']]);
 });
 
 test('#9928 conflicting chunk decisions resolve by key, whole decisions, independent of save order; a re-run apply is a no-op', async (t) => {

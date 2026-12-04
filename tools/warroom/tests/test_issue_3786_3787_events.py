@@ -1,17 +1,10 @@
 """Event-based proof: closing the gate just before a parallel launcher's slot fill leaves DB and files byte-identical.
 Restart behaviour is covered by test_issue_3786_3787_units."""
-import json
 import sqlite3
 import threading
 import unittest
 from pathlib import Path
 
-from tests.fakes import World
-from tests.test_issue_1684 import S2, s2_world
-from tests.test_issue_2450_stage3 import PRODUCERS
-from warroom import control, stage2, taskruns
-from warroom.launch_gate import LaunchDenied
-from warroom.store import STAGE3_METHOD
 
 
 def snapshot(w):
@@ -36,15 +29,6 @@ def build_s3(case):
     w = h.world(3, cap=1)   # one slot: the other chunks wait for a freed slot, which is filled outside any admission
     return w, w.sup.s3p, lambda: h.respond(w, "001")
 
-
-def build_s2(case):
-    from tests.test_issue_3047 import Helpers, PREFIX
-    h = Helpers()
-    h.addCleanup = case.addCleanup
-    w = h.world([(f"sense-{i}", 240) for i in range(3)], cap=1)
-    h.launch(w, 3)
-    w.tick(3)
-    return w, w.sup.s2p, lambda: h.respond(w, f"{PREFIX}-t01")
 
 
 class DenialIsWriteFree(unittest.TestCase):
@@ -78,8 +62,6 @@ class DenialIsWriteFree(unittest.TestCase):
         self.assertEqual(snapshot(w)[1], seen["before"][1])
         self.assertEqual(len(w.adapter.launches), seen["launches"])
 
-    def test_s2(self):
-        self.check(build_s2)
 
     def test_s3(self):
         self.check(build_s3)

@@ -1,6 +1,6 @@
 """Stage 4 (#9928): selective whole-shard Polish — its spec and its chunk answer rule.
 
-Stage 4 runs on the shared refinement line like Stage 3 (`refine.RefineOps`, the parallel chunk engine, finalize, the
+Stage 4 runs on the shared Refinement line (`refine.RefineOps`, the parallel chunk engine, finalize, the
 Review FIXING Coordinator). Its CLI (`scripts/relation/s4-cli.mjs`) is keyed, cross-shard and Relation-only (#9929):
 decisions name relation keys, the Relation-only Polish write path (#8784) applies them, the CLI bounds them to relations
 with an end in the shard, and its PRs change Relation files only (no Candidate or Drop file is read or written). This
@@ -12,7 +12,7 @@ from __future__ import annotations
 import re
 import sys
 
-from . import fixcoord, prbody, refine, stage3
+from . import fixcoord, prbody, refine
 from .refine import NoJudgment, RefineError
 
 TYPES = ("near", "mood", "scene", "sensory", "action", "association")
@@ -184,13 +184,14 @@ def normalize_decisions(answer: str | None, chunk: str, context: dict) -> tuple[
 SPEC = refine.register(refine.RefineSpec(
     id="s4", tag="s4", label="Stage 4", role="stage4", short="S4", issue=prbody.S4_ISSUE, cli="scripts/relation/s4-cli.mjs",
     scratch="relation-s4", title=prbody.S4_TITLE, issue_link=prbody.S4_ISSUE_LINK,
-    detail_title=re.compile(r"\[S4/([A-Za-z0-9-]+)\] (\d{3})"), search_phrases=('"S4"',), legacy_title=None,
+    detail_title=re.compile(r"\[S4/([A-Za-z0-9-]+)\] (\d{3})"), search_phrases=('"S4"',),
     chunk_prompt="s4_chunk", fix_prompt="s4_fix", policy_card="s4_policy_card",
-    gate=lambda kv, shard: bool(kv.get(stage3.ok_key(shard))), gate_label="Stage 3",
+    # #10357: like D1 (#10517), only the first new shard 001 reads the kept Stage 3 completion records.
+    gate=refine.first_shard_gate, gate_label="전체 Stage 3",
     rule=sys.modules[__name__],
     fix=fixcoord.FixSpec(prefix="s4", label="Stage 4", response=".warroom-scratch/s4-fix-response.json",
                          amend_input=".warroom-scratch/s4-fix-amend.txt",
                          commit_subject="Apply Stage 4 review amendments", amend_header="amend"),
-    cross_shard=True, no_change_complete=True, no_change_summary=prbody.stage4_sense_summary, refusal_keep_all=False,
+    cross_shard=True, no_change_complete=True, no_change_summary=prbody.stage4_sense_summary, 
     refusal_records=True, relations_only=True,
     body=prbody.stage4_body))

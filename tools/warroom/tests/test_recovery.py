@@ -38,7 +38,7 @@ def rworld(recovery_target="sonnet"):
 
 
 def error_batch(w, error="boom", **fields):
-    return make_batch(w, "s2", "codex", state="ERROR", error=error, paused_from="PRODUCING", **fields)
+    return make_batch(w, "s3", "codex", state="ERROR", error=error, paused_from="PRODUCING", **fields)
 
 
 class Base(unittest.TestCase):
@@ -117,7 +117,7 @@ class Detection(Base):
             with self.subTest(name):
                 w = rworld()
                 self.addCleanup(w.tmp.cleanup)
-                make_batch(w, "s2", "codex", **fields)
+                make_batch(w, "s3", "codex", **fields)
                 for _ in range(2):
                     w.sup.recovery.step()
                 self.assertEqual(w.store.open_recovery_cases(), [])
@@ -125,7 +125,7 @@ class Detection(Base):
         with self.subTest("clear requested"):
             w = self.w
             b = error_batch(w)
-            w.store.request_clear("codex", "s2", b["id"])
+            w.store.request_clear("codex", "s3", b["id"])
             self.step()
             self.assertEqual(w.store.open_recovery_cases(), [])
             self.assertEqual(w.adapter.launches, [])
@@ -152,8 +152,8 @@ class Detection(Base):
 
     def test_codex_recovery_gets_the_operating_git_dir_and_its_permission_profile(self):
         w = self.w
-        w.cfg["model_profiles"] = {"luna": {"adapter": "codex", "model": "gpt-luna", "effort": "high",
-                                            "permission_profile": "worktree"}}
+        w.cfg["model_profiles"]["luna"] = {"adapter": "codex", "model": "gpt-luna", "effort": "high",
+                                           "permission_profile": "worktree"}
         w.cfg["recovery"] = "luna"
         w.adapter.needs_git_dir = True
         error_batch(w)
@@ -165,7 +165,7 @@ class Detection(Base):
     def test_a_stall_launches_only_on_the_third_unchanged_check(self):
         w = self.w
         w.cfg["recovery_stall_seconds"] = 600
-        make_batch(w, "s2", "codex", state="PRODUCING")
+        make_batch(w, "s3", "codex", state="PRODUCING")
         for i in range(STALL_CHECKS):
             self.step()
             self.assertEqual(w.adapter.launches, [], f"check {i + 1}")
@@ -176,7 +176,7 @@ class Detection(Base):
 
     def test_progress_between_checks_resets_the_stall(self):
         w = self.w
-        b = make_batch(w, "s2", "codex", state="PRODUCING", progress_done=0)
+        b = make_batch(w, "s3", "codex", state="PRODUCING", progress_done=0)
         for i in range(6):
             w.store.update(b["id"], progress_done=i)   # the official saved count moves
             self.step()
@@ -186,10 +186,10 @@ class Detection(Base):
     def test_drain_still_recovers_the_current_batch_and_keeps_blocking_the_next(self):
         w = self.w
         b = error_batch(w)
-        control.set_drain(w.store, "codex", "s2", True, w.cfg)
+        control.set_drain(w.store, "codex", "s3", True, w.cfg)
         self.step()
         self.assertEqual(len(w.adapter.launches), 1)
-        self.assertEqual(w.store.peek_line("codex", "s2")["drain"], 1)   # untouched
+        self.assertEqual(w.store.peek_line("codex", "s3")["drain"], 1)   # untouched
         self.assertEqual(w.store.recovery_case_for_batch(b["id"])["state"], "OPEN")
 
     def test_slow_github_reads_never_hold_the_coordinator(self):
@@ -230,7 +230,7 @@ class Detection(Base):
         w = self.w
         with mock.patch.object(w.sup.recovery, "step", side_effect=RuntimeError("bad")), \
                 mock.patch.object(w.sup, "_tick_line") as line:
-            w.start("single", "codex", "s2")
+            w.start("single", "codex", "s3")
             w.tick()
         self.assertTrue(line.called)
         self.assertTrue(any("Recovery 예외" in e["msg"] for e in w.store.recent_events()))
@@ -268,7 +268,7 @@ class WarningLoop(Base):
 
     def test_a_warning_loop_while_producing_is_a_stall_too(self):
         w = self.w
-        b = make_batch(w, "s2", "codex", shard="002", state="PRODUCING", pid=4242)
+        b = make_batch(w, "drop", "codex", batch="d1", shard="002", state="PRODUCING", pid=4242)
         for _ in range(STALL_CHECKS + 1):
             w.store.log(b["id"], "같은 재시도 경고", "warn")
             w.now += 600
@@ -679,7 +679,7 @@ class Ownership(Base):
         mb = make_batch(w, MAINTENANCE_METHOD, "claude", shard="maint", batch="101", state=state, **fields)
         w.store.update_maintenance(101, state="ACTIVE", batch_id=mb["id"])
         w.store.line("claude", MAINTENANCE_METHOD)   # a live batch always has its Line row (tick)
-        src = make_batch(w, "s2", "codex", state="PAUSED", pause_reason="shared_defect", paused_from="PRODUCING")
+        src = make_batch(w, "s3", "codex", state="PAUSED", pause_reason="shared_defect", paused_from="PRODUCING")
         with w.store._conn() as c:
             did = c.execute("INSERT INTO defects(event_key,batch_id,source,defect_class,state,report,issue_number,"
                             "created_at,updated_at) VALUES('ev-1',?,'report','cls','LINKED','r',101,0,0)",
@@ -830,7 +830,7 @@ class ConfigAndAdapter(unittest.TestCase):
                                "terra": {"adapter": "codex", "model": "gpt-terra", "effort": "high",
                                          "permission_profile": "worktree"},
                                "bare": {"adapter": "codex", "model": "gpt-terra", "effort": "high"}}
-        c["assignments"] = {"stage2": {"codex": "terra"}}
+        c["assignments"] = {"stage4": {"codex": "terra"}}
         c.update(over)
         return c
 
@@ -890,7 +890,8 @@ class Card(Base):
             src = (Path(__file__).resolve().parents[1] / "warroom" / "tui.py").read_text("utf-8")
             cls = next(n for n in ast.walk(ast.parse(src)) if isinstance(n, ast.ClassDef) and n.name == "RecoveryCard")
             self.assertIn("ROW = MaintainerCard.ROW + 1", ast.get_source_segment(src, cls))
-            self.assertIn("column == MAINTAINER_COLUMN and card.ROW == RecoveryCard.ROW", src)
+            # #10357 two-row board: the grid yields row 0 (Refinement | Maintainer), then row 1 (Drop | Recovery)
+            self.assertIn("for card, right in ((RefineCard, MaintainerCard), (DropCard, RecoveryCard)):", src)
             return
         self.assertEqual(tui.RecoveryCard.ROW, tui.MaintainerCard.ROW + 1)
         w = self.w
@@ -924,7 +925,7 @@ class Card(Base):
         from warroom.store import STAGE3_METHOD
         w = self.w
         st = {"method": STAGE3_METHOD, "model": "codex", "batch": "001", "state": "PRODUCING", "drain": False,
-              "stage2": None, "stage_label": "Stage 3", "progress_kind": "chunks", "progress_done": 3,
+              "stage_label": "Stage 4", "progress_kind": "chunks", "progress_done": 3,
               "progress_total": 10, "pr": None, "elapsed": 100, "display_owner": "Codex"}
         import asyncio
 

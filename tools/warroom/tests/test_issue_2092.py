@@ -8,7 +8,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tests.test_reload import stage2_world
+from tests.fakes import refine_world
 from warroom.adapters import classify_failure
 from warroom.github import GhClient, GhError, GhTransient
 from warroom.gitops import Git, GitError, GitTransient
@@ -130,10 +130,8 @@ class CreateWorktreeLsRemote(unittest.TestCase):
 
 
 def codex_world():
-    """A World with one Codex model whose only shard has its preserved Stage 2 inputs."""
-    w = stage2_world()
-    w.cfg["producers"] = {"codex": {"adapter": "codex", "model": "gpt-x", "effort": "high"}}
-    return w
+    """A World with one Codex model whose Refinement line can start Stage 4 shard 001."""
+    return refine_world(producers={"codex": {"adapter": "codex", "model": "gpt-x", "effort": "high"}})
 
 
 class Prepare(unittest.TestCase):
@@ -142,7 +140,7 @@ class Prepare(unittest.TestCase):
         self.addCleanup(self.w.tmp.cleanup)
 
     def line(self):
-        return self.w.store.line("codex", "s2")
+        return self.w.store.line("codex", "s3")
 
     def test_lookup_failures_keep_the_line_untouched_then_proceed(self):
         sources = {"open_prs": (lambda w: w.gh), "fetch_base": (lambda w: w.git)}
@@ -154,11 +152,11 @@ class Prepare(unittest.TestCase):
                 before = dict(w.line_row()) if hasattr(w, "line_row") else None
                 flaky(owner(w), name, [GhTransient("HTTP 502"), GitTransient("timeout")])
                 w.tick()
-                ln = w.store.line("codex", "s2")
+                ln = w.store.line("codex", "s3")
                 self.assertEqual((ln["run"], ln["mode"], ln["drain"], ln["blocked"]), (1, "continuous", 0, ""))
-                self.assertIsNone(w.store.active_batch("codex", "s2"))
+                self.assertIsNone(w.store.active_batch("codex", "s3"))
                 w.tick()                                  # still backing off: no second attempt yet
-                self.assertIsNone(w.store.active_batch("codex", "s2"))
+                self.assertIsNone(w.store.active_batch("codex", "s3"))
                 w.now += 10
                 w.tick()
                 w.now += 20
@@ -190,7 +188,7 @@ class Prepare(unittest.TestCase):
         w.runner.api_ok = False
         w.start("single")
         w.tick()
-        self.assertIn("인증 없음", w.store.line("codex", "s2")["blocked"])
+        self.assertIn("인증 없음", w.store.line("codex", "s3")["blocked"])
 
     def test_auth_api_answers_of_any_status_wait_instead_of_blocking(self):
         """#2810: user 401 and permission lookup 403 retry; the Line is never BLOCKED."""
@@ -209,7 +207,7 @@ class Prepare(unittest.TestCase):
                 w.runner.run = run
                 w.start("single")
                 w.tick()
-                self.assertEqual((w.store.line("codex", "s2")["blocked"], w.store.line("codex", "s2")["run"]), ("", 1))
+                self.assertEqual((w.store.line("codex", "s3")["blocked"], w.store.line("codex", "s3")["run"]), ("", 1))
                 for _ in range(3):
                     w.now += 40
                     w.tick(2)

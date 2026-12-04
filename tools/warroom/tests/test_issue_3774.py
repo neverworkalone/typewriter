@@ -1,7 +1,7 @@
 """#3774 / #5162: a Supervisor is replaced at any time (RUNNING -> STOPPING by Store CAS, at most HANDOFF_GRACE for its
 in-flight Workers) and the next instance continues every batch from its own state. A Restart never waits for a Line.
 
-Event-based: a real parallel Stage 2 Part (the fixture of #3047) is driven through the Coordinator's own cycle with a
+Event-based: a real parallel Stage 4 shard (the fixture of #3149) is driven through the Coordinator's own cycle with a
 real thread pool; Workers are held/released with Events, AI exits are produced by the fake adapter."""
 import json
 import os
@@ -13,28 +13,41 @@ from concurrent.futures import ThreadPoolExecutor, wait
 from pathlib import Path
 from unittest import mock
 
-from tests.fakes import HEAD1, HEAD2
-from tests.test_issue_1684 import S2, s2_world
-from tests.test_issue_3047 import Helpers as Stage2Helpers
-from warroom import taskruns
+from tests.fakes import HEAD1, HEAD2, refine_world
+from tests.test_issue_3149 import answer
+from warroom import control, taskruns
 from warroom import restart_controller as rc
 from warroom.fence import Fence
 from warroom.config import Paths
 from warroom.launch_gate import LaunchDenied, LaunchGate
+from warroom.store import STAGE3_METHOD
 
-LINE = ("claude", S2)
+LINE = ("claude", STAGE3_METHOD)
 
 
-class ParallelStage2Helpers(Stage2Helpers):
-    """A parallel Stage 2 Part with one planned task per `tasks` (eight run at once), answered like #3047's workers."""
+class ParallelRefineHelpers:
+    """A parallel Stage 4 shard with one chunk task per `tasks` (eight run at once), answered like #3149's workers."""
 
     def world(self, records=250, tasks=None, **kw):
-        w = s2_world(self)
-        w.parallel_s2 = True
-        w.sup.parallel_new_parts = True
-        w.git.task_layout = [(f"sense-{i}", 240) for i in range(tasks or (10 if records >= 250 else 1))]
-        w.cfg["stage2_max_parallel"], w.cfg["stage2_chunk_candidates"] = 8, 250
+        w = refine_world(self, chunks=tasks or (10 if records >= 250 else 1))
+        w.parallel_s3 = True
+        w.sup.parallel_new_s3 = True
+        w.cfg["refine_max_parallel"] = 8
+        control.start(w.store, *LINE, "single", cfg=w.cfg)
         return w
+
+    def launch(self, w, n=1):
+        for _ in range(n):
+            w.adapter.plan.append({"code": 0, "session": f"ses_{len(w.adapter.plan)}"})
+
+    def respond(self, w, task, text=None):
+        """The task's AI finishes with its answer (default: an explicit `none` for its chunk)."""
+        row = w.store.task_row(self.row(w)["id"], task)
+        run = w.store.run(row["run_id"])
+        pid = next(launch["pid"] for launch in w.adapter.launches
+                   if launch["pid"] and w.adapter.running.get(launch["pid"], {}).get("log") == Path(run["log_file"]))
+        w.adapter.running[pid]["text"] = answer(text if text is not None else f"chunk {task}\nnone")
+        w.adapter.finish(pid)
 
     def plan_all(self, w, chunks):
         for n in chunks:
@@ -81,7 +94,7 @@ class Drive:
         self.pool.shutdown(wait=True)
 
 
-class RestartWorld(ParallelStage2Helpers):
+class RestartWorld(ParallelRefineHelpers):
     def world(self, records=250, **kw):
         w = super().world(records=records, **kw)
         self.drive = Drive(w)
@@ -574,8 +587,11 @@ class SerialSupervisorStopping(RestartWorld, unittest.TestCase):
                 owner = w.sup if moment == "_preflight_role" else w.sup.git
                 real = getattr(owner, moment)
 
+                seen = {}
+
                 def landed(*a, **k):
                     self.stop(w)
+                    seen["fetches"] = w.sup.git.fetch_base.call_count if hasattr(w.sup.git.fetch_base, "call_count") else 0
                     return real(*a, **k)
                 with mock.patch.object(owner, moment, side_effect=landed) as hit, \
                      mock.patch.object(w.sup.git, "create_worktree") as worktree:
@@ -584,7 +600,7 @@ class SerialSupervisorStopping(RestartWorld, unittest.TestCase):
                         w.sup._tick_line_locked(*LINE)            # already past the dispatch-time check
                     self.assertTrue(hit.called)
                     if moment == "_preflight_role":
-                        self.assertFalse(fetched.called)          # no Git work begins after STOPPING
+                        self.assertEqual(fetched.call_count, seen["fetches"])   # no Git work begins after STOPPING
                     self.assertFalse(worktree.called)
                 self.assertEqual((w.store.incomplete_batches(), w.adapter.launches), ([], []))
                 self.assertEqual(w.store.line(*LINE)["run"], 1)   # the reservation is kept for the next instance
@@ -622,27 +638,25 @@ class FinalizationBoundary(RestartWorld, unittest.TestCase):
         self.drive.cycle()
         self.finish_task(w, "001")                                          # the AI ends while the instance is leaving
         self.drive.cycles(3)
-        self.assertEqual((w.gh.created_prs, self.row(w)["run_kind"]), ([], "s2_parallel"))  # nothing was collected or written
+        self.assertEqual((w.gh.created_prs, self.row(w)["run_kind"]), ([], "s3_parallel"))  # nothing was collected or written
         w.sup = w.make_sup()                                                # the next instance, same DB and worktree
         w.sup.begin_instance()
         for _ in range(6):
             w.tick()
         self.assertEqual(self.tasks(w)["001"]["state"], "SAVED")
-        self.assertEqual(len(w.gh.created_prs), 1)                          # exactly one Finalization, one PR
-        self.assertEqual((self.row(w)["state"], len(w.adapter.launches)), ("WAITING_REVIEW", 1))
+        applies = [c for c in w.runner.s4.calls if c[2] == "apply"]
+        self.assertEqual(len(applies), 1)                                   # exactly one Finalization (the fake CLI
+        self.assertEqual((self.row(w)["run_kind"], len(w.adapter.launches)), ("s3_finalize", 1))  # stops at its apply)
 
     def test_a_started_finalization_continues_but_a_new_one_is_held_for_every_method(self):
         w = self.world(records=25)
         w.sup._drain.set()
-        for name, kind in (("_stage2_finalize", "s2_deterministic_finalize"), ("_stage3_finalize", "s3_finalize")):
+        for name, kind in (("_stage3_finalize", "s3_finalize"),):
             with self.subTest(name), mock.patch.object(w.sup, "_guarded") as guarded:
                 getattr(w.sup, name)({"id": 1, "run_kind": "something_else"})
                 self.assertFalse(guarded.called)                             # held before any write
                 getattr(w.sup, name)({"id": 1, "run_kind": kind})
                 self.assertTrue(guarded.called)                              # started before STOPPING: run to completion
-        with mock.patch.object(w.sup.git, "stage2_close_plan") as close:
-            w.sup.s2p._finish({"id": 1, "run_kind": "s2_chunk_new"}, {})
-            self.assertFalse(close.called)
         with mock.patch.object(w.store, "set") as put:
             w.sup.s3p._finish({"id": 1, "run_kind": "s3_chunk_new"})
             self.assertFalse(put.called)

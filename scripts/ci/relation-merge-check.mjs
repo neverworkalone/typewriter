@@ -47,8 +47,8 @@ export function checkRelationMerge(base, candidate, cwd = REPOSITORY_DIRECTORY) 
   }
   for (const shard of shards) {
     const result = spawnSync(process.execPath, [
-      path.join(REPOSITORY_DIRECTORY, 'scripts/relation/admission-cli.mjs'),
-      'verify', '--shard', shard, '--relations-only', '--json',
+      path.join(REPOSITORY_DIRECTORY, 'scripts/relation/verify-cli.mjs'),
+      '--shard', shard, '--json',
     ], {
       cwd,
       encoding: 'utf8',

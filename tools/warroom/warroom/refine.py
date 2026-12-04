@@ -1,14 +1,15 @@
-"""Refinement Stages (#6555): one War Room line for every Stage that refines already-approved Relations (S3 onward).
+"""Refinement Stages (#6555): the War Room lines that refine already-approved Relations.
 
-S3, S4, ... S10 are the same kind of work: a shard's approved Relations are judged in prepared chunks, the decisions are
+S4, D1, ... are the same kind of work: a shard's approved Relations are judged in prepared chunks, the decisions are
 applied by that Stage's official CLI (built on `scripts/relation/refine/core.mjs`), and one PR per shard is reviewed and
-merged. They run one after another on the same War Room line (`s3` method), each Stage gated per shard on the Stage
-before it, exactly as Stage 3 is gated on Stage 2. A Stage is therefore one `RefineSpec`: what differs is only its
-CLI, its prompts and policy card, its answer rule, its PR naming and its gate. Everything else — parallel chunk tasks,
-finalize, merge verify, the Review FIXING Coordinator, Maintainer handling — is shared and keyed by the batch's Stage.
+merged. A Stage is therefore one `RefineSpec`: what differs is only its CLI, its prompts and policy card, its answer rule,
+its PR naming and its gate. Everything else — parallel chunk tasks, finalize, merge verify, the Review FIXING
+Coordinator, Maintainer handling — is shared and keyed by the batch's Stage.
 
-A batch records its Stage in `batches.batch` (`spec.tag`); Stage 3 keeps its historical tag `all`. Each Stage's run
-profile is `assignments.<spec.role>` (Stage 3: `assignments.stage3`), resolved from the batch's own spec.
+A batch records its line in `batches.method` (the Refinement line keeps its historical `s3`, the Drop line is `drop`) and
+its Stage in `batches.batch` (`spec.tag`). Each Stage's run profile is `assignments.<spec.role>`, resolved from the
+batch's own spec. The retired Stage 2/3 production (#10357) left only its `s3_ok_SSS` completion records, read once by
+the first new shard of each line (`first_shard_gate`).
 
 `STAGE_MODULES` is the one registration entry point: the Stage modules, in run order. A new Stage is a module that calls
 `register(RefineSpec(...))` at import time plus one name appended here; nothing is discovered automatically.
@@ -24,9 +25,9 @@ from typing import Callable
 
 SHARDS = 428
 # Refinement Stage modules in run order — the single registration entry point. Each Stage names its line
-# (`RefineSpec.method`): the Refinement line runs S3, S4, ...; the Drop line (#10171) runs D1, ...
-STAGE_MODULES = ("stage3", "stage4", "stage_d1")
-RESERVED_ROLES = ("stage2", "maintainer")   # assignment roles that are not refinement Stages
+# (`RefineSpec.method`): the Refinement line runs S4, ...; the Drop line (#10171) runs D1, ...
+STAGE_MODULES = ("stage4", "stage_d1")
+RESERVED_ROLES = ("maintainer", "recovery")   # assignment roles that are not refinement Stages
 
 
 class RefineError(ValueError):
@@ -50,11 +51,11 @@ class Choice:
 
 @dataclass(frozen=True)
 class RefineSpec:
-    id: str                     # "s3": branch/worktree/kv prefix and the CLI-facing name
-    tag: str                    # `batches.batch` of this Stage's batches ("all" for Stage 3)
-    label: str                  # "Stage 3"
-    role: str                   # `assignments.<role>` run profile of this Stage ("stage3")
-    short: str                  # "S3": PR title prefix `[S3/<Model>] SSS`
+    id: str                     # "s4": branch/worktree/kv prefix and the CLI-facing name
+    tag: str                    # `batches.batch` of this Stage's batches ("s4")
+    label: str                  # "Stage 4"
+    role: str                   # `assignments.<role>` run profile of this Stage ("stage4")
+    short: str                  # "S4": PR title prefix `[S4/<Model>] SSS`
     issue: int                  # production contract Issue linked from every PR body
     cli: str                    # repository-relative Stage CLI
     scratch: str                # CLI scratch prefix: `.warroom-scratch/<scratch>-SSS.json`
@@ -62,16 +63,14 @@ class RefineSpec:
     issue_link: re.Pattern      # an accepted PR body Issue link
     detail_title: re.Pattern    # PR detail title; group(1) the model (or None for a legacy title), group(2) the shard
     search_phrases: tuple       # GitHub title search phrases that find every production PR of this Stage
-    legacy_title: Callable | None   # shard -> the pre-#2838 title still accepted on recovery, or None
     chunk_prompt: str           # prompt template names
     fix_prompt: str
     policy_card: str
     gate: Callable              # (kv, shard) -> True when the previous Stage completed this shard
-    gate_label: str             # "Stage 2"
+    gate_label: str             # "전체 Stage 3"
     rule: object                # the Stage's answer rule: decision_text, decision_context, validate_prompt_view,
-                                # normalize_decisions (see `stage3`)
+                                # normalize_decisions (see `stage4`)
     fix: object                 # its `fixcoord.FixSpec`
-    module: object = None       # an ops module that replaces `RefineOps(spec)` (Stage 3 keeps `stage3`)
     # #9928: a Stage whose CLI edits relations stored in any shard (both directions). Its CLI bounds which relations;
     # the War Room scope is then every shard data file, and verify covers the shards its CLI reports as affected.
     cross_shard: bool = False
@@ -80,9 +79,6 @@ class RefineSpec:
     # #10512: (apply result) -> the judgment summary logged on that no-change completion, in the Stage's own result
     # format (S4: Sense counts, D1: Skip Sense verdicts). Required with `no_change_complete`.
     no_change_summary: Callable | None = None
-    # A provider prompt refusal may be saved as an explicit Keep-all `none` (Stage 3, #2292); False sends it to the
-    # ordinary task failure path, since an editorial Skip and a refusal are different results.
-    refusal_keep_all: bool = True
     # #10047: a prompt refusal binds to Canonical records. A refused multi-record chunk runs each of its records once
     # as its own task; a refused record (or a refused single-record chunk) is a Policy Skip `P <record_id>`, every
     # other record keeps its ordinary judgment, and a refusal that cannot be bound holds the chunk (never Keep-all).
@@ -91,7 +87,7 @@ class RefineSpec:
     # shards: with `cross_shard` any shard's Relation file may change, and a Drop file of any shard is out of scope.
     # The same scope serves PR validation, finalize and replay (`--relations-only`).
     relations_only: bool = False
-    body: Callable | None = None   # (model, shard, result=..., cost=...) -> PR body; None = the Stage 3 body
+    body: Callable | None = None   # (model, shard, result=..., cost=...) -> PR body (required for a production Stage)
     # #10171: the War Room line (`batches.method`) this Stage runs on: the Refinement line `s3` or the Drop line `drop`.
     # Stages of one line run in order; the two lines run beside each other.
     method: str = "s3"
@@ -127,12 +123,6 @@ class RefineSpec:
         return own | {path for path in paths if isinstance(path, str) and data.fullmatch(path)} \
             if self.cross_shard else own
 
-    @property
-    def cli_verify(self) -> bool:
-        """#10330: the exact-commit verify is the Stage CLI's own `verify` (S4, D1) rather than the shard admission verify
-        (Stage 3). A cross-shard Stage and a Stage that keeps its judgments both have one."""
-        return self.cross_shard or self.verify_judgments
-
     def nochange_key(self, shard: str) -> str:
         return f"{self.id}_nochange_{shard}"
 
@@ -157,7 +147,7 @@ def register(spec: RefineSpec) -> RefineSpec:
 
 
 def stages(method: str | None = None) -> list[RefineSpec]:
-    """Every refinement Stage in run order (the `STAGE_MODULES` order, Stage 3 first); with `method`, only the Stages of
+    """Every refinement Stage in run order (the `STAGE_MODULES` order); with `method`, only the Stages of
     that line (#10171)."""
     for name in STAGE_MODULES:
         importlib.import_module(f".{name}", __package__)
@@ -182,13 +172,11 @@ def spec_for(b) -> RefineSpec:
 
 
 def ops_for(spec: RefineSpec):
-    if spec.module is not None:
-        return spec.module
     return _OPS.setdefault(spec.id, RefineOps(spec))
 
 
 def ops(b):
-    """The Stage operations of a refinement batch (`stage3` for Stage 3 batches)."""
+    """The Stage operations of a refinement batch."""
     return ops_for(spec_for(b))
 
 
@@ -211,6 +199,46 @@ def chunk_saved_since(before: dict, after: dict | None) -> bool:
     old, new = set(before["completed_chunks"]), set(after["completed_chunks"])
     return (len(new - old) == 1 and old <= new and len(new) == len(old) + 1
             and next_chunk(before) in (new - old))
+
+
+# The refinement lines' shared kv keys and task scratch paths. They keep their historical `s3_` names: the Refinement
+# line is still `batches.method = 's3'` and existing S4/D1 rows use these keys (#10357 moved them from the retired Stage 3
+# module).
+PARALLEL = "parallel"
+TASKS_DIR = ".warroom-scratch/s3-tasks"
+
+
+def run_start_key(batch_id: int) -> str:
+    return f"s3_run_start_{batch_id}"
+
+
+def mode_key(batch_id: int) -> str:
+    """"parallel" for a shard that started with the chunk-task scheduler (#3149); no key = finish serially."""
+    return f"s3_mode_{batch_id}"
+
+
+def plan_key(batch_id: int) -> str:
+    """"open" while the chunk tasks own the checkpoint, "closed" once every chunk is saved."""
+    return f"s3_plan_{batch_id}"
+
+
+def parallel_start_key(batch_id: int) -> str:
+    return f"s3_parallel_start_{batch_id}"
+
+
+def task_path(task: str, name: str) -> str:
+    return f"{TASKS_DIR}/{task}/{name}"
+
+
+def stage3_complete(kv) -> bool:
+    """Every shard's retired Stage 3 completed (its kept `s3_ok_SSS` records, #10357): the gate of the first new shard 001
+    of Stage 4 and D1 only. A later shard is reached only as the successor of that line's own merged PR or no-change
+    completion, so it reads no Stage 3 record."""
+    return all(kv.get(f"s3_ok_{number:03d}") for number in range(1, SHARDS + 1))
+
+
+def first_shard_gate(kv, shard: str) -> bool:
+    return shard != "001" or stage3_complete(kv)
 
 
 class RefineOps:
@@ -276,7 +304,7 @@ class RefineOps:
             raise RefineError(f"PR #{pr.get('number')} changed files do not match {label} shard {shard}")
         return shard
 
-    def choose(self, *, kv, open_prs: list[dict], stage2_batches: list, stage3_batches: list,
+    def choose(self, *, kv, open_prs: list[dict], stage3_batches: list,
                latest_pr=None, pin: str = "") -> Choice:
         """Select exactly the successor of the last merged production shard of this Stage."""
         from . import batches
@@ -298,7 +326,7 @@ class RefineOps:
         own = [row for row in stage3_batches if row["batch"] == spec.tag]
         if any(row["shard"] == shard and row["state"] == "COMPLETE" and row["merged"] for row in own):
             return Choice("wait", note=f"샤드 {shard} 완료의 GitHub 검색 반영 대기")
-        if (any(row["shard"] == shard and row["state"] != "COMPLETE" for row in stage2_batches + stage3_batches)
+        if (any(row["shard"] == shard and row["state"] != "COMPLETE" for row in stage3_batches)
                 or any(shard in batches.pr_line_shards(pr, spec.method) for pr in open_prs)):
             return Choice("wait", note=f"샤드 {shard} 작업·PR 점유")
         if not spec.gate(kv, shard):

@@ -2,7 +2,7 @@ import json
 import unittest
 
 from tests.fakes import HEAD1, HEAD2
-from warroom import stage3
+from warroom import stage4
 from warroom.github import GhClient
 from warroom.shell import Result
 
@@ -22,32 +22,32 @@ class PullRequestFiles(unittest.TestCase):
             {"path": "README.md"},
         ])
 
-    def test_stage3_search_selects_latest_merge_independent_of_result_order(self):
+    def test_refine_search_selects_latest_merge_independent_of_result_order(self):
         from urllib.parse import parse_qs, urlparse
         class Runner:
             def run(self, argv, **kwargs):
                 path = argv[2]
                 def row(n, shard, date):
-                    return {"number": n, "title": f"[S3/Codex] {shard}", "body": "implements #2455",
+                    return {"number": n, "title": f"[S4/Codex] {shard}", "body": "Refs #9929",
                             "pull_request": {"merged_at": date}}
                 if path.startswith("search/"):
                     q = parse_qs(urlparse(path).query)["q"][0]
-                    items = [row(1, "005", "2026-01-01T00:00:00Z"), row(2, "006", "2026-02-01T00:00:00Z")] if '"S3"' in q else []
+                    items = [row(1, "005", "2026-01-01T00:00:00Z"), row(2, "006", "2026-02-01T00:00:00Z")] if '"S4"' in q else []
                     return Result(0, json.dumps({"items": items, "total_count": len(items), "incomplete_results": False}))
                 repo = {"full_name": "neverworkalone/typewriter"}
-                return Result(0, json.dumps({"number": 2, "title": "[S3/Codex] 006", "body": "implements #2455",
+                return Result(0, json.dumps({"number": 2, "title": "[S4/Codex] 006", "body": "Refs #9929",
                     "merged": True, "state": "closed", "merged_at": "2026-02-01T00:00:00Z", "merge_commit_sha": HEAD2,
-                    "base": {"ref": "master", "repo": repo}, "head": {"ref": "s3-codex-006", "repo": repo}}))
+                    "base": {"ref": "master", "repo": repo}, "head": {"ref": "s4-codex-006", "repo": repo}}))
         gh = GhClient(Runner(), {}, "neverworkalone/typewriter")
-        self.assertEqual(gh.latest_refine_production("master", stage3.SPEC)["number"], 2)
+        self.assertEqual(gh.latest_refine_production("master", stage4.SPEC)["number"], 2)
 
-    def test_stage3_search_limit_is_not_transient(self):
+    def test_refine_search_limit_is_not_transient(self):
         from warroom.github import GhError, GhTransient
         class Runner:
             def run(self, argv, **kwargs):
                 return Result(0, json.dumps({"items": [], "total_count": 1001, "incomplete_results": False}))
         with self.assertRaises(GhError) as caught:
-            GhClient(Runner(), {}, "neverworkalone/typewriter").latest_refine_production("master", stage3.SPEC)
+            GhClient(Runner(), {}, "neverworkalone/typewriter").latest_refine_production("master", stage4.SPEC)
         self.assertNotIsInstance(caught.exception, GhTransient)
 
     def test_branch_pr_listing_includes_merge_timestamp_for_closed_state_classification(self):
