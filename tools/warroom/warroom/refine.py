@@ -450,6 +450,17 @@ class RefineOps:
         rule.validate_prompt_view(result.get("prompt_view"), context, state["chunk_total"])
         return view, result["prompt_view"], result["view_sha256"], result["completed"]
 
+    def salvage_chunk(self, runner, env: dict, worktree, shard: str, chunk: str, input_rel: str, view_sha256: str,
+                      keep_rel: str | None = None) -> dict:
+        """Read-only (#11365): the settled verdicts, unresolved Sense numbers and their input for a Stage that can."""
+        keep = ("--keep", keep_rel) if keep_rel is not None else ()
+        result = self.cli(runner, env, worktree, "salvage-chunk", "--shard", shard, "--chunk", chunk, "--in", input_rel,
+                          "--expect-view-sha256", view_sha256, *keep)
+        if (not isinstance(result, dict) or result.get("chunk") != chunk or not isinstance(result.get("text"), str)
+                or not isinstance(result.get("prompt_view"), str) or not isinstance(result.get("unresolved"), list)):
+            raise RefineError(f"{self.cli_name} salvage-chunk returned an invalid result")
+        return result
+
     def save_chunk_by_number(self, runner, env: dict, worktree, shard: str, chunk: str, input_rel: str,
                              view_sha256: str) -> dict:
         """Explicit chunk save bound to the launch-time view digest; `already_saved` is the idempotent success."""

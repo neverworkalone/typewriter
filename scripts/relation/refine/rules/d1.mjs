@@ -39,6 +39,7 @@ export const usage = `Usage:
   node scripts/relation/d1-cli.mjs refresh-pending --shard SSS
   node scripts/relation/d1-cli.mjs save-chunk --shard SSS --in <decisions.txt>
   node scripts/relation/d1-cli.mjs save-chunk --shard SSS --chunk NNN --in <decisions.txt> --expect-view-sha256 <hash>
+  node scripts/relation/d1-cli.mjs salvage-chunk --shard SSS --chunk NNN --in <answer.txt> [--keep <settled.txt>] --expect-view-sha256 <hash>
   node scripts/relation/d1-cli.mjs apply --shard SSS
   node scripts/relation/d1-cli.mjs report --shard SSS [--out <file>]
   node scripts/relation/d1-cli.mjs decisions --shard SSS --base <sha> [--senses <id,...>] [--out <file>]
@@ -188,6 +189,54 @@ export async function parseDecisionText(text, view, checkpoint, { explicit = fal
   const digest = viewDigest(view);
   const decisions = view.senses.map((sense) => ({ chunk: view.chunk, sense: sense.sense_id, ...verdicts.get(sense.n), view: digest }));
   return { decisions, discarded: [] };
+}
+
+// ---- partial recovery (#11365) ---------------------------------------------------------------------------------
+
+/** Every well-formed verdict of an answer by shown Sense. A malformed line is skipped whole: no token is salvaged. */
+function verdictLines(text, view) {
+  const lines = String(text).split(/\r?\n/u).map((line) => line.trim()).filter(Boolean);
+  if (lines[0]?.split(/\s+/u).join(' ') !== `chunk ${view.chunk}`) fail(`decision input must begin with "chunk ${view.chunk}"`);
+  const shown = new Set(view.senses.map((sense) => String(sense.n)));
+  const found = new Map();
+  const add = (n, verdict) => { if (shown.has(n)) found.set(Number(n), (found.get(Number(n)) ?? new Set()).add(verdict)); };
+  for (const line of lines.slice(1)) {
+    const drop = /^D\s+([1-9]\d*)\s+([1-9]|1[01])$/u.exec(line);
+    if (drop) add(drop[1], `D ${drop[2]}`);
+    else if (/^[NH](?:\s+[1-9]\d*)+$/u.test(line)) {
+      const [verb, ...numbers] = line.split(/\s+/u);
+      for (const n of numbers) add(n, verb);
+    }
+  }
+  return found;
+}
+
+/**
+ * The verdicts an answer settles for one prepared view. Identical repeats collapse; a Sense with different verdicts is
+ * unresolved (none is picked). `keepText` holds verdicts settled earlier on the same view: they win and the new answer
+ * only fills the other Senses. Nothing is filled in; the strict save stays the authority.
+ */
+export function salvageDecisions(text, view, keepText = null) {
+  const kept = keepText === null ? new Map() : verdictLines(keepText, view);
+  const answered = verdictLines(text, view);
+  const settled = [];
+  const unresolved = [];
+  const conflicts = [];
+  for (const { n } of view.senses) {
+    const verdicts = kept.get(n) ?? answered.get(n);
+    if (verdicts?.size === 1) settled.push([n, [...verdicts][0]]);
+    else {
+      unresolved.push(n);
+      if (verdicts) conflicts.push(n);
+    }
+  }
+  const lines = [`chunk ${view.chunk}`];
+  for (const [n, verdict] of settled) if (verdict.startsWith('D ')) lines.push(`D ${n} ${verdict.slice(2)}`);
+  for (const verb of ['N', 'H']) {
+    const numbers = settled.filter(([, verdict]) => verdict === verb).map(([n]) => n);
+    if (numbers.length) lines.push(`${verb} ${numbers.join(' ')}`);
+  }
+  return { text: `${lines.join('\n')}\n`, unresolved, conflicts };
 }
 
 // ---- kept judgments -------------------------------------------------------------------------------------------

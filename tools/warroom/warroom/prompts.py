@@ -112,6 +112,14 @@ def stage3_chunk(b, chunk_id: str, view: str, *, resumed: bool = False,
                                                                directory).rstrip()}, directory)
 
 
+def stage3_partial(chunk_id: str, view: str) -> str:
+    """Resume of the chunk's own session (#11365): only the Senses the official save still has no single verdict for."""
+    return ("공식 저장에서 아래 Sense의 판정이 빠졌거나 서로 충돌했다. 나머지 판정은 이미 보존했으니 다시 내지 않는다. "
+            "처음 안내한 판정 기준과 출력 형식 그대로, 아래에 보이는 Sense만 각각 정확히 한 번 판정한다. "
+            f"첫 줄은 `chunk {chunk_id}`이고 설명 없이 판정 줄만 낸다.\n"
+            f"<<<STAGE3_CHUNK_BEGIN>>>\n{view.rstrip(chr(10))}\n<<<STAGE3_CHUNK_END>>>\n")
+
+
 def fix(b, events, resumed: bool, directory: Path | None = None, source_context: str = "",
         retry_note: str = "") -> str:
     lines = []

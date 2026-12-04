@@ -380,3 +380,36 @@ test('#10171 D1 chunks hold about 100 Sense judgments without splitting a record
   assert.deepEqual([applied.status, applied.removed_relations, applied.senses.no_relations], ['no-change', 0, 2]);
   assert.equal(git(empty, 'status', '--porcelain', '--', 'data'), '');
 });
+
+test('#11365 salvage-chunk keeps the settled verdicts, leaves missing and conflicting Senses open, and never fills in', async (t) => {
+  const root = await repository(t);
+  await cli(root, 'prepare', '--shard', '001');
+  const { view } = await answer(root, '001', []);
+  const checkpoint = () => read(root, '.warroom-scratch/relation-d1-001.json');
+  const before = await checkpoint();
+  const file = async (name, lines) => {
+    const target = path.join(root, '.warroom-scratch', name);
+    await writeFile(target, `${['chunk 001', ...lines].join('\n')}\n`);
+    return target;
+  };
+  const salvage = async (lines, keep = null, sha = view.view_sha256) => cli(root, 'salvage-chunk', '--shard', '001', '--chunk', '001',
+    '--in', await file('part.txt', lines), '--expect-view-sha256', sha, ...(keep ? ['--keep', keep] : []));
+
+  // An identical repeat collapses, a conflict stays open, a malformed line is skipped whole, an unknown number is ignored.
+  const first = await salvage(['D 1 4', 'D 1 4', 'N 2 9', 'D 2 3', 'N 3? Wait 3 D', 'N 4']);
+  assert.deepEqual([first.text, first.unresolved, first.conflicts], ['chunk 001\nD 1 4\nN 4\n', [2, 3], [2]]);
+  assert.equal(first.prompt_view, ['chunk 001/001 senses 2', 'W\t고요\t-', 'S2\tnoun\t바람이 없는 상태.',
+    'W\t흐르다\t-', 'S3\tverb\t물이 낮은 곳으로 내려가다.'].join('\n'));
+
+  // Settled verdicts win over a later restatement; the set shrinks and the joined text saves strictly.
+  const keep = await file('kept.txt', first.text.trim().split('\n').slice(1));
+  const second = await salvage(['N 1 2'], keep);
+  assert.deepEqual([second.text, second.unresolved], ['chunk 001\nD 1 4\nN 2 4\n', [3]]);
+  const third = await salvage(['H 3'], await file('kept.txt', second.text.trim().split('\n').slice(1)));
+  assert.deepEqual([third.text, third.unresolved], ['chunk 001\nD 1 4\nN 2 4\nH 3\n', []]);
+  await assert.rejects(salvage(['N 1'], null, '0'.repeat(64)), /view changed/u);
+  assert.equal(await checkpoint(), before);   // read-only
+  await cli(root, 'save-chunk', '--shard', '001', '--chunk', '001', '--in', await file('all.txt', third.text.trim().split('\n').slice(1)),
+    '--expect-view-sha256', view.view_sha256);
+  await assert.rejects(salvage(['N 1']), /already saved/u);
+});

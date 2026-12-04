@@ -576,6 +576,22 @@ export function createRefineCli(rule) {
     return { ...base, already_saved: false, completed_chunks: completed.length, ...rule.saveSummary(decisions, view, parsed) };
   }
 
+  /** Read-only (#11365): what an answer already settles on the launch-time view, and the input of the rest. */
+  async function salvageChunk(shard, chunk, inputPath, keepPath, expectedSha256, root) {
+    assertChunkName(chunk);
+    const checkpoint = await loadCheckpoint(shard, root);
+    assertChunkInRange(chunk, checkpoint);
+    const view = await readRawPreparedView(shard, chunk, root);
+    if (viewDigest(view) !== expectedSha256) fail(`${label} chunk ${chunk} view changed since it was launched`);
+    if (checkpoint.completed_chunks.includes(chunk)) fail(`${label} chunk ${chunk} is already saved`);
+    const read = (file) => readFile(path.isAbsolute(file) ? file : path.resolve(root, file), 'utf8');
+    const result = rule.salvageDecisions(await read(inputPath), view, keepPath === null ? null : await read(keepPath));
+    const open = new Set(result.unresolved);
+    const stripped = stripInternalRow(view);
+    const senses = stripped.senses.filter((sense) => open.has(sense.n));
+    return { shard, chunk, ...result, prompt_view: rule.renderPromptView({ ...stripped, sense_count: senses.length, senses }) };
+  }
+
   async function saveChunk(shard, inputPath, root, scope = null) {
     const checkpoint = await loadCheckpoint(shard, root, scope);
     const view = await rawNextChunk(shard, root, checkpoint, scope);
@@ -843,37 +859,41 @@ export function createRefineCli(rule) {
     if (others.length) fail(`${label} ${what} requires clean Canonical, Candidate, and other-shard inputs: ${others.join(', ')}`);
   }
 
-  const COMMANDS = ['prepare', 'read-chunk', 'refresh-pending', 'save-chunk', 'apply', 'report', 'decisions', 'amend'];
+  const COMMANDS = ['prepare', 'read-chunk', 'refresh-pending', 'save-chunk', 'salvage-chunk', 'apply', 'report', 'decisions', 'amend'];
 
   function parseArgs(argv) {
     const command = argv[0];
     if (command === '--help' || command === '-h') return { command: 'help' };
-    if (!COMMANDS.includes(command)) fail(rule.usage);
-    const options = { command, shard: null, input: null, output: null, chunk: null, expect: null, base: null, senses: null, record: null };
+    if (!COMMANDS.includes(command) || (command === 'salvage-chunk' && !rule.salvageDecisions)) fail(rule.usage);
+    const options = { command, shard: null, input: null, output: null, chunk: null, expect: null, base: null, senses: null, record: null, keep: null };
     for (let index = 1; index < argv.length; index += 1) {
       const flag = argv[index];
       const value = argv[index + 1];
-      if (!['--shard', '--in', '--out', '--chunk', '--expect-view-sha256', '--base', '--senses', '--record'].includes(flag) || !value || value.startsWith('--')) fail(`invalid arguments\n${rule.usage}`);
+      if (!['--shard', '--in', '--out', '--chunk', '--expect-view-sha256', '--base', '--senses', '--record', '--keep'].includes(flag) || !value || value.startsWith('--')) fail(`invalid arguments\n${rule.usage}`);
       index += 1;
       const key = flag === '--shard' ? 'shard' : flag === '--in' ? 'input'
         : flag === '--chunk' ? 'chunk' : flag === '--expect-view-sha256' ? 'expect' : flag === '--base' ? 'base'
-          : flag === '--senses' ? 'senses' : flag === '--record' ? 'record' : 'output';
+          : flag === '--senses' ? 'senses' : flag === '--record' ? 'record' : flag === '--keep' ? 'keep' : 'output';
       if (options[key] !== null) fail(`${flag} may be supplied only once`);
       options[key] = value;
     }
     assertShard(options.shard);
+    if (command === 'salvage-chunk' && (options.chunk === null || options.expect === null || options.input === null)) {
+      fail(`salvage-chunk requires --chunk, --in and --expect-view-sha256\n${rule.usage}`);
+    }
+    if (command !== 'salvage-chunk' && options.keep !== null) fail(`--keep is only valid for salvage-chunk\n${rule.usage}`);
     if (['save-chunk', 'amend'].includes(command) && !options.input) fail(`${command} requires --in\n${rule.usage}`);
-    if (!['save-chunk', 'amend'].includes(command) && options.input) fail(`--in is only valid for save-chunk/amend\n${rule.usage}`);
+    if (!['save-chunk', 'salvage-chunk', 'amend'].includes(command) && options.input) fail(`--in is only valid for save-chunk/amend\n${rule.usage}`);
     if (['decisions', 'amend'].includes(command) !== (options.base !== null)) fail(`--base is required by, and only valid for, decisions/amend\n${rule.usage}`);
     if (command !== 'decisions' && options.senses !== null) fail(`--senses is only valid for decisions\n${rule.usage}`);
     if (!['read-chunk', 'report', 'decisions'].includes(command) && options.output) fail(`--out is only valid for read-chunk/report/decisions\n${rule.usage}`);
     if (options.chunk !== null) {
-      if (!['read-chunk', 'save-chunk'].includes(command)) fail(`--chunk is only valid for read-chunk/save-chunk\n${rule.usage}`);
+      if (!['read-chunk', 'save-chunk', 'salvage-chunk'].includes(command)) fail(`--chunk is only valid for read-chunk/save-chunk\n${rule.usage}`);
     }
     if (options.record !== null && (!rule.recordView || command !== 'read-chunk' || options.chunk === null)) {
       fail(`--record is only valid with read-chunk --chunk of a record-scoped Stage\n${rule.usage}`);
     }
-    if (options.expect !== null && (command !== 'save-chunk' || options.chunk === null)) fail(`--expect-view-sha256 is only valid with save-chunk --chunk\n${rule.usage}`);
+    if (options.expect !== null && command !== 'salvage-chunk' && (command !== 'save-chunk' || options.chunk === null)) fail(`--expect-view-sha256 is only valid with save-chunk --chunk\n${rule.usage}`);
     if (command === 'save-chunk' && options.chunk !== null && options.expect === null) fail(`save-chunk --chunk requires --expect-view-sha256\n${rule.usage}`);
     options.scope = null;   // #10357: no Part-scoped Stage remains
     return options;
@@ -898,6 +918,7 @@ export function createRefineCli(rule) {
     else if (options.command === 'refresh-pending') result = await refreshPendingChunks(options.shard, root, options.scope);
     else if (options.command === 'save-chunk' && options.chunk !== null) result = await saveChunkByNumber(options.shard, options.chunk, options.input, options.expect, root);
     else if (options.command === 'save-chunk') result = await saveChunk(options.shard, options.input, root, options.scope);
+    else if (options.command === 'salvage-chunk') result = await salvageChunk(options.shard, options.chunk, options.input, options.keep, options.expect, root);
     else if (options.command === 'apply') result = await applyEdits(options.shard, root, options.scope);
     else if (options.command === 'decisions') {
       result = await listDecisions(options.shard, root, options.base,

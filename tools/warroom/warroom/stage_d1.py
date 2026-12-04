@@ -30,6 +30,10 @@ _ANSWER_REFUSAL = (r"(?:has no verdict for Sense|has no judgment|judges Sense \d
                    r"|D must be|[NH] names no Sense|has an unknown line)")
 
 
+# #11365: the D1 CLI settles an answer's valid verdicts (`salvage-chunk`), so only the unresolved Senses are re-judged.
+salvages = True
+
+
 def correctable_rejection(detail: str, chunk: str) -> bool:
     """True when the save refused the answer's own content, so the same chunk can be judged once more with it."""
     return re.search(rf"\bD1 chunk {re.escape(chunk)} {_ANSWER_REFUSAL}", detail) is not None
