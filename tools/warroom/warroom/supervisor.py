@@ -3393,6 +3393,9 @@ class Supervisor:
                         self._adapter(b["producer"]).stop(b["pid"])
                     return self._fail(b, "ERROR", f"PR #{b['pr_number']}이 머지 없이 닫혔습니다. worktree 보존, 수동 조치 필요.")
                 if info["head_sha"] != b["head_sha"]:
+                    if self._pr_read_lags_own_push(b, info["head_sha"]):
+                        return self.store.log(b["id"], f"PR 조회가 방금 push한 HEAD {b['head_sha'][:10]}보다 뒤처져 다음 감시에서 "
+                                              "다시 확인합니다.", "warn")
                     self.store.update(b["id"], head_sha=info["head_sha"])
                     b = self.store.batch(b["id"])
                     self.store.log(b["id"], f"HEAD 변경 감지 → {info['head_sha'][:10]}")
@@ -3514,6 +3517,13 @@ class Supervisor:
             return self._transient_wait(f"b{b['id']}:watch", e, b["id"])
         except Exception as e:
             return self.store.log(b["id"], f"GitHub 폴링 실패(재시도 예정): {e}", "warn")
+
+    def _pr_read_lags_own_push(self, b, pr_head: str) -> bool:
+        """The PR API names an ancestor of the recorded HEAD while the worktree and origin's branch both hold the recorded
+        one: a read that has not caught up with our push. Recording it would leave the batch behind its own branch."""
+        wt, recorded = Path(b["worktree"]), b["head_sha"]
+        return bool(recorded and self.git.head(wt) == recorded and self.git.is_ancestor(pr_head, recorded, path=wt)
+                    and self.git.remote_head(b["branch"]) == recorded)
 
     def _replay_relation_pr(self, b, info) -> None:
         """#8784: rebuild an owned refinement PR that conflicts with its base by relation-key replay, verify and push it.
