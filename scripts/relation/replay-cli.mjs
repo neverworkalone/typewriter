@@ -105,7 +105,7 @@ function accounting(args) {
  * of both ends of every Add/Set are checked against the final state: a rebuilt file is read from `after`, any other from
  * the merge checkout, and the cross-shard context the same way.
  */
-async function checkRelationShards(root, before, after) {
+export async function checkRelationShards(root, before, after) {
   const changed = [...after.keys()];
   if (changed.every((relative) => pureDeletion(before.get(relative), after.get(relative)))) return;
   const read = (texts) => async (relative) => texts.get(relative) ?? null;
