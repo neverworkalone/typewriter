@@ -890,7 +890,8 @@ class Card(Base):
             src = (Path(__file__).resolve().parents[1] / "warroom" / "tui.py").read_text("utf-8")
             cls = next(n for n in ast.walk(ast.parse(src)) if isinstance(n, ast.ClassDef) and n.name == "RecoveryCard")
             self.assertIn("ROW = MaintainerCard.ROW + 1", ast.get_source_segment(src, cls))
-            self.assertIn("column == MAINTAINER_COLUMN and card.ROW == RecoveryCard.ROW", src)
+            # #10357 two-row board: the grid yields row 0 (Refinement | Maintainer), then row 1 (Drop | Recovery)
+            self.assertIn("for card, right in ((RefineCard, MaintainerCard), (DropCard, RecoveryCard)):", src)
             return
         self.assertEqual(tui.RecoveryCard.ROW, tui.MaintainerCard.ROW + 1)
         w = self.w
