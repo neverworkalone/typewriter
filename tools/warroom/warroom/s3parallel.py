@@ -296,9 +296,13 @@ class ParallelStage3:
             return True
         return False
 
-    def _boundary_problem(self, b, round_: _Round) -> str | None:
+    def boundary_problem(self, b, base: dict) -> str | None:
+        """The same checks as a pure query against a proposed baseline (a merged fix not released yet)."""
+        return self._boundary_problem(b, _Round(self, b), base)
+
+    def _boundary_problem(self, b, round_: _Round, base: dict | None = None) -> str | None:
         """Cheap local ownership checks every time; remote ref and PR lookups once per processing round."""
-        base = self._baseline(b)
+        base = self._baseline(b) if base is None else base
         try:
             if base is None or base.get("branch") != b["branch"] or base.get("worktree") != str(b["worktree"]):
                 return f"{self.sup._stage(b)} 병렬 Git 경계 기준이 없거나 다른 실행을 가리킵니다. worktree를 보존합니다."
