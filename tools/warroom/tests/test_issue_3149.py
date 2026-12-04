@@ -1,15 +1,14 @@
-"""Issue #3149 PR 2: parallel Stage 3 chunk tasks - bounded scheduler, single-writer saves, recovery, Maintainer.
+"""Issue #3149 PR 2: parallel refinement chunk tasks - bounded scheduler, single-writer saves, recovery, Maintainer.
 
-Fake AI/git/edit-cli: this proves the Supervisor state machine around the explicit chunk API (whose own contract is
-covered by edit-cli.test.mjs), not a real model run."""
+Fake AI/git/s4-cli: this proves the Supervisor state machine around the explicit chunk API (whose own contract is
+covered by the Stage CLI's Node tests), not a real model run. Stage 4 is the registered Stage that exercises it."""
 import json
 import unittest
 from pathlib import Path
 
-from tests.fakes import HEAD1, HEAD2, World, assign_profiles
-from tests.test_issue_2450_stage3 import PRODUCERS
+from tests.fakes import HEAD1, HEAD2, REFINE_PRODUCERS as PRODUCERS, World, assign_profiles, stage3_done
 from warroom.adapters import classify_codex_failure
-from warroom import control, s3parallel, stage2, stage3, taskruns
+from warroom import control, refine, s3parallel, taskruns
 from warroom.store import STAGE3_METHOD, Store
 
 S3 = STAGE3_METHOD
@@ -80,9 +79,9 @@ class Helpers:
         assign_profiles(w.cfg)
         w.parallel_s3 = True
         w.sup.parallel_new_s3 = True
-        w.runner.edit.chunks = chunks
+        w.runner.s4.chunks = chunks
         w.cfg["refine_max_parallel"] = cap
-        w.store.set(stage2.ok_key("001", None), w.git.base_sha)
+        stage3_done(w.store)
         self.assertTrue(control.start(w.store, "claude", S3, "single", cfg=w.cfg)[0])
         w.tick(2)
         return w
@@ -111,14 +110,14 @@ class Helpers:
         return sum(1 for s in self.states(w).values() if s == state)
 
     def checkpoint(self, w):
-        return stage3.checkpoint(self.batch(w)["worktree"], "001")
+        return refine.ops(self.batch(w)).checkpoint(self.batch(w)["worktree"], "001")
 
 
 class Scheduling(Helpers, unittest.TestCase):
     def test_mode_is_written_with_the_batch_row_and_twenty_chunks_use_sixteen_slots(self):
         w = self.world(20)
         b = self.batch(w)
-        self.assertEqual(w.store.get(stage3.mode_key(b["id"])), stage3.PARALLEL)
+        self.assertEqual(w.store.get(refine.mode_key(b["id"])), refine.PARALLEL)
         self.assertEqual((b["run_kind"], b["pid"]), ("s3_parallel", None))
         self.assertEqual(self.count(w, "RUNNING"), 16)
         self.assertEqual(len(taskruns.open_runs(w.store, b["id"])), 16)
@@ -142,14 +141,14 @@ class Scheduling(Helpers, unittest.TestCase):
         for task in ("003", "001", "002"):
             self.respond(w, task, f"chunk {task}\nnone" if task != "002" else "chunk 002\nD 1")
             w.tick()
-        self.assertEqual(w.runner.edit.saves, ["003", "001", "002"])
+        self.assertEqual(w.runner.s4.saves, ["003", "001", "002"])
         self.assertEqual(self.checkpoint(w)["completed_chunks"], ["001", "002", "003"])
         self.assertEqual(taskruns.open_runs(w.store, self.batch(w)["id"]), [])
 
     def test_closed_plan_is_persisted_before_finalize(self):
         w = self.world(1)
         calls = []
-        w.sup._stage3_finalize = lambda b: calls.append(w.store.get(stage3.plan_key(b["id"])))
+        w.sup._stage3_finalize = lambda b: calls.append(w.store.get(refine.plan_key(b["id"])))
         self.respond(w, "001")
         w.tick()
         self.assertEqual(calls, ["closed"])
@@ -163,38 +162,38 @@ class FixedPlan(Helpers, unittest.TestCase):
     def test_a_reload_never_changes_the_cap_of_a_running_shard_and_a_pre_9934_shard_records_it_once(self):
         w = self.world(4, cap=2)
         b = self.batch(w)
-        self.assertEqual(json.loads(w.store.get(stage3.parallel_start_key(b["id"])))["cap"], 2)
+        self.assertEqual(json.loads(w.store.get(refine.parallel_start_key(b["id"])))["cap"], 2)
         w.cfg["refine_max_parallel"] = 16   # a reload: only the NEXT new shard's plan uses it
         self.respond(w, "001")
         w.tick()
         self.assertEqual(self.count(w, "RUNNING"), 2)
         # a shard planned before the cap was recorded: the effective value is fixed once, then kept
-        base = json.loads(w.store.get(stage3.parallel_start_key(b["id"])))
+        base = json.loads(w.store.get(refine.parallel_start_key(b["id"])))
         del base["cap"]
-        w.store.set(stage3.parallel_start_key(b["id"]), json.dumps(base))
+        w.store.set(refine.parallel_start_key(b["id"]), json.dumps(base))
         self.assertEqual(w.sup.s3p.cap(b), 16)
         w.cfg["refine_max_parallel"] = 1
         self.assertEqual(w.sup.s3p.cap(b), 16)
-        self.assertEqual(json.loads(w.store.get(stage3.parallel_start_key(b["id"])))["cap"], 16)
+        self.assertEqual(json.loads(w.store.get(refine.parallel_start_key(b["id"])))["cap"], 16)
 
     def test_every_chunk_session_spawns_exactly_the_stage_profile_its_preflight_proved(self):
         w = World()
         self.addCleanup(w.tmp.cleanup)
         w.cfg["producers"] = json.loads(json.dumps(PRODUCERS))
         assign_profiles(w.cfg)
-        w.cfg["model_profiles"]["claude-s3"] = {"adapter": "claude", "model": "claude-s3", "effort": "max"}
-        w.cfg["assignments"]["stage3"]["claude"] = "claude-s3"   # differs from the Stage 2 profile
+        w.cfg["model_profiles"]["claude-s4"] = {"adapter": "claude", "model": "claude-s4", "effort": "max"}
+        w.cfg["assignments"]["stage4"]["claude"] = "claude-s4"   # differs from the D1 profile
         w.sup.parallel_new_s3 = True
-        w.runner.edit.chunks = 3
-        w.store.set(stage2.ok_key("001", None), w.git.base_sha)
+        w.runner.s4.chunks = 3
+        stage3_done(w.store)
         proved = []
         real = w.sup._preflight_run
         w.sup._preflight_run = lambda producer, run: proved.append(run) or real(producer, run)
         self.assertTrue(control.start(w.store, "claude", S3, "single", cfg=w.cfg)[0])
         w.tick(2)
         launched = {(x["model"], x["effort"]) for x in w.adapter.launches}
-        self.assertEqual(launched, {("claude-s3", "max")})
-        self.assertTrue(proved and all((r.model, r.effort) == ("claude-s3", "max") for r in proved))
+        self.assertEqual(launched, {("claude-s4", "max")})
+        self.assertTrue(proved and all((r.model, r.effort) == ("claude-s4", "max") for r in proved))
 
 
 class MissingAnswers(Helpers, unittest.TestCase):
@@ -207,7 +206,7 @@ class MissingAnswers(Helpers, unittest.TestCase):
                 row = self.tasks(w)["001"]
                 self.assertEqual(row["state"], "RUNNING")   # exactly one new session
                 self.assertEqual(json.loads(row["data"])["fresh_retries"], 1)
-                self.assertEqual(w.runner.edit.saves, [])
+                self.assertEqual(w.runner.s4.saves, [])
                 self.respond(w, "001", text)
                 w.tick()
                 self.assertEqual(self.batch(w)["state"], "ERROR")
@@ -235,20 +234,20 @@ class MissingAnswers(Helpers, unittest.TestCase):
         self.assertEqual(self.states(w)["001"], "FAILED")
         self.assertIn("Codex가 Fast 설정을 지원하지 않는다고 명시했습니다", json.loads(self.tasks(w)["001"]["data"])["error"])
         self.assertEqual(self.batch(w)["state"], "ERROR")
-        self.assertEqual(w.runner.edit.saves, [])
+        self.assertEqual(w.runner.s4.saves, [])
 
 
 class SaveRejection(Helpers, unittest.TestCase):
     def reject_one(self):
         w = self.world(3)
-        w.runner.edit.reject["002"] = "invalid decision line 'D 9'"
+        w.runner.s4.reject["002"] = "invalid decision line 'D 9'"
         self.respond(w, "002", "chunk 002\nD 1")
         w.tick()
         return w
 
     def test_rejected_save_fails_only_that_task_and_stops_new_sessions(self):
         w = self.world(20)
-        w.runner.edit.reject["002"] = "strict reject"
+        w.runner.s4.reject["002"] = "strict reject"
         self.respond(w, "002", "chunk 002\nD 1")
         launched = len(w.adapter.launches)
         w.tick()
@@ -290,19 +289,19 @@ class SaveRejection(Helpers, unittest.TestCase):
         self.assertTrue(control.retry(w.store, "claude", S3))
         w.tick(2)
         self.assertEqual(json.loads(self.tasks(w)["002"]["data"])["save_failures"], 2)   # not a third save
-        self.assertEqual(w.runner.edit.saves.count("002"), 0)
+        self.assertEqual(w.runner.s4.saves.count("002"), 0)
 
     def test_answer_file_alone_never_retries_when_pins_or_view_changed(self):
         w = self.reject_one()
-        w.runner.edit.salt["002"] = 1   # the prepared view changed after launch
+        w.runner.s4.salt["002"] = 1   # the prepared view changed after launch
         for task in ("001", "003"):
             self.respond(w, task)
         w.tick(2)
         self.assertTrue(control.retry(w.store, "claude", S3))
-        w.runner.edit.reject.clear()
+        w.runner.s4.reject.clear()
         w.tick(2)
         self.assertEqual(self.states(w)["002"], "FAILED")
-        self.assertEqual(w.runner.edit.saves.count("002"), 0)
+        self.assertEqual(w.runner.s4.saves.count("002"), 0)
         self.assertIn("재저장 불가", json.loads(self.tasks(w)["002"]["data"])["error"])
 
 
@@ -331,7 +330,7 @@ class Restart(Helpers, unittest.TestCase):
         launched = len(w.adapter.launches)
         w.tick()
         self.assertEqual(self.states(w)["001"], "SAVED")
-        self.assertEqual(w.runner.edit.saves, ["001"])   # no second write
+        self.assertEqual(w.runner.s4.saves, ["001"])   # no second write
         self.assertEqual(len(w.adapter.launches), launched)
 
     def test_restart_before_answer_file_keeps_slot_and_never_duplicates_a_run(self):
@@ -381,8 +380,8 @@ class Restart(Helpers, unittest.TestCase):
         assign_profiles(w.cfg)
         w.parallel_s3 = True
         w.sup.parallel_new_s3 = True
-        w.runner.edit.chunks = 1
-        w.store.set(stage2.ok_key("001", None), w.git.base_sha)
+        w.runner.s4.chunks = 1
+        stage3_done(w.store)
         s3p, real = w.sup.s3p, w.sup.s3p._set
         crashed = []
 
@@ -409,8 +408,8 @@ class Restart(Helpers, unittest.TestCase):
         assign_profiles(w.cfg)
         w.parallel_s3 = True
         w.sup.parallel_new_s3 = True
-        w.runner.edit.chunks = 1
-        w.store.set(stage2.ok_key("001", None), w.git.base_sha)
+        w.runner.s4.chunks = 1
+        stage3_done(w.store)
         w.adapter.start = lambda *a, **k: (_ for _ in ()).throw(RuntimeError("spawn failed"))
         self.assertTrue(control.start(w.store, "claude", S3, "single", cfg=w.cfg)[0])
         w.tick(2)
@@ -421,10 +420,10 @@ class Restart(Helpers, unittest.TestCase):
     def test_zero_chunk_shard_resumes_from_a_restart_before_the_plan_write(self):
         w = self.world(0)
         b = self.batch(w)
-        w.store.set(stage3.plan_key(b["id"]), "")   # crash after the batch update, before the plan write
+        w.store.set(refine.plan_key(b["id"]), "")   # crash after the batch update, before the plan write
         w.store.update(b["id"], state="PRODUCING", run_kind="s3_parallel", pid=None)
         calls = []
-        w.sup._stage3_finalize = lambda bb: calls.append(w.store.get(stage3.plan_key(bb["id"])))
+        w.sup._stage3_finalize = lambda bb: calls.append(w.store.get(refine.plan_key(bb["id"])))
         w.tick()
         self.assertEqual(calls, ["closed"])
 
@@ -436,18 +435,18 @@ class Restart(Helpers, unittest.TestCase):
         self.assertEqual(len(w.adapter.launches), 3)
         w2 = World()
         self.addCleanup(w2.tmp.cleanup)
-        bid = w2.store.create_batch(method=S3, producer="claude", shard="001", batch="all", branch="s3-claude-001",
+        bid = w2.store.create_batch(method=S3, producer="claude", shard="001", batch="s4", branch="s4-claude-001",
                                     worktree="/tmp/x")
         self.assertFalse(s3parallel.is_parallel(w2.store, w2.store.batch(bid)))
 
     def test_create_batch_kv_commits_with_the_row(self):
         w = World()
         self.addCleanup(w.tmp.cleanup)
-        bid = w.store.create_batch(method=S3, producer="claude", shard="001", batch="all", branch="s3-claude-001",
+        bid = w.store.create_batch(method=S3, producer="claude", shard="001", batch="s4", branch="s4-claude-001",
                                    worktree="/tmp/x", kv={"s3_mode_{id}": "parallel"})
         self.assertEqual(w.store.get(f"s3_mode_{bid}"), "parallel")
         with self.assertRaises(Exception):
-            w.store.create_batch(method=S3, producer="codex", shard="002", batch="all", branch="s3-codex-002",
+            w.store.create_batch(method=S3, producer="codex", shard="002", batch="s4", branch="s4-codex-002",
                                  worktree="/tmp/y", kv={"s3_mode_{id}": "parallel"})   # Busy: nothing is written
         self.assertEqual([r["key"] for r in w.store.kv_prefix("s3_mode_")], [f"s3_mode_{bid}"])
 
@@ -473,21 +472,21 @@ class MaintainerRelease(Helpers, unittest.TestCase):
         self.respond(w, "003")                        # 003: the answer is preserved but not yet saved
         run_id = w.store.task_row(b["id"], "003")["run_id"]
         w.store.finish_run(run_id, 0)
-        answer_file = Path(b["worktree"]) / stage3.task_path("003", "decisions.txt")
+        answer_file = Path(b["worktree"]) / refine.task_path("003", "decisions.txt")
         answer_file.parent.mkdir(parents=True, exist_ok=True)
         answer_file.write_text("chunk 003\nnone\n")
         w.store.update_task(b["id"], "003", state="RESPONDED")
         old = w.store.task_row(b["id"], "003")["view_sha256"]
-        base = json.loads(w.store.get(stage3.parallel_start_key(b["id"])))
+        base = json.loads(w.store.get(refine.parallel_start_key(b["id"])))
         base["invalidated"] = ["003", "001"]
-        w.store.set(stage3.parallel_start_key(b["id"]), json.dumps(base))
+        w.store.set(refine.parallel_start_key(b["id"]), json.dumps(base))
         w.sup.s3p._apply_invalidated(w.store.batch(b["id"]), self.checkpoint(w))
         row = w.store.task_row(b["id"], "003")
         self.assertEqual(row["state"], "PENDING")
         self.assertFalse(answer_file.exists())
         self.assertEqual((answer_file.parent / f"superseded-{old}.txt").read_text(), "chunk 003\nnone\n")
         self.assertEqual(json.loads(row["data"])["superseded"][0]["view_sha256"], old)
-        self.assertEqual(json.loads(w.store.get(stage3.parallel_start_key(b["id"])))["invalidated"], [])
+        self.assertEqual(json.loads(w.store.get(refine.parallel_start_key(b["id"])))["invalidated"], [])
         self.assertEqual(w.store.task_row(b["id"], "001")["state"], "SAVED")   # a SAVED task is never re-made
         launched = len(w.adapter.launches)
         w.tick()
@@ -499,15 +498,15 @@ class MaintainerRelease(Helpers, unittest.TestCase):
         b = self.batch(w)
         self.respond(w, "001")
         w.tick()                                      # 001 is in the checkpoint; its digest changing would HOLD (CLI fails)
-        base = json.loads(w.store.get(stage3.parallel_start_key(b["id"])))
-        w.runner.edit.salt["002"] = 1
+        base = json.loads(w.store.get(refine.parallel_start_key(b["id"])))
+        w.runner.s4.salt["002"] = 1
         git = w.sup.git
         git.head = lambda path: HEAD2
         git.remote_head = lambda branch: base["remote_head"]
         git.registered = lambda path: b["branch"]
         git.contains = lambda path, sha: True
         key, raw = w.sup.maint._retargeted_run_start(b, HEAD2)
-        self.assertEqual(key, stage3.parallel_start_key(b["id"]))
+        self.assertEqual(key, refine.parallel_start_key(b["id"]))
         result = json.loads(raw)
         self.assertEqual((result["head"], result["invalidated"]), (HEAD2, ["002"]))
 
@@ -532,17 +531,6 @@ class PolicyRefusal(Helpers, unittest.TestCase):
         w.adapter.running[pid].update(code=1, text="".join(json.dumps(e) + "\n" for e in events))
         w.adapter.finish(pid)
 
-    def test_refused_chunk_is_saved_as_keep_all_with_a_manual_issue_and_siblings_continue(self):
-        w = self.world(2)
-        self.refuse(w, "001")
-        self.respond(w, "002")
-        w.tick(3)
-        self.assertEqual(self.states(w), {"001": "SAVED", "002": "SAVED"})
-        self.assertEqual(sorted(w.runner.edit.saves), ["001", "002"])
-        self.assertNotIn("AI 실행 실패", self.batch(w)["error"] or "")   # the fake CLI has no `apply`: only finalize stops
-        requests = [r for r in w.store.issue_requests() if "Policy Skip" in r["title"]]
-        self.assertEqual(len(requests), 1)
-        self.assertIn("001", requests[0]["event_key"])
 
     def test_other_nonzero_exits_and_inexact_messages_still_fail_closed(self):
         w = self.world(1)
@@ -550,4 +538,4 @@ class PolicyRefusal(Helpers, unittest.TestCase):
         w.tick()
         self.assertEqual(self.states(w)["001"], "FAILED")
         self.assertEqual(self.batch(w)["state"], "ERROR")
-        self.assertEqual(w.runner.edit.saves, [])
+        self.assertEqual(w.runner.s4.saves, [])

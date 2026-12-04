@@ -243,7 +243,7 @@ export async function relink({ shard, corrections }, { root = REPOSITORY_DIRECTO
     corrected: report.length,
     relation_count: { before: ownRows.length, after: afterRows.length },
     affected_shards: { source: shard, old_target: unique(report.map((item) => item.old_target_shard)), new_target: unique(report.map((item) => item.new_target_shard)) },
-    recommended_verify: [...affected].sort().map((item) => `node scripts/relation/admission-cli.mjs verify --shard ${item}`),
+    recommended_verify: [...affected].sort().map((item) => `node scripts/relation/verify-cli.mjs --shard ${item}`),
     corrections: report,
   };
 }

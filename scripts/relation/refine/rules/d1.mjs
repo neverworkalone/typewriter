@@ -16,8 +16,7 @@ import { createHash } from 'node:crypto';
 import { discardStaged, loadCanonical, scanTouching, stageText } from '../../polish-cli.mjs';
 import { exclusionKey } from '../../persisted-jsonl.mjs';
 import { jsonlEntries, mergeJsonl } from '../../relation-delta.mjs';
-import { fail, gitHead, RefineInputError, viewDigest } from '../core.mjs';
-import { escapeField } from './s3.mjs';
+import { escapeField, fail, gitHead, RefineInputError, viewDigest } from '../core.mjs';
 import {
   amendTargets, assertCleanSources, dataStatus, loadSelection, opsBetween, planOps, prState, revisionReader,
   writePlanned,

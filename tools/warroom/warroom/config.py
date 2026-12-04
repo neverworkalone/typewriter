@@ -54,8 +54,8 @@ DEFAULTS = {
     # Model registry: logical model id (= Candidate filename producer suffix) -> {"label", "adapter", ...}.
     "producers": {},
     # Issues #1867/#2538/#3583/#3607: reusable run settings and each role's profile.
-    # `assignments.stage2` and `assignments.<refinement Stage role>` (`stage3`, ...: `refine.RefineSpec.role`) map a
-    # logical producer ID to a profile ID; `maintainer` may also be a profile ID.
+    # `assignments.<refinement Stage role>` (`stage4`, `d1`, ...: `refine.RefineSpec.role`) maps a logical producer ID
+    # to a profile ID; `maintainer` may also be a profile ID.
     "model_profiles": {},
     "assignments": {},
     # Issue #1555: the logical producer ID (a key of `producers`) that runs the hidden Maintainer; None = disabled.
@@ -76,10 +76,8 @@ DEFAULTS = {
     "pr_head_lag_timeout_seconds": 1800,   # warning / "PR 생성 여부 미확정" threshold (#2092); never an ERROR by itself
     "rate_limit_retries": 3,
     "rate_limit_backoff_seconds": 120,
-    "stage2_chunk_candidates": 250,   # #3047: target candidates per parallel Stage 2 primary task (applies to the next new Part's plan)
     "supervisor_workers": 16,         # parallel Line Workers (#3774). 1 = serial fallback / regression path only
     "refine_max_parallel": 16,        # #3149/#9934: concurrent chunk sessions of a NEW refinement shard (fixed in its plan)
-    "stage2_max_parallel": 16,        # #3047: concurrent primary task sessions (applies to the next assignment after reload)
 }
 
 
@@ -191,12 +189,12 @@ def load_config(paths: Paths) -> dict:
 RENAMED_KEYS = {"stage3_max_parallel": "refine_max_parallel"}
 
 
-# #9933: settings of the removed Stage 1 (A/B/C/D) and DeepSeek/OpenCode lines. Only these exact keys, and only
-# producers/profiles that explicitly name the retired adapter, are dropped with a warning; every other value, including
-# an unknown adapter or a typo, still goes through config_problem unchanged.
+# #9933 / #10357: settings of the removed Stage 1 (A/B/C/D), Stage 2, Stage 3 and DeepSeek/OpenCode lines. Only these
+# exact keys, and only producers/profiles that explicitly name the retired adapter, are dropped with a warning; every
+# other value, including an unknown adapter or a typo, still goes through config_problem unchanged.
 RETIRED_TOP_KEYS = ("methods", "literary_index_path", "corpus_index_path", "ab_chunk_sessions", "opencode_bin",
-                    "free_model_pattern", "worker", "models")
-RETIRED_ROLES = ("stage1", "stage1-ab", "stage1-c", "stage1-d")
+                    "free_model_pattern", "worker", "models", "stage2_chunk_candidates", "stage2_max_parallel")
+RETIRED_ROLES = ("stage1", "stage1-ab", "stage1-c", "stage1-d", "stage2", "stage3")
 RETIRED_ADAPTER = "opencode"
 
 
@@ -226,7 +224,7 @@ def _drop_retired(cfg: dict) -> dict:
 def retired_notice(cfg: dict) -> str | None:
     """One warning line naming the ignored retired and the renamed settings (None when the config holds none)."""
     gone, renamed = cfg.get("_retired") or [], cfg.get("_renamed") or []
-    parts = ([f"지원 종료된 설정을 무시했습니다 (Stage 1·DeepSeek/OpenCode, #9933): {', '.join(gone)}"] if gone else []) + \
+    parts = ([f"지원 종료된 설정을 무시했습니다 (Stage 1·2·3·DeepSeek/OpenCode, #9933·#10357): {', '.join(gone)}"] if gone else []) + \
             ([f"이름이 바뀐 설정의 값을 옮겼습니다 (#9934; config.json에서 새 이름으로 바꾸세요): {', '.join(renamed)}"]
              if renamed else [])
     return "; ".join(parts) or None
@@ -257,7 +255,7 @@ def registry(cfg: dict) -> dict[str, dict]:
     return out
 
 
-STAGE2, MAINTAINER, RECOVERY = "stage2", "maintainer", "recovery"
+MAINTAINER, RECOVERY = "maintainer", "recovery"
 
 
 def refine_roles(method: str | None = None) -> tuple[str, ...]:
@@ -268,15 +266,13 @@ def refine_roles(method: str | None = None) -> tuple[str, ...]:
 
 
 def assignment_roles() -> tuple[str, ...]:
-    """Every `assignments` key: Stage 2 and each registered refinement Stage. Maintainer stays top-level `maintainer`."""
-    return (STAGE2, *refine_roles())
+    """Every `assignments` key: each registered refinement Stage. Maintainer stays top-level `maintainer`."""
+    return refine_roles()
 
 
 def role_label(role: str) -> str:
-    """Display name of an assignment role ("Stage 2", a refinement Stage's label, "Maintainer")."""
+    """Display name of an assignment role (a refinement Stage's label, "Maintainer", "Recovery")."""
     from . import refine
-    if role == STAGE2:
-        return "Stage 2"
     if role == MAINTAINER:
         return "Maintainer"
     if role == RECOVERY:
@@ -286,14 +282,14 @@ def role_label(role: str) -> str:
 
 
 def role_for(b) -> str:
-    """The assignment role of one batch: Stage 2, the batch's own refinement Stage (`spec_for(b).role`) or Maintainer.
+    """The assignment role of one batch: the batch's own refinement Stage (`spec_for(b).role`) or Maintainer.
 
     '' for a retired method: it resolves to no profile. A refinement batch whose Stage is not registered raises."""
     from . import refine
     method = b["method"]
     if method in ("s3", "drop"):   # the Refinement and Drop lines (#10171)
         return refine.spec_for(b).role
-    return {"s2": STAGE2, "m": MAINTAINER}.get(method, "")
+    return MAINTAINER if method == "m" else ""
 
 
 def _profiles(cfg: dict) -> dict[str, dict]:
@@ -362,7 +358,7 @@ def recovery_target(cfg: dict) -> tuple[str | None, str | None, str | None]:
 def role_entry(cfg: dict, producer: str, role: str) -> dict:
     """The registry entry of `producer` with the run pins selected for its `role`.
 
-    Stage 2 uses its exact assignment, else the producer's own pin. A refinement Stage uses only its own
+    A refinement Stage uses only its own
     `assignments.<role>`: never another Stage's profile and never the producer pin. Maintainer: the configured profile
     when `maintainer` names one (it must resolve to this producer), else the producer's own pin. Raises ValueError on a
     mismatch.
@@ -491,7 +487,7 @@ def config_problem(cfg: dict) -> str | None:
         if not _number(cfg.get(key)) or cfg[key] < 0:
             bad.append(f"{key}는 0 이상의 숫자여야 합니다")
     bad += cfg.get("_rename_conflicts") or []
-    for key in ("stage2_chunk_candidates", "stage2_max_parallel", "refine_max_parallel"):
+    for key in ("refine_max_parallel",):
         if not isinstance(cfg.get(key), int) or isinstance(cfg[key], bool) or cfg[key] < 1:
             bad.append(f"{key}는 1 이상의 정수여야 합니다")
     workers = cfg.get("supervisor_workers")
@@ -554,7 +550,7 @@ def _profile_config_problems(cfg: dict) -> list[str]:
             prod = cfg["producers"].get(producer)
             if prod is None:
                 bad.append(f"assignments.{role}.{producer}: 등록되지 않은 모델 ID입니다")
-            elif role in refine_roles() and prod.get("adapter") not in STAGE2_ADAPTERS:
+            elif role in refine_roles() and prod.get("adapter") not in REFINE_ADAPTERS:
                 bad.append(f"assignments.{role}.{producer}: {role_label(role)}는 Claude 또는 Codex 모델에만 배정할 수 있습니다")
             elif not isinstance(pid, str) or pid not in profiles:
                 bad.append(f"assignments.{role}.{producer}: 프로필 {pid!r}가 없습니다")
@@ -655,29 +651,13 @@ def reload_problem(old: dict, new: dict, in_use: set[str]) -> str | None:
     return None
 
 
-STAGE2_ADAPTERS = ("claude", "codex")   # every War Room line runs on Claude or Codex
-
-
-def stage2_problem(cfg: dict, model: str) -> str | None:
-    """Why `model` must not run Stage 2 (None = it may). Fail closed on the server side, not just in the UI."""
-    reg = registry(cfg)
-    if model not in reg:
-        return f"등록되지 않은 모델 {model!r}"
-    if reg[model]["adapter"] not in STAGE2_ADAPTERS:
-        return (f"Stage 2는 Claude 또는 Codex에서만 실행할 수 있습니다 "
-                f"({reg[model]['label']}: {adapter_label(reg[model]['adapter'])})")
-    return None
-
-
-def stage2_models(cfg: dict) -> list[str]:
-    """Registered models that may run Stage 2, in board order."""
-    reg = registry(cfg)
-    return [pid for pid in ordered_models(cfg) if reg[pid]["adapter"] in STAGE2_ADAPTERS]
+REFINE_ADAPTERS = ("claude", "codex")   # every War Room line runs on Claude or Codex
 
 
 def refine_models(cfg: dict) -> list[str]:
-    """Registered Claude/Codex models that may own the refinement line, in board order."""
-    return stage2_models(cfg)
+    """Registered Claude/Codex models that may own the refinement lines, in board order."""
+    reg = registry(cfg)
+    return [pid for pid in ordered_models(cfg) if reg[pid]["adapter"] in REFINE_ADAPTERS]
 
 
 def refine_problem(cfg: dict, model: str, role: str | None = None) -> str | None:
@@ -686,7 +666,7 @@ def refine_problem(cfg: dict, model: str, role: str | None = None) -> str | None
     reg = registry(cfg)
     if model not in reg:
         return f"등록되지 않은 모델 {model!r}"
-    if reg[model]["adapter"] not in STAGE2_ADAPTERS:
+    if reg[model]["adapter"] not in REFINE_ADAPTERS:
         return (f"정제 Stage는 Claude 또는 Codex에서만 실행할 수 있습니다 "
                 f"({reg[model]['label']}: {adapter_label(reg[model]['adapter'])})")
     return role_problem(cfg, model, role) if role else None

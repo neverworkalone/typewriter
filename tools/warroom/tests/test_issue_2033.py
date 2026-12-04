@@ -9,8 +9,8 @@ from warroom.store import Store
 from warroom.usage import estimate_cost, parse_usage, pricing_problems, sum_usage
 
 # A failed command in the log is never a submit failure by itself: since #9933 (Stage 1 C/D CLIs removed) a parsed log
-# reports 0 and the Supervisor records its own Stage 2/3 save rejections (`Store.add_submit_failure`).
-SUBMIT = "node scripts/relation/admission-cli.mjs save-chunk --file x.json"
+# reports 0 and the Supervisor records its own refinement chunk save rejections (`Store.add_submit_failure`).
+SUBMIT = "node scripts/relation/s4-cli.mjs save-chunk --file x.json"
 
 
 def jl(*events) -> str:

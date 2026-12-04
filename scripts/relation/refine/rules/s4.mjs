@@ -20,8 +20,7 @@ import { ACTION_TARGET_POS, normalizeCandidate, sameSpellingTargets } from '../.
 import { ADMISSION_TYPES, exclusionKey, parseRelationJsonl, parseRelationJsonlLinesMatching } from '../../persisted-jsonl.mjs';
 import { apply as polishApply, discardStaged, installStaged, loadCanonical, PolishInputError, scanTouching, stageText } from '../../polish-cli.mjs';
 import { readSelection, SelectionError } from '../../selection-cli.mjs';
-import { escapeField } from './s3.mjs';
-import { fail, gitHead, RefineInputError } from '../core.mjs';
+import { escapeField, fail, gitHead, RefineInputError } from '../core.mjs';
 
 export const label = 'Stage 4';
 export const scratch = 'relation-s4';

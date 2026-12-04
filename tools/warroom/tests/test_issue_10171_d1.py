@@ -5,9 +5,14 @@ import unittest
 from unittest import mock
 
 from tests.fakes import World, assign_profiles
-from warroom import batches, control, github, prbody, refine, stage3, stage4, stage_d1
+from warroom import batches, control, github, prbody, refine, stage4, stage_d1
 from warroom.refine import NoJudgment, RefineError
 from warroom.store import DROP_METHOD, STAGE3_METHOD, LineBusy
+
+
+def s3_ok(shard: str) -> str:
+    """The kept completion record of a retired Stage 3 shard (#10357)."""
+    return f"s3_ok_{shard}"
 
 REL = lambda shard: {"path": f"data/relations/relation-{shard}.jsonl"}
 DROP = lambda shard: {"path": f"data/relation-drops/drop-{shard}.jsonl"}
@@ -44,16 +49,16 @@ def view(records):
 class DropLineRegistration(unittest.TestCase):
     def test_d1_is_the_drop_line_stage_own_file_only_and_only_its_first_shard_checks_every_stage3(self):
         self.assertEqual([spec.id for spec in refine.stages(DROP_METHOD)], ["d1"])
-        self.assertEqual([spec.id for spec in refine.stages(STAGE3_METHOD)], ["s3", "s4"])
+        self.assertEqual([spec.id for spec in refine.stages(STAGE3_METHOD)], ["s4"])
         spec = stage_d1.SPEC
         self.assertEqual((spec.method, spec.role, spec.issue, spec.cli), (DROP_METHOD, "d1", 10171, "scripts/relation/d1-cli.mjs"))
-        self.assertTrue(spec.relations_only and spec.verify_judgments and spec.refusal_records and spec.cli_verify)
+        self.assertTrue(spec.relations_only and spec.verify_judgments and spec.refusal_records)
         self.assertFalse(spec.cross_shard, "#10330: D1 SSS edits relation-SSS.jsonl only")
         self.assertEqual(spec.scope("001", ["data/relations/relation-007.jsonl", "data/relation-drops/drop-007.jsonl"]),
                          {"data/relations/relation-001.jsonl"})
-        kv = {stage3.ok_key(f"{n:03d}"): "x" for n in range(1, 428)}
+        kv = {s3_ok(f"{n:03d}"): "x" for n in range(1, 428)}
         self.assertFalse(spec.gate(kv, "001"), "D1 001 waits for the whole factory's Stage 3, not one shard's")
-        kv[stage3.ok_key("428")] = "x"
+        kv[s3_ok("428")] = "x"
         self.assertTrue(spec.gate(kv, "001"), "#10517: no Stage 4 completion is needed")
         self.assertTrue(spec.gate({}, "002"), "a successor shard reads no Stage 3 or Stage 4 completion")
         self.assertEqual(control.method_label(DROP_METHOD), "Drop")
@@ -126,8 +131,8 @@ class TwoLines(unittest.TestCase):
     def choose(self, open_prs, stage3_done=428):
         store = self.w.store
         for n in range(1, stage3_done + 1):
-            store.set(stage3.ok_key(f"{n:03d}"), "x")
-        return refine.ops_for(stage_d1.SPEC).choose(kv=store, open_prs=open_prs, stage2_batches=[], stage3_batches=[],
+            store.set(s3_ok(f"{n:03d}"), "x")
+        return refine.ops_for(stage_d1.SPEC).choose(kv=store, open_prs=open_prs, stage3_batches=[],
                                                     latest_pr=None)
 
     def test_d1_selection_ignores_open_stage4_prs_and_waits_for_its_own(self):
@@ -163,13 +168,13 @@ class IndependentOfStage4(unittest.TestCase):
 
         with mock.patch.object(w.store, "get", side_effect=spy), mock.patch.object(w.sup, "_prepare_existing"):
             w.sup._prepare_new_stage3(dict(w.store.line("codex", DROP_METHOD)))
-        completion = (stage3.ok_key("001")[:-3], stage4.SPEC.ok_key("001")[:-3])
+        completion = (s3_ok("001")[:-3], stage4.SPEC.ok_key("001")[:-3])
         return w.store.latest_batch("codex", DROP_METHOD), [key for key in read if key.startswith(completion)]
 
     def test_first_shard_starts_on_every_stage3_with_an_open_stage4_of_the_same_shard(self):
         w = self.w
         for n in range(1, 429):
-            w.store.set(stage3.ok_key(f"{n:03d}"), "x")
+            w.store.set(s3_ok(f"{n:03d}"), "x")
         w.gh.open = [pr(1, "[S4/Sol] 001", 9929, [REL("001")])]
         b, _ = self.start()
         self.assertEqual((b["shard"], b["batch"]), ("001", "d1"))
@@ -177,7 +182,7 @@ class IndependentOfStage4(unittest.TestCase):
     def test_first_shard_without_every_stage3_ends_the_line(self):
         w = self.w
         for n in range(1, 428):
-            w.store.set(stage3.ok_key(f"{n:03d}"), "x")
+            w.store.set(s3_ok(f"{n:03d}"), "x")
         b, _ = self.start()
         self.assertIsNone(b)
         self.assertEqual(w.store.line("codex", DROP_METHOD)["run"], 0)
@@ -245,9 +250,6 @@ class DropVerifyAndReplay(unittest.TestCase):
         with mock.patch.object(w.git, "merge_base", return_value="b" * 40, create=True):
             w.sup._refine_verify_call(s4, "a" * 40)[0]()
         self.assertEqual(w.git.refine_verify_judgments[-1], None, "Stage 4 verify is unchanged")
-        other = world(self)
-        s3, _ = self.batch(other, STAGE3_METHOD, "all")
-        self.assertIn("admission-cli.mjs verify", w.sup._refine_verify_call(s3, "a" * 40)[1], "Stage 3 keeps admission verify")
 
     def test_d1_conflicts_are_replayed_relation_only(self):
         w = world(self)
@@ -269,28 +271,19 @@ class DropVerifyAndReplay(unittest.TestCase):
         self.assertFalse(stage4.SPEC.replay_drops_only, "S4 keeps its cross-shard replay")
 
     def test_merged_verify_uses_each_stages_own_verify_of_the_merged_change(self):
-        """#10330: after merge, Stage 3 keeps the shard admission verify; S4 and D1 run their CLI verify over exactly
-        merge_sha^1..merge_sha (D1 with its kept judgments), and only success records the ok key: the verified
-        merge_sha for S4/D1 (#10338), the latest master for Stage 3."""
+        """#10330: after merge, S4 and D1 run their CLI verify over exactly merge_sha^1..merge_sha (D1 with its kept
+        judgments), and only success records the ok key: the verified merge_sha (#10338)."""
         merge, parent = "c" * 40, "d" * 40
-        for tag, method, spec in (("all", STAGE3_METHOD, None), ("s4", STAGE3_METHOD, stage4.SPEC), ("d1", DROP_METHOD, stage_d1.SPEC)):
+        for tag, method, spec in (("s4", STAGE3_METHOD, stage4.SPEC), ("d1", DROP_METHOD, stage_d1.SPEC)):
             for fail in (False, True):
                 w = world(self)
                 w.now, w.git.on_base = 10 ** 9, True
-                if not fail:
-                    w.git.verified.add(("shard", "001", None, None))
                 w.git.refine_verify_fail = ("001",) if fail else ()
                 b, path = self.batch(w, method, tag)
                 with mock.patch.object(w.git, "merge_base", return_value=parent, create=True) as base:
                     result = w.sup._stage3_merged_verify(b, {"number": 7, "merge_commit_sha": merge})
                 self.assertEqual(result, not fail, (tag, [e["msg"] for e in w.store.events_after(0)][-3:]))
-                ok_key = spec.ok_key("001") if spec else stage3.ok_key("001")
-                self.assertEqual(w.store.get(ok_key), None if fail else (merge if spec else w.git.base_sha), tag)
-                if spec is None:
-                    self.assertEqual(w.git.verify_calls, [("shard", "001", None, None)])
-                    self.assertEqual(w.git.__dict__.get("refine_verify_calls", []), [])
-                    continue
-                self.assertEqual(w.git.verify_calls, [], f"{tag}: no admission verify")
+                self.assertEqual(w.store.get(spec.ok_key("001")), None if fail else merge, tag)
                 self.assertEqual(w.git.refine_verify_calls, [(merge, spec.cli, "001", parent)])
                 self.assertEqual(w.git.refine_verify_judgments, [path if spec.verify_judgments else None])
                 self.assertEqual(base.call_args.args[1:], (f"{merge}^1", merge))

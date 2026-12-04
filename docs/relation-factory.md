@@ -145,70 +145,28 @@ D1(#10171)이 S3 이후 어차피 삭제할 관계를 새 생산에서 승인·�
 - Canonical 밖의 STDICT 어근을 가리키는 `→` 참조는 원본 sense-code가 어근과 Canonical 파생어 sense를 모두 정확히 연결할 때만 `data/provenance/stage2-root-references.json`의 원문과 파생어 뜻을 판정 문맥으로 제공한다. 이는 어근과 파생어를 동일한 품사나 의미로 단정하지 않는다. 원본 인벤토리로 `node scripts/stdict/stage2-root-references.mjs <source-dir> --verify`를 실행해 투영을 재현하며, 연결이나 Canonical 뜻이 달라지면 기존 의미 없는 gloss 차단을 유지한다.
 - **Stage 2 technical failure Drop (`f`, issue #2874):** Supervisor가 공식 `save-chunk`의 전체 진단을 현재 chunk의 단일 alias와 source record/sense/candidate에 결속하고, 기존 세션의 수정 1회가 끝난 뒤에도 그 후보가 같은 `save-chunk` 오류로 남았음을 확인한 경우에만 별도 restricted CLI 경로로 저장한다. `f`는 자동화 실패 표식이며 의미·표현 가치 판단을 뜻하지 않는다. 일반 모델 입력 `D f`와 다른 모든 누락·다중 후보·비국소 검증 오류의 자동 `f` 전환은 금지한다. **Repair 경로(#3055)**의 `f`는 (1) 결정적 정규화(예: 제공된 exact target 쌍에 대한 `target_resolution:"exact"` 완성)로 해결되지 않았고, (2) 그 문제 `(field_path, condition)`을 요청한 correction run이 완료됐음이 증명되며(요청 집합·종료·응답 hash), (3) 공식 CLI `repair --check` 재검증에서 그 문제가 잔존하거나 재발했을 때(요청한 행이 다시 누락된 경우 포함)만 ordinary 후보에 한해 저장한다. 증거가 하나라도 부족하면 fail-closed한다. `f`는 gloss-name 반례 검사에서 면제하고 editorial Drop 통계와 분리한다. Persisted Drop JSONL의 기존 `{id,sid,cd,by}` 축약 계약은 그대로이며 `by:"f"`는 향후 재심사를 위해 남긴다.
 
-**도구** (`pnpm run relation:admission -- <command>`, 샤드 번호만 바꿔 재사용):
-
-```sh
-node scripts/relation/admission-cli.mjs prepare --shard 001 --out <scratch>/p001.json  # 비-Part 전체 입력 보기
-node scripts/relation/admission-cli.mjs verify  --shard 001                           # 전체 스키마·ID 결속·귀속 완전성
-node scripts/relation/admission-cli.mjs prepare --shard 003 --batch 01 --part 01      # 기본 checkpoint: .warroom-scratch/relation-admission-003-01-01.json
-node scripts/relation/admission-cli.mjs read-chunk --checkpoint .warroom-scratch/relation-admission-003-01-01.json --out .warroom-scratch/active-chunk.json
-node scripts/relation/admission-cli.mjs save-chunk --checkpoint .warroom-scratch/relation-admission-003-01-01.json --in .warroom-scratch/decisions.json
-# War Room 청크 실행: 같은 청크의 compact 뷰와 compact 판정(아래 설명)
-node scripts/relation/admission-cli.mjs read-chunk --checkpoint .warroom-scratch/relation-admission-003-01-01.json --format compact --out .warroom-scratch/active-chunk.txt
-node scripts/relation/admission-cli.mjs save-chunk --checkpoint .warroom-scratch/relation-admission-003-01-01.json --in .warroom-scratch/decisions.txt --format compact
-node scripts/relation/admission-cli.mjs merge --checkpoint .warroom-scratch/relation-admission-003-01-01.json
-node scripts/relation/admission-cli.mjs verify --shard 003 --batch 01 --part 01
-```
-
-`--batch 01|02`를 주면 해당 500레코드 배치의 필수 Stage 1 파일 6개·Canonical 행·행 귀속만 대상으로 한다(같은 샤드 파일 `relation-<SSS>.jsonl`에 배치별로 나눠 누적할 때 사용). 다른 배치의 행은 그 실행의 귀속 검사에서 제외되며, 샤드 전체가 끝났는지는 `--batch` 없는 `verify`가 판단한다.
-
-`--part`는 반드시 `--batch`와 함께 사용하며, 선택한 Stage 1 배치 안에서 Stage 2의 Canonical 순서 Part 크기만큼만 편집·통계·귀속 검사한다. Part 크기는 `config/stage2-part-layout.json`(#3385)이 정한다: **Shard 001–005(이미 Stage 2가 시작된 legacy)는 100개씩 `--part 01..05`** — Batch 01의 Part 01–05는 shard record 1–100, 101–200, 201–300, 301–400, 401–500이고 Batch 02는 501–600, 601–700, 701–800, 801–900, 901–1000이다. **Shard 006부터는 250개씩 `--part 01|02`** — Batch 01은 record 1–250, 251–500, Batch 02는 501–750, 751–1000이며 Batch당 2 Part, Shard당 4 Part다. 이미 시작된 Shard의 Part 크기는 바꾸지 않으며, 신규 Shard의 `prepare`는 checkpoint에 `part_size`를 기록하고 checkpoint를 읽는 모든 명령이 이를 검증한다. 마지막 샤드의 Batch 02는 83개이므로 어느 layout에서도 Part 01만 유효하다. 비어 있는 Part와 `--part` 단독 지정은 실패한다. Part별 `prepare` 항목과 `raw`, `unique`, `merged_duplicates`, `skipped_existing`, `skipped_dropped`, `to_edit`, `relation`, `drop`, `reverse_covered`, `missing` 통계는 모두 해당 Part의 source senses만 센다.
-
-Part 모드는 선택한 Stage 1 Batch의 필수 후보 파일 6개를 기존 v1 계약대로 한 번 검증·통합하고, Part checkpoint에 source sense, 후보 provenance, 같은 표기의 모든 target sense/gloss, 같은 출발 sense의 기존 승인 동료, 후보별 판정 상태를 보존한다. 후보 accounting은 `(source sense, candidate)` 단위이므로 기존 ID 링크가 하나라도 있으면 새 필수 판정은 생략한다. 단, 일부 target sense만 연결된 후보는 checkpoint에서 `already_accounted`로 표시하고 나머지 sense 링크를 선택적으로 추가할 수 있다. `prepare --part`를 재실행하면 기존 checkpoint를 이어간다. `read-chunk`는 Canonical이나 승인 관계를 다시 읽지 않고 미판정 후보를 한 번에 보여 준다. 필수 후보 편집이 끝나면 `read-chunk --optional --format compact`가 남은 정확한 target sense/gloss를 부작용 없이 보여 준다. 미연결 링크가 없으면 `complete-optional`을 실행해 완료 증거를 저장하고, 링크가 있으면 `save-optional`로 후보마다 skip 또는 여러 exact target을 한 번에 기록한다. 예전 활성 revision이 남아 있으면 `cancel-revision --chunk-id <exact>`는 해당 미병합 revision ID에만 사용할 수 있다. 기본 250개 후보를 기준으로 여러 완전한 source sense를 묶으며, 하나의 sense가 그보다 크면 정확한 candidate 시작·끝 offset을 표시해 이어서 처리한다. source sense는 이 초과 경우에만 청크 사이에서 이어진다.
-
-`--format compact`는 primary와 `read-chunk --optional`을 모두 손실 없이 렌더링한다. primary 뷰는 target sense 전체 gloss, 출발 sense(`S`), 기존 승인 동료(`P`), 같은 sense의 앞 청크 판정(`Q`)을 싣는다. 새 marker-bearing checkpoint의 exact ID 입력은 `c<n> R <type> <tier> T<k>`이며 CLI가 reverse 값을 파생한다. marker 없는 legacy checkpoint는 `c<n> R <type> <tier> T<k> <reverse_type> <reverse_tier>` 입력을 재개할 수 있지만, source와 reverse 판단이 다르면 compact 저장 형식으로 merge하지 않는다. text-only·target 없는 후보·Drop 문법은 두 정책에서 같다. Optional도 동일 정책을 따르며 여러 target의 관계를 한 번에 기록할 수 있다. CLI는 alias를 exact record/sense ID로 펼친 뒤 source-bound 검증을 거친다. 각 view가 출력 상한을 넘으면 페이지 번호와 크기를 지정해 손실 없는 페이지로 나눈다.
-
-각 후보는 한 번의 통합 판단으로 `relation` 또는 실제 `drop`을 선택한다. Relation은 후보별 `type`과 상대 Tier `1..9`를 가진다. 같은 표기의 target sense가 있으면 `target_resolution`을 명시한다. 정확한 대상은 `exact`와 제공된 record/sense ID를 저장한다. 새 정책에서는 CLI가 reverse type/Tier를 source 값에서 파생하고, legacy checkpoint의 입력은 정·역방향 값을 모두 요구한다. text-only는 `no_exact_match`와 제공된 target sense ID 전체를 `checked_target_sense_ids`에 적는다. 같은 표기의 target이 없으면 target 판정 필드는 생략한다. checkpoint에 필요한 비교 상태만 남기며 의미적 정답을 자동 판정하지 않는다. `save-chunk`는 청크의 누락·중복·범위 밖 decision 및 잘못된 target 결속을 저장 전에 거부한다. Drop은 후보별 근거를 가진다. Type/Tier 기본값이나 별도 ID/Tier 패스는 없다.
-
-모든 primary 청크와 optional review를 저장한 뒤 최초 `merge`는 원본 Relation/Drop 바이트(파일 부재와 빈 파일을 구분)를 scratch snapshot으로 고정하고, 같은 순수 materialize 계산으로 승인·충돌·Candidate accounting을 검증한 뒤에만 Relation→Drop→checkpoint 순으로 쓴다. `inspect --source-sense-id <id[,id...]> --format compact`는 checkpoint와 산출물을 변경하지 않고, 현재 판정 및 optional 상태에 묶인 digest를 출력한다. merged Part의 검토 수정은 그 digest를 가진 `amend` 입력으로 sparse `R`/`D` 행을 한 번에 제출한다. 기존 승인 관계로 이미 커버된 후보(optional 링크만 가진 후보)에는 `D`를 쓸 수 없고(#6962), 추가한 optional 링크를 모두 지우려면 `c<n> skip`, 바꾸려면 `c<n> R <type> <tier> T<k>`를 제출한다. 기존 승인 관계와 후보 할당은 그대로 보존되며, `inspect` 머리글에도 이 문법이 표시된다. CLI는 premerge snapshot과 기존 checkpoint에서 전체 결과를 재계산하며 여러 파일 저장 중 중단된 네 가지 상태만 같은 요청으로 복구한다. snapshot이 없는 과거 merged checkpoint는 amend할 수 없다. `verify --shard S --batch B --part P --checkpoint <file> --json`은 로컬 merged checkpoint와 실제 Relation/Drop 바이트를 함께 검사하며, 최신 PR HEAD 검증은 checkpoint가 없는 별도 checkout에서 실행한다. Batch 또는 shard가 끝날 때는 범위를 넓혀 별도로 검증하고, `--part` 없는 기존 호출의 의미는 유지한다. Part `verify`·`preflight`·`merge`·`amend`는 다른 샤드의 Relation/Drop 가운데 **이 샤드 Sense를 출발·대상으로 갖는 행만** 읽는다(#6555). 이 명령들이 다른 샤드 행을 조회하는 키는 모두 이 샤드 Sense로 시작하므로 결과·오류·복구 판정은 전체 행을 읽을 때와 같다. 이 샤드와 무관한 다른 샤드 행 자체의 형식·무결성은 그 샤드의 검증과, 변경된 Relation 샤드마다 전체 파일을 읽는 CI `verify --relations-only`가 맡는다(Canonical·Relation만 읽고 Candidate·Drop·exclusion 파일은 읽지 않는다, #9929; 응답의 `counts.drops`는 0).
-
-큰 inspect 문맥은 같은 digest를 가진 여러 페이지로 전달되므로 `total_pages`까지 모두 읽는다. JSON의 큰 문맥은 각 페이지의 `json_fragment`를 순서대로 이어 붙여 JSON으로 파싱한다. Compact 문맥의 S/P/T/Q와 후보 행도 모든 페이지를 함께 읽는다. 단일 행이 페이지보다 크면 `F` 행의 같은 row-id에 대해 JSON 문자열을 디코딩하고 part 순서대로 이어 원래 행을 복원한다. 다른 scope 또는 snapshot의 digest와 별칭은 섞지 않는다.
-
-`--batch` 없이 실행하면 필수 Stage 1 파일(2배치 × A-Codex/A-Claude/B-Codex/B-Claude/C/D 12개)이 하나라도 없을 때 실패한다. `--batch BB`는 **해당 배치의 필수 생산자 6개만** 요구하므로 다른 배치 입력이 없어도 착수·검증할 수 있다(다른 배치의 Candidate 파일은 목록 검사·파싱 대상이 아니므로 충돌하거나 미완성이어도 이 실행을 막지 않는다). 다른 배치나 샤드의 ID 관계는 `prepare`와 `verify`에서 실제 target sense별로 계산한다. Stage 2 accounting 단위는 `(source sense, candidate)`다. 후보가 고유 표제어의 한 sense에 이미 ID로 연결됐으면 이 후보는 기존 승인 관계로 처리되어 새 필수 판정을 요구하지 않는다. Part 모드에서는 나머지 target sense의 추가 ID 링크를 `read-chunk --optional`로 검토한다. 링크 후보가 있으면 `save-optional`에서 후보마다 skip 또는 여러 exact target을 한 번에 선택하고, 0개면 `complete-optional`이 AI 실행 없이 완료 증거를 기록한다. 신규 ID 판정에서는 같은 표기의 모든 target sense/gloss를 비교하고 실제로 일치하는 sense를 선택한다. text-only로 남기는 경우에만 모든 sense ID를 확인한다. text-only 승인 관계도 후보 전체를 처리한 것으로 본다. `--allow-partial`은 도구 점검 전용이며 샤드 완료 증거가 아니다. 불완전 Stage 1 입력으로 만든 Part checkpoint는 `merge`가 거부한다. 다른 샤드의 승인 Relations(정·역방향)와 동철 이의어는 위 규칙대로 처리하며, 동철 이의어 철자는 기존 관계로 간주하지 않는다.
-
-**Stage 2 다음 작업 선택(#927):** 완료 단위는 `(shard, batch, part)`다. 순서는 샤드 001부터 Batch 01→02, 각 Batch 안에서 Part 01→05(legacy 001–005) 또는 01→02(006+)의 Canonical 순서다. **War Room은 마지막으로 머지된 Stage 2 생산 PR(`[S2/<Model>] SSS_BB Part PP`)의 바로 다음 Part를 고르고**, 그 Part의 필수 Stage 1 파일 6개가 최신 master에 없으면 실행을 멈춘다. 진행 중인 작업만 Store의 완료·진행 기록으로 복구한다. War Room 밖에서 Part를 지정하지 않고 직접 호출할 때만, 같은 순서에서 필수 Stage 1 파일이 최신 master에 있고 그 master의 정확한 `verify --shard <SSS> --batch <BB> --part <PP>`가 아직 성공하지 못한 가장 이른 Part를 고른다. 이 `verify`는 다음 작업을 찾는 수단이지, 이미 머지된 Part의 완료를 다시 판정하는 검사가 아니다. **완료된 Part는 이후 Polish·Stage 3 등으로 파일이 바뀌어도 완료로 남는다**(§5 배치 완료 불변식). 해당 Part의 편집 세션 하나가 PR 하나다. 같은 샤드의 열린 Stage 2 또는 Stage 3 PR이 있으면 누적 `relation-<SSS>.jsonl`/`drop-<SSS>.jsonl`의 충돌을 막기 위해 다음 Part를 시작하지 않는다. 정식 Polish 데이터 PR은 이 점유에서 제외한다(§5). PR 머지 후 최신 master를 기준으로 다음 Part를 준비한다. 각 Batch의 **모든 유효 Part**가 성공적으로 검증된 뒤 `verify --shard <SSS> --batch <BB>`를 실행하고, 해당 샤드의 **모든 유효 Part**가 끝난 뒤 `verify --shard <SSS>`를 실행한다(legacy 샤드는 Batch당 5 Part·샤드당 10 Part, 006+ 샤드는 Batch당 2 Part·샤드당 4 Part이며, 샤드 428은 Batch 02의 Part 01만 유효하므로 신규 layout에서 총 3개 Part). 후보가 없거나 전부 다른 승인 관계로 처리된 범위도 `verify` 성공으로 완료될 수 있다. #927은 이 순차 생산·검증 계약을 계속 소유하며, 구현 이슈 #1665만 구현 완료 후 닫는다.
+**상태: 완료·은퇴(#10357).** Stage 2 생산은 `(shard, batch, part)` 단위로 428개 샤드 전체가 머지되었다(#927, #1665). `admission-cli`, Part layout(`config/stage2-part-layout.json`), War Room Stage 2 실행·프롬프트·테스트는 제거되었다. 위 판정 기준과 persisted JSONL 계약(`persisted-jsonl.mjs`, `admission.mjs` 행 검증)은 정제 단계·제품 빌드가 그대로 쓴다. 과거 Part 절차와 명령은 git 이력에서 확인한다. **완료된 Part·샤드는 이후 정제로 파일이 바뀌어도 완료로 남는다**(§5 배치 완료 불변식).
 
 ## 4. Stage 3 — Relation Editorial Refinement (#2455)
 
-> **구현 상태:** [#2450](https://github.com/neverworkalone/typewriter/issues/2450)의 구현 작업은 종료되었으며 Stage 3 CLI(`scripts/relation/edit-cli.mjs`), War Room `s3` 실행(`tools/warroom/warroom/stage3.py`) 및 Stage 2 연계 reconcile 경로가 마련되어 있다. 실제 샤드 작업은 [#2455](https://github.com/neverworkalone/typewriter/issues/2455)의 선행 조건·검증·점유 규칙을 따른다. 구현 완료는 특정 샤드의 파일럿/생산 완료를 의미하지 않는다. 이 Factory 생산 단계는 REVIEW.md의 *PR review Stage 1(기술 검토) / Stage 2(최종 HEAD·CI 확인 및 merge)*와는 별개다.
+> **상태: 완료·은퇴(#10357).** Stage 3는 428개 샤드 전체가 머지되어 `s3_ok_001..428`로 기록되었다. Stage 3 CLI(`scripts/relation/edit-cli.mjs`, 규칙 `refine/rules/s3.mjs`), War Room Stage 3 실행·프롬프트·테스트는 제거되었고 아래 편집 기준·파일 회계·cross-shard 규칙은 후속 정제 단계가 공유하는 계약으로 남긴다. 이 Factory 생산 단계는 REVIEW.md의 *PR review Stage 1/2*와는 별개다.
 
 **목적:** Stage 3는 **Stage 2 최종 편집 품질을 독립적으로 감사**한다(#2544). Stage 2와 동일한 작가 관점의 표현 가치 기준으로 잘못 승인된 관계·Sense·Link Repair 필요성을 확인하고 필요한 교정을 수행하되, 대량 편집을 정상 운영의 전제로 삼지 않는다. 과거 preserve-first 기준으로 생산된 샤드를 소급 재편집하거나 당시 Stage 2를 지침 위반으로 평가하지 않는다. Stage 3의 삭제 비율은 원인 진단 지표일 뿐 목표/쿼터가 아니며, 독창적이고 유용한 연상은 보호한다. 기존 Drop·Link Repair 교정 능력은 유지한다.
 
 **허용:** (1) 승인 Relation **한 행 전체를 삭제**하는 Drop, (2) 기존 **text-only 관계를 정확한 Canonical target record/sense의 ID 관계로 전환**하는 Link Repair. Repair는 기존 `tp/rv`를 보존한다. ID 행 삭제는 **해당 행이 만든 정·역방향 투영**을 제거한다. 다른 살아 있는 Relation이 같은 meaning-level 관계를 만들면 제품 화면의 링크는 남을 수 있다. 표제어·Sense·후보·새 관계 추가, 대상어 바꿔치기, Type/Tier 재판정, STDICT direct/antonym 편집은 금지한다.
 
-Stage 3의 사후 국소 Link Repair는 `edit-cli`에 `--batch BB --part PP`를 함께 지정한다. 이 경로는 정식 Stage 2 `partScope`와 같은 Canonical 순서로 source record/sense 집합을 만들고, 그 범위에서 현재 text-only 행만 준비한다. scoped checkpoint는 샤드 전체 Stage 3 checkpoint와 분리하며 `save-chunk`는 `L <row> T<target>` 또는 `none`만 허용한다. `apply`는 exact target, source/target gloss와 동철 선택지, 충돌, 양방향 후보 회계를 기존 Stage 3 검증기로 확인하고 Relation 파일만 갱신한다. 대상 표제어가 없거나 의미가 확실하지 않으면 text-only 상태로 둔다. 사용 예:
+**Refinement Engine (#6555):** 정제 단계(S3 이후) CLI는 공통 코어 `scripts/relation/refine/core.mjs`와 단계 규칙 `scripts/relation/refine/rules/<단계>.mjs`(현재 `s4`, `d1`)로 이루어진다. 코어는 projection 문맥, Sense 그룹 chunk, prepared view와 digest, checkpoint, 원자적 두 파일 apply, 고아 후보 `z` 회계와 기존 검증기를 맡는다. 규칙은 chunk view, 결정 문법, 결정에 따른 행 변환, Git diff에서 결정을 역산하는 방법만 정한다. 다른 샤드 Relation은 **이 샤드 Sense를 출발·대상으로 갖는 행만** 읽는다. 정제 PR의 리뷰 수정은 같은 계산을 다시 쓴다.
 
-```sh
-node scripts/relation/edit-cli.mjs prepare --shard 002 --batch 02 --part 02
-node scripts/relation/edit-cli.mjs read-chunk --shard 002 --batch 02 --part 02
-node scripts/relation/edit-cli.mjs save-chunk --shard 002 --batch 02 --part 02 --in .warroom-scratch/decisions.txt
-node scripts/relation/edit-cli.mjs apply --shard 002 --batch 02 --part 02
-```
+- `decisions --shard SSS --base <sha>`: PR base..HEAD diff에서 PR의 결정을 복원한다. 별도 원장 없이 PR 자체가 상태다. base 이후 이 단계의 범위 밖 파일을 바꾼 PR은 거부한다.
+- `amend --shard SSS --base <sha> --in <delta>`: 복원한 결정에 delta를 적용하고 apply와 같은 계산으로 base 파일에서 다시 만든다. 같은 입력이면 같은 bytes가 나오므로 중단 뒤에는 같은 요청을 다시 실행한다. 영수증의 `outputs`는 각 파일의 sha256이다.
+- 입력 자체가 거부되면 exit 2와 `{"version":1,"ok":false,"family":"input","error":…}` 한 줄을 출력하고 아무것도 쓰지 않는다. 그 밖의 실패는 exit 1이다.
 
-`edit-cli`의 `prepare`·`refresh-pending`·`apply`도 다른 샤드 Relation 가운데 **이 샤드 Sense를 출발·대상으로 갖는 행만** 읽는다(#6555). ID pair 충돌, reverse 후보형, 고아·text Drop, 행 검증과 accounting은 모두 이 샤드 Sense로 시작하는 키로만 다른 샤드 행을 조회하고, 다른 파일의 Drop 중 이 샤드 Sense를 출발로 갖는 행은 전체 로딩에서도 제외되므로 결과는 전체 행을 읽을 때와 같다.
+**정제 PR 리뷰 수정 (#6555):** War Room 정제 단계의 FIXING에서 AI는 판정만 제출한다. Supervisor의 Review FIXING Coordinator(`tools/warroom/warroom/fixcoord.py`)는 그 amend를 PR base에서 실행하고, amend가 바꾼 샤드 파일만 commit한 뒤 정확한 commit을 `verify`로 한 번 검증해 push하고 답글을 한 번만 게시한다. 입력 거부는 같은 세션에 사유와 함께 정해진 횟수까지 돌려보내고, 실행 실패는 같은 입력으로 한 번 다시 실행한 뒤 보존하고 멈춘다.
 
-**Refinement Engine (#6555):** `edit-cli`는 정제 단계(S3 이후) 공통 코어 `scripts/relation/refine/core.mjs`와 Stage 3 규칙 `scripts/relation/refine/rules/s3.mjs`로 이루어진다. 코어는 projection 문맥, Sense 그룹 chunk, prepared view와 digest, checkpoint, 원자적 두 파일 apply, 고아 후보 `z` 회계와 기존 검증기를 맡는다. 규칙은 chunk view, 결정 문법, 결정에 따른 행 변환, Git diff에서 결정을 역산하는 방법만 정한다. 정제 PR의 리뷰 수정은 같은 계산을 다시 쓴다.
-
-- `decisions --shard SSS --base <sha>`: PR base..HEAD diff에서 PR의 결정(base Relation 파일의 1부터 시작하는 행 번호)을 복원한다. 별도 원장 없이 PR 자체가 상태다. base 이후 이 샤드의 두 파일 밖을 바꾼 PR, 행을 추가하거나 순서를 바꾼 PR, base Drop 행을 바꾼 PR은 거부한다.
-- `amend --shard SSS --base <sha> --in <delta>`: `amend` 다음 줄에 `D <row...>`(삭제), `L <row> <target_sense_id>`(Link Repair), `K <row...>`(base 행 유지)를 쓴다. 복원한 결정에 delta를 적용하고 apply와 같은 계산으로 base 파일에서 두 파일을 다시 만든다. 같은 입력이면 같은 bytes가 나오므로 중단 뒤에는 같은 요청을 다시 실행한다. 영수증의 `outputs`는 각 파일의 sha256이다.
-- 입력 자체가 거부되면(문법, 없는 행, 같은 표기가 아닌 target) exit 2와 `{"version":1,"ok":false,"family":"input","error":…}` 한 줄을 출력하고 아무것도 쓰지 않는다. 그 밖의 실패는 exit 1이다.
-
-**정제 PR 리뷰 수정 (#6555):** War Room의 Stage 3 FIXING에서 AI는 판정만 제출한다. 리뷰가 지적한 Sense의 base 행과 현재 결정을 `decisions --senses`로 받고, `.warroom-scratch/s3-fix-response.json`에 `{event_keys, amend, reply}`를 쓴다. Supervisor의 Review FIXING Coordinator(`tools/warroom/warroom/fixcoord.py`)는 그 amend를 PR base에서 실행하고, amend가 바꾼 샤드 파일만 commit한다. 정확한 commit을 `verify --shard`로 한 번 검증한 뒤 push하고, 답글을 한 번만 게시한다. 완료는 기존 Stage 3 범위·답글 게이트가 판정한다. 입력 거부는 같은 세션에 사유와 함께 정해진 횟수까지 돌려보내고, 실행 실패는 같은 입력으로 한 번 다시 실행한 뒤 보존하고 멈춘다.
-
-**정제 단계 추가 절차 (#6555):** S3 이후 정제 단계(S4~S10)는 War Room의 같은 정제 라인(`s3` method)에서 차례로 실행한다. 한 단계는 앞 단계의 전체 샤드가 끝난 뒤 시작한다. 각 샤드는 Stage 3가 Stage 2에 묶이듯 앞 단계의 그 샤드 완료(`<앞 단계 id>_ok_SSS`)에 묶인다. 병렬 chunk, finalize, merge 후 verify, Review FIXING Coordinator, Maintainer 처리는 모든 단계가 공유하고, batch의 `batch` 값(`spec.tag`, Stage 3는 `all`)으로 단계를 구분한다. 새 단계를 추가할 때 필요한 것은 다음이다.
+**정제 단계 추가 절차 (#6555):** S3 이후 정제 단계(S4~S10)는 War Room의 같은 정제 라인(`s3` method)에서 차례로 실행한다. 한 단계는 앞 단계의 전체 샤드가 끝난 뒤 시작한다. 각 샤드는 앞 단계의 그 샤드 완료(`<앞 단계 id>_ok_SSS`)에 묶인다. 단, 첫 정제 단계(S4)는 Stage 3 전체 완료를 **새 샤드 001에서만** `s3_ok_001..428` 428개로 한 번 확인하며 002부터는 Stage 3 키를 읽지 않는다(#10357). 병렬 chunk, finalize, merge 후 verify, Review FIXING Coordinator, Maintainer 처리는 모든 단계가 공유하고, batch의 `batch` 값(`spec.tag`: S4 `s4`, D1 `d1`)으로 단계를 구분한다. 새 단계를 추가할 때 필요한 것은 다음이다.
 
 1. **JS 규칙:** `scripts/relation/refine/rules/sN.mjs`에 허용 결정, chunk view, 결정 문법, 행 변환, diff 역산, amend delta를 정하고, `createRefineCli`로 그 단계의 CLI 진입점을 만든다.
-2. **프롬프트:** `tools/warroom/prompts/`에 chunk, fix, 정책 카드 프롬프트를 둔다(placeholder는 Stage 3와 같다).
+2. **프롬프트:** `tools/warroom/prompts/`에 chunk, fix, 정책 카드 프롬프트를 둔다(placeholder는 기존 정제 단계와 같다).
 3. **War Room spec:** 단계의 답변 규칙(`decision_text`, `decision_context`, `validate_prompt_view`, `normalize_decisions`)과 `refine.register(refine.RefineSpec(...))` 항목 하나를 둔다. 항목에는 id/tag/label/PR 제목/이슈/CLI/scratch/프롬프트 이름/앞 단계 게이트/`fixcoord.FixSpec`이 들어간다. 편집 범위는 `RefineSpec.scope()`가 정의하고, 다른 샤드 관계를 편집하는 단계는 `cross_shard`, PR 없는 무변경 완료는 `no_change_complete`로 선언한다(Stage 4 §4-E). 규칙이 키 기반이면 JS 규칙에 `keyed`/`crossShard`를 둔다.
 4. **테스트:** 규칙 전용 테스트를 둔다.
 
@@ -226,7 +184,7 @@ node scripts/relation/edit-cli.mjs apply --shard 002 --batch 02 --part 02
 2. **AI 청크: 관계 350~500행 목표**, 출발 Sense의 관계 목록은 **분할하지 않는다**. 한 청크에 여러 Sense를 묶을 수 있다. Source Sense별 전체 gloss를 한 번 제공하고, target 의미 구분에 필요한 경우 ID Sense 뜻풀이를 제공한다. Link Repair 대상은 동일 표기 전체 Sense·전체 gloss를 제공한다.
 3. **최소 출력:** `chunk NN` 뒤에 `D 1 5 9`, `L 4 T1`, 또는 `none`만 출력. Keep은 별도 출력하지 않고 기존 Relation을 유지한다. 청크마다 새 AI 세션을 사용하고 이미 검토한 청크 전체를 반복해서 읽지 않는다. 재개용 로컬 checkpoint는 청크 완료 여부와 결정만 저장한다.
 4. **Shard당 Stage 3 데이터 PR 한 개.** 모든 청크 완료 후 Relation/Drop에 한꺼번에 반영하고 기존 `validateRelationRows`/`verifyAccounting` 및 실제 DB 결과를 확인한다. 생산 PR은 **해당 샤드의 Relation/Drop 두 파일만** 변경한다. Stage 2와 Stage 3의 같은 샤드 작업 경합은 금지한다.
-   - **청크 병렬 판정(#3149):** War Room Supervisor는 새로 시작하는 샤드의 `edit-cli` 청크를 오너 설정 `stage3_max_parallel`(기본 16) 범위에서 독립 answer-only 세션으로 동시에 판정할 수 있다. checkpoint 저장은 Supervisor의 단일 경로가 `save-chunk --chunk NNN --expect-view-sha256`(view digest 결속, 동일 입력 재저장은 `already_saved`, `decisions[]`는 행 순서 정렬)로 맡으며 완료 순서는 결과에 영향을 주지 않는다. worker는 다른 AI/CLI를 시작할 수 없고, 모델·effort·정책 카드·청크 크기·`apply → verify → PR` 흐름과 샤드당 PR 하나는 그대로다. 진행 중인 직렬 샤드와 `--batch/--part` 국소 Link Repair는 바뀌지 않는다.
+   - **청크 병렬 판정(#3149):** War Room Supervisor는 새로 시작하는 정제 샤드의 단계 CLI 청크를 오너 설정 `refine_max_parallel`(기본 16, 이전 이름 `stage3_max_parallel`) 범위에서 독립 answer-only 세션으로 동시에 판정할 수 있다. checkpoint 저장은 Supervisor의 단일 경로가 `save-chunk --chunk NNN --expect-view-sha256`(view digest 결속, 동일 입력 재저장은 `already_saved`, `decisions[]`는 행 순서 정렬)로 맡으며 완료 순서는 결과에 영향을 주지 않는다. worker는 다른 AI/CLI를 시작할 수 없고, 모델·effort·정책 카드·청크 크기·`apply → verify → PR` 흐름과 샤드당 PR 하나는 그대로다. 진행 중인 직렬 샤드와 `--batch/--part` 국소 Link Repair는 바뀌지 않는다.
 5. **리뷰:** Repair는 전건 정확한 source/target Sense 및 gloss 확인, Drop은 실제 PR diff에서 위험도 기준 표본 검토. 4만여 관계를 리뷰 AI가 다시 전수 편집하지 않는다. 잘못된 ID·고아 후보 회계·유익한 연상의 체계적 부당 삭제는 blocker; 취향 차이는 blocker가 아니다. 문서·지침 변경은 **별도 `no-review` PR**로 분리한다.
 
 ### 4-C. Cross-shard와 기존 Stage 2 보호
@@ -245,7 +203,7 @@ node scripts/relation/edit-cli.mjs apply --shard 002 --batch 02 --part 02
 - **Keep:** 실제 문장/장면/감각의 새로운 선택지를 여는 `깜빡대다→가물가물`(기억 Sense), `→점멸/명멸`(빛 Sense) 등. 낯설거나 Tier가 높다는 이유만으로 일괄 삭제하지 않는다.
 - **판정 시야:** 출발 Sense의 해당 샤드 소유 Relation 전체를 함께 보고 중복과 선택지를 비교한다. ID 삭제가 역방향에도 미치는 영향을 감안한다. 형태 패턴을 정규식으로 자동 Drop하지 않는다.
 
-**프롬프트 등록(완료):** `tools/warroom/warroom/prompts.py`의 `prompts.ALLOWED`에 `s3_policy_card`와 `s3_chunk`가 등록되어 있으며 War Room은 해당 템플릿을 사용한다.
+**프롬프트(은퇴, #10357):** Stage 3 생산이 끝나 `s3_chunk`·`s3_fix`·`s3_policy_card` 템플릿과 War Room Stage 3 spec은 제거되었다. 정제 라인은 S4·D1 템플릿만 등록한다.
 
 **구현 이력·파일럿:** [#2450](https://github.com/neverworkalone/typewriter/issues/2450)은 정책·Stage 2 회계/최신 master/reconcile·Stage 3 CLI·War Room 연계의 구현 계획이었다. 파일럿 및 각 샤드의 실제 완료 여부는 [#2455](https://github.com/neverworkalone/typewriter/issues/2455)의 실행 결과와 **머지된 Stage 3 데이터 PR·검증 상태**로 판단하며, 계획 이슈의 종료만으로 완료 처리하지 않는다. 삭제율 목표는 없다.
 
@@ -377,11 +335,8 @@ node scripts/relation/polish-cli.mjs apply --input edits.json [--dry-run]
   - **배치 PR:** `pnpm run relation:replay -- --base <merge-base> --ours <PR HEAD> --theirs <최신 master>`
     - PR이 바꾼 모든 shard 데이터 파일을 다시 만든다.
     - 영향 shard의 공통 검증과 "새 Candidate 회계 문제 없음"을 확인한 뒤에만 쓴다.
-    - Stage 3 PR은 이후 `decisions/amend --base <새 master>`로 같은 행 기반 결정을 계속 다룬다.
+    - 정제 단계 PR(S4·D1)은 이후 `decisions/amend --base <새 master>`로 같은 행 기반 결정을 계속 다룬다.
     - **Relation 전용 Stage PR(S4, #9929):** 같은 명령에 `--relations-only`를 붙인다. Relation 파일만 다시 만들고 공통 Relation 검증만 한다. Candidate·Drop은 읽지 않는다. PR 쪽(`base → ours`)에서 Drop 파일이 바뀌었거나 `--path`로 Drop 파일을 지정하면, 쓰기 전에 범위 오류로 거부한다. 최신 쪽에만 있는 Drop 변경은 PR이 바꾸지 않은 파일이므로 Git에 맡긴다. 검사 범위는 S4 `verify`와 같고 최신(theirs)→replay 결과의 실제 변경으로 정한다(#10345): 최신 파일의 줄만 지운 순수 삭제 파일은 구조 재검사를 생략하고(Canonical·다른 Relation 파일도 읽지 않는다), 그 밖의 재구성 파일 샤드와 모든 Add/Set 양끝 소유 샤드만 검사한다. 재구성하지 않은 파일은 merge checkout에서 읽는다. War Room은 spec의 `relations_only`를 보고 이 플래그를 넘긴다.
-  - **Stage 2 Part:** `node scripts/relation/admission-cli.mjs replay --checkpoint <cp> --theirs <최신 master>`
-    - 최신 데이터를 checkpoint `premerge.replay` 스냅숏으로 한 번 기록한다.
-    - 이후 merge·checkpoint verify·amend의 기대값은 `premerge → materialize(checkpoint) → replay`의 3-way다.
   - **Polish PR:** Polish 결정은 명시적이므로, 최신 master에서 **같은 Polish 입력으로 `relation:polish apply`를 다시 실행**한다. 이미 반영된 편집은 no-op이다. 최신 데이터와 맞지 않는 편집이 있으면 입력 전체가 쓰기 전에 거부되므로, 그 관계만 다시 판단해 입력을 고친다.
   - 이 규칙은 동시 실행 중인 낡은 배치 판정이 Polish를 덮어쓰지 않게 하는 것이다. 미래의 새 Stage가 새 근거로 같은 관계를 다시 편집하는 것을 금지하지 않는다.
 - **정식 Polish 데이터 PR**은 제목 `[Polish] <단어> 관계 정제`, 본문 `Refs #8777`이며 shard Relation/Drop 파일만 바꾼다. `Closes/Fixes/Resolves #8777`은 쓰지 않는다.

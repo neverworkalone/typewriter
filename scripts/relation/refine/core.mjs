@@ -1,5 +1,5 @@
 /**
- * Refinement Engine core (#6555): the shard-owned editing flow shared by every refinement Stage (S3 onward).
+ * Refinement Engine core (#6555): the shard-owned editing flow shared by every refinement Stage (S4, D1, ...).
  *
  * A refinement Stage audits already-approved Relations of one shard. Its rule module (`rules/<stage>.mjs`) owns what
  * the editor may decide: the chunk view, the decision grammar, how decisions change rows, and how a Git diff maps back
@@ -9,7 +9,7 @@
  *
  * A rule with `relationsOnly` (Stage 4 onward, #9929) is Relation-only: its context is Canonical plus the approved
  * Relations, validated by the shared row validator. No Stage 1 Candidate or Drop file is an input, and no Candidate
- * accounting runs. Stage 3 keeps the Candidate/Drop contract.
+ * accounting runs. A rule without it (the retired Stage 3, #10357) keeps the Candidate/Drop contract.
  */
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { createHash, randomUUID } from 'node:crypto';
@@ -22,7 +22,6 @@ import { fileURLToPath } from 'node:url';
 
 import {
   assertShard,
-  assertStage2Part,
   existingCandidateKeys,
   loadAllApprovedDrops,
   loadApprovedRelations,
@@ -33,7 +32,6 @@ import {
   mergeCandidates,
   normalizeCandidate,
   orphanedCandidateDrops,
-  partScope,
   shardSenseIds as senseIdsOf,
   validateRelationRows,
   verifyAccounting,
@@ -56,6 +54,14 @@ const sha256 = (text) => createHash('sha256').update(text, 'utf8').digest('hex')
 
 export function fail(message) {
   throw new Error(message);
+}
+
+const FIELD_ESCAPES = { '\\': '\\\\', '\t': '\\t', '\n': '\\n', '\r': '\\r' };
+
+/** Escape one tab-separated prompt-view field (backslash, tab, newline, carriage return); shared by every Stage rule. */
+export function escapeField(value) {
+  if (typeof value !== 'string') fail('prompt view fields must be strings');
+  return value.replace(/[\\\t\n\r]/gu, (character) => FIELD_ESCAPES[character]);
 }
 
 /** An amend input the CLI refuses (grammar, rows, targets): a new judgment can fix it; the CLI exits 2 with JSON. */
@@ -179,7 +185,7 @@ export async function writeFilesAtomically(changes) {
  * Partition by complete source Sense groups, targeting 350–500 Relation rows. A group may carry its own `weight`
  * (a rule that also shows Senses without Relations, #9928); without it the weight is its Relation count.
  */
-export function chunkSenseGroups(groups, { minimum = MIN_CHUNK_RELATIONS, maximum = MAX_CHUNK_RELATIONS, label = 'Stage 3' } = {}) {
+export function chunkSenseGroups(groups, { minimum = MIN_CHUNK_RELATIONS, maximum = MAX_CHUNK_RELATIONS, label = 'Refinement' } = {}) {
   if (!Array.isArray(groups) || !Number.isSafeInteger(minimum) || !Number.isSafeInteger(maximum)
       || minimum < 1 || maximum < minimum) fail(`invalid ${label} chunk inputs`);
   const chunks = [];
@@ -417,10 +423,10 @@ export function createRefineCli(rule) {
     assertCleanInputs(root, 'view refresh');
     const context = rule.relationsOnly ? await loadContext(shard, root, { relationText: relationBase.text })
       : await loadContext(shard, root, { relationText: relationBase.text, dropText: readHeadFile(root, dropFile).text });
-    const scopeRows = scope
-      ? partScope(context.canonicalRows, context.candidateFiles, scope.batch, scope.part, shard).scopeRows
-      : context.canonicalRows;
-    const scopeSenseIds = scope ? new Set(scopeRows.flatMap((record) => record.senses.map((sense) => sense.id))) : null;
+    // #10357: the Stage 2 Part-scoped Link Repair (`scope`) was retired with Stage 3; every view is shard-wide.
+    if (scope) fail(`${label} has no Part-scoped views`);
+    const scopeRows = context.canonicalRows;
+    const scopeSenseIds = null;
     // A rule may build its own groups from the same projected context (Stage 4: selected Senses, both directions).
     const groups = rule.senseGroups ? await rule.senseGroups(context, { root, shard })
       : buildSenseGroups({ canonicalRows: context.canonicalRows, relationRows: context.ownRelations,
@@ -598,10 +604,8 @@ export function createRefineCli(rule) {
     const dropLines = jsonlLines(dropBase.text, path.basename(dropFile));
     const beforeRelations = context.ownRelations;
     const beforeDrops = context.ownDrops;
-    const scopedSenseIds = scope
-      ? new Set(partScope(context.canonicalRows, context.candidateFiles, scope.batch, scope.part, shard)
-        .scopeRows.flatMap((record) => record.senses.map((sense) => sense.id)))
-      : null;
+    if (scope) fail(`${label} has no Part-scoped edits`);
+    const scopedSenseIds = null;
     const exclusionCount = parseDropExclusionJsonl(dropBase.text, path.basename(dropFile)).length;
     if (relationLines.length !== beforeRelations.length || dropLines.length !== beforeDrops.length + exclusionCount) {
       fail(`Git baseline JSONL lines do not match the parsed ${label} inputs`);
@@ -845,27 +849,19 @@ export function createRefineCli(rule) {
     const command = argv[0];
     if (command === '--help' || command === '-h') return { command: 'help' };
     if (!COMMANDS.includes(command)) fail(rule.usage);
-    const options = { command, shard: null, batch: null, part: null, input: null, output: null, chunk: null, expect: null, base: null, senses: null, record: null };
+    const options = { command, shard: null, input: null, output: null, chunk: null, expect: null, base: null, senses: null, record: null };
     for (let index = 1; index < argv.length; index += 1) {
       const flag = argv[index];
       const value = argv[index + 1];
-      if (!['--shard', '--batch', '--part', '--in', '--out', '--chunk', '--expect-view-sha256', '--base', '--senses', '--record'].includes(flag) || !value || value.startsWith('--')) fail(`invalid arguments\n${rule.usage}`);
+      if (!['--shard', '--in', '--out', '--chunk', '--expect-view-sha256', '--base', '--senses', '--record'].includes(flag) || !value || value.startsWith('--')) fail(`invalid arguments\n${rule.usage}`);
       index += 1;
-      const key = flag === '--shard' ? 'shard' : flag === '--batch' ? 'batch' : flag === '--part' ? 'part' : flag === '--in' ? 'input'
+      const key = flag === '--shard' ? 'shard' : flag === '--in' ? 'input'
         : flag === '--chunk' ? 'chunk' : flag === '--expect-view-sha256' ? 'expect' : flag === '--base' ? 'base'
           : flag === '--senses' ? 'senses' : flag === '--record' ? 'record' : 'output';
       if (options[key] !== null) fail(`${flag} may be supplied only once`);
       options[key] = value;
     }
     assertShard(options.shard);
-    if ((options.batch === null) !== (options.part === null)) fail(`--batch and --part must be supplied together\n${rule.usage}`);
-    if (options.batch !== null) {
-      try { assertStage2Part(options.shard, options.batch, options.part); } catch (error) { fail(`${error.message}\n${rule.usage}`); }
-    }
-    if (options.batch !== null && !rule.scopedRow) fail(`--batch/--part are not valid for ${label}\n${rule.usage}`);
-    if (options.batch !== null && !['prepare', 'read-chunk', 'refresh-pending', 'save-chunk', 'apply'].includes(command)) {
-      fail(`--batch/--part are only valid for ${rule.scopedName} commands\n${rule.usage}`);
-    }
     if (['save-chunk', 'amend'].includes(command) && !options.input) fail(`${command} requires --in\n${rule.usage}`);
     if (!['save-chunk', 'amend'].includes(command) && options.input) fail(`--in is only valid for save-chunk/amend\n${rule.usage}`);
     if (['decisions', 'amend'].includes(command) !== (options.base !== null)) fail(`--base is required by, and only valid for, decisions/amend\n${rule.usage}`);
@@ -873,14 +869,13 @@ export function createRefineCli(rule) {
     if (!['read-chunk', 'report', 'decisions'].includes(command) && options.output) fail(`--out is only valid for read-chunk/report/decisions\n${rule.usage}`);
     if (options.chunk !== null) {
       if (!['read-chunk', 'save-chunk'].includes(command)) fail(`--chunk is only valid for read-chunk/save-chunk\n${rule.usage}`);
-      if (options.batch !== null) fail(`--chunk cannot be combined with --batch/--part\n${rule.usage}`);
     }
     if (options.record !== null && (!rule.recordView || command !== 'read-chunk' || options.chunk === null)) {
       fail(`--record is only valid with read-chunk --chunk of a record-scoped Stage\n${rule.usage}`);
     }
     if (options.expect !== null && (command !== 'save-chunk' || options.chunk === null)) fail(`--expect-view-sha256 is only valid with save-chunk --chunk\n${rule.usage}`);
     if (command === 'save-chunk' && options.chunk !== null && options.expect === null) fail(`save-chunk --chunk requires --expect-view-sha256\n${rule.usage}`);
-    options.scope = options.batch === null ? null : { batch: options.batch, part: options.part };
+    options.scope = null;   // #10357: no Part-scoped Stage remains
     return options;
   }
 

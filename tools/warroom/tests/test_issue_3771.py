@@ -5,17 +5,15 @@ import unittest
 from concurrent.futures import ThreadPoolExecutor
 from unittest.mock import patch
 
-from tests.test_reload import stage2_world
-
-
-def DWorld(**_):
-    """A Codex World whose only shard has its preserved Stage 2 inputs (the Stage 1 D world left with #9933)."""
-    w = stage2_world()
-    w.cfg["producers"] = {"codex": {"adapter": "codex", "model": "gpt-x", "effort": "high"}}
-    return w
+from tests.fakes import refine_world
 from warroom.config import config_problem
 from warroom.restart_controller import record_runtime
 from warroom.store import LineBusy
+
+
+def DWorld(**_):
+    """A Codex World whose Refinement line can start Stage 4 shard 001 (#10357)."""
+    return refine_world(producers={"codex": {"adapter": "codex", "model": "gpt-x", "effort": "high"}})
 
 
 class ManualTicks:
@@ -59,8 +57,8 @@ class ParallelCoordinator(unittest.TestCase):
         w = DWorld()
         self.addCleanup(w.tmp.cleanup)
         w.cfg['supervisor_workers'] = 16
-        w.start('single', 'codex', 's2')
-        w.store.line('blocked', 's3')
+        w.start('single', 'codex', 's3')
+        w.store.line('blocked', 'drop')
         entered, unblock, advanced = threading.Event(), threading.Event(), threading.Event()
         real = w.sup._tick_line_locked
         active = []
@@ -71,7 +69,7 @@ class ParallelCoordinator(unittest.TestCase):
                 self.assertTrue(unblock.wait(5))
             else:
                 real(model, method)
-                if model == 'codex' and method == 's2' and w.adapter.launches:
+                if model == 'codex' and method == 's3' and w.adapter.launches:
                     advanced.set()
         ticks = ManualTicks()
         fake_time = [1000.0]
@@ -84,7 +82,7 @@ class ParallelCoordinator(unittest.TestCase):
                 self.assertTrue(ticks.wait_for_cycle(1))
                 self.assertTrue(entered.wait(5))
                 self.assertTrue(advanced.wait(5))
-                self.assertEqual(len(w.adapter.launches), 1)               # the Stage 2 Part launched meanwhile
+                self.assertEqual(len(w.adapter.launches), 1)               # the Stage 4 shard launched meanwhile
                 self.assertEqual(w.store.get('heartbeat'), '1000.0')
                 # Thirty five-second turns represent a 150-second synchronous verification.
                 for n in range(2, 32):
@@ -116,7 +114,7 @@ class ParallelCoordinator(unittest.TestCase):
         self.assertEqual(json.loads(w.paths.runtime_record_file.read_text())['supervisor_workers'], 16)
 
     def test_competing_shared_claims_are_atomic(self):
-        for methods in (('s2', 's2'), ('s3', 's3'), ('s2', 's3')):
+        for methods in (('s3', 's3'), ('drop', 'drop')):
             with self.subTest(methods=methods):
                 w = DWorld()
                 self.addCleanup(w.tmp.cleanup)
@@ -126,7 +124,7 @@ class ParallelCoordinator(unittest.TestCase):
                     barrier.wait(timeout=5)
                     try:
                         return w.store.create_batch(method=method, producer=f'model{i}', shard='001',
-                                                    batch='all' if method == 's3' else '01',
+                                                    batch='s4' if method == 's3' else 'd1',
                                                     branch=f'branch{i}', worktree=f'/tmp/wt{i}')
                     except LineBusy:
                         return None

@@ -5,10 +5,10 @@ import os
 import time
 import unicodedata
 
-from . import control, stage2
-from .config import (MAINTAINER, STAGE2, adapter_label, ordered_models, refine_models, refine_roles, registry,
-                     role_for, role_label, role_view, stage2_models)
-from .store import MAINTENANCE_METHOD, REFINE_METHODS, STAGE2_METHOD, STAGE3_METHOD
+from . import control
+from .config import (MAINTAINER, adapter_label, ordered_models, refine_models, refine_roles, registry,
+                     role_for, role_label, role_view)
+from .store import MAINTENANCE_METHOD, REFINE_METHODS, STAGE3_METHOD
 from .timing import elapsed_seconds
 
 
@@ -35,38 +35,10 @@ def role_column(cfg: dict, adapter: str) -> str | None:
     return next((model for model in ordered_models(cfg) if reg[model]["adapter"] == adapter), None)
 
 
-def stage2_column(cfg: dict) -> str | None:
-    """Stage 2's fixed Claude column, with the first eligible model as a configuration fallback."""
-    return role_column(cfg, "claude") or next(iter(stage2_models(cfg)), None)
-
-
-def stage2_display_model(store, cfg: dict, statuses: dict | None = None) -> str | None:
-    """Choose the real Stage 2 owner for its single shared board card without changing line ownership."""
-    models = stage2_models(cfg)
-    if not models:
-        return None
-    if statuses is None:
-        statuses = {model: control.line_status(store, model, STAGE2_METHOD) for model in models}
-
-    active = next((model for model in models if statuses[model]["batch"] is not None), None)
-    if active:
-        return active
-    reserved = next((model for model in models if statuses[model]["run"]), None)
-    if reserved:
-        return reserved
-
-    latest = []
-    for model in models:
-        runs = store.line_runs(model, STAGE2_METHOD, limit=1)
-        if runs:
-            latest.append((runs[0]["started_at"], runs[0]["id"], model))
-    if latest:
-        return max(latest)[2]
-    return stage2_column(cfg)
 
 
 def refine_column(cfg: dict) -> str | None:
-    """The refinement card's fixed board column, preferring Codex so the Stage 2 / Refinement cards sit side by side."""
+    """The refinement cards' fixed board column, preferring Codex as the default owner."""
     return role_column(cfg, "codex") or next(iter(refine_models(cfg)), None)
 
 
@@ -197,30 +169,24 @@ def card_text(st: dict, width: int = CARD_W) -> str:
     """Card = Line summary in a fixed 4-line layout (title / records / bar / PR + elapsed).
 
     Only observed values are shown: no records -> `진행량 확인 중` and no bar, never an estimate. DRAIN is
-    spelled out (never colour-only); shared Stage 2/3 cards also show their owner and wait/problem cues. Activity stays in Detail.
+    spelled out (never colour-only); shared Refinement/Drop cards also show their owner and wait/problem cues. Activity stays in Detail.
     `width` is the card's content cells (the two-column Refinement card is wider than one column).
     """
     m = control.method_label(st["method"])
-    is_stage2 = st["method"] == STAGE2_METHOD
     is_stage3 = st["method"] in REFINE_METHODS
     owner = st.get("display_owner") or st["model"]
     if st["batch"] is None:
         return _idle_card(st, m, width)
     icon = ICON.get(st["state"], "?")
-    s2 = st.get("stage2")
     phase = PHASE.get(st["state"], st["state"])
     if st["drain"]:
         phase += "+DRAIN"
-    identity = (f"Stage 2 · {s2['shard']}/{s2['batch']}/{s2['part']}" if s2
-                else f"{st.get('stage_label') or m} · {st['batch']}")
+    identity = f"{st.get('stage_label') or m} · {st['batch']}"
     title = _two_sided(identity, f"{phase}  {icon}", width)
     done, total, unit = progress_of(st)
     observed = done is not None and bool(total)
     if observed:
-        if is_stage2:
-            progress = f"{done} / {total} · {done / total * 100:.1f}%"
-            records = _two_sided(owner, progress, width)
-        elif is_stage3:
+        if is_stage3:
             progress = f"{owner} · {done} / {total} {unit}"
             records = _two_sided(progress, f"{done / total * 100:.1f}%", width)
         else:
@@ -228,22 +194,22 @@ def card_text(st: dict, width: int = CARD_W) -> str:
             records = _two_sided(progress, f"{done / total * 100:.1f}%", width)
         bar = progress_bar(done, total, width)
     else:
-        records, bar = (f"{owner} · 진행량 확인 중" if (is_stage2 or is_stage3) else "진행량 확인 중"), ""
+        records, bar = (f"{owner} · 진행량 확인 중" if is_stage3 else "진행량 확인 중"), ""
     ops = _two_sided(f"PR #{st['pr']}" if st["pr"] else "PR 생성 전",
                      f"경과 {fmt_elapsed(st['elapsed'])}" if st.get("elapsed") is not None else "", width)
     lines = [title, records, bar, ops]
-    tasks = (s2.get("tasks") if s2 else None) or st.get("tasks")
-    if tasks and (is_stage2 or is_stage3):
+    tasks = st.get("tasks")
+    if tasks and is_stage3:
         queued = tasks["queued"] + (tasks.get("responded", 0) if is_stage3 else 0)
         left = f"실행 {tasks['running']} · 대기 {queued}"
         if tasks["failed"]:
             left += f" · 실패 {tasks['failed']}"
         lines.append(_two_sided(left, f"저장 {tasks['saved']}/{tasks['total']}", width))
-    if (is_stage2 or is_stage3) and st.get("wait"):
+    if is_stage3 and st.get("wait"):
         lines.append(_fit("대기: " + st["wait"], width))
-    if (is_stage2 or is_stage3) and st.get("error"):
+    if is_stage3 and st.get("error"):
         lines.append(_fit("오류: " + st["error"], width))
-    elif (is_stage2 or is_stage3) and st.get("blocked"):
+    elif is_stage3 and st.get("blocked"):
         lines.append(_fit("문제: " + st["blocked"], width))
     return "\n".join(lines)
 
@@ -254,7 +220,7 @@ def maintainer_card_text(card: dict) -> str:
         return "\n".join([_fit("Maintainer"), _fit("—  진행 중인 작업 없음")] + [""] * (CARD_LINES - 2))
     title = _two_sided("Maintainer", {"ERROR": "ERROR  ✖", "COMING": "COMING", "WORKING": "WORKING  ▶",
                                       "WAITING": "대기 중"}[card["state"]])
-    if card.get("issue"):   # as the Stage 2 card: identity, a blank line, then PR / elapsed time on the last line
+    if card.get("issue"):   # as the Refinement card: identity, a blank line, then PR / elapsed time on the last line
         bottom = card["pr"] or card["detail"]
         elapsed = f"경과 {fmt_elapsed(card['elapsed'])}" if card.get("elapsed") is not None else ""
         return "\n".join([title, _fit(card["issue"]), "", _two_sided(bottom, elapsed)])
@@ -322,19 +288,12 @@ def detail_header(st: dict, reg: dict, model: str) -> str:
         return _maintainer_header(st, who)
     if st["batch"] is None:
         return f"{who}  ({_idle_phase(st).lstrip('— ')})"
-    s2 = st.get("stage2")
-    batch = stage2.label(s2["shard"], f"{s2['batch']}-{s2['part']}") if s2 else st["batch"]
-    head = [f"{who} · {batch}", PHASE.get(st["state"], st["state"]) + ("+DRAIN" if st["drain"] else "")]
+    head = [f"{who} · {st['batch']}", PHASE.get(st["state"], st["state"]) + ("+DRAIN" if st["drain"] else "")]
     if st["pr"]:
         head.append(f"PR #{st['pr']}")
     if st["progress"]:
-        if s2:
-            done, total, _unit = progress_of(st)
-            head.append(f"{done} / {total} {done / total * 100:.1f}%" if done is not None and total
-                        else st["progress"])
-        else:
-            head.append(st["progress"])
-    lines = [("  " if s2 else "   ").join(head)]
+        head.append(st["progress"])
+    lines = ["   ".join(head)]
     second = [control.MODES.get(st["mode"], "Single")]
     if st["state"] == "COMPLETE":
         second.append(f"완료 {_when(st['updated'])}")
@@ -377,7 +336,7 @@ def pin_view(store, cfg: dict, model: str, method: str) -> dict:
         return {**role_view(cfg, model, role), "source": f"{role_label(role)} 배정"}
     if runs:
         return _recorded_pin(reg, runs[0], "마지막 실행 기록")
-    roles = ((MAINTAINER,) if method == MAINTENANCE_METHOD else (STAGE2,) if method == STAGE2_METHOD
+    roles = ((MAINTAINER,) if method == MAINTENANCE_METHOD
              else refine_roles(method) if method in REFINE_METHODS else ())
     if len(roles) == 1:
         return {**role_view(cfg, model, roles[0]), "source": f"{role_label(roles[0])} 배정"}

@@ -9,20 +9,21 @@ import json
 import time
 from datetime import datetime, time as wall_time, timedelta
 
-from . import refine, stage2
-from .config import (maintainer_id, maintainer_problem, ordered_models, refine_models, refine_problem,
-                     stage2_models, stage2_problem)
-from .store import DROP_METHOD, MAINTENANCE_METHOD, REFINE_METHODS, STAGE2_METHOD, STAGE3_METHOD, Store
+from . import refine
+from .config import maintainer_id, maintainer_problem, refine_models, refine_problem
+from .store import DROP_METHOD, MAINTENANCE_METHOD, REFINE_METHODS, STAGE3_METHOD, Store
 from .timing import elapsed_seconds
 
 STATES_HELP = ("PREPARE", "PRODUCING", "WAITING_REVIEW", "FIXING", "MERGED", "CLEANUP",
                "COMPLETE", "PAUSED", "ERROR", "CLEARING")
 MODES = {"single": "Single", "continuous": "Continuous"}   # Continuous = sequential batches in ONE Line
 
-# #9933: War Room runs only Stage 2, the refinement line (Stage 3, ...) and the Maintainer, on Claude/Codex. Historical Stage 1 (A/B/C/D) and
-# DeepSeek/OpenCode rows stay in the DB for viewing; this one rule keeps them out of every execution path.
-LIVE_METHODS = frozenset({STAGE2_METHOD, *REFINE_METHODS, MAINTENANCE_METHOD})
-RETIRED_REFUSAL = "지원 종료된 Line입니다 (Stage 1·DeepSeek/OpenCode, #9933): 조회만 가능하고 실행 명령은 받지 않습니다."
+# #9933 / #10357: War Room runs only the refinement engine (Refinement and Drop lines: S4, D1, ...) and the Maintainer, on
+# Claude/Codex. Rows of a removed Stage (S1 A/B/C/D, S2, S3) or of DeepSeek/OpenCode that remain in the DB stay viewable;
+# this one rule keeps them out of every execution path.
+LIVE_METHODS = frozenset({*REFINE_METHODS, MAINTENANCE_METHOD})
+RETIRED_REFUSAL = "지원 종료된 Line입니다 (Stage 1·2·3·DeepSeek/OpenCode, #9933·#10357): 조회만 가능하고 실행 명령은 받지 않습니다."
+RETIRED_REFINE_BATCH = "all"   # #10357: Stage 3 batches (`s3`, batch 'all') share the Refinement line but are retired
 
 
 def retired_line(model: str, method: str, cfg: dict | None = None) -> bool:
@@ -31,8 +32,11 @@ def retired_line(model: str, method: str, cfg: dict | None = None) -> bool:
 
 
 def retired(row, cfg: dict | None = None) -> bool:
-    """`retired_line` for a Line row (model, method) or a batch row (producer, method)."""
-    return retired_line(row["producer"] if "producer" in row.keys() else row["model"], row["method"], cfg)
+    """`retired_line` for a Line row (model, method) or a batch row (producer, method); a Stage 3 batch is retired too."""
+    keys = row.keys()
+    if "producer" in keys and row["method"] == STAGE3_METHOD and row["batch"] == RETIRED_REFINE_BATCH:
+        return True
+    return retired_line(row["producer"] if "producer" in keys else row["model"], row["method"], cfg)
 
 
 def retired_rows(store: Store, cfg: dict) -> list:
@@ -43,14 +47,11 @@ def retired_rows(store: Store, cfg: dict) -> list:
 def start(store: Store, model: str, method: str, mode: str, cfg: dict | None = None) -> tuple[bool, str]:
     """Request production on a Line. Never creates a second batch for an occupied Line.
 
-    Stage 2 (`s2`) and the refinement line (`s3`) each use one serial process for the whole factory; both need `cfg`
-    to prove the selected model and role pin, and their occupancy is reserved atomically in the store (missing `cfg`
-    fails closed). The refinement Stage of a NEW shard is known only when it is selected, so its `assignments.<role>`
+    The refinement lines (`s3` Refinement, `drop` Drop) each use one serial process for the whole factory; they need
+    `cfg` to prove the selected model and role pin, and their occupancy is reserved atomically in the store (missing
+    `cfg` fails closed). The refinement Stage of a NEW shard is known only when it is selected, so its `assignments.<role>`
     is proven there (and before every run); here only the line's own unfinished batch's Stage is checked.
     """
-    if method == STAGE2_METHOD:
-        problem = "설정을 확인할 수 없어 Stage 2를 시작하지 않습니다" if cfg is None else stage2_problem(cfg, model)
-        return (False, problem) if problem else store.start_stage2(model, mode)
     if method in REFINE_METHODS:
         if cfg is None:
             return False, "설정을 확인할 수 없어 정제 Stage를 시작하지 않습니다"
@@ -112,11 +113,7 @@ def cancel_drain_schedule(store: Store, target: str) -> bool:
 
 def board_line_keys(store: Store, cfg: dict) -> list[tuple[str, str]]:
     """The production Lines represented on the Board; shared by TUI and scheduled Drain All."""
-    models = ordered_models(cfg)
-    known = set(models)
-    models += sorted({ln["model"] for ln in store.lines()} - known)
-    keys = [(model, STAGE2_METHOD) for model in models if model in stage2_models(cfg)]
-    keys += [(model, STAGE3_METHOD) for model in refine_models(cfg)]
+    keys = [(model, STAGE3_METHOD) for model in refine_models(cfg)]
     keys += [(model, DROP_METHOD) for model in refine_models(cfg)]   # #10171: the Drop line below Refinement
     return [(model, method) for model, method in keys if not retired_line(model, method, cfg)]
 
@@ -127,9 +124,8 @@ DROP_LABEL = "Drop"           # #10171: the second line of the refinement engine
 
 
 def method_label(method: str) -> str:
-    """Board/Detail name of a Line's method: `Stage 2`, `Refinement` or `Maintainer` (a retired method: its letter)."""
-    return ("Stage 2" if method == STAGE2_METHOD else REFINE_LABEL if method == STAGE3_METHOD
-            else DROP_LABEL if method == DROP_METHOD else "Maintainer" if method == MAINTENANCE_METHOD else method.upper())
+    """Board/Detail name of a Line's method: `Refinement`, `Drop` or `Maintainer` (a retired method: its letter)."""
+    return (REFINE_LABEL if method == STAGE3_METHOD else DROP_LABEL if method == DROP_METHOD else "Maintainer" if method == MAINTENANCE_METHOD else method.upper())
 
 
 def stage_label(b) -> str | None:
@@ -289,16 +285,14 @@ def line_status(store: Store, model: str, method: str) -> dict:
            "blocked": ln["blocked"] or "",
            "batch_id": None, "activity": None, "occupied": False, "updated": None, "records_total": None,
            "records_done": None, "progress_kind": None, "progress_done": None, "progress_total": None,
-           "elapsed": None, "stage2": None, "wait": "", "stage_label": None}
-    if method == STAGE2_METHOD:
-        out["wait"] = store.get(f"s2_wait_{model}") or ""
-    elif method in REFINE_METHODS:
+           "elapsed": None, "wait": "", "stage_label": None}
+    if method in REFINE_METHODS:
         out["wait"] = store.get(f"{method}_wait_{model}") or ""
     out["drain"] = out["line_drain"]
     keys = [f"tw_line:{model}:{method}:prepare"]
     if b is not None and b["state"] != "COMPLETE":
         keys += [r["key"] for r in store.kv_prefix(f"tw_b{b['id']}:")]
-    if text := transient_wait_text(store, keys):   # a stage-2 Part wait and a retry wait may both be shown
+    if text := transient_wait_text(store, keys):   # a line wait and a retry wait may both be shown
         out["wait"] = "; ".join(x for x in (out["wait"], text) if x)
     if b is not None and b["state"] != "COMPLETE":   # a finished batch leaves the slot EMPTY; it stays in history
         batch_name = f"Issue #{b['batch']}" if method == MAINTENANCE_METHOD else f"{b['shard']}_{b['batch']}"
@@ -309,14 +303,6 @@ def line_status(store: Store, model: str, method: str) -> dict:
                    progress_kind=b["progress_kind"], progress_done=b["progress_done"],
                    progress_total=b["progress_total"],
                    occupied=True)
-        if method == STAGE2_METHOD:   # the Part's identity replaces the record counters
-            batch, part = stage2.split_key(b["batch"])
-            out["stage2"] = {"shard": b["shard"], "batch": batch, "part": part}
-            tasks = store.task_rows(b["id"])
-            if tasks:   # parallel primary: running / queued (not started or waiting for a slot) / saved task counts
-                count = lambda *states: sum(1 for t in tasks if t["state"] in states)
-                out["stage2"]["tasks"] = {"running": count("RUNNING"), "queued": count("PENDING", "FIXQ", "RESPONDED"),
-                                          "saved": count("SAVED"), "failed": count("FAILED"), "total": len(tasks)}
         if method in REFINE_METHODS:   # parallel refinement chunks: running / queued / responded / saved / failed
             out["stage_label"] = stage_label(b)
             tasks = store.task_rows(b["id"])

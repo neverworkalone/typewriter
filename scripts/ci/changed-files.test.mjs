@@ -176,16 +176,16 @@ test('ci:pr classifies the source head while requiring the synthetic integration
   }
 });
 
-test('actual War Room and Stage 2 paths retain their existing validation selection', () => {
+test('actual War Room and Relation admission paths retain their existing validation selection', () => {
   const warRoom = classifyChangedFiles([
-    { status: 'M', path: 'tools/warroom/warroom/stage2.py' },
+    { status: 'M', path: 'tools/warroom/warroom/stage4.py' },
   ]);
   assert.equal(warRoom.runLevel, 'warroom');
   assert.equal(warRoom.runWarRoomTests, true);
 
-  const stage2 = classifyDeepGatePaths(['scripts/relation/admission.mjs']);
-  assert.equal(stage2.deepMode, 'selective');
-  assert.ok(stage2.selectedDeepChecks.length > 0);
+  const admission = classifyDeepGatePaths(['scripts/relation/admission.mjs']);
+  assert.equal(admission.deepMode, 'selective');
+  assert.ok(admission.selectedDeepChecks.length > 0);
 });
 
 test('only pure single-lane production data PRs use the lightweight data lane', () => {

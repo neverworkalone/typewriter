@@ -48,7 +48,6 @@ class FakeAdapter(AgentAdapter):
         return self._go("start", cwd, log_file, exit_file, prompt=prompt, model=run.model, effort=run.effort, extra=extra,
                         permission_profile=run.permission_profile, fast=run.fast,
                         stage2_chunk_git=env.get("WARROOM_STAGE2_CHUNK"),
-                        stage2_repair=env.get("WARROOM_STAGE2_REPAIR"),
                         answer_only=env.get("WARROOM_ANSWER_ONLY"),
                         git_shim=env.get("WARROOM_GIT_SHIM"),
                         real_git=env.get("WARROOM_REAL_GIT"),
@@ -60,7 +59,6 @@ class FakeAdapter(AgentAdapter):
                         permission_profile=run.permission_profile, fast=run.fast,
                         session=session_id,
                         stage2_chunk_git=env.get("WARROOM_STAGE2_CHUNK"),
-                        stage2_repair=env.get("WARROOM_STAGE2_REPAIR"),
                         answer_only=env.get("WARROOM_ANSWER_ONLY"),
                         git_shim=env.get("WARROOM_GIT_SHIM"),
                         real_git=env.get("WARROOM_REAL_GIT"),
@@ -124,43 +122,13 @@ class FakeGit:
         self.integrate_updates_head = False
         self.integrate_error: Exception | None = None         # raised by integrate (IntegrationBlocked / GitError)
         self.changed: dict[str, list[str]] = {}               # merge sha -> files the merged PR changed
-        self.verified: set[tuple] = set()                     # (kind, shard, batch, part) Stage 2 verifies that succeed on master
-        self.verify_heads: set[tuple] = set()                 # (sha, kind, shard, batch, part) exact non-master verification
-        self.verify_calls: list[tuple] = []
         self.verify_error: Exception | None = None
         self.changed_between_paths: list[str] = []            # what differs between two master commits
-        self.deleted_id_relation_ranges: set[tuple[str, str]] = set()
-        self.relation_owner_shards: set[str] | None = None    # changed Relation row owners; None models unavailable evidence
         self.base_sha = "m" * 40                              # origin/<base> as fetch_base reports it
-        self.outcomes: dict[tuple, list] = {}                 # (kind, shard, batch) -> queued VerifyOutcome (last one repeats)
         self.on_base = True                                   # is a merge commit already on origin/<base>
-        self.plan_calls: list[tuple] = []
-        self.task_view_calls: list[str] = []
-        self.task_save_calls: list[str] = []
-        self.close_plan_calls: list[tuple] = []
-        self.chunk_views: list[tuple] = []                    # (worktree, shard, batch, part, prepare) pre-chunk renders
-        self.chunk_view_error: Exception | None = None
-        self.chunk_view_total = 1                             # candidates a fake `prepare` writes
-        self.chunk_view_text: str | None = None               # rendered compact view
-        self.chunk_view_sense_id = "source-sense"
-        self.save_calls: list[str] = []                       # decisions.txt text at each save-chunk
-        self.technical_fallback_calls: list[dict] = []
-        self.optional_view_text: str | None = None
-        self.optional_candidate_after_chunk = False
-        self.optional_save_result: tuple[bool, str] | None = None
-        self.optional_save_calls: list[str] = []
         self.finalize_output_paths: list[str] | None = None
         self.finalize_error: Exception | None = None
-        self.local_verify_ok = True
-        self.exact_verify_ok = True
-        self.exact_counts = {"records": 100, "senses": 130, "unique": 40, "skipped_existing": 5, "reverse_covered": 3,
-                             "merged_duplicates": 2, "raw": 42, "missing": 0, "relation": 999, "drop": 999}
-        self.row_delta_result = {"relations": 20, "drops": 12, "automation_failure_candidates": []}
         self.row_counts = {}
-        self.local_verify_calls: list[tuple] = []
-        self.exact_verify_calls: list[tuple] = []
-        self.inspect_calls: list[tuple] = []
-        self.inspect_text = "inspect w1-s1 @" + "2" * 64 + "\n# page 1/1\nS\tw1-s1\tw1\t출발어\tnoun\t출발 의미\n"
         self.commit_parent_sha: str | None = None
         self.commit_message: str | None = None
         self.fast_forward_calls: list[tuple[str, str, str, set[str]]] = []
@@ -168,22 +136,6 @@ class FakeGit:
         self.fast_forward_changed_paths: list[str] = []
         self.fast_forward_recheck_effect = None
         self.commit_empty_allowed: list[bool] = []
-        self.stage2_merge_calls: list[tuple] = []
-        self.stage2_prepare_merge_calls: list[tuple] = []
-        self.stage2_prepare_merge_meta: list[tuple] = []
-        self.stage2_preflight_calls: list[tuple] = []
-        self.stage2_preflight_reports: list[dict] = []
-        self.reconcile_preview_added = 0
-        self.reconcile_added = 0
-        self.reconcile_preview_calls: list[tuple] = []
-        self.reconcile_calls: list[tuple] = []
-        self.stage2_repair_calls: list[dict] = []
-        self.stage2_repair_check_calls: list[dict] = []
-        self.stage2_repair_checker = None
-        self.stage2_repair_apply_results: list = []
-        self.stage2_repair_results: list[dict] = []
-        self.stage2_amend_results: list = []                  # per call: {"changes": {rel: text}} or an exception
-        self.stage2_amend_calls: list[tuple] = []
         self.refine_amend_results: list = []                  # per new delta: {"changes": {rel: text}} or an exception
         self.refine_amend_calls: list[tuple] = []
         self.refine_decision_calls: list[tuple] = []
@@ -221,11 +173,6 @@ class FakeGit:
     def commit_subject(self, path):
         return self.commit_message or ""
 
-    def is_committed(self, path, rel):
-        return rel in getattr(self, "committed_rels", set()) and not self.dirty_text.strip()
-
-    def is_candidate_child(self, path, base_sha, rel):
-        return getattr(self, "child_of", None) == (base_sha, rel)
 
     def push_branch(self, path, branch):
         self.pushes = getattr(self, "pushes", [])
@@ -241,42 +188,10 @@ class FakeGit:
         self.owned_fix_pushes.append((branch, remote_sha, local))
         self.remote[branch] = local
 
-    def verify_stage2(self, sha, kind, shard, batch, part, timeout=900):
-        self.verify_calls.append((kind, shard, batch, part))
-        if self.verify_error:
-            raise self.verify_error
-        ok = (kind, shard, batch, part) in self.verified or (sha, kind, shard, batch, part) in self.verify_heads
-        return ok, "" if ok else "Relation Admission accounting failed: candidate has no relation"
 
     def changed_between(self, old, new):
         return list(self.changed_between_paths)
 
-    def has_deleted_id_relation_rows(self, old, new, *, path=None):
-        return (old, new) in self.deleted_id_relation_ranges
-
-    def stage2_affected_relation_shards(self, old, new):
-        from warroom.gitops import GitError
-        if self.relation_owner_shards is None:
-            raise GitError("fixture Relation row-owner evidence is unavailable")
-        return set(self.relation_owner_shards)
-
-    def stage2_affected_relation_shards_many(self, old_shas, new):
-        from warroom.gitops import GitError
-        if self.relation_owner_shards is None:
-            raise GitError("fixture Relation row-owner evidence is unavailable")
-        return {old: set(self.relation_owner_shards) for old in old_shas}
-
-    def stage2_reconcile_latest(self, sha, shard, diff_from, diff_to, *, batch, part, timeout=900):
-        self.reconcile_preview_calls.append((sha, shard, diff_from, diff_to, batch, part))
-        return {"version": 1, "ok": True, "shard": shard, "batch": batch, "part": part,
-                "added": self.reconcile_preview_added, "dry_run": True, "candidates": []}
-
-    def stage2_reconcile(self, worktree, shard, diff_from, diff_to, *, batch=None, part=None, dry_run=False, timeout=900):
-        self.reconcile_calls.append((str(worktree), shard, diff_from, diff_to, batch, part, dry_run))
-        if self.reconcile_added:
-            self.dirty_text = f" M data/relation-drops/drop-{shard}.jsonl\n"
-        return {"version": 1, "ok": True, "shard": shard, "batch": batch, "part": part,
-                "added": self.reconcile_added, "dry_run": dry_run, "candidates": []}
 
     def verify_refine_outcome(self, sha, cli, shard, base, timeout=1800, judgments=None):
         """#9928: a cross-shard Stage's CLI verify; success unless `refine_verify_fail` names this shard."""
@@ -286,395 +201,6 @@ class FakeGit:
         failed = shard in self.__dict__.get("refine_verify_fail", ())
         return VerifyOutcome(not failed, "accounting 1건: missing" if failed else "", code=1 if failed else 0)
 
-    def verify_stage2_outcome(self, sha, kind, shard, batch, part, timeout=900):
-        """A queued VerifyOutcome for this scope (last one repeats), else success when verified/unclassified failure."""
-        from warroom.gitops import VerifyOutcome
-        ok, tail = self.verify_stage2(sha, kind, shard, batch, part, timeout)
-        queue = self.outcomes.get((kind, shard, batch))
-        if queue:
-            return queue.pop(0) if len(queue) > 1 else queue[0]
-        return VerifyOutcome(ok, tail, code=0 if ok else 1)
-
-    def stage2_chunk_view(self, worktree, shard, batch, part, *, prepare, timeout=900):
-        """Mimic admission-cli prepare + read-chunk: a pending chunk covering every undecided candidate."""
-        self.chunk_views.append((str(worktree), shard, batch, part, prepare))
-        if self.chunk_view_error:
-            raise self.chunk_view_error
-        path = Path(worktree) / ".warroom-scratch" / f"relation-admission-{shard}-{batch}-{part}.json"
-        if prepare:
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(json.dumps({
-                "version": 1, "shard": shard, "batch": batch, "part": part, "complete": True, "stats": {},
-                "next_chunk_number": 1, "pending_chunk": None, "merged": False,
-                "items": [{"record_id": "source-record", "sense_id": self.chunk_view_sense_id, "candidates": [
-                    {"text": f"candidate-{i}", "decision": None} for i in range(self.chunk_view_total)]}],
-            }), "utf-8")
-        data = json.loads(path.read_text("utf-8"))
-        candidates = data["items"][0]["candidates"]
-        start = next((i for i, c in enumerate(candidates) if c["decision"] is None), -1)
-        if data["pending_chunk"] is None and start >= 0:
-            data["pending_chunk"] = {"chunk_id": f"{shard}-{batch}-{part}-{data['next_chunk_number']:03d}",
-                                     "candidate_count": len(candidates) - start,
-                                     "slices": [{"sense_id": self.chunk_view_sense_id, "start": start, "end": len(candidates)}]}
-            path.write_text(json.dumps(data), "utf-8")
-        pending = data["pending_chunk"]
-        if self.chunk_view_text is not None:
-            view = self.chunk_view_text
-        elif pending is None:
-            view = f"# complete: no primary chunk remains ({data['next_chunk_number'] - 1} saved chunks)\n"
-        else:
-            rows = [f"# Stage 2 chunk {pending['chunk_id']} · shard {shard} batch {batch} part {part} · "
-                    f"{pending['candidate_count']} candidates", "# compact view fixture",
-                    f"S\t{self.chunk_view_sense_id}\tsource-record\tnoun\tfixture gloss\t"
-                    f"candidates 1-{pending['candidate_count']}/{pending['candidate_count']}"]
-            rows.extend(f"c{i + 1}\tcandidate-{i}\tfixture\t-" for i in range(pending["candidate_count"]))
-            view = "\n".join(rows) + "\n"
-        (path.parent / "active-chunk.txt").write_text(view, "utf-8")
-
-    def stage2_save_chunk(self, worktree, shard, batch, part, timeout=900, supervisor_fallback=None,
-                          supervisor_state_dir=None):
-        """Mimic `admission-cli save-chunk --format compact`: one `c<n>` row per pending candidate, none other, else the
-        complete error list with the checkpoint untouched; on success the cursor advances and the chunk is decided."""
-        wt = Path(worktree)
-        text = (wt / ".warroom-scratch" / "decisions.txt").read_text("utf-8")
-        self.save_calls.append(text)
-        path = wt / ".warroom-scratch" / f"relation-admission-{shard}-{batch}-{part}.json"
-        data = json.loads(path.read_text("utf-8"))
-        pending = data["pending_chunk"]
-        count = pending["candidate_count"]
-        rows = {}
-        for line in text.split("\n")[1:]:
-            if line.strip():
-                rows.setdefault(line.split()[0], []).append(line.strip())
-        if supervisor_fallback is not None:
-            self.technical_fallback_calls.append(dict(supervisor_fallback))
-            alias = supervisor_fallback["alias"]
-            if alias in rows:
-                return False, "Supervisor fallback candidate must be omitted from model decisions"
-            rows[alias] = [f"{alias} D f"]
-        problems = []
-        for alias, found in rows.items():
-            n = int(alias[1:]) if alias[1:].isdigit() else 0
-            if not 1 <= n <= count:
-                problems.append(f"{alias}: names no candidate")
-            elif len(found) > 1:
-                problems.append(f"{alias} candidate-{n - 1}: repeated decision row")
-            elif " BAD" in found[0]:
-                problems.append(f"{alias} candidate-{n - 1}: relation field is malformed")
-            elif " T999" in found[0]:
-                problems.append(f"{alias} candidate-{n - 1}: target_resolution must name an available target")
-        problems += [f"c{n} candidate-{n - 1}: chunk has missing decisions" for n in range(1, count + 1) if f"c{n}" not in rows]
-        problems.sort(key=lambda p: int(p.split()[0][1:]) if p.split()[0][1:].isdigit() else 0)
-        if problems:
-            return False, f"chunk {pending['chunk_id']} not saved, checkpoint unchanged: {len(problems)} problem(s)\n" + "\n".join(problems)
-        for sl in pending["slices"]:
-            for c in data["items"][0]["candidates"][sl["start"]:sl["end"]]:
-                c["decision"] = {"disposition": "drop", "reason": "f" if supervisor_fallback and c["text"] == supervisor_fallback["candidate"] else "x"}
-                if self.optional_candidate_after_chunk:
-                    c.update({"already_accounted": True, "decision": {"disposition": "existing"},
-                              "existing_target_sense_ids": ["target-1"],
-                              "unlinked_target_sense_ids": ["target-2"], "additional_relations": []})
-        data["pending_chunk"] = None
-        data["next_chunk_number"] += 1
-        path.write_text(json.dumps(data), "utf-8")
-        return True, f"Saved {count} decisions"
-
-    # ---- parallel primary tasks (#3047): a small model of the Admission task API (plan/read/save/close) ----
-    task_layout = None   # [(sense_id, candidate count)] a fake `stage2_prepare` writes; None -> one sense of chunk_view_total
-
-    def _task_checkpoint_path(self, worktree, shard, batch, part):
-        return Path(worktree) / ".warroom-scratch" / f"relation-admission-{shard}-{batch}-{part}.json"
-
-    def stage2_prepare(self, worktree, shard, batch, part, timeout=900):
-        layout = self.task_layout or [(self.chunk_view_sense_id, self.chunk_view_total)]
-        path = self._task_checkpoint_path(worktree, shard, batch, part)
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps({
-            "version": 1, "shard": shard, "batch": batch, "part": part, "complete": True, "stats": {},
-            "next_chunk_number": 1, "pending_chunk": None, "merged": False,
-            "items": [{"record_id": f"rec-{sense}", "sense_id": sense,
-                       "candidates": [{"text": f"{sense}-cand-{i}", "decision": None} for i in range(n)]}
-                      for sense, n in layout]}), "utf-8")
-
-    def stage2_plan_chunks(self, worktree, shard, batch, part, target, plan, timeout=900):
-        self.plan_calls.append((shard, batch, part, target))
-        plan_path = Path(worktree) / plan
-        if plan_path.exists():
-            body = json.loads(plan_path.read_text("utf-8"))
-            return {"ok": True, "plan": plan, "reused": True, "target": body["target"], "tasks": len(body["tasks"]),
-                    "candidates": sum(t["candidate_count"] for t in body["tasks"])}
-        data = json.loads(self._task_checkpoint_path(worktree, shard, batch, part).read_text("utf-8"))
-        units = [(order, item["sense_id"], len(item["candidates"])) for order, item in enumerate(data["items"])]
-        drafts, small = [], []
-        for order, sense, count in units:
-            if count <= target:
-                small.append((order, sense, count))
-                continue
-            pieces, start = -(-count // target), 0
-            for piece in range(pieces):
-                size = count // pieces + (1 if piece < count % pieces else 0)
-                drafts.append((order, piece, sense, [{"sense_id": sense, "start": start, "end": start + size}]))
-                start += size
-        bins = [[0, []] for _ in range(-(-sum(c for _, _, c in small) // target))]
-        for unit in sorted(small, key=lambda u: (-u[2], u[0])):
-            least = min(bins, key=lambda e: e[0])
-            least[0] += unit[2]
-            least[1].append(unit)
-        for _load, members in bins:
-            members.sort()
-            drafts.append((members[0][0], 0, None, [{"sense_id": m[1], "start": 0, "end": m[2]} for m in members]))
-        drafts.sort(key=lambda d: (d[0], d[1]))
-        prefix = f"{shard}-{batch}-{part}"
-        tid = lambda i: f"{prefix}-t{i + 1:02d}"
-        tasks = [{"id": tid(i), "chunk_id": tid(i), "slices": d[3],
-                  "candidate_count": sum(x["end"] - x["start"] for x in d[3]),
-                  "depends_on": [tid(i - 1)] if d[2] is not None and d[1] > 0 else []} for i, d in enumerate(drafts)]
-        body = {"version": 1, "shard": shard, "batch": batch, "part": part, "target": target, "tasks": tasks,
-                "plan_digest": "d" * 64}
-        plan_path.parent.mkdir(parents=True, exist_ok=True)
-        plan_path.write_text(json.dumps(body), "utf-8")
-        return {"ok": True, "plan": plan, "reused": False, "target": target, "tasks": len(tasks),
-                "candidates": sum(t["candidate_count"] for t in tasks)}
-
-    def _task_view(self, data, task):
-        rows = [f"# Stage 2 chunk {task['chunk_id']} · task view fixture"]
-        n = 0
-        for sl in task["slices"]:
-            item = next(i for i in data["items"] if i["sense_id"] == sl["sense_id"])
-            rows.append(f"S\t{item['sense_id']}\t{item['record_id']}\tnoun\tgloss\tcandidates {sl['start'] + 1}-{sl['end']}")
-            for c in item["candidates"][:sl["start"]]:   # the earlier decisions of this Sense (Q rows) shape the view
-                rows.append(f"Q\t{c['text']}\t{json.dumps(c['decision'], sort_keys=True)}")
-            for c in item["candidates"][sl["start"]:sl["end"]]:
-                n += 1
-                rows.append(f"c{n}\t{c['text']}\tfixture\t-")
-        return "\n".join(rows) + "\n"
-
-    def _task_of(self, worktree, plan, task_id):
-        body = json.loads((Path(worktree) / plan).read_text("utf-8"))
-        return next(t for t in body["tasks"] if t["id"] == task_id)
-
-    def stage2_task_view(self, worktree, shard, batch, part, plan, task, out, timeout=900, only=None):
-        import hashlib
-        self.task_view_calls.append(task if only is None else (task, tuple(only)))
-        data = json.loads(self._task_checkpoint_path(worktree, shard, batch, part).read_text("utf-8"))
-        planned = self._task_of(worktree, plan, task)
-        text = self._task_view(data, planned)
-        if only is not None:   # the correction view keeps only the named rows (and every non-candidate context row)
-            text = "".join(l + "\n" for l in text.splitlines() if not re.match(r"c\d+\t", l) or l.split("\t")[0] in only)
-        Path(worktree, out).parent.mkdir(parents=True, exist_ok=True)
-        Path(worktree, out).write_text(text, "utf-8")
-        return {"task": task, "chunk_id": planned["chunk_id"], "candidate_count": planned["candidate_count"],
-                "view_sha256": hashlib.sha256(text.encode("utf-8")).hexdigest()}
-
-    def stage2_save_task(self, worktree, shard, batch, part, plan, task, decisions, view_sha256, timeout=900,
-                         supervisor_fallback=None, supervisor_state_dir=None):
-        import hashlib
-        path = self._task_checkpoint_path(worktree, shard, batch, part)
-        data = json.loads(path.read_text("utf-8"))
-        planned = self._task_of(worktree, plan, task)
-        slices = planned["slices"]
-        cands = [c for sl in slices for c in next(i for i in data["items"] if i["sense_id"] == sl["sense_id"])["candidates"][sl["start"]:sl["end"]]]
-        saved = all(c["decision"] is not None for c in cands)
-        text = self._task_view(data, planned)   # a task's own decisions never appear in its view
-        if hashlib.sha256(text.encode("utf-8")).hexdigest() != view_sha256:
-            return False, f"task {task} view changed since it was launched; not saved"
-        body = (Path(worktree) / decisions).read_text("utf-8")
-        self.save_calls.append(body)
-        self.task_save_calls.append(task)
-        rows = {}
-        for line in body.split("\n")[1:]:
-            if line.strip():
-                rows.setdefault(line.split()[0], []).append(line.strip())
-        count = len(cands)
-        if supervisor_fallback is not None:
-            self.technical_fallback_calls.append(dict(supervisor_fallback))
-            alias = supervisor_fallback["alias"]
-            if alias in rows:
-                return False, "Supervisor fallback candidate must be omitted from model decisions"
-            rows[alias] = [f"{alias} D f"]
-        problems = []
-        for alias, found in rows.items():
-            n = int(alias[1:]) if alias[1:].isdigit() else 0
-            if not 1 <= n <= count:
-                problems.append(f"{alias}: names no candidate")
-            elif len(found) > 1:
-                problems.append(f"{alias} {cands[n - 1]['text']}: repeated decision row")
-            elif " BAD" in found[0]:
-                problems.append(f"{alias} {cands[n - 1]['text']}: relation field is malformed")
-        problems += [f"c{n} {cands[n - 1]['text']}: chunk has missing decisions" for n in range(1, count + 1) if f"c{n}" not in rows]
-        problems.sort(key=lambda p: int(p.split()[0][1:]) if p.split()[0][1:].isdigit() else 0)
-        if problems:
-            return False, f"chunk {task} not saved, checkpoint unchanged: {len(problems)} problem(s)\n" + "\n".join(problems)
-        if saved:
-            return True, "already_saved"
-        for k, c in enumerate(cands):
-            alias = f"c{k + 1}"
-            c["decision"] = {"disposition": "drop", "reason": "f" if supervisor_fallback and supervisor_fallback["alias"] == alias else "x",
-                             "row": rows[alias][0]}
-        data["next_chunk_number"] += 1
-        path.write_text(json.dumps(data), "utf-8")
-        return True, f"Saved {count} decisions"
-
-    def stage2_close_plan(self, worktree, shard, batch, part, plan, timeout=900):
-        self.close_plan_calls.append((shard, batch, part))
-        data = json.loads(self._task_checkpoint_path(worktree, shard, batch, part).read_text("utf-8"))
-        if any(c["decision"] is None for i in data["items"] for c in i["candidates"]):
-            raise GitError("admission-cli close-plan 실패: unsaved task(s)")
-
-    def stage2_optional_view(self, worktree, shard, batch, part, timeout=900):
-        if self.optional_view_text is not None:
-            return self.optional_view_text
-        if self.optional_candidate_after_chunk:
-            return ("# optional links · source-sense/candidate-0 · full target context\n"
-                    f"links @{'a' * 64}\nS\tsource-sense\tsource\t출발어\tnoun\t출발 의미\n"
-                    "T1\ttarget-1\tt1\t표적\tnoun\t기존 연결 sense\n"
-                    "T2\ttarget-2\tt2\t표적\tnoun\t추가 검토 sense\n"
-                    "c1\tcandidate-0\tT1,T2\n")
-        return f"# no optional links · {shard}/{batch}/{part} · review required\nlinks @{'0' * 64}\n"
-
-    def stage2_complete_optional(self, worktree, shard, batch, part, timeout=900):
-        path = Path(worktree) / ".warroom-scratch" / f"relation-admission-{shard}-{batch}-{part}.json"
-        data = json.loads(path.read_text("utf-8"))
-        data["optional_review_complete"] = True
-        data["optional_review_digest"] = "0" * 64
-        data["optional_review_state_sha256"] = "0" * 64
-        path.write_text(json.dumps(data), "utf-8")
-
-    def stage2_save_optional(self, worktree, shard, batch, part, timeout=900):
-        decisions = Path(worktree) / ".warroom-scratch" / "optional-decisions.txt"
-        self.optional_save_calls.append(decisions.read_text("utf-8"))
-        if self.optional_save_result is not None and not self.optional_save_result[0]:
-            return self.optional_save_result
-        path = Path(worktree) / ".warroom-scratch" / f"relation-admission-{shard}-{batch}-{part}.json"
-        data = json.loads(path.read_text("utf-8"))
-        data["optional_review_complete"] = True
-        data["optional_review_digest"] = "1" * 64
-        data["optional_review_state_sha256"] = "1" * 64
-        path.write_text(json.dumps(data), "utf-8")
-        return self.optional_save_result or (True, "Saved optional links")
-
-    def stage2_merge(self, worktree, shard, batch, part, timeout=900):
-        self.stage2_merge_calls.append((shard, batch, part))
-        if self.finalize_error:
-            raise self.finalize_error
-        path = Path(worktree) / ".warroom-scratch" / f"relation-admission-{shard}-{batch}-{part}.json"
-        data = json.loads(path.read_text("utf-8"))
-        data["merged"] = True
-        data["premerge"] = {"status": "ready", "identity": f"{shard}/{batch}/{part}"}
-        path.write_text(json.dumps(data), "utf-8")
-        outputs = self.finalize_output_paths
-        if outputs is None:
-            outputs = [f"data/relations/relation-{shard}.jsonl"]
-        self.dirty_text = "".join(f" M {output}\n" for output in outputs)
-
-    def stage2_prepare_merge(self, worktree, shard, batch, part, relation_diff=None, *, refresh=False, timeout=900):
-        self.stage2_prepare_merge_calls.append((shard, batch, part))
-        self.stage2_prepare_merge_meta.append((relation_diff, refresh))
-        path = Path(worktree) / ".warroom-scratch" / f"relation-admission-{shard}-{batch}-{part}.json"
-        data = json.loads(path.read_text("utf-8"))
-        data["premerge"] = {"status": "ready", "identity": f"{shard}/{batch}/{part}",
-                            "relations": {"exists": False, "sha256": None},
-                            "drops": {"exists": False, "sha256": None},
-                            "relation_diff": ({"from": relation_diff[0], "to": relation_diff[1]}
-                                              if relation_diff else None)}
-        path.write_text(json.dumps(data), "utf-8")
-
-    def stage2_preflight(self, worktree, shard, batch, part, timeout=900):
-        self.stage2_preflight_calls.append((shard, batch, part))
-        if self.stage2_preflight_reports:
-            return self.stage2_preflight_reports.pop(0)
-        return {"version": 1, "ok": True, "repairable": False, "shard": shard, "batch": batch,
-                "part": part, "fingerprint": "a" * 64, "total": 0, "candidate_total": 0,
-                "problems": [], "unclassified": [], "coverage": {}}
-
-    def stage2_repair(self, worktree, shard, batch, part, repair, timeout=900, *, check=False):
-        if check:
-            self.stage2_repair_check_calls.append(repair)
-            if self.stage2_repair_checker is not None:
-                return self.stage2_repair_checker(repair)
-            return {"version": 1, "ok": True, "already_applied": False, "repaired": 0, "normalized": [],
-                    "invalid_candidates": []}
-        if self.stage2_repair_apply_results:
-            outcome = self.stage2_repair_apply_results.pop(0)
-            if outcome is not None:
-                return outcome
-        self.stage2_repair_calls.append(repair)
-        path = Path(worktree) / ".warroom-scratch" / f"relation-admission-{shard}-{batch}-{part}.json"
-        data = json.loads(path.read_text("utf-8"))
-        keys = sorted(f"{row['source_sense_id']}\u0000{row['candidate']}" for row in repair["decisions"])
-        prior = next((receipt for receipt in data.get("repair_receipts", [])
-                      if receipt["fingerprint"] == repair["fingerprint"] and receipt["candidate_keys"] == keys
-                      and receipt["supervisor_nonce"] == repair["supervisor_nonce"]), None)
-        if prior:
-            for row in repair["decisions"]:
-                item = next(item for item in data["items"] if item["sense_id"] == row["source_sense_id"])
-                candidate = next(candidate for candidate in item["candidates"] if candidate["text"] == row["candidate"])
-                expected = row["additional_relations"] if row["additional_relations"] is not None else row["decision"]
-                actual = candidate.get("additional_relations") if row["additional_relations"] is not None else candidate.get("decision")
-                if candidate.get("already_accounted") is not True and row["additional_relations"] is None:
-                    continue
-                if actual != expected:
-                    raise GitError("repair receipt exists but its candidate state no longer matches")
-            result = {"version": 1, "ok": True, "repaired": 0, "already_applied": True,
-                      "request_id": prior["request_id"], "supervisor_nonce": repair["supervisor_nonce"],
-                      "candidate_keys": keys}
-            self.stage2_repair_results.append(result)
-            return result
-        for row in repair["decisions"]:
-            item = next(item for item in data["items"] if item["sense_id"] == row["source_sense_id"])
-            candidate = next(candidate for candidate in item["candidates"] if candidate["text"] == row["candidate"])
-            if row["additional_relations"] is not None:
-                candidate["additional_relations"] = row["additional_relations"]
-            elif candidate.get("already_accounted") is not True:
-                candidate["decision"] = row["decision"]
-        data.setdefault("repair_receipts", []).append({"request_id": "c" * 64, "fingerprint": repair["fingerprint"],
-                                                        "supervisor_nonce": repair["supervisor_nonce"],
-                                                        "candidate_keys": keys})
-        path.write_text(json.dumps(data), "utf-8")
-        result = {"version": 1, "ok": True, "repaired": len(repair["decisions"]),
-                  "already_applied": False, "request_id": "c" * 64,
-                  "supervisor_nonce": repair["supervisor_nonce"], "candidate_keys": keys}
-        self.stage2_repair_results.append(result)
-        return result
-
-    def stage2_amend(self, worktree, shard, batch, part, rel_input, *, timeout=900):
-        """The official amend (#6555): a planned result is {"changes": {rel: text}} (optionally "fail_after_write": its
-        journal and first file are written, then an operational failure) or an exception raised before any write
-        (Stage2AmendRejected = the CLI refused the input; GitError = an operational failure). The same input again is a
-        journal replay."""
-        wt = Path(worktree)
-        text = (wt / rel_input).read_text("utf-8")
-        self.stage2_amend_calls.append((shard, batch, part, text))
-        checkpoint = f".warroom-scratch/relation-admission-{shard}-{batch}-{part}.json"
-        journal = wt / checkpoint.replace(".json", ".amend-state.json")
-        state = self.__dict__.setdefault("stage2_amend_requests", {})   # input -> ["pending"|"done", changes]
-        if text not in state:
-            result = self.stage2_amend_results.pop(0) if self.stage2_amend_results else {"changes": {}}
-            if isinstance(result, Exception):
-                raise result
-            state[text] = ["pending", result["changes"]]
-            if result["changes"]:
-                journal.write_text("{}", "utf-8")
-            if result.get("fail_after_write"):
-                rel, body = next(iter(result["changes"].items()))
-                (wt / rel).parent.mkdir(parents=True, exist_ok=True)
-                (wt / rel).write_text(body, "utf-8")
-                self.dirty_text = f" M {rel}\n"
-                raise GitError("admission-cli amend 실패(exit 1): EIO while replacing outputs")
-        status, changes = state[text]
-        if status == "pending":
-            if changes:   # a changed decision raises the revision, as the CLI does
-                data = json.loads((wt / checkpoint).read_text("utf-8"))
-                data["amend_revision"] = data.get("amend_revision", 0) + 1
-                (wt / checkpoint).write_text(json.dumps(data), "utf-8")
-            for rel, body in changes.items():
-                (wt / rel).parent.mkdir(parents=True, exist_ok=True)
-                (wt / rel).write_text(body, "utf-8")
-            self.dirty_text = "".join(f" M {rel}\n" for rel in changes)
-            state[text][0] = "done"
-        outputs = {checkpoint: hashlib.sha256((wt / checkpoint).read_bytes()).hexdigest()}
-        outputs.update({rel: hashlib.sha256(body.encode("utf-8")).hexdigest() for rel, body in changes.items()})
-        return {"amended": True, "checkpoint": checkpoint, "outputs": outputs, "timing": ""}
 
     def merge_base(self, path, left, right):
         return self.__dict__.get("merge_base_sha", "b" * 40)
@@ -702,7 +228,7 @@ class FakeGit:
                 (wt / rel).parent.mkdir(parents=True, exist_ok=True)
                 (wt / rel).write_text(body, "utf-8")
                 self.dirty_text = f" M {rel}\n"
-                raise GitError("edit-cli amend 실패(exit 1): EIO while replacing outputs")
+                raise GitError("s4-cli amend 실패(exit 1): EIO while replacing outputs")
         changes = state[text]
         for rel, body in changes.items():
             (wt / rel).parent.mkdir(parents=True, exist_ok=True)
@@ -711,30 +237,10 @@ class FakeGit:
         outputs = {rel: hashlib.sha256(body.encode("utf-8")).hexdigest() for rel, body in changes.items()}
         return {"status": "applied", "outputs": outputs}
 
-    def verify_stage2_local(self, worktree, shard, batch, part, *, checkpoint, timeout=900):
-        self.local_verify_calls.append((shard, batch, part, checkpoint))
-        return self.local_verify_ok, "" if self.local_verify_ok else "local verify failed"
-
-    def verify_stage2_exact(self, sha, shard, batch, part, timeout=900):
-        self.exact_verify_calls.append((sha, shard, batch, part))
-        return self.exact_verify_ok, "" if self.exact_verify_ok else "exact HEAD verify failed"
-
-    def verify_stage2_exact_counts(self, sha, shard, batch, part, timeout=900):
-        ok, detail = self.verify_stage2_exact(sha, shard, batch, part, timeout=timeout)
-        return ok, detail, (dict(self.exact_counts) if ok and self.exact_counts is not None else None)
-
-    def row_delta(self, base, head, shard):
-        return dict(self.row_delta_result)
 
     def row_count(self, rev, rel):
         return self.row_counts.get(rel)
 
-    def stage2_inspect(self, worktree, shard, batch, part, sense_ids, timeout=900, selection_path=None):
-        self.inspect_calls.append((str(worktree), shard, batch, part, list(sense_ids)))
-        if not hasattr(self, "inspect_selection_calls"):
-            self.inspect_selection_calls = []
-        self.inspect_selection_calls.append(selection_path)
-        return self.inspect_text
 
     def contains_on_base(self, sha, base):
         return self.on_base
@@ -842,7 +348,9 @@ class FakeGit:
             and (str(path), new_head) in self.integrated and (old_head, new_head) in self.ancestor_pairs
 
     def contains(self, path, sha):
-        return (str(path), sha) in self.integrated
+        """An integrated commit, the worktree HEAD itself or a recorded ancestor of it."""
+        return ((str(path), sha) in self.integrated or sha == self.local_head
+                or (sha, self.local_head) in self.ancestor_pairs)
 
     def push_approved_maintainer_integration(self, path, branch, pr_head_sha, batch_head_sha, merge_sha,
                                              protected_paths, *, recheck=None):
@@ -882,23 +390,10 @@ class FakeGit:
             raise IntegrationBlocked("post-push verification failed")
         return local
 
-    def create_worktree_at(self, path, branch, commit):
-        self.create_worktree(path, branch, commit)
-        self.local_head = commit
-        self.integrated.append((str(path), commit))
-
-    def fast_forward(self, path, sha):
-        self.fast_forwards = getattr(self, "fast_forwards", [])
-        self.fast_forwards.append((str(path), sha))
-        self.local_head = sha
-        return sha
 
     def is_ancestor(self, ancestor, descendant, *, path=None):
         return ancestor == descendant or (ancestor, descendant) in self.ancestor_pairs
 
-    def commit_in_range(self, base, commit, head, *, path=None):
-        return (base, commit, head) in self.commit_ranges or (
-            self.is_ancestor(base, commit, path=path) and self.is_ancestor(commit, head, path=path))
 
     def changed_files(self, sha):
         return self.changed.get(sha, ["README.md"])   # default: a documentation-only fix
@@ -941,9 +436,7 @@ class FakeGh:
         self.branch_errors: dict[str, Exception] = {}
         self.files: dict[int, list | Exception] = {}
         self.pull_files_calls: list[int] = []
-        self.latest_stage2_pr = None
-        self.merged_stage3_prs: list[dict] = []
-        self.merged_stage3_prs_calls = 0
+        self.refine_production_calls = 0
         self.branch_queries = 0
         self.closed, self.close_error = [], None
         self.reviews_, self.inline_, self.issue_ = [], [], []
@@ -965,14 +458,10 @@ class FakeGh:
     def open_prs(self):
         return self.open
 
-    def latest_stage2_production(self, base):
-        return self.latest_stage2_pr
 
     def latest_refine_production(self, base, spec):
-        if spec.id != "s3":
-            return self.__dict__.get(f"latest_{spec.id}_pr")
-        self.merged_stage3_prs_calls += 1
-        return self.merged_stage3_prs[-1] if self.merged_stage3_prs else None
+        self.refine_production_calls += 1
+        return self.__dict__.get(f"latest_{spec.id}_pr")
 
     def create_pr(self, head, base, title, body, labels):
         self.created_prs = getattr(self, "created_prs", [])
@@ -1077,13 +566,7 @@ class FakeGh:
             # A branch-linked fake PR represents the normal producer output unless a test supplies another file list.
             branch = self.pull(n).get("head_ref", "")
             parts = branch.split("-")
-            if len(parts) >= 7 and parts[:2] == ["s2", "reconcile"] and re.fullmatch(r"\d{3}", parts[-4]):
-                shard = parts[-4]
-                files = [{"path": f"data/relation-drops/drop-{shard}.jsonl"}]
-            elif len(parts) >= 5 and parts[0] == "s2" and re.fullmatch(r"\d{3}", parts[-3]):
-                shard = parts[-3]
-                files = [{"path": f"data/relations/relation-{shard}.jsonl"}]
-            elif len(parts) >= 3 and parts[0] == "s3" and re.fullmatch(r"\d{3}", parts[-1]):
+            if len(parts) >= 3 and parts[0] == "s3" and re.fullmatch(r"\d{3}", parts[-1]):
                 shard = parts[-1]
                 files = [{"path": f"data/relations/relation-{shard}.jsonl"}]
             elif (len(parts) >= 4 and parts[0] in "abcd" and re.fullmatch(r"\d{3}", parts[-2])
@@ -1127,16 +610,19 @@ class _WorldTmp(tempfile.TemporaryDirectory):
         super().cleanup()
 
 
-def assign_profiles(cfg: dict, roles=("stage2", "stage3")) -> dict:
-    """Move each producer's direct model/effort pin into a same-named profile assigned to `roles` (#9934: a
-    refinement Stage runs only on its own `assignments.<role>`, never on a producer pin)."""
+def assign_profiles(cfg: dict, roles=("stage4", "d1"), *, suffix: str = "", only=None) -> dict:
+    """Move each producer's direct model/effort pin into a profile (`<producer><suffix>`) assigned to `roles` (#9934: a
+    refinement Stage runs only on its own `assignments.<role>`, never on a producer pin). `only` limits it to those
+    producers; the rest keep their pin (e.g. a Maintainer-only model)."""
     profiles, assign = cfg.setdefault("model_profiles", {}), cfg.setdefault("assignments", {})
     for pid, p in cfg["producers"].items():
+        if only is not None and pid not in only:
+            continue
         pin = {k: p.pop(k) for k in ("model", "effort", "permission_profile", "fast") if k in p}
         if pin:
-            profiles[pid] = {"adapter": p["adapter"], **pin}
+            profiles[pid + suffix] = {"adapter": p["adapter"], **pin}
             for role in roles:
-                assign.setdefault(role, {})[pid] = pid
+                assign.setdefault(role, {})[pid] = pid + suffix
     return cfg
 
 
@@ -1170,14 +656,12 @@ class World:
         self.sup = self.make_sup()
         self.sup_runner_ok()
 
-    parallel_s2 = False   # the serial Stage 2 path stays covered; test_issue_3047 turns the parallel path on
-    parallel_s3 = False   # likewise the serial Stage 3 path; test_issue_3149 turns the parallel path on
+    parallel_s3 = False   # the serial refinement path stays covered; test_issue_3149 turns the parallel path on
     intake = False        # autonomous ERROR intake (#3349) is off here so legacy tests keep observing their plain ERROR
 
     def make_sup(self):
         sup = Supervisor(self.paths, self.cfg, self.store, self.runner_obj(), self.adapter,
                          self.gh, self.git, {"GH_CONFIG_DIR": "x"}, clock=lambda: self.now)
-        sup.parallel_new_parts = self.parallel_s2
         sup.parallel_new_s3 = self.parallel_s3
         if not self.intake:
             sup.maint._intake_errors = lambda: None
@@ -1185,7 +669,10 @@ class World:
 
     def runner_obj(self):
         from tests.fake_runner import ScriptedRunner
+        previous = getattr(self, "runner", None)
         self.runner = ScriptedRunner()
+        if previous is not None:            # the chunk CLI's checkpoint outlives a Supervisor instance, like the worktree
+            self.runner.s4 = previous.s4
         return self.runner
 
     def sup_runner_ok(self):
@@ -1193,17 +680,43 @@ class World:
         self.runner.set_batches(canon={1: 1000}, done={})
 
     def pr_info(self, n=7, head=HEAD1, state="open", merged=False, head_ref="x", merge_sha=""):
-        self.gh.prs[n] = {"number": n, "state": state, "merged": merged, "head_sha": head,
+        self.gh.prs[n] = {**self.gh.prs.get(n, {}),   # a new HEAD of the same PR keeps its title, body and base
+                          "number": n, "state": state, "merged": merged, "head_sha": head,
                           "head_ref": head_ref, "url": "", "merge_commit_sha": merge_sha}
 
     def tick(self, n=1):
         for _ in range(n):
             self.sup.tick()
 
-    def start(self, mode="single", model="codex", method="s2"):
+    def start(self, mode="single", model="codex", method="s3"):
         ok, msg = control.start(self.store, model, method, mode, cfg=self.sup.cfg)   # the Supervisor's current (reloaded) config
         assert ok, msg
 
-    def row(self, model="codex", method="s2"):
+    def row(self, model="codex", method="s3"):
         return self.store.active_batch(model, method) or self.store.latest_batch(model, method)
+
+
+REFINE_PRODUCERS = {
+    "claude": {"adapter": "claude", "model": "claude-x", "effort": "high"},
+    "codex": {"adapter": "codex", "model": "gpt-x", "effort": "high"},
+}
+
+
+def stage3_done(store, sha: str = "m" * 40) -> None:
+    """The kept `s3_ok_001..428` records (#10357): the only gate of the first new Stage 4 / D1 shard 001."""
+    with store._conn() as c:
+        c.executemany("INSERT INTO kv(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",
+                      [(f"s3_ok_{n:03d}", sha) for n in range(1, 429)])
+
+
+def refine_world(test=None, producers=None, chunks: int = 2) -> "World":
+    """A World whose Refinement line (`s3`) starts Stage 4 shard 001 as one serial chunk run per AI process."""
+    w = World()
+    if test is not None:
+        test.addCleanup(w.tmp.cleanup)
+    w.cfg["producers"] = json.loads(json.dumps(producers or REFINE_PRODUCERS))
+    assign_profiles(w.cfg)
+    stage3_done(w.store)
+    w.runner.s4.chunks = chunks
+    return w
 

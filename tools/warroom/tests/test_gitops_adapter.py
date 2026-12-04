@@ -1,4 +1,3 @@
-import json
 import threading
 from concurrent.futures import ThreadPoolExecutor
 from unittest.mock import patch
@@ -23,39 +22,6 @@ def sh(*a, cwd):
     subprocess.run(a, cwd=cwd, env=ENV, check=True, capture_output=True)
 
 
-class Stage2FallbackInvocation(unittest.TestCase):
-    def test_supervisor_save_writes_candidate_bound_proof_to_protected_state(self):
-        class CaptureRunner:
-            def __init__(self, proof_path):
-                self.proof_path = proof_path
-
-            def run(self, argv, cwd=None, env=None, **_kwargs):
-                self.argv, self.cwd, self.env = argv, cwd, env
-                self.proof = json.loads(self.proof_path.read_text("utf-8"))
-                return Result(0, "saved")
-
-        with tempfile.TemporaryDirectory() as directory:
-            worktree = Path(directory)
-            supervisor_state = worktree / ".git" / "typewriter-supervisor"
-            runner = CaptureRunner(supervisor_state / "s2-technical-fallback.json")
-            git = Git.__new__(Git)
-            git.r, git.env = runner, {"PATH": "/bin"}
-            proof = {"alias": "c1", "candidate": "후보", "chunk_id": "001-01-01-001",
-                     "failure_reason": "original save-chunk failure", "record_id": "w1",
-                     "retry_count": 1, "sense_id": "w1-s1"}
-
-            ok, detail = git.stage2_save_chunk(worktree, "001", "01", "01", supervisor_fallback=proof,
-                                               supervisor_state_dir=supervisor_state)
-
-            self.assertFalse((supervisor_state / "s2-technical-fallback.json").exists(),
-                             "the protected authorization is removed after the official CLI returns")
-            self.assertTrue(ok)
-            self.assertEqual(detail, "saved")
-            self.assertEqual(runner.proof, proof)
-            self.assertEqual(runner.env, git.env, "authority comes from the held kernel lock, not caller env")
-            self.assertEqual(runner.argv[-1], "--supervisor-fallback")
-
-
 class RealGit(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -75,43 +41,37 @@ class RealGit(unittest.TestCase):
     def tearDown(self):
         self.tmp.cleanup()
 
-    def test_shared_verify_checkout_is_held_through_cli_and_reconcile(self):
+    def test_shared_verify_checkout_is_held_through_the_stage_cli(self):
+        """The one verify checkout is held from checkout through the Stage CLI's verify: a second verify waits."""
         entered, release, second_entered = threading.Event(), threading.Event(), threading.Event()
         current = [None]
 
         def checkout(sha):
             current[0] = sha
-            if sha == "second":
+            if sha == "b" * 40:
                 second_entered.set()
             return self.wt
 
-        def verify(path, *args, **kwargs):
-            self.assertEqual(current[0], "first")
-            entered.set()
-            self.assertTrue(release.wait(5))
-            self.assertEqual(current[0], "first")
-            return True, "", None
+        def run(argv, **_kwargs):
+            if current[0] == "a" * 40:
+                entered.set()
+                self.assertTrue(release.wait(5))
+                self.assertEqual(current[0], "a" * 40)
+            return Result(0, "ok")
 
-        def reconcile(path, *args, **kwargs):
-            self.assertEqual(current[0], "second")
-            return {"ok": True}
-
+        cli, base = "scripts/relation/s4-cli.mjs", "c" * 40
         with patch.object(self.git, "_verify_checkout", side_effect=checkout), \
-             patch.object(self.git, "_verify_stage2_part", side_effect=verify), \
-             patch.object(self.git, "stage2_reconcile", side_effect=reconcile), \
+             patch.object(self.git.r, "run", side_effect=run), \
              ThreadPoolExecutor(max_workers=2) as pool:
-            first = pool.submit(self.git.verify_stage2_exact_counts, "first", "001", "01", "01")
+            first = pool.submit(self.git.verify_refine_outcome, "a" * 40, cli, "001", base)
             self.assertTrue(entered.wait(5))
-            second = pool.submit(self.git.stage2_reconcile_latest, "second", "001", "a", "b", batch="01", part="01")
+            second = pool.submit(self.git.verify_refine_outcome, "b" * 40, cli, "001", base)
             try:
                 self.assertFalse(second_entered.wait(0.1))
-                # Local worktree verification does not take the shared checkout lock.
-                with patch.object(self.git, "_verify_stage2_part", return_value=(True, "", None)):
-                    self.assertTrue(self.git.verify_stage2_local(self.wt, "001", "01", "01", checkpoint=False)[0])
             finally:
                 release.set()
-            self.assertTrue(first.result(timeout=5)[0])
-            self.assertTrue(second.result(timeout=5)["ok"])
+            self.assertTrue(first.result(timeout=5).ok)
+            self.assertTrue(second.result(timeout=5).ok)
 
     def test_competing_worktree_creation_preserves_single_owner(self):
         self.git.fetch_base("master")
@@ -130,35 +90,6 @@ class RealGit(unittest.TestCase):
             results = list(pool.map(create, paths))
         self.assertEqual(sorted(results), [False, True])
         self.assertEqual(sum(self.git.registered(path) == "same-branch" for path in paths), 1)
-
-    def test_deleted_id_relation_detection_ignores_additions_and_text_only_deletions(self):
-        relation = self.repo / "data" / "relations" / "relation-001.jsonl"
-        relation.parent.mkdir(parents=True)
-        id_row = '{"id":"r1","sid":"s1","tid":"s2","tsid":"s2"}'
-        text_row = '{"sid":"s1","text":"writer-facing note"}'
-        relation.write_text(id_row + "\n" + text_row + "\n")
-        sh("git", "add", "data/relations/relation-001.jsonl", cwd=self.repo)
-        sh("git", "commit", "-qm", "relations baseline", cwd=self.repo)
-        base = self.git.head(self.repo)
-
-        relation.write_text(id_row + "\n" + text_row + "\n" +
-                            '{"id":"r2","sid":"s3","tid":"s4","tsid":"s4"}\n')
-        sh("git", "add", "data/relations/relation-001.jsonl", cwd=self.repo)
-        sh("git", "commit", "-qm", "add id relation", cwd=self.repo)
-        added = self.git.head(self.repo)
-        self.assertFalse(self.git.has_deleted_id_relation_rows(base, added, path=self.repo))
-
-        relation.write_text(id_row + '\n{"id":"r2","sid":"s3","tid":"s4","tsid":"s4"}\n')
-        sh("git", "add", "data/relations/relation-001.jsonl", cwd=self.repo)
-        sh("git", "commit", "-qm", "remove text-only relation", cwd=self.repo)
-        text_removed = self.git.head(self.repo)
-        self.assertFalse(self.git.has_deleted_id_relation_rows(added, text_removed, path=self.repo))
-
-        relation.write_text('{"id":"r2","sid":"s3","tid":"s4","tsid":"s4"}\n')
-        sh("git", "add", "data/relations/relation-001.jsonl", cwd=self.repo)
-        sh("git", "commit", "-qm", "remove id relation", cwd=self.repo)
-        id_removed = self.git.head(self.repo)
-        self.assertTrue(self.git.has_deleted_id_relation_rows(text_removed, id_removed, path=self.repo))
 
     def test_worktree_gitdir_is_the_owned_linked_entry_and_fails_closed(self):
         """#1543 (real git): the Git admin dir comes from git for a War Room worktree; anything else is refused."""

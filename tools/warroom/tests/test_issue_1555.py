@@ -1,7 +1,6 @@
 """Issue #1555: structured shared defect -> PAUSED batch -> one urgent Issue -> hidden serial Maintainer -> merged PR +
 Maintainer cleanup -> fix applied to the paused batch and verified -> exactly one automatic Retry. Fake AI/GitHub/git
 plus a real-git section (temp repo, linked worktree with uncommitted partial output)."""
-import hashlib
 import json
 import os
 import sqlite3
@@ -11,10 +10,9 @@ import unittest
 from pathlib import Path
 
 from tests.fakes import HEAD1, HEAD2
-from tests.test_issue_1908 import write_state
 from tests.test_lines import PRODUCERS, multi_world
 from tests.test_supervisor import review
-from warroom import control, defects, stage2, stage3
+from warroom import control, defects, refine
 from warroom.config import config_problem, maintainer_problem, reload_problem, registry
 from warroom.gitops import Git, IntegrationBlocked
 from warroom.shell import Runner
@@ -22,6 +20,7 @@ from warroom.store import SCHEMA_VERSION, Store
 from warroom.supervisor import Supervisor
 
 MERGE = "c" * 40
+STAGE4_PR = {"title": "[S4/Codex] 001", "body": "Refs #9929", "base_ref": "master"}   # a Stage 4 shard 001 PR
 
 
 def report(**over):
@@ -47,7 +46,7 @@ def write_report(w, row, data=None, raw=None):
     f.write_text(raw if raw is not None else json.dumps(data or report()))
 
 
-def produce_and_report(w, model="codex", method="s2", data=None, raw=None):
+def produce_and_report(w, model="codex", method="s3", data=None, raw=None):
     """A Line produces, its AI writes a shared-defect report, War Room pauses exactly that batch."""
     w.start("single", model, method)
     w.adapter.plan.append({"code": 0, "session": f"ses_{model}_{method}"})
@@ -60,22 +59,24 @@ def produce_and_report(w, model="codex", method="s2", data=None, raw=None):
 
 
 def second_source(w, data=None, shard="004", model="claude"):
-    """A Stage 3 shard (no AI process running) whose worktree holds a shared-defect report, beside the Stage 2 source:
-    Stage 2 and Stage 3 each own at most one unfinished Part/shard, so a second concurrent source is a Stage 3 one."""
-    b = make_batch(w, "s3", model, shard, "all", "s3_chunk_new")
+    """A Drop line (D1) shard (no AI process running) whose worktree holds a shared-defect report, beside the Refinement
+    source: each line owns at most one unfinished shard, so a second concurrent source is the other line's."""
+    b = make_batch(w, "drop", model, shard, "d1", "s3_chunk_new")
     write_report(w, b, data)
     w.tick()
     return w.store.batch(b["id"])
 
 
 def review_source(w, pr=7):
-    """A Stage 2 Part whose finalized PR waits for review (the Supervisor, not an AI, opened it)."""
-    b = make_batch(w, state="WAITING_REVIEW", run_kind="s2_deterministic_finalize", pr_number=pr, head_sha=HEAD1,
-                   session_id="ses_1", progress_kind="candidates", progress_done=2, progress_total=2)
-    write_state(b, decided=2, total=2, merged=True)
+    """A Stage 4 shard whose finalized PR waits for review (the Supervisor, not an AI, opened it)."""
+    b = make_batch(w, state="WAITING_REVIEW", run_kind="s3_finalize", pr_number=pr, head_sha=HEAD1,
+                   session_id="ses_1", progress_kind="chunks", progress_done=2, progress_total=2)
     w.pr_info(pr, HEAD1, head_ref=b["branch"])
+    w.gh.prs[pr].update(STAGE4_PR)
+    w.store.set(f"s3_commit_head_{b['id']}", HEAD1)        # the finalize data commit, pushed onto a new remote branch
+    w.store.set(f"s3_commit_remote_head_{b['id']}", "")
     w.gh.by_branch[b["branch"]] = [{"number": pr, "state": "OPEN", "headRefOid": HEAD1}]
-    w.gh.files[pr] = [{"path": "data/relations/relation-001.jsonl"}, {"path": "data/relation-drops/drop-001.jsonl"}]
+    w.gh.files[pr] = [{"path": "data/relations/relation-001.jsonl"}]
     w.git.remote[b["branch"]] = HEAD1
     w.tick()
     return w.store.batch(b["id"])
@@ -130,19 +131,19 @@ class SharedDefectFlow(unittest.TestCase):
         b = produce_and_report(w)
         # the batch is PAUSED for the defect, nothing of it is lost, and exactly one urgent Issue exists
         self.assertEqual((b["state"], b["pause_reason"], b["paused_from"]), ("PAUSED", "shared_defect", "PRODUCING"))
-        self.assertEqual(b["session_id"], "ses_codex_s2")
+        self.assertEqual(b["session_id"], "ses_codex_s3")
         self.assertTrue(Path(b["worktree"]).exists())
         self.assertEqual(w.gh.created, [101])
         issue = w.gh.issues[101]
         self.assertEqual(issue["labels"], ["urgent"])
-        for needle in ("span-in-jsonl-form", "C000123", "001", "codex", "s2-codex-001-01-01", "node scripts/validate"):
+        for needle in ("span-in-jsonl-form", "C000123", "001", "codex", "s4-codex-001", "node scripts/validate"):
             self.assertIn(needle, issue["body"])
         d = w.store.defects()[0]
         self.assertEqual((d["state"], d["issue_number"], d["batch_id"]), ("LINKED", 101, b["id"]))
         # the hidden Maintainer: one slot, own worktree off the base branch, the configured producer, no Board card
         m = maintainer_row(w)
         self.assertEqual((m["method"], m["producer"], m["branch"], m["batch"]), ("m", "sonnet", "maint-101", "101"))
-        self.assertEqual(control.line_status(w.store, "sonnet", "s2")["batch"], None)
+        self.assertEqual(control.line_status(w.store, "sonnet", "s3")["batch"], None)
         w.tick()
         launch = w.adapter.launches[-1]
         self.assertEqual((launch["kind"], launch["cwd"]), ("start", str(w.paths.worktrees / "maint-101")))
@@ -181,10 +182,12 @@ class SharedDefectFlow(unittest.TestCase):
         self.assertEqual((b["state"], b["pause_reason"], b["defect_id"], b["error"]), ("PRODUCING", "", None, None))
         d = w.store.defects()[0]
         self.assertEqual((d["state"], d["merge_sha"]), ("RELEASED", MERGE))
-        # the retry resumed the SAME session in the SAME worktree; ticking on never retries again
+        # one automatic Retry; ticking on never retries again
         w.tick()
         relaunch = w.adapter.launches[-1]
-        self.assertEqual((relaunch["kind"], relaunch["session"], relaunch["cwd"]), ("resume", "ses_codex_s2", b["worktree"]))
+        # a refinement chunk with no kept final answer reruns that same chunk in the SAME worktree as a fresh session
+        self.assertEqual((relaunch["kind"], relaunch["cwd"]), ("start", b["worktree"]))
+        self.assertEqual(w.row()["run_kind"], "s3_chunk_fallback_new")
         w.tick(5)
         self.assertEqual(len(w.adapter.launches), launches + 1)       # exactly one relaunch of the batch AI
         self.assertEqual(len(w.gh.created), 1)
@@ -200,7 +203,7 @@ class SharedDefectFlow(unittest.TestCase):
 
     def test_only_the_reporting_batch_pauses(self):
         w = self.w
-        other = make_batch(w, "s3", "claude", "004", "all", "s3_chunk_new")
+        other = make_batch(w, "drop", "claude", "004", "d1", "s3_chunk_new")
         b = produce_and_report(w)
         self.assertEqual(b["state"], "PAUSED")
         self.assertEqual([d["batch_id"] for d in w.store.defects()], [b["id"]])
@@ -256,7 +259,7 @@ class IdempotentIssue(unittest.TestCase):
 
     def test_second_batch_of_the_same_class_joins_the_open_issue(self):
         w = self.w
-        produce_and_report(w, "codex", "s2")
+        produce_and_report(w, "codex", "s3")
         second_source(w)
         self.assertEqual(w.gh.created, [101])
         self.assertEqual({d["issue_number"] for d in w.store.defects()}, {101})
@@ -264,7 +267,7 @@ class IdempotentIssue(unittest.TestCase):
         w.tick(3)
         self.assertEqual(len(w.gh.issue_comments_[101]), 1)           # the link comment is added once
         # a different class gets its own Issue
-        w.sup.maint.report(w.row("claude", "s3"), "report", "another-event", json.dumps(report(defect_class="another-class")))
+        w.sup.maint.report(w.row("claude", "drop"), "report", "another-event", json.dumps(report(defect_class="another-class")))
         w.tick()
         self.assertEqual(w.gh.created, [101, 102])
 
@@ -304,7 +307,7 @@ class ReportEvidence(unittest.TestCase):
                 w.tick(3)
                 self.assertEqual(w.gh.created, [])
                 # an ordinary Retry works for this pause (it is not a shared-defect pause) and the same file is not re-read
-                self.assertTrue(control.retry(w.store, "codex", "s2"))
+                self.assertTrue(control.retry(w.store, "codex", "s3"))
                 w.tick(2)
                 self.assertEqual(w.row()["state"], "PRODUCING")
                 self.assertEqual((len(w.store.defects()), w.gh.created), (1, []))
@@ -335,7 +338,7 @@ class ReportEvidence(unittest.TestCase):
 
     def test_a_report_being_written_is_not_acted_on_until_stable(self):
         w = self.w = world()
-        w.start("single", "codex", "s2")
+        w.start("single", "codex", "s3")
         w.adapter.plan.append({"code": 0})
         w.tick()
         write_report(w, w.row(), raw='{"version": 1, "defect_cl')
@@ -349,7 +352,7 @@ class ReportEvidence(unittest.TestCase):
 
     def test_a_finished_ai_with_a_report_is_paused_not_reported_as_a_missing_pr(self):
         w = self.w = world()
-        w.start("single", "codex", "s2")
+        w.start("single", "codex", "s3")
         w.adapter.plan.append({"code": 0, "session": "s"})
         w.tick()
         write_report(w, w.row())
@@ -360,7 +363,7 @@ class ReportEvidence(unittest.TestCase):
 
     def test_ordinary_failures_are_not_shared_defects(self):
         w = self.w = world()
-        w.start("single", "codex", "s2")
+        w.start("single", "codex", "s3")
         w.adapter.plan.append({"code": 1, "text": "401 unauthorized: please login", "session": "s"})
         w.tick()
         w.adapter.finish(w.adapter.launches[-1]["pid"])
@@ -407,7 +410,7 @@ class ReviewEscalation(unittest.TestCase):
         w.tick(2)
         self.assertEqual((w.row()["state"], w.row()["pause_reason"], w.gh.created), ("PAUSED", "defect_unverified", []))
         # Retry returns to review watching; this event is already recorded, so it now goes to the ordinary fix run
-        self.assertTrue(control.retry(w.store, "codex", "s2"))
+        self.assertTrue(control.retry(w.store, "codex", "s3"))
         w.tick(2)
         self.assertEqual(w.row()["state"], "FIXING")
         w.tmp.cleanup()
@@ -439,7 +442,7 @@ class FailClosed(unittest.TestCase):
         self.merged_and_cleaned()
         self.assert_still_paused("HELD")
         self.assertIn("CONFLICT", w.row()["error"])
-        self.assertFalse(control.retry(w.store, "codex", "s2"))      # a plain Retry cannot skip the fix
+        self.assertFalse(control.retry(w.store, "codex", "s3"))      # a plain Retry cannot skip the fix
         self.assertTrue(Path(w.row()["worktree"]).exists())
 
     def test_transient_git_error_is_retried_not_held(self):
@@ -524,7 +527,7 @@ class FailClosed(unittest.TestCase):
 
     def test_pr_head_mismatch_holds(self):
         w = self.w
-        w.pr_info(9, HEAD2, head_ref="s2-codex-001-01-01")
+        w.pr_info(9, HEAD2, head_ref="s4-codex-001")
         w.store.update(self.b["id"], pr_number=9, head_sha=HEAD2)
         w.git.local_head = HEAD1                       # local does not contain what the PR holds
         self.merged_and_cleaned()
@@ -533,7 +536,7 @@ class FailClosed(unittest.TestCase):
 
     def test_closed_batch_pr_holds(self):
         w = self.w
-        w.pr_info(9, HEAD1, state="closed", head_ref="s2-codex-001-01-01")
+        w.pr_info(9, HEAD1, state="closed", head_ref="s4-codex-001")
         w.store.update(self.b["id"], pr_number=9, head_sha=HEAD1)
         self.merged_and_cleaned()
         self.assert_still_paused("HELD")
@@ -603,16 +606,16 @@ class OperatorControls(unittest.TestCase):
 
     def test_stop_then_retry_is_an_explicit_override_and_blocks_the_automatic_release(self):
         w = self.w
-        self.assertFalse(control.retry(w.store, "codex", "s2"))           # plain Retry: locked
-        self.assertFalse(control.line_status(w.store, "codex", "s2")["can_retry"])
-        control.stop_line(w.store, "codex", "s2")
+        self.assertFalse(control.retry(w.store, "codex", "s3"))           # plain Retry: locked
+        self.assertFalse(control.line_status(w.store, "codex", "s3")["can_retry"])
+        control.stop_line(w.store, "codex", "s3")
         w.tick()
-        self.assertTrue(control.line_status(w.store, "codex", "s2")["can_retry"])
+        self.assertTrue(control.line_status(w.store, "codex", "s3")["can_retry"])
         run_maintainer_to_merge(w, 101)
         w.tick(3)
         self.assertEqual(w.row()["state"], "PAUSED")                       # operator hold: no automatic release
         self.assertEqual(w.git.integrated, [])
-        self.assertTrue(control.retry(w.store, "codex", "s2"))
+        self.assertTrue(control.retry(w.store, "codex", "s3"))
         w.tick(2)
         b = w.row()
         self.assertEqual((b["state"], b["pause_reason"]), ("PRODUCING", ""))
@@ -623,14 +626,14 @@ class OperatorControls(unittest.TestCase):
     def test_batch_pinned_stop_refuses_another_batch_id_and_keeps_stop_then_retry(self):
         w = self.w
         other = second_source(w)
-        line = dict(w.store.peek_line("codex", "s2"))
-        self.assertFalse(control.stop_batch(w.store, "codex", "s2", other["id"]))   # not this Line's batch
-        self.assertEqual(dict(w.store.peek_line("codex", "s2")), line)
+        line = dict(w.store.peek_line("codex", "s3"))
+        self.assertFalse(control.stop_batch(w.store, "codex", "s3", other["id"]))   # not this Line's batch
+        self.assertEqual(dict(w.store.peek_line("codex", "s3")), line)
         self.assertIsNone(w.store.get("stop_pin_claude_s3"))
-        self.assertTrue(control.stop_batch(w.store, "codex", "s2", self.b["id"]))
+        self.assertTrue(control.stop_batch(w.store, "codex", "s3", self.b["id"]))
         w.tick()
         self.assertEqual(w.store.get(f"defect_hold_{self.b['id']}"), "1")
-        self.assertTrue(control.retry(w.store, "codex", "s2", self.b["id"]))
+        self.assertTrue(control.retry(w.store, "codex", "s3", self.b["id"]))
         w.tick(2)
         self.assertEqual((w.row()["state"], w.row()["pause_reason"]), ("PRODUCING", ""))
         self.assertEqual(w.store.batch(other["id"])["state"], "PAUSED")     # the other Line was never touched
@@ -639,7 +642,7 @@ class OperatorControls(unittest.TestCase):
 class SerialMaintainer(unittest.TestCase):
     def test_one_maintainer_at_a_time_in_issue_order(self):
         w = world()
-        produce_and_report(w, "codex", "s2")
+        produce_and_report(w, "codex", "s3")
         second_source(w, data=report(defect_class="second-class"))
         w.tick(3)
         self.assertEqual(w.gh.created, [101, 102])
@@ -647,20 +650,20 @@ class SerialMaintainer(unittest.TestCase):
         self.assertEqual(w.store.maintenance(102)["state"], "QUEUED")
         run_maintainer_to_merge(w, 101)
         w.tick(2)
-        self.assertEqual(w.row("codex", "s2")["state"], "PRODUCING")     # the first batch resumed
-        self.assertEqual(w.row("claude", "s3")["state"], "PAUSED")         # the second still waits for its own fix
+        self.assertEqual(w.row("codex", "s3")["state"], "PRODUCING")     # the first batch resumed
+        self.assertEqual(w.row("claude", "drop")["state"], "PAUSED")       # the second still waits for its own fix
         self.assertEqual([b["batch"] for b in w.store.all_batches() if b["method"] == "m"], ["101", "102"])
         w.tmp.cleanup()
 
     def test_one_fix_releases_every_batch_of_its_issue_once_each(self):
         w = world()
-        produce_and_report(w, "codex", "s2")
+        produce_and_report(w, "codex", "s3")
         second_source(w)
         run_maintainer_to_merge(w, 101)
         w.tick(3)
-        # each batch of the Issue is handled exactly once: the Stage 2 Part resumes; the Stage 3 shard, whose chunk run
+        # each batch of the Issue is handled exactly once: the Stage 4 shard resumes; the D1 shard, whose chunk run
         # recorded no start baseline, cannot be rebound to the integrated HEAD and is held instead of guessed
-        self.assertEqual((w.row("codex", "s2")["state"], w.row("claude", "s3")["state"]), ("PRODUCING", "PAUSED"))
+        self.assertEqual((w.row("codex", "s3")["state"], w.row("claude", "drop")["state"]), ("PRODUCING", "PAUSED"))
         self.assertEqual(len(w.git.integrated), 2)
         w.tick(5)
         self.assertEqual(len(w.git.integrated), 2)
@@ -682,7 +685,7 @@ class SerialMaintainer(unittest.TestCase):
         # ordinary blocking review: exactly one resume fix run, not a second escalation
         b = w.row()
         self.assertEqual((b["state"], b["pr_number"], b["head_sha"]), ("FIXING", 7, HEAD1))
-        fixes = [l for l in w.adapter.launches if l["cwd"] == b["worktree"] and l["kind"] == "start"]   # a fresh Stage 2 fix
+        fixes = [l for l in w.adapter.launches if l["cwd"] == b["worktree"] and l["kind"] == "start"]   # a fresh review fix
         self.assertEqual(len(fixes), 1)
         self.assertIn("warroom-shared-defect", fixes[0]["prompt"])
         self.assertEqual(len(w.gh.created), 1)
@@ -697,8 +700,8 @@ class SerialMaintainer(unittest.TestCase):
         w.tick(2)
         self.assertEqual((w.row()["state"], w.row()["pause_reason"]), ("PAUSED", "shared_defect"))
         launches = len(w.adapter.launches)
-        w.git.verified.add(("part", "001", "01", "01"))   # the merged Part verifies on master
-        w.pr_info(7, HEAD1, state="closed", merged=True, head_ref="s2-codex-001-01-01", merge_sha=MERGE)
+        w.pr_info(7, HEAD1, state="closed", merged=True, head_ref="s4-codex-001", merge_sha=MERGE)
+        w.gh.prs[7].update(STAGE4_PR)
         w.now += 120
         w.tick(3)
         self.assertEqual(w.row()["state"], "COMPLETE")
@@ -759,11 +762,15 @@ class ResolvedReportResume(unittest.TestCase):
 RELEASE_HEAD = MERGE
 
 
-def make_batch(w, method="s2", model="codex", shard="001", batch="01-01", run_kind="s2_chunk_new", state="PRODUCING",
+def make_batch(w, method="s3", model="codex", shard="001", batch="s4", run_kind="s3_chunk_new", state="PRODUCING",
                worktree=True, **fields):
     """A production batch row of any method with an (optionally real) fake worktree, no AI process and no live task run."""
-    branch = f"{method}-{model}-{shard}-{batch}"
-    path = w.paths.worktrees / branch
+    if method in ("s3", "drop"):   # a refinement Stage names its branch and worktree by its spec (`s4-<model>-<shard>`)
+        spec = refine.spec_for({"method": method, "batch": batch, "id": 0})
+        branch, path = spec.branch(model, shard), w.paths.worktrees / f"{spec.worktree_name(shard)}-{model}"
+    else:
+        branch = f"{method}-{model}-{shard}-{batch}"
+        path = w.paths.worktrees / branch
     bid = w.store.create_batch(method=method, producer=model, shard=shard, batch=batch, branch=branch, worktree=str(path))
     if worktree:
         w.git.create_worktree(path, branch, "master")
@@ -810,7 +817,7 @@ class AutonomousIncident(unittest.TestCase):
         w.tick(3)
         b = w.row()
         self.assertEqual(b["state"], "PRODUCING")
-        w.store.set_line("codex", "s2", run=0)
+        w.store.set_line("codex", "s3", run=0)
         w.store.finish_runs(b["id"], None)
         w.store.update(b["id"], pid=None)
         return [w.store.batch(b["id"])]
@@ -845,7 +852,7 @@ class AutonomousIncident(unittest.TestCase):
 
     def test_two_batches_are_two_issues_never_merged_by_class(self):
         w = self.w
-        for b in (make_batch(w), make_batch(w, "s3", "claude", "004", "all", "s3_chunk_new")):
+        for b in (make_batch(w), make_batch(w, "drop", "claude", "004", "d1", "s3_chunk_new")):
             break_batch(w, b, "the same failure text")
         w.tick(3)
         self.assertEqual(w.gh.created, [101, 102])
@@ -1059,7 +1066,7 @@ class AutonomousIncidentReview(unittest.TestCase):
         m = [x for x in w.store.all_batches() if x["method"] == "m"][-1]
         files = list((Path(m["worktree"]) / ".warroom-scratch/incident").glob("*.json"))
         data = json.loads(files[0].read_text())
-        self.assertIn(stage2.run_start_key(b["id"]), data["kv"])
+        self.assertIn(refine.run_start_key(b["id"]), data["kv"])
         self.assertIn(f"error_evidence_{b['id']}_1", data["kv"])
         self.assertEqual(data["maintainer_attempt"], m["id"])
         self.assertNotIn(f"unrelated_secret_{b['id']}", data["kv"])
@@ -1185,10 +1192,10 @@ class IncidentNumberAndIntake(unittest.TestCase):
         self.assertEqual((incidents(w), w.store.batch(b["id"])["state"]), ([], "ERROR"))
         self.assertEqual(sum("사건 번호가 없는" in e["msg"] for e in w.store.recent_events(500)), 1)
 
-    def test_one_sweep_receives_stage2_stage3_through_any_error_path(self):
+    def test_one_sweep_receives_refinement_and_drop_through_any_error_path(self):
         w = self.w
-        rows = [make_batch(w, "s2", "codex", "003", "01-01", "s2_parallel"),
-                make_batch(w, "s3", "claude", "004", "00", "s3_finalize")]
+        rows = [make_batch(w, "s3", "codex", "003", "s4", "s3_parallel"),
+                make_batch(w, "drop", "claude", "004", "d1", "s3_finalize")]
         for i, b in enumerate(rows):
             break_batch(w, b, direct=bool(i % 2))          # `_fail` for two, a direct Store write for the others
         w.tick(2)
@@ -1199,9 +1206,9 @@ class IncidentNumberAndIntake(unittest.TestCase):
         w = self.w
         a = make_batch(w, "a", "deepseek", "001", "01", "produce")   # a retired Stage 1 row (#9933): history only
         break_batch(w, a, direct=True)
-        d = make_batch(w, "s2", "codex", "002", "01-01")
+        d = make_batch(w, "s3", "codex", "002", "s4")
         w.store.update(d["id"], state="PAUSED", paused_from="PRODUCING", error="Stop")              # not an ERROR
-        c = make_batch(w, "s3", "claude", "003", "all", "s3_chunk_new")
+        c = make_batch(w, "drop", "claude", "003", "d1", "s3_chunk_new")
         w.store.update(c["id"], state="ERROR", paused_from="CLEARING", error="clear failed")        # Clear in progress
         w.tick(3)
         self.assertEqual(incidents(w), [])
@@ -1209,7 +1216,7 @@ class IncidentNumberAndIntake(unittest.TestCase):
 
     def test_a_prepare_error_without_a_worktree_is_received_with_missing_observations(self):
         w = self.w
-        b = make_batch(w, "s2", state="PREPARE", run_kind=None, worktree=False)
+        b = make_batch(w, "s3", state="PREPARE", run_kind=None, worktree=False)
         break_batch(w, b, "worktree 준비 실패: boom", paused_from="PREPARE")
         w.tick(2)
         d, = incidents(w)
@@ -1236,29 +1243,29 @@ class IncidentNumberAndIntake(unittest.TestCase):
     def test_operator_controls_win_inside_the_pausing_transaction(self):
         w = self.w
         cases = {
-            "clear request": lambda b: w.store.request_clear("codex", "s2", b["id"]),
-            "force stop": lambda b: w.store.set_line("codex", "s2", force_stop=1),
-            "retry": lambda b: w.store.set_line("codex", "s2", retry_batch=b["id"]),
-            "stop pin": lambda b: w.store.set("stop_pin_codex_s2", str(b["id"])),
+            "clear request": lambda b: w.store.request_clear("codex", "s3", b["id"]),
+            "force stop": lambda b: w.store.set_line("codex", "s3", force_stop=1),
+            "retry": lambda b: w.store.set_line("codex", "s3", retry_batch=b["id"]),
+            "stop pin": lambda b: w.store.set("stop_pin_codex_s3", str(b["id"])),
             "defect hold": lambda b: w.store.set(f"defect_hold_{b['id']}", "1"),
             "live pid": lambda b: w.store.update(b["id"], pid=77),
-            "task run": lambda b: w.store.add_run(b["id"], "s2_chunk_new", None, 5, "/l", "/e", task="001"),
+            "task run": lambda b: w.store.add_run(b["id"], "s3_chunk_new", None, 5, "/l", "/e", task="001"),
         }
         for n, (name, arrange) in enumerate(cases.items()):
             with self.subTest(name):
-                b = break_batch(w, make_batch(w, "s2", "codex", f"{n + 1:03d}"))
+                b = break_batch(w, make_batch(w, "s3", "codex", f"{n + 1:03d}"))
                 expect = {k: b[k] for k in ("error_seq", "paused_from", "run_kind", "branch", "worktree")}
                 kw = dict(batch_id=b["id"], event_key=f"k{n}", source="incident", defect_class="incident-d-1-e1", state="REPORTED",
                           report="{}", pause_reason="shared_defect", error=None)
                 arrange(b)
                 self.assertIsNone(w.store.report_defect(expect=expect, **kw))
                 self.assertEqual((w.store.batch(b["id"])["state"], incidents(w)), ("ERROR", []))
-                w.store.set_line("codex", "s2", force_stop=0, retry_batch=None)         # the next case starts clean
-                w.store.delete("stop_pin_codex_s2")
+                w.store.set_line("codex", "s3", force_stop=0, retry_batch=None)         # the next case starts clean
+                w.store.delete("stop_pin_codex_s3")
                 with w.store._conn() as c:
                     c.execute("DELETE FROM clear_requests")
                 w.store.update(b["id"], state="COMPLETE", pid=None)
-        b = break_batch(w, make_batch(w, "s2", "codex", "099"))
+        b = break_batch(w, make_batch(w, "s3", "codex", "099"))
         kw = dict(batch_id=b["id"], event_key="kx", source="incident", defect_class="incident-d-1-e1", state="REPORTED",
                   report="{}", pause_reason="shared_defect", error=None)
         expect = {k: b[k] for k in ("error_seq", "paused_from", "run_kind", "branch", "worktree")}
@@ -1272,10 +1279,10 @@ class IncidentNumberAndIntake(unittest.TestCase):
         w.sup.maint._intake_errors()
         self.assertEqual(incidents(w), [])
         w.store.set(f"defect_hold_{b['id']}", "")          # an emptied hold is no hold
-        w.store.set("stop_pin_codex_s2", "1")
+        w.store.set("stop_pin_codex_s3", "1")
         w.sup.maint._intake_errors()
         self.assertEqual(incidents(w), [])
-        w.store.delete("stop_pin_codex_s2")
+        w.store.delete("stop_pin_codex_s3")
         w.sup.maint._intake_errors()
         self.assertEqual(len(incidents(w)), 1)
 
@@ -1284,8 +1291,8 @@ class IncidentNumberAndIntake(unittest.TestCase):
         b = break_batch(w, make_batch(w))
         w.sup.maint._intake_errors()
         d, = incidents(w)
-        w.store.request_clear("codex", "s2", b["id"])
-        w.store.pin_clear("codex", "s2")
+        w.store.request_clear("codex", "s3", b["id"])
+        w.store.pin_clear("codex", "s3")
         self.assertEqual(w.store.defect(d["id"])["state"], "OVERRIDDEN")
         w.store.update_defect(d["id"], issue_number=101, state="OVERRIDDEN")
         w.store.ensure_maintenance(101)
@@ -1302,7 +1309,7 @@ class IncidentNumberAndIntake(unittest.TestCase):
         w.store.update(b["id"], state="PRODUCING", pause_reason="", defect_id=None, error=None)
         w.store.update_defect(incidents(w)[0]["id"], state="OVERRIDDEN")
         break_batch(w, w.store.batch(b["id"]), "second event")
-        other = break_batch(w, make_batch(w, "s3", "claude", "005", "all", "s3_chunk_new"))
+        other = break_batch(w, make_batch(w, "drop", "claude", "005", "d1", "s3_chunk_new"))
         w.tick(4)
         self.assertEqual(sorted(d["event_key"] for d in incidents(w)),
                          sorted([f"incident:{b['id']}:e1", f"incident:{b['id']}:e2", f"incident:{other['id']}:e1"]))
@@ -1354,7 +1361,7 @@ class IncidentNumberAndIntake(unittest.TestCase):
 class IncidentRecoveryProof(unittest.TestCase):
     """#3349 §4–§6: recurrence only when proven; Runtime-only vs Worktree-integration proofs; HOLD when unprovable."""
 
-    PROMPT = "tools/warroom/prompts/s2_repair.md"   # the one template a deterministic-finalize resume may render
+    PROMPT = "tools/warroom/prompts/s4_chunk.md"    # a refinement chunk template (no resume models its delivery)
     PY = "tools/warroom/warroom/supervisor.py"
 
     def setUp(self):
@@ -1369,7 +1376,7 @@ class IncidentRecoveryProof(unittest.TestCase):
     def tearDown(self):
         self.t.tearDown()
 
-    def merged(self, files, method="s2", run_kind="s2_deterministic_finalize", paused_from="PRODUCING", error_fields=None,
+    def merged(self, files, method="s3", run_kind="s3_chunk_new", paused_from="PRODUCING", error_fields=None,
                **fields):
         """An incident for a fresh batch, its Maintainer fix merged (FIX_MERGED), nothing applied yet."""
         w = self.w
@@ -1394,45 +1401,8 @@ class IncidentRecoveryProof(unittest.TestCase):
         self.w.tick(ticks)
         return self.w.store.defect(d["id"])
 
-    def test_stage2_prepare_incident_integrates_only_an_untouched_part(self):
-        from unittest.mock import patch
-        for changed in (False, True):
-            with self.subTest(changed=changed):
-                if changed:
-                    self.tearDown()
-                    self.setUp()
-                w = self.w
-                b = make_batch(w, "s2", shard="003", batch="01-01", run_kind=None, state="PREPARE")
-                w.store.set(stage2.mode_key(b["id"]), stage2.PARALLEL)
-                w.store.update(b["id"], state="ERROR", paused_from="PREPARE", error=(
-                    "Stage 2 병렬 task 계획 준비 실패: admission-cli prepare 실패: missing sense"))
-                w.git.changed[MERGE] = ["scripts/relation/admission.mjs"]
-                w.tick(2)
-                d, = incidents(w)
-                b, d = self.merge_fix(b, d)
-                w.git.integrate_updates_head = True
-                if changed:
-                    w.store.add_tasks(b["id"], [("unexpected", "001")])
-                with patch.object(w.sup.maint, "_verify", return_value=None):
-                    w.sup.maint._release_incident(d, b)
-                d = w.store.defect(d["id"])
-                b = w.store.batch(b["id"])
-                if changed:
-                    self.assertEqual((d["state"], b["state"]), ("HELD", "PAUSED"))
-                    self.assertFalse(any(path == b["worktree"] for path, _ in w.git.integrated))
-                else:
-                    self.assertEqual((d["state"], b["state"], d["integrated_sha"]),
-                                     ("RELEASED", "PREPARE", MERGE))
-                    self.assertTrue(w.git.contains(Path(b["worktree"]), MERGE))
-                    self.assertEqual(w.store.task_rows(b["id"]), [])
-                    with patch.object(w.sup.s2p, "poll"):
-                        w.sup._prepare_existing_do(b)
-                    resumed = w.store.batch(b["id"])
-                    self.assertEqual((resumed["state"], resumed["run_kind"]), ("PRODUCING", "s2_parallel"))
-                    self.assertTrue(w.store.task_rows(b["id"]))
-                    self.assertIsNotNone(stage2.checkpoint(b["worktree"], b["shard"], b["batch"]))
 
-    def test_stage3_prepare_incident_integrates_only_an_untouched_shard(self):
+    def test_refinement_prepare_incident_integrates_only_an_untouched_shard(self):
         from unittest.mock import patch
         for changed in (False, True):
             with self.subTest(changed=changed):
@@ -1440,10 +1410,10 @@ class IncidentRecoveryProof(unittest.TestCase):
                     self.tearDown()
                     self.setUp()
                 w = self.w
-                b = make_batch(w, "s3", shard="054", batch="all", run_kind="s3_chunk_new", state="PREPARE")
-                w.store.set(stage3.mode_key(b["id"]), stage3.PARALLEL)
+                b = make_batch(w, "s3", shard="054", batch="s4", run_kind="s3_chunk_new", state="PREPARE")
+                w.store.set(refine.mode_key(b["id"]), refine.PARALLEL)
                 w.store.update(b["id"], state="ERROR", paused_from="PREPARE", error=(
-                    "Stage 3 병렬 청크 계획 준비 실패: Relation Admission accounting failed: x. worktree를 보존합니다."))
+                    "Stage 4 병렬 청크 계획 준비 실패: Relation Admission accounting failed: x. worktree를 보존합니다."))
                 w.git.changed[MERGE] = ["data/relation-drops/drop-054.jsonl"]
                 w.tick(2)
                 d, = incidents(w)
@@ -1463,20 +1433,6 @@ class IncidentRecoveryProof(unittest.TestCase):
                     self.assertTrue(w.git.contains(Path(b["worktree"]), MERGE))
 
     # ---- Runtime-only ---------------------------------------------------------------------------------------------
-    def test_prompt_only_fix_resumes_without_restart_integration_or_line_flag_change(self):
-        w = self.w
-        b, d = self.merged([self.PROMPT], session_id="ses_1")
-        before = dict(w.store.line("codex", "s2"))
-        d = self.settle(d)
-        row = w.store.batch(b["id"])
-        self.assertEqual((d["state"], d["fix_kind"], d["integrated_sha"], d["applied_code_sha"]), ("RELEASED", "runtime", None, HEAD1))
-        self.assertEqual((row["state"], row["pause_reason"]), ("PRODUCING", ""))
-        self.assertEqual(w.git.integrated, [x for x in w.git.integrated if x[0] != b["worktree"]])   # production worktree untouched
-        after = dict(w.store.line("codex", "s2"))
-        self.assertEqual((after["run"], after["drain"], after["force_stop"]), (before["run"], before["drain"], before["force_stop"]))
-        self.assertIsNone(w.store.get(f"restart_needed_{d['id']}"))
-        bodies = [c["body"] for c in w.gh.issue_comments_.get(d["issue_number"], [])]
-        self.assertEqual(sum(f"incident-outcome-{d['id']}-applied" in x for x in bodies), 1)
 
     def test_python_fix_waits_for_the_loaded_code_then_resumes(self):
         w = self.w
@@ -1490,66 +1446,16 @@ class IncidentRecoveryProof(unittest.TestCase):
         d = self.settle(d)
         self.assertEqual((d["state"], d["fix_kind"], d["integrated_sha"]), ("RELEASED", "runtime", None))
 
-    def test_stage2_deterministic_finalize_releases_for_repair_prompt_only(self):
-        w = self.w
-        b, d = self.merged([self.PY, "tools/warroom/prompts/s2_repair.md"],
-                           method="s2", run_kind="s2_deterministic_finalize")
-        self.assertEqual(w.sup.resume_prompt_names(b), {"s2_repair"})
-        d = self.settle(d)
-        self.assertEqual(d["state"], "RELEASED")
-        self.assertEqual(w.store.batch(b["id"])["state"], "PRODUCING")
 
-    def test_stage2_deterministic_finalize_does_not_claim_other_prompts(self):
-        w = self.w
-        b, d = self.merged(["tools/warroom/prompts/s2_links.md"],
-                           method="s2", run_kind="s2_deterministic_finalize")
-        d = self.settle(d)
-        self.assertEqual(d["state"], "HELD")
-        self.assertEqual(w.store.batch(b["id"])["state"], "PAUSED")
 
-    def test_stage2_repair_rejected_answer_can_render_repair_prompt(self):
-        from unittest import mock
-        w = self.w
-        b, d = self.merged([self.PY, "tools/warroom/prompts/s2_repair.md"],
-                           method="s2", run_kind="s2_repair_new")
-        current = {"pending_answer": None, "apply_intent": None, "cursor": 0, "fingerprint": "page",
-                   "groups": [{"candidate_keys": ["candidate"]}],
-                   "attempt_log": [{"status": "rejected", "cursor": 0, "fingerprint": "page"}]}
-        with mock.patch.object(w.sup, "_stage2_repair_state", return_value={"current": current}):
-            self.assertEqual(w.sup.resume_prompt_names(b), {"s2_repair"})
-            d = self.settle(d)
-        self.assertEqual(d["state"], "RELEASED")
-        self.assertEqual(w.store.batch(b["id"])["state"], "PRODUCING")
 
-    def test_stage2_repair_exhausted_retry_budget_holds_prompt_fix(self):
-        from unittest import mock
-        w = self.w
-        b, d = self.merged(["tools/warroom/prompts/s2_repair.md"], method="s2", run_kind="s2_repair_new")
-        attempt = {"status": "rejected", "cursor": 0, "fingerprint": "page", "reason_code": "content"}
-        current = {"pending_answer": None, "apply_intent": None, "cursor": 0, "fingerprint": "page",
-                   "groups": [{"candidate_keys": ["candidate"]}], "attempt_log": [attempt, dict(attempt)]}
-        with mock.patch.object(w.sup, "_stage2_repair_state", return_value={"current": current}):
-            self.assertIsNone(w.sup.resume_prompt_names(b))
-            d = self.settle(d)
-        self.assertEqual(d["state"], "HELD")
-        self.assertEqual(w.store.batch(b["id"])["state"], "PAUSED")
 
-    def test_stage2_repair_pending_answer_is_not_claimed_as_new_prompt(self):
-        from unittest import mock
-        w = self.w
-        b, d = self.merged(["tools/warroom/prompts/s2_repair.md"], method="s2", run_kind="s2_repair_new")
-        current = {"pending_answer": {"decisions": []}, "attempt_log": [{"status": "rejected"}]}
-        with mock.patch.object(w.sup, "_stage2_repair_state", return_value={"current": current}):
-            self.assertIsNone(w.sup.resume_prompt_names(b))
-            d = self.settle(d)
-        self.assertEqual(d["state"], "HELD")
-        self.assertEqual(w.store.batch(b["id"])["state"], "PAUSED")
 
     def test_a_held_incident_is_reproved_after_the_code_checkout_changes(self):
         from unittest import mock
 
         w = self.w
-        b, d = self.merged([self.PROMPT])
+        b, d = self.merged([self.PY])
         w.store.set(f"defect_reproof_head_{d['id']}", HEAD1)
         w.store.update_defect(d["id"], state="HELD", hold_reason="재개 증명 불가: 이전 코드에서 prompt 집합을 계산할 수 없음")
         w.sup.code_sha = HEAD1
@@ -1569,7 +1475,7 @@ class IncidentRecoveryProof(unittest.TestCase):
 
     def test_a_failed_held_reproof_waits_for_another_code_change(self):
         w = self.w
-        b, d = self.merged(["tools/warroom/prompts/s2_links.md"])   # a template the finalize resume never renders
+        b, d = self.merged([self.PROMPT])   # no refinement resume models its prompt delivery
         w.sup.code_sha = HEAD1
         w.store.set(f"defect_reproof_head_{d['id']}", "c" * 40)
         w.store.update_defect(d["id"], state="HELD", hold_reason="재개 증명 불가: 이전 코드에서 prompt 집합을 계산할 수 없음")
@@ -1584,19 +1490,11 @@ class IncidentRecoveryProof(unittest.TestCase):
         self.assertEqual(again, held_events)
 
     def test_an_unmodelled_run_kind_cannot_prove_prompt_delivery(self):
-        b, d = self.merged([self.PROMPT], run_kind="s2_chunk_new", session_id="ses_1")
+        b, d = self.merged([self.PROMPT], session_id="ses_1")
         d = self.settle(d)
         self.assertEqual(d["state"], "HELD")
         self.assertIn("prompt 집합을 정할 수 없어", d["hold_reason"])
 
-    def test_the_prompt_must_be_in_the_main_checkout_and_clean(self):
-        w = self.w
-        w.sup.prompt_checkout_clean = lambda paths: False
-        b, d = self.merged([self.PROMPT], session_id="ses_1")
-        d = self.settle(d)
-        self.assertEqual((d["state"], w.store.batch(b["id"])["state"]), ("FIX_MERGED", "PAUSED"))   # waits, no restart needed
-        w.sup.prompt_checkout_clean = lambda paths: True
-        self.assertEqual(self.settle(d)["state"], "RELEASED")
 
     def test_changed_or_unobserved_state_holds(self):
         for label, arrange in (("head moved", lambda w, b: setattr(w.git, "local_head", "d" * 40)),
@@ -1608,7 +1506,7 @@ class IncidentRecoveryProof(unittest.TestCase):
                 self.tearDown()
                 self.setUp()
                 w = self.w
-                b, d = self.merged([self.PROMPT], session_id="ses_1")
+                b, d = self.merged([self.PY], session_id="ses_1")
                 arrange(w, b)
                 d = self.settle(d)
                 self.assertEqual(d["state"], "HELD", label)
@@ -1629,7 +1527,7 @@ class IncidentRecoveryProof(unittest.TestCase):
                 self.tearDown()
                 self.setUp()
                 w = self.w
-                branch = "s2-codex-001-01-01"
+                branch = "s4-codex-001"
                 w.pr_info(70, HEAD1, state=state, merged=merged, head_ref=branch)
                 b, d = self.merged([self.PY], run_kind=None, paused_from="WAITING_REVIEW", pr_number=70, head_sha=HEAD1)
                 d = self.settle(d)
@@ -1645,54 +1543,35 @@ class IncidentRecoveryProof(unittest.TestCase):
         self.assertEqual((d["state"], d["fix_kind"], w.store.batch(b["id"])["state"]), ("RELEASED", "runtime", "PREPARE"))
 
     # ---- Worktree integration ---------------------------------------------------------------------------------------
-    def test_stage2_links_use_their_own_baseline_key(self):
-        w = self.w
-        b = make_batch(w, "s2", run_kind="s2_links_new", shard="001", batch="01-01", session_id="ses_1")
-        wt = Path(b["worktree"])
-        cp = wt / ".warroom-scratch" / "relation-admission-001-01-01.json"
-        cp.parent.mkdir(parents=True, exist_ok=True)
-        cp.write_text("{}")
-        base = {"branch": b["branch"], "worktree": str(wt), "head": HEAD1, "remote_head": None,
-                "checkpoint_sha256": hashlib.sha256(b"{}").hexdigest(), "digest": "a" * 64}
-        w.git.integrated.append((str(wt), HEAD1))
-        w.store.set(stage2.links_start_key(b["id"]), json.dumps(base, sort_keys=True))
-        w.store.update(b["id"], state="ERROR", paused_from="PRODUCING", error="boom")
-        w.git.changed[MERGE] = ["scripts/relation/admission-cli.mjs"]
-        w.tick(2)
-        d, = incidents(w)
-        b, d = self.merge_fix(b, d)
-        d = self.settle(d)
-        row = w.store.batch(b["id"])
-        self.assertEqual((d["state"], d["integrated_sha"], row["state"]), ("RELEASED", MERGE, "PRODUCING"))
-        self.assertEqual(json.loads(w.store.get(stage2.links_start_key(b["id"])))["head"], MERGE)
-        self.assertIsNone(w.store.get(stage2.run_start_key(b["id"])))                                # no other step's key invented
-        self.assertIsNone(w.sup._stage2_links_boundary_problem(row))
 
     def test_a_failed_pre_run_guard_holds_and_leaves_the_baseline_alone(self):
         w = self.w
-        b = make_batch(w, run_kind="s2_chunk_resume", session_id="ses_1")
-        start = {"branch": b["branch"], "worktree": b["worktree"], "head": HEAD1, "remote_head": None}
-        w.git.integrated.append((b["worktree"], HEAD1))
-        w.store.set(stage2.run_start_key(b["id"]), json.dumps(start, sort_keys=True))
-        w.store.update(b["id"], state="ERROR", paused_from="PRODUCING", error="boom")
-        w.git.changed[MERGE] = ["scripts/relation/admission-cli.mjs"]
+        w.start("single", "codex", "s3")   # a real Stage 4 chunk run records its start baseline
+        w.tick()
+        b = w.row("codex", "s3")
+        self.assertEqual(json.loads(w.store.get(refine.run_start_key(b["id"])))["head"], HEAD1)
+        w.git.integrated.append((b["worktree"], HEAD1))   # the start HEAD stays contained in the integrated worktree
+        w.adapter.running.clear()
+        w.store.update(b["id"], state="ERROR", paused_from="PRODUCING", error="boom", pid=None)
+        w.git.changed[MERGE] = ["scripts/relation/s4-cli.mjs"]
         w.tick(2)
         d, = incidents(w)
         b, d = self.merge_fix(b, d)
-        real = w.sup._stage2_chunk_boundary_problem
-        w.sup._stage2_chunk_boundary_problem = lambda *a, **k: "청크 경계 거부(테스트)"
+        w.git.integrate_updates_head = True
+        real = w.sup._stage3_chunk_boundary_problem
+        w.sup._stage3_chunk_boundary_problem = lambda *a, **k: "청크 경계 거부(테스트)"
         d = self.settle(d)
         self.assertEqual((d["state"], w.store.batch(b["id"])["state"]), ("HELD", "PAUSED"))
         self.assertIn("재개 guard 사전 검증 실패", d["hold_reason"])
-        self.assertEqual(json.loads(w.store.get(stage2.run_start_key(b["id"])))["head"], HEAD1)   # nothing was stored
-        w.sup._stage2_chunk_boundary_problem = real
+        self.assertEqual(json.loads(w.store.get(refine.run_start_key(b["id"])))["head"], HEAD1)   # nothing was stored
+        w.sup._stage3_chunk_boundary_problem = real
 
     def test_a_run_kind_without_a_pre_runnable_guard_is_held_before_any_integration(self):
         w = self.w
-        # s3_finalize before its data commit has its own proof (test_s3_finalize_fix_release); s3_parallel has none.
-        b = make_batch(w, "s3", "claude", "004", "00", "s3_parallel")
+        # s3_finalize before its data commit has its own proof; s3_parallel has none.
+        b = make_batch(w, "s3", "claude", "004", "s4", "s3_parallel")
         w.store.update(b["id"], state="ERROR", paused_from="PRODUCING", error="boom")
-        w.git.changed[MERGE] = ["scripts/relation/edit-cli.mjs"]
+        w.git.changed[MERGE] = ["scripts/relation/s4-cli.mjs"]
         w.tick(2)
         d, = incidents(w)
         self.merge_fix(b, d)
@@ -1707,10 +1586,10 @@ class IncidentRecoveryProof(unittest.TestCase):
     def test_same_structured_evidence_after_the_fix_continues_on_the_same_issue_once(self):
         """#5245: the same evidence after a merged fix is not parked for the operator; the fixing Issue continues."""
         w = self.w
-        b = make_batch(w, run_kind="s2_deterministic_finalize", session_id="ses_1")
+        b = make_batch(w, run_kind="s3_chunk_new", session_id="ses_1")
         w.store.update(b["id"], state="ERROR", paused_from="PRODUCING", error="boom")
         w.store.set(f"error_evidence_{b['id']}_1", json.dumps(self.EVIDENCE))
-        w.git.changed[MERGE] = [self.PROMPT]
+        w.git.changed[MERGE] = [self.PY]
         w.tick(2)
         d, = incidents(w)
         self.merge_fix(b, d)
@@ -1753,7 +1632,7 @@ class MaintainerConfig(unittest.TestCase):
     def test_config_table(self):
         w = world()
         base = dict(w.cfg)
-        for name, value, ok in [("unset", None, True), ("registered", "sonnet", True), ("registered other", "claude", True),
+        for name, value, ok in [("unset", None, True), ("registered", "sonnet", True), ("registered profile", "codex-p", True),
                                 ("empty string", "", False), ("unregistered", "ghost", False), ("number", 5, False),
                                 ("list", ["sonnet"], False), ("bool", True, False)]:
             with self.subTest(name):
@@ -1769,7 +1648,7 @@ class MaintainerConfig(unittest.TestCase):
         w = world()
         w.cfg["producers"] = {**PRODUCERS, "sonnet": {"adapter": "claude", "model": "m", "effort": "bogus"}}
         self.assertIsNotNone(maintainer_problem(w.cfg))
-        produce_and_report(w, "codex", "s2")
+        produce_and_report(w, "codex", "s3")
         w.tick(3)
         self.assertIsNone(maintainer_row(w))
         self.assertEqual(w.row()["state"], "PAUSED")
@@ -1777,7 +1656,7 @@ class MaintainerConfig(unittest.TestCase):
 
     def test_a_started_task_keeps_its_producer_across_maintainer_target_change_and_restart(self):
         w = world()
-        produce_and_report(w, "codex", "s2")
+        produce_and_report(w, "codex", "s3")
         w.tick(2)
         m = maintainer_row(w)
         self.assertEqual(m["producer"], "sonnet")
@@ -1905,33 +1784,6 @@ class RealGitIntegration(unittest.TestCase):
             with self.subTest(name), self.assertRaises(IntegrationBlocked):
                 self.git.integrate(*args)
         self.assertEqual(self.git.head(self.wt), before)
-
-    def test_supervisor_resumes_a_paused_batch_on_a_real_worktree_after_the_real_integration(self):
-        """Release path end to end on real git: defect-paused batch row -> integrate -> verify -> one release."""
-        w = world(maintainer=None)
-        w.cfg["shared_defect_verify"] = [["true"]]      # the fix is code (validator.mjs): a runnable verification is required
-        w.git = self.git
-        w.sup = w.make_sup()
-        wt = str(self.wt)
-        bid = w.store.create_batch(method="s2", producer="codex", shard="001", batch="01-01", branch="a-x-001-01", worktree=wt)
-        w.store.update(bid, state="PRODUCING", session_id="ses_1", run_kind="s2_deterministic_finalize")
-        w.store.add_run(bid, "s2_finalize_new", "ses_1", None, "old.log", "old.exit", model="gpt-x", effort="high")
-        (self.wt / "partial.jsonl").write_text("p\n")
-        did = w.store.report_defect(bid, "k", "report", "span-in-jsonl-form", "REPORTED", "{}", "shared_defect", "paused")
-        sha = self.land_fix()
-        w.store.update_defect(did, state="FIX_MERGED", issue_number=1, merge_sha=sha)
-        w.store.ensure_maintenance(1)
-        w.sup.maint.step()
-        b = w.store.batch(bid)
-        self.assertEqual((b["state"], b["pause_reason"], b["defect_id"]), ("PRODUCING", "", None))   # one automatic Retry
-        self.assertEqual(w.store.defect(did)["state"], "RELEASED")
-        self.assertTrue(self.git.contains(self.wt, sha))
-        self.assertEqual((self.wt / "partial.jsonl").read_text(), "p\n")
-        integrated = w.store.defect(did)["integrated_sha"]
-        self.assertEqual(integrated, self.git.head(self.wt))
-        w.sup.maint.step()
-        self.assertEqual((w.store.defect(did)["integrated_sha"], self.git.head(self.wt)), (integrated, integrated))   # once
-        w.tmp.cleanup()
 
 
 if __name__ == "__main__":

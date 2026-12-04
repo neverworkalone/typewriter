@@ -170,7 +170,7 @@ class MaintainerClear(World2022):
 class MaintainerControls(World2022):
     def test_stop_pauses_only_the_maintainer_and_retry_is_pinned_to_the_screen(self):
         w = self.w
-        other = make_batch(w, "s3", "claude", "004", "all", "s3_chunk_new", state="PAUSED")   # another Line's batch
+        other = make_batch(w, "drop", "claude", "004", "d1", "s3_chunk_new", state="PAUSED")   # another Line's batch
         b, m = start_maintainer(w)
         self.assertTrue(control.stop_maintainer(w.store, "sonnet", m["id"]))
         w.tick(2)

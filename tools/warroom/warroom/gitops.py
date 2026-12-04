@@ -34,14 +34,9 @@ class ResourceFenced(GitTransient):
     """
 
 
-class Stage2AmendRejected(GitError):
-    """The official Stage 2 `amend` refused the submitted input itself (exit 2, family "input"); nothing was written
-    (#6555). Every other amend failure is a plain GitError: the judgment stands and must not be asked for again."""
-
-
 class RefineAmendRejected(GitError):
     """A refinement Stage CLI's `amend` refused the submitted delta itself (exit 2, family "input"); nothing was
-    written (#6555). Every other failure is a plain GitError, exactly as for `Stage2AmendRejected`."""
+    written (#6555). Every other failure is a plain GitError, and the judgment stands."""
 
 
 class FastForwardRace(GitTransient):
@@ -115,7 +110,7 @@ NODE_HEAP_MB = 8192
 
 
 def _with_node_heap(env: dict) -> dict:
-    """Admission/Stage 2 CLIs load every approved Relation/Drop; that outgrows node's default ~4 GB heap (#6088).
+    """Relation CLIs load every approved Relation/Drop; that outgrows node's default ~4 GB heap (#6088).
     An explicit operator `--max-old-space-size` is kept."""
     options = str((env or {}).get("NODE_OPTIONS") or "")
     if "--max-old-space-size" in options:
@@ -176,26 +171,6 @@ class Git:
         self.ignore_scratch()
         self._git("worktree", "add", "-b", branch, str(path), f"origin/{base}")
 
-    @_locked("repo_lock")
-    def create_worktree_at(self, path: Path, branch: str, commit: str) -> None:
-        """Create an owned branch at an already verified immutable commit, without resolving a moving base ref."""
-        if not re.fullmatch(r"[a-f0-9]{40}", commit or ""):
-            raise GitError("worktree commit must be a 40-character lowercase SHA")
-        self._git("cat-file", "-e", f"{commit}^{{commit}}")
-        path = Path(path)
-        if path.exists():
-            raise GitError(f"worktree path already exists (not ours to reuse): {path}")
-        if self._git("rev-parse", "--verify", "--quiet", f"refs/heads/{branch}", check=False).ok:
-            raise GitError(f"local branch already exists: {branch}")
-        remote = self._git("ls-remote", "--exit-code", "--heads", "origin", branch, check=False)
-        if remote.ok:
-            raise GitError(f"remote branch already exists: {branch}")
-        if remote.code != 2:
-            why = f"git ls-remote {branch}: {remote.err.strip() or remote.out.strip() or remote.code}"
-            raise GitTransient(why) if transient(remote) else GitError(why)
-        path.parent.mkdir(parents=True, exist_ok=True)
-        self.ignore_scratch()
-        self._git("worktree", "add", "-b", branch, str(path), commit)
 
     def worktree_gitdir(self, path: Path) -> Path:
         """Absolute Git admin directory of the War Room-owned linked worktree at `path`, or GitError (fail closed).
@@ -233,10 +208,6 @@ class Git:
     def head(self, path: Path) -> str:
         return self._git("rev-parse", "HEAD", cwd=path).out.strip()
 
-    def file_at_revision(self, path: Path, revision: str, name: str) -> bytes:
-        if not re.fullmatch(r"[a-f0-9]{40}", revision) or not re.fullmatch(r"data/relations/relation-\d{3}\.jsonl", name):
-            raise GitError("invalid foreign Relation revision or path")
-        return self._git("show", f"{revision}:{name}", cwd=path).out.encode("utf-8")
 
     def remote_head(self, branch: str) -> str | None:
         """Actual SHA of origin's `branch` (None: no such remote branch); raises GitError if it cannot be queried."""
@@ -274,11 +245,6 @@ class Git:
         self._git("commit", "-q", "-m", message, cwd=path)
         return self.head(path)
 
-    def is_committed(self, path: Path, rel: str) -> bool:
-        """`rel` is tracked at HEAD with no change in the worktree (and nothing else is dirty)."""
-        if self.dirty(path).strip():
-            return False
-        return self._git("cat-file", "-e", f"HEAD:{rel}", cwd=path, check=False).ok
 
     def changed_paths(self, path: Path) -> set[str]:
         """Worktree paths changed from HEAD, including untracked files."""
@@ -291,13 +257,6 @@ class Git:
         res = self._git("rev-parse", "HEAD^", cwd=path, check=False)
         return res.out.strip() if res.ok else None
 
-    def is_candidate_child(self, path: Path, base_sha: str, rel: str) -> bool:
-        """HEAD is a direct child of `base_sha` that changed exactly `rel` (our own interrupted Candidate commit)."""
-        parent = self._git("rev-parse", "HEAD^", cwd=path, check=False)
-        if not parent.ok or parent.out.strip() != base_sha:
-            return False
-        files = self._git("diff-tree", "--no-commit-id", "--name-only", "-r", "HEAD", cwd=path, check=False)
-        return files.ok and files.out.split() == [rel]
 
     def push_branch(self, path: Path, branch: str) -> None:
         """Plain push of HEAD to a not-yet-existing remote branch. Never forced; a moved remote is the caller's ERROR."""
@@ -320,15 +279,6 @@ class Git:
             raise FastForwardRace("push 직전에 원격 브랜치가 이동했습니다")
         self._git("push", "origin", f"{local}:refs/heads/{branch}", cwd=path, timeout=600, net=True)
 
-    @_locked("repo_lock")
-    def fast_forward(self, path: Path, sha: str) -> str:
-        """Move the worktree's branch forward to `sha` (a descendant of HEAD) without rewriting any commit."""
-        if not re.fullmatch(r"[a-f0-9]{40}", sha):
-            raise GitError("invalid fast-forward target")
-        if not self.is_ancestor(self.head(path), sha, path=path):
-            raise GitError("fast-forward target does not descend from the worktree HEAD")
-        self._git("merge", "--ff-only", sha, cwd=path)
-        return self.head(path)
 
     def dirty(self, path: Path) -> str:
         self.ignore_scratch()
@@ -883,11 +833,6 @@ class Git:
             raise GitError(f"merge-base {left} {right} returned no commit")
         return sha
 
-    def commit_in_range(self, base: str, commit: str, head: str, *, path: Path | None = None) -> bool:
-        """Whether `commit` is a merged ancestor after `base` and included by `head`."""
-        if not all(re.fullmatch(r"[a-f0-9]{40}", sha or "") for sha in (base, commit, head)):
-            raise GitError("commit range requires 40-character lowercase commit IDs")
-        return self.is_ancestor(base, commit, path=path) and self.is_ancestor(commit, head, path=path)
 
     def changed_files(self, sha: str) -> list[str]:
         """Paths a merged PR changed (first-parent diff of its merge/squash commit on the base branch)."""
@@ -901,73 +846,6 @@ class Git:
         a watched location is still reported under its original path."""
         return [p for p in self._git("diff", "--name-only", "--no-renames", old, new).out.splitlines() if p]
 
-    def has_deleted_id_relation_rows(self, old: str, new: str, *, path: Path | None = None) -> bool:
-        """Cheaply detect candidate-covering ID Relation deletions before loading the affected candidate scopes."""
-        diff = self._git("diff", "--no-renames", "--unified=0", old, new, "--",
-                         "data/relations/relation-*.jsonl", cwd=path).out
-        relation_file = False
-        for line in diff.splitlines():
-            if line.startswith("diff --git "):
-                match = re.match(r"diff --git a/\S+ b/(\S+)$", line)
-                relation_file = bool(match and re.fullmatch(r"data/relations/relation-\d{3}\.jsonl", match.group(1)))
-            elif relation_file and line.startswith("-") and not line.startswith("---"):
-                try:
-                    row = json.loads(line[1:])
-                except json.JSONDecodeError as error:
-                    raise GitError(f"removed Relation line is not valid JSON: {error}") from error
-                if isinstance(row, dict) and all(isinstance(row.get(key), str) and row[key]
-                                                 for key in ("id", "sid", "tid", "tsid")):
-                    return True
-        return False
-
-    def stage2_affected_relation_shards(self, old: str, new: str) -> set[str]:
-        """Resolve changed Relation rows to the Canonical shards owning their source/target Senses."""
-        res = self.r.run(["node", "scripts/relation/admission-cli.mjs", "affected-shards", "--from", old,
-                          "--to", new, "--json"], cwd=self.root, env=self.env, timeout=900)
-        if not res.ok:
-            raise GitError(f"admission-cli affected-shards 실패: {' '.join((res.err or res.out).split())[-300:]}")
-        try:
-            payload = json.loads((res.out or "").strip().splitlines()[-1])
-        except (ValueError, IndexError):
-            raise GitError("admission-cli affected-shards exited 0 without JSON output")
-        if (not isinstance(payload, dict) or payload.get("version") != 1 or payload.get("ok") is not True
-                or payload.get("from") != old or payload.get("to") != new
-                or not isinstance(payload.get("shards"), list)
-                or any(not isinstance(shard, str) or not re.fullmatch(r"\d{3}", shard) for shard in payload["shards"])):
-            raise GitError("admission-cli affected-shards returned an invalid report")
-        return set(payload["shards"])
-
-    def stage2_affected_relation_shards_many(self, old_shas: list[str], new: str) -> dict[str, set[str]]:
-        """Resolve Relation row owners for several cached change points with one Canonical scan."""
-        if not old_shas:
-            return {}
-        args = ["node", "scripts/relation/admission-cli.mjs", "affected-shards-batch"]
-        for old in old_shas:
-            args.extend(["--from-sha", old])
-        args.extend(["--to", new, "--json"])
-        res = self.r.run(args, cwd=self.root, env=self.env, timeout=900)
-        if not res.ok:
-            raise GitError(f"admission-cli affected-shards-batch 실패: {' '.join((res.err or res.out).split())[-300:]}")
-        try:
-            payload = json.loads((res.out or "").strip().splitlines()[-1])
-        except (ValueError, IndexError):
-            raise GitError("admission-cli affected-shards-batch exited 0 without JSON output")
-        reports = payload.get("by_from") if isinstance(payload, dict) else None
-        if (not isinstance(payload, dict) or payload.get("version") != 1 or payload.get("ok") is not True or payload.get("to") != new
-                or not isinstance(reports, list) or len(reports) != len(old_shas)):
-            raise GitError("admission-cli affected-shards-batch returned an invalid report")
-        result = {}
-        for report in reports:
-            if not isinstance(report, dict):
-                raise GitError("admission-cli affected-shards-batch returned an invalid owner set")
-            old, shards = report.get("from"), report.get("shards")
-            if (old not in old_shas or old in result or not isinstance(shards, list)
-                    or any(not isinstance(shard, str) or not re.fullmatch(r"\d{3}", shard) for shard in shards)):
-                raise GitError("admission-cli affected-shards-batch returned an invalid owner set")
-            result[old] = set(shards)
-        if set(result) != set(old_shas):
-            raise GitError("admission-cli affected-shards-batch omitted a change point")
-        return result
 
     def integrate(self, path: Path, branch: str, base: str, sha: str) -> str:
         """Bring the merged shared fix `sha` into the paused batch worktree and return the resulting HEAD.
@@ -1002,13 +880,12 @@ class Git:
 
     _DATA_FILE = re.compile(r"data/(?:relations/relation|relation-drops/drop)-\d{3}\.jsonl")
 
-    def replay_relation_merge(self, path: Path, branch: str, base: str, sha: str, owned: set[str],
-                              checkpoint: str | None = None, timeout: int = 900,
+    def replay_relation_merge(self, path: Path, branch: str, base: str, sha: str, owned: set[str], *,
+                              timeout: int = 900,
                               relations_only: bool = False, drops_only: bool = False) -> tuple[str, dict]:
         """Merge `sha` (on origin/<base>) into an owned PR worktree, rebuilding shared shard data by relation key (#8784).
 
-        Every shard Relation/Drop file both sides changed since their merge base is replayed by the official CLI: a Stage 2
-        Part through `admission-cli replay` (its checkpoint keeps verify/amend exact), any other PR through `replay-cli`.
+        Every shard Relation/Drop file both sides changed since their merge base is replayed by the official `replay-cli`.
         Only `owned` data files may need it, and no other path may conflict; otherwise the merge is aborted, the worktree
         is left exactly as it was and IntegrationBlocked is raised. Returns the merge commit and the CLI report.
         `relations_only` (#9929) replays a Relation-only Stage PR with `replay-cli --relations-only`: no Candidate or Drop
@@ -1054,10 +931,8 @@ class Git:
         conflicted = {p for p in self._git("diff", "--name-only", "--diff-filter=U", cwd=path).out.splitlines() if p}
         if conflicted - set(shared):
             abort("relation replay로 풀 수 없는 충돌 파일이 있습니다: " + ", ".join(sorted(conflicted - set(shared))))
-        cli = (["node", "scripts/relation/admission-cli.mjs", "replay", "--checkpoint", checkpoint, "--theirs", sha]
-               if checkpoint else
-               ["node", "scripts/relation/replay-cli.mjs", "--base", common, "--ours", before, "--theirs", sha,
-                *(["--relations-only"] if relations_only else []), *(["--drops-only"] if drops_only else [])])
+        cli = ["node", "scripts/relation/replay-cli.mjs", "--base", common, "--ours", before, "--theirs", sha,
+               *(["--relations-only"] if relations_only else []), *(["--drops-only"] if drops_only else [])]
         res = self.r.run(cli, cwd=path, env=self.env, timeout=timeout)
         try:
             report = json.loads((res.out or "").strip().splitlines()[-1]) if res.ok else None
@@ -1076,7 +951,7 @@ class Git:
 
     def verified_supervisor_integration(self, path: Path, branch: str, base: str,
                                         old_head: str, new_head: str) -> bool:
-        """Prove a saved Stage 2 base advanced only through Supervisor-style merges from origin/base.
+        """Prove a saved run base advanced only through Supervisor-style merges from origin/base.
 
         The finalization marker is stored separately by Supervisor. This check supplies the Git-side evidence: the
         owned branch's reflog must contain an uninterrupted chain of `git merge <origin/base commit>` fast-forwards
@@ -1254,12 +1129,8 @@ class Git:
             raise IntegrationBlocked("push 확인 중 원격 소유 브랜치가 다시 이동했습니다")
         return local
 
-    # ---- Stage 2 verification on the latest master (Issue #1684) -------------------------------------------------
-    VERIFY_DIR = "s2-verify"   # War Room's own detached checkout; it holds no work, only the exact commit being verified
-
-    def contains_on_base(self, sha: str, base: str) -> bool:
-        """True iff commit `sha` is on (an ancestor of) the fetched origin/<base>."""
-        return self._git("merge-base", "--is-ancestor", sha, f"origin/{base}", check=False).ok
+    # ---- verification on the exact commit (Issue #1684) ------------------------------------------------------------
+    VERIFY_DIR = "s2-verify"   # War Room's own detached checkout (historical name); it holds only the commit being verified
 
     def _verify_checkout(self, sha: str) -> Path:
         """The detached verification worktree at exactly `sha` (created once, then only moved between master commits)."""
@@ -1270,361 +1141,16 @@ class Git:
                 self._git("worktree", "add", "--detach", str(path), sha)
                 return path
         if self.registered(path) != "":   # detached = registered with no branch; anything else is not ours to move
-            raise GitError(f"Stage 2 검증 worktree가 War Room의 분리된 체크아웃으로 등록되어 있지 않습니다: {path}")
+            raise GitError(f"검증 worktree가 War Room의 분리된 체크아웃으로 등록되어 있지 않습니다: {path}")
         else:
             self._git("checkout", "--detach", "--force", sha, cwd=path)
             self._git("clean", "-fdq", cwd=path)
         return path
 
-    def stage2_chunk_view(self, worktree: Path, shard: str, batch: str, part: str, *, prepare: bool,
-                          timeout: int = 900) -> None:
-        """Deterministic chunk I/O before a Stage 2 chunk run, so the AI only reads one compact view and judges it.
+    def contains_on_base(self, sha: str, base: str) -> bool:
+        """True iff commit `sha` is on (an ancestor of) the fetched origin/<base>."""
+        return self._git("merge-base", "--is-ancestor", sha, f"origin/{base}", check=False).ok
 
-        Prepares a missing Part checkpoint, then renders its pending (or next) primary chunk to
-        `.warroom-scratch/active-chunk.txt`. `read-chunk` re-renders an already pending chunk unchanged.
-        """
-        checkpoint = f".warroom-scratch/relation-admission-{shard}-{batch}-{part}.json"
-        steps = [["read-chunk", "--checkpoint", checkpoint, "--format", "compact",
-                  "--out", ".warroom-scratch/active-chunk.txt"]]
-        if prepare:
-            steps.insert(0, ["prepare", "--shard", shard, "--batch", batch, "--part", part, "--checkpoint", checkpoint])
-        for args in steps:
-            res = self.r.run(["node", "scripts/relation/admission-cli.mjs", *args], cwd=worktree, env=self.env,
-                             timeout=timeout)
-            if not res.ok:
-                tail = " ".join((res.err or res.out).split())[-300:]
-                raise GitError(f"admission-cli {args[0]} 실패: {tail}")
-
-    def stage2_save_chunk(self, worktree: Path, shard: str, batch: str, part: str, timeout: int = 900,
-                          supervisor_fallback: dict | None = None,
-                          supervisor_state_dir: Path | None = None) -> tuple[bool, str]:
-        """Run the existing `admission-cli save-chunk --format compact` on the Supervisor-written decision file.
-        A technical Drop is possible only with Supervisor-supplied, candidate-bound evidence in protected state.
-        (ok, output): on rejection the CLI's complete error list, with the checkpoint unchanged."""
-        checkpoint = f".warroom-scratch/relation-admission-{shard}-{batch}-{part}.json"
-        args = ["node", "scripts/relation/admission-cli.mjs", "save-chunk", "--checkpoint", checkpoint,
-                "--in", ".warroom-scratch/decisions.txt", "--format", "compact"]
-        return self._admission_save(args, worktree, timeout, supervisor_fallback, supervisor_state_dir)
-
-    def _admission_save(self, args: list[str], worktree: Path, timeout: int, supervisor_fallback: dict | None,
-                        supervisor_state_dir: Path | None) -> tuple[bool, str]:
-        """Run an official save command; the technical-fallback evidence file is rewritten into the Supervisor's
-        protected directory just for this call and removed afterwards."""
-        fallback_path = None
-        temporary = None
-        if supervisor_fallback is not None:
-            if supervisor_state_dir is None:
-                raise ValueError("Supervisor fallback requires its protected state directory")
-            fallback_path = Path(supervisor_state_dir) / "s2-technical-fallback.json"
-            fallback_path.parent.mkdir(parents=True, exist_ok=True)
-            temporary = fallback_path.with_suffix(".json.tmp")
-        try:
-            if fallback_path is not None:
-                temporary.write_text(json.dumps(supervisor_fallback, ensure_ascii=False,
-                                                 separators=(",", ":")) + "\n", "utf-8")
-                temporary.replace(fallback_path)
-                args = [*args, "--supervisor-fallback"]
-            res = self.r.run(args, cwd=worktree, env=self.env, timeout=timeout)
-            return res.ok, (res.err or res.out).strip()
-        finally:
-            if fallback_path is not None:
-                fallback_path.unlink(missing_ok=True)
-            if temporary is not None:
-                temporary.unlink(missing_ok=True)
-
-    # ---- parallel primary tasks (#3047): thin wrappers over the Admission task API ----
-    def _admission_json(self, args: list[str], worktree: Path, what: str, timeout: int) -> dict:
-        res = self.r.run(["node", "scripts/relation/admission-cli.mjs", *args], cwd=worktree, env=self.env, timeout=timeout)
-        if not res.ok:
-            raise GitError(f"admission-cli {what} 실패: {' '.join((res.err or res.out).split())[-300:]}")
-        try:
-            out = json.loads(res.out.strip().splitlines()[-1])
-        except (ValueError, IndexError) as error:
-            raise GitError(f"admission-cli {what}가 JSON 결과를 출력하지 않았습니다: {error}") from error
-        if not isinstance(out, dict):
-            raise GitError(f"admission-cli {what}가 올바르지 않은 결과를 출력했습니다")
-        return out
-
-    def stage2_prepare(self, worktree: Path, shard: str, batch: str, part: str, timeout: int = 900) -> None:
-        checkpoint = f".warroom-scratch/relation-admission-{shard}-{batch}-{part}.json"
-        res = self.r.run(["node", "scripts/relation/admission-cli.mjs", "prepare", "--shard", shard, "--batch", batch,
-                          "--part", part, "--checkpoint", checkpoint], cwd=worktree, env=self.env, timeout=timeout)
-        if not res.ok:
-            raise GitError(f"admission-cli prepare 실패: {' '.join((res.err or res.out).split())[-300:]}")
-
-    def stage2_plan_chunks(self, worktree: Path, shard: str, batch: str, part: str, target: int, plan: str,
-                           timeout: int = 900) -> dict:
-        """Write (or reuse) the Part's fixed task plan; the checkpoint itself is not changed."""
-        checkpoint = f".warroom-scratch/relation-admission-{shard}-{batch}-{part}.json"
-        return self._admission_json(["plan-chunks", "--checkpoint", checkpoint, "--target", str(target), "--out", plan],
-                                    worktree, "plan-chunks", timeout)
-
-    def stage2_task_view(self, worktree: Path, shard: str, batch: str, part: str, plan: str, task: str, out: str,
-                         timeout: int = 900, only: list[str] | None = None) -> dict:
-        """Render one task's complete compact view to `out`; returns task/chunk_id/candidate_count/view_sha256.
-        `only` renders the correction view of just those `c<n>` (full-view aliases); its hash never binds a save."""
-        checkpoint = f".warroom-scratch/relation-admission-{shard}-{batch}-{part}.json"
-        return self._admission_json(["read-chunk", "--checkpoint", checkpoint, "--task", plan, task,
-                                     *(["--only", ",".join(only)] if only else []), "--format",
-                                     "compact", "--out", out], worktree, "read-chunk --task", timeout)
-
-    def stage2_save_task(self, worktree: Path, shard: str, batch: str, part: str, plan: str, task: str,
-                         decisions: str, view_sha256: str, timeout: int = 900, supervisor_fallback: dict | None = None,
-                         supervisor_state_dir: Path | None = None) -> tuple[bool, str]:
-        """Official `save-chunk --task` bound to the view the task was launched with. (ok, output) like save_chunk;
-        an already saved identical result is a success the CLI reports as `already_saved`."""
-        checkpoint = f".warroom-scratch/relation-admission-{shard}-{batch}-{part}.json"
-        args = ["node", "scripts/relation/admission-cli.mjs", "save-chunk", "--checkpoint", checkpoint, "--task", plan,
-                task, "--in", decisions, "--expect-view-sha256", view_sha256]
-        return self._admission_save(args, worktree, timeout, supervisor_fallback, supervisor_state_dir)
-
-    def stage2_close_plan(self, worktree: Path, shard: str, batch: str, part: str, plan: str,
-                          timeout: int = 900) -> None:
-        checkpoint = f".warroom-scratch/relation-admission-{shard}-{batch}-{part}.json"
-        res = self.r.run(["node", "scripts/relation/admission-cli.mjs", "close-plan", "--checkpoint", checkpoint,
-                          "--plan", plan], cwd=worktree, env=self.env, timeout=timeout)
-        if not res.ok:
-            raise GitError(f"admission-cli close-plan 실패: {' '.join((res.err or res.out).split())[-300:]}")
-
-    def stage2_optional_view(self, worktree: Path, shard: str, batch: str, part: str, timeout: int = 900) -> str:
-        """Read every optional-link page without touching the checkpoint; return the complete compact view."""
-        checkpoint = f".warroom-scratch/relation-admission-{shard}-{batch}-{part}.json"
-        out = ".warroom-scratch/active-links.raw.txt"
-        page_size = 40
-        while True:
-            pages, total_pages, digest, page = [], 1, None, 1
-            retry_smaller = False
-            while page <= total_pages:
-                args = ["node", "scripts/relation/admission-cli.mjs", "read-chunk", "--checkpoint", checkpoint,
-                        "--optional", "--format", "compact", "--page", str(page), "--page-size", str(page_size),
-                        "--out", out]
-                res = self.r.run(args, cwd=worktree, env=self.env, timeout=timeout)
-                if not res.ok:
-                    detail = " ".join((res.err or res.out).split())[-300:]
-                    if "page exceeds its output limit" in detail and page_size > 1:
-                        page_size = max(1, page_size // 2)
-                        retry_smaller = True
-                        break
-                    raise GitError(f"admission-cli optional read 실패: {detail}")
-                try:
-                    text = (Path(worktree) / out).read_text("utf-8")
-                except OSError as e:
-                    raise GitError(f"optional-link view를 읽을 수 없습니다: {e}") from e
-                header = next((line for line in text.splitlines() if line.startswith("links @")), "")
-                found_digest = header.removeprefix("links @") if header.startswith("links @") else None
-                match = re.search(r"page (\d+)/(\d+)", text)
-                found_total = int(match.group(2)) if match else 1
-                if found_digest is None or (digest is not None and found_digest != digest):
-                    raise GitError("optional-link pages do not share one valid digest")
-                if page > 1 and found_total != total_pages:
-                    raise GitError("optional-link page count changed during read")
-                digest, total_pages = found_digest, found_total
-                pages.append(text)
-                page += 1
-            if not retry_smaller:
-                return "".join(pages)
-            # The first page exceeded the output bound; restart with a smaller page size.
-            if page_size == 1:
-                raise GitError("optional-link page exceeds its output limit at --page-size 1")
-
-    def stage2_inspect(self, worktree: Path, shard: str, batch: str, part: str, sense_ids: list[str],
-                       timeout: int = 900, selection_path: str | None = None) -> str:
-        """Read bounded compact inspect pages for review context, never changing the checkpoint."""
-        checkpoint = f".warroom-scratch/relation-admission-{shard}-{batch}-{part}.json"
-        out = ".warroom-scratch/s2-fix-inspect.raw.txt"
-        page_size = 40
-        while True:
-            pages, total_pages, digest, page = [], 1, None, 1
-            retry_smaller = False
-            while page <= total_pages:
-                args = ["node", "scripts/relation/admission-cli.mjs", "inspect", "--checkpoint", checkpoint,
-                        "--source-sense-id", ",".join(sense_ids), "--format", "compact", "--page", str(page),
-                        "--page-size", str(page_size), "--out", out]
-                if selection_path is not None:
-                    args.extend(["--select", selection_path])
-                res = self.r.run(args, cwd=worktree, env=self.env, timeout=timeout)
-                if not res.ok:
-                    detail = " ".join((res.err or res.out).split())[-300:]
-                    if "output limit and cannot be partitioned" in detail:
-                        raise InspectContextFailure(f"inspect cwd={worktree} argv={args!r} exit={res.code}: {detail}")
-                    if "page exceeds its output limit" in detail and page_size > 1:
-                        page_size = max(1, page_size // 2)
-                        retry_smaller = True
-                        break
-                    raise GitError(f"admission-cli inspect 실패: {detail}")
-                try:
-                    text = (Path(worktree) / out).read_text("utf-8")
-                except OSError as e:
-                    raise GitError(f"Stage 2 inspect page를 읽을 수 없습니다: {e}") from e
-                lines = text.splitlines()
-                header = lines[0] if lines else ""
-                match_digest = re.search(r" @([a-f0-9]{64})$", header)
-                match = re.search(r"page (\d+)/(\d+)", text)
-                found_total = int(match.group(2)) if match else 1
-                if not match_digest or (digest is not None and match_digest.group(1) != digest):
-                    raise GitError("inspect pages do not share one valid digest")
-                if page > 1 and found_total != total_pages:
-                    raise GitError("inspect page count changed during read")
-                digest, total_pages = match_digest.group(1), found_total
-                pages.append(text)
-                page += 1
-            if not retry_smaller:
-                return "".join(pages)
-            if page_size == 1:
-                raise GitError("inspect page exceeds its output limit at --page-size 1")
-
-    def stage2_complete_optional(self, worktree: Path, shard: str, batch: str, part: str, timeout: int = 900) -> None:
-        checkpoint = f".warroom-scratch/relation-admission-{shard}-{batch}-{part}.json"
-        res = self.r.run(["node", "scripts/relation/admission-cli.mjs", "complete-optional", "--checkpoint", checkpoint],
-                         cwd=worktree, env=self.env, timeout=timeout)
-        if not res.ok:
-            raise GitError(f"admission-cli complete-optional 실패: {' '.join((res.err or res.out).split())[-300:]}")
-
-    def stage2_save_optional(self, worktree: Path, shard: str, batch: str, part: str,
-                             timeout: int = 900) -> tuple[bool, str]:
-        checkpoint = f".warroom-scratch/relation-admission-{shard}-{batch}-{part}.json"
-        res = self.r.run(["node", "scripts/relation/admission-cli.mjs", "save-optional", "--checkpoint", checkpoint,
-                          "--in", ".warroom-scratch/optional-decisions.txt"], cwd=worktree, env=self.env,
-                         timeout=timeout)
-        return res.ok, (res.err or res.out).strip()
-
-    def stage2_merge(self, worktree: Path, shard: str, batch: str, part: str, timeout: int = 900) -> None:
-        checkpoint = f".warroom-scratch/relation-admission-{shard}-{batch}-{part}.json"
-        res = self.r.run(["node", "scripts/relation/admission-cli.mjs", "merge", "--checkpoint", checkpoint],
-                         cwd=worktree, env=self.env, timeout=timeout)
-        if not res.ok:
-            raise GitError(f"admission-cli merge 실패: {' '.join((res.err or res.out).split())[-300:]}")
-
-    def stage2_prepare_merge(self, worktree: Path, shard: str, batch: str, part: str,
-                             relation_diff: tuple[str, str] | None = None, *, refresh: bool = False,
-                             timeout: int = 900) -> None:
-        """Capture or validate the trusted premerge snapshot and data-diff evidence before preflight."""
-        checkpoint = f".warroom-scratch/relation-admission-{shard}-{batch}-{part}.json"
-        args = ["node", "scripts/relation/admission-cli.mjs", "prepare-merge", "--checkpoint", checkpoint, "--json"]
-        if relation_diff is not None:
-            args.extend(["--diff-from", relation_diff[0], "--diff-to", relation_diff[1]])
-        if refresh:
-            args.append("--refresh")
-        res = self.r.run(args,
-                         cwd=worktree, env=self.env, timeout=timeout)
-        if not res.ok:
-            raise GitError(f"admission-cli prepare-merge 실패: {' '.join((res.err or res.out).split())[-300:]}")
-        try:
-            payload = json.loads((res.out or "").strip().splitlines()[-1])
-        except (ValueError, IndexError):
-            raise GitError("admission-cli prepare-merge exited 0 without JSON output")
-        if not isinstance(payload, dict) or payload.get("ok") is not True:
-            raise GitError("admission-cli prepare-merge exited 0 without {ok:true}")
-
-    def stage2_reconcile(self, worktree: Path, shard: str, diff_from: str, diff_to: str, *, batch: str | None = None,
-                         part: str | None = None, dry_run: bool = False, timeout: int = 900) -> dict:
-        args = ["node", "scripts/relation/admission-cli.mjs", "reconcile", "--shard", shard]
-        if batch is not None:
-            args.extend(["--batch", batch])
-        if part is not None:
-            args.extend(["--part", part])
-        args.extend(["--diff-from", diff_from, "--diff-to", diff_to])
-        if dry_run:
-            args.append("--dry-run")
-        args.append("--json")
-        res = self.r.run(args, cwd=worktree, env=self.env, timeout=timeout)
-        if not res.ok:
-            raise GitError(f"admission-cli reconcile 실패: {' '.join((res.err or res.out).split())[-500:]}")
-        try:
-            payload = json.loads((res.out or "").strip().splitlines()[-1])
-        except (ValueError, IndexError):
-            raise GitError("admission-cli reconcile exited 0 without JSON output")
-        if (not isinstance(payload, dict) or payload.get("version") != 1 or payload.get("ok") is not True
-                or payload.get("shard") != shard or type(payload.get("added")) is not int or payload["added"] < 0):
-            raise GitError("admission-cli reconcile returned an invalid report")
-        if payload.get("dry_run") is not dry_run:
-            raise GitError("admission-cli reconcile dry-run state did not match the request")
-        return payload
-
-    @_locked("verify_lock")
-    def stage2_reconcile_latest(self, sha: str, shard: str, diff_from: str, diff_to: str, *, batch: str,
-                                part: str, timeout: int = 900) -> dict:
-        """Read-only reconciliation preview on the exact detached master commit."""
-        return self.stage2_reconcile(self._verify_checkout(sha), shard, diff_from, diff_to,
-                                     batch=batch, part=part, dry_run=True, timeout=timeout)
-
-    def stage2_preflight(self, worktree: Path, shard: str, batch: str, part: str,
-                         timeout: int = 900) -> dict:
-        """Read-only, paged pre-merge diagnostics from the same Admission materializer used by `merge`."""
-        checkpoint = f".warroom-scratch/relation-admission-{shard}-{batch}-{part}.json"
-        limit, offset = 20, 0
-        first = None
-        problems = []
-        while True:
-            args = ["node", "scripts/relation/admission-cli.mjs", "preflight", "--checkpoint", checkpoint,
-                    "--json", "--limit", str(limit), "--offset", str(offset)]
-            res = self.r.run(args, cwd=worktree, env=self.env, timeout=timeout)
-            output = (res.out or "").strip()
-            if not res.ok and "preflight page exceeds its output limit" in (res.err or output) and limit > 1:
-                limit = max(1, limit // 2)
-                continue
-            if not res.ok and "preflight page exceeds its output limit" in (res.err or output) and limit == 1:
-                report_path = Path(worktree) / ".warroom-scratch" / "s2-preflight-page.json"
-                report_path.unlink(missing_ok=True)
-                res = self.r.run(args + ["--out", ".warroom-scratch/s2-preflight-page.json"],
-                                 cwd=worktree, env=self.env, timeout=timeout)
-                try:
-                    output = report_path.read_text("utf-8") if res.code in (0, 2) else ""
-                except OSError:
-                    output = ""
-                finally:
-                    report_path.unlink(missing_ok=True)
-            try:
-                payload = json.loads(output.splitlines()[-1])
-            except (ValueError, IndexError):
-                raise GitError(f"admission-cli preflight 실패: {' '.join((res.err or res.out).split())[-300:]}")
-            if not isinstance(payload, dict) or payload.get("version") != 1 or not isinstance(payload.get("problems"), list):
-                raise GitError("admission-cli preflight returned an invalid report")
-            if payload.get("offset") != offset or payload.get("limit") != limit:
-                raise GitError("admission-cli preflight returned a page for a different cursor")
-            expected_next = offset + len(payload["problems"])
-            next_offset = payload.get("next_offset")
-            if (next_offset is not None and (not isinstance(next_offset, int) or next_offset != expected_next
-                                             or expected_next <= offset)) \
-                    or (next_offset is None and expected_next < payload.get("total", 0)):
-                raise GitError("admission-cli preflight returned an inconsistent page boundary")
-            if first is None:
-                stable_keys = ("version", "type_tier_policy", "ok", "repairable", "shard", "batch", "part", "fingerprint", "total",
-                               "candidate_total", "coverage", "unclassified")
-                first = {key: payload.get(key) for key in stable_keys}
-                first.update(limit=limit)
-            elif any(payload.get(key) != value for key, value in first.items() if key != "limit"):
-                raise GitError("admission-cli preflight pages changed identity or fingerprint during read")
-            problems.extend(payload["problems"])
-            if next_offset is None:
-                break
-            offset = next_offset
-        first["problems"] = problems
-        if len(problems) != first.get("total"):
-            raise GitError("admission-cli preflight page set is incomplete")
-        return first
-
-    def stage2_amend(self, worktree: Path, shard: str, batch: str, part: str, rel_input: str, *, timeout: int = 900) -> dict:
-        """Run the official Part `amend` on `rel_input` and return its JSON receipt (#6555).
-
-        An input refusal is `Stage2AmendRejected` with the CLI's message; any other failure (lock, drift, recovery
-        state, I/O, crash) is `GitError`. The receipt's `outputs` are the exact file states the amend established."""
-        checkpoint = f".warroom-scratch/relation-admission-{shard}-{batch}-{part}.json"
-        res = self.r.run(["node", "scripts/relation/admission-cli.mjs", "amend", "--checkpoint", checkpoint, "--in", rel_input],
-                         cwd=worktree, env=self.env, timeout=timeout)
-        try:
-            payload = json.loads((res.out or "").strip().splitlines()[-1])
-        except (ValueError, IndexError):
-            payload = None
-        if not res.ok:
-            if res.code == 2 and isinstance(payload, dict) and payload.get("ok") is False and payload.get("family") == "input":
-                raise Stage2AmendRejected(" ".join(str(payload.get("error") or "").split())[-1500:] or "amend input refused")
-            detail = "\n".join(line for line in (res.err or res.out or "").splitlines() if not line.startswith("amend_timing "))
-            raise GitError(f"admission-cli amend 실패(exit {res.code}): {' '.join(detail.split())[-1500:]}")
-        if not isinstance(payload, dict) or payload.get("amended") is not True or not isinstance(payload.get("outputs"), dict):
-            raise GitError("admission-cli amend exited 0 without an {amended:true, outputs} receipt")
-        payload["timing"] = next((line for line in (res.err or "").splitlines() if line.startswith("amend_timing ")), "")
-        return payload
 
     def refine_decisions(self, worktree: Path, cli: str, shard: str, base: str, senses=None, *, timeout: int = 900) -> dict:
         """A refinement PR's decisions recovered from base..HEAD by its Stage CLI (read-only), optionally with every
@@ -1666,133 +1192,19 @@ class Git:
             raise GitError(f"{cli} amend exited 0 without an {{status, outputs}} receipt")
         return payload
 
-    def stage2_repair(self, worktree: Path, shard: str, batch: str, part: str, repair: dict,
-                      timeout: int = 900, *, check: bool = False) -> dict:
-        """Check (`--check`, read-only) or apply a persisted, source-bound answer through the official Admission CLI.
-
-        Exit 2 with a valid `ok:false` JSON line is a candidate-local result and is returned as-is; every other
-        failure is a global error. Diagnostic text is never parsed."""
-        checkpoint = f".warroom-scratch/relation-admission-{shard}-{batch}-{part}.json"
-        input_path = Path(worktree) / ".warroom-scratch" / ("s2-repair-check-input.json" if check else "s2-repair-input.json")
-        input_path.parent.mkdir(parents=True, exist_ok=True)
-        temporary = input_path.with_suffix(".json.tmp")
-        temporary.write_text(json.dumps(repair, ensure_ascii=False, separators=(",", ":")) + "\n", "utf-8")
-        temporary.replace(input_path)
-        res = self.r.run(["node", "scripts/relation/admission-cli.mjs", "repair", "--checkpoint", checkpoint,
-                          "--in", f".warroom-scratch/{input_path.name}", "--json", *(["--check"] if check else [])],
-                         cwd=worktree, env=self.env, timeout=timeout)
-        try:
-            payload = json.loads((res.out or "").strip().splitlines()[-1])
-        except (ValueError, IndexError):
-            payload = None
-        if res.code == 2 and isinstance(payload, dict) and payload.get("ok") is False \
-                and isinstance(payload.get("invalid_candidates"), list):
-            return payload
-        if not res.ok:
-            raise GitError(f"admission-cli repair 실패: {' '.join((res.err or res.out).split())[-500:]}")
-        if payload is None:
-            raise GitError("admission-cli repair exited 0 without a valid JSON receipt")
-        if not isinstance(payload, dict) or payload.get("ok") is not True:
-            raise GitError("admission-cli repair exited 0 without {ok:true}")
-        return payload
-
-    def _verify_stage2_part(self, worktree: Path, shard: str, batch: str, part: str,
-                            *, checkpoint: bool, timeout: int) -> tuple[bool, str, dict | None]:
-        """Run the Part verify; demand success JSON and return its `counts` (None if the CLI reported none)."""
-        checkpoint_path = f".warroom-scratch/relation-admission-{shard}-{batch}-{part}.json"
-        args = ["--shard", shard, "--batch", batch, "--part", part]
-        if checkpoint:
-            args.extend(["--checkpoint", checkpoint_path])
-        res = self.r.run(["node", "scripts/relation/admission-cli.mjs", "verify", *args, "--json"],
-                         cwd=worktree, env=self.env, timeout=timeout)
-        if not res.ok:
-            # Accounting/row failures carry their actionable details in stdout JSON;
-            # the timing-only stderr must not mask that existing diagnostic.
-            detail = res.err or res.out
-            if res.code == 2:
-                try:
-                    failure = json.loads(res.out.strip().splitlines()[-1])
-                    if isinstance(failure, dict) and failure.get("ok") is False:
-                        detail = res.out
-                except (ValueError, IndexError):
-                    pass
-            return False, " ".join(detail.split())[-300:], None
-        try:
-            payload = json.loads(res.out.strip().splitlines()[-1])
-        except (ValueError, IndexError):
-            return False, "verify exited 0 without valid JSON success output", None
-        if not isinstance(payload, dict) or payload.get("ok") is not True:
-            return False, "verify exited 0 without {ok:true}", None
-        counts = payload.get("counts")
-        timing = next((line for line in (res.err or "").splitlines() if line.startswith("verify_timing ")), "")
-        return True, timing if checkpoint else "", counts if isinstance(counts, dict) else None
-
-    def verify_stage2_local(self, worktree: Path, shard: str, batch: str, part: str,
-                            *, checkpoint: bool, timeout: int = 900) -> tuple[bool, str]:
-        """Verify the exact local Part, optionally requiring its private checkpoint evidence; demand success JSON."""
-        ok, detail, _counts = self._verify_stage2_part(worktree, shard, batch, part, checkpoint=checkpoint, timeout=timeout)
-        return ok, detail
-
-    def verify_stage2_exact(self, sha: str, shard: str, batch: str, part: str, timeout: int = 900) -> tuple[bool, str]:
-        """Verify the exact PR commit in War Room's detached checkout, without its private checkpoint."""
-        ok, detail, _counts = self.verify_stage2_exact_counts(sha, shard, batch, part, timeout=timeout)
-        return ok, detail
-
-    @_locked("verify_lock")
-    def verify_stage2_exact_counts(self, sha: str, shard: str, batch: str, part: str,
-                                   timeout: int = 900) -> tuple[bool, str, dict | None]:
-        """Like `verify_stage2_exact`, also returning the Part-scoped accounting counts of that exact commit."""
-        path = self._verify_checkout(sha)
-        return self._verify_stage2_part(path, shard, batch, part, checkpoint=False, timeout=timeout)
-
-    def row_delta(self, base: str, head: str, shard: str) -> dict:
-        """New Relation / Drop rows that `head` adds to the shard files relative to `base`.
-
-        Rows are compared as exact JSONL lines, so a row that exists at `base` is never new and the shard's cumulative
-        file size is never used. Editorial Drops (x/e) and technical fallbacks (f) stay separate. A file absent at a
-        revision has no rows.
-        """
-        def rows(rev: str, rel: str) -> set[str]:
-            res = self._git("show", f"{rev}:{rel}", check=False)
-            return {line for line in res.out.splitlines() if line.strip()} if res.ok else set()
-
-        relation = f"data/relations/relation-{shard}.jsonl"
-        drop = f"data/relation-drops/drop-{shard}.jsonl"
-        new_drops = rows(head, drop) - rows(base, drop)
-        parsed_drops = [json.loads(line) for line in new_drops]
-        failure_candidates = sorted(
-            ({"record_id": row["id"], "sense_id": row["sid"], "candidate": row["cd"]}
-             for row in parsed_drops if row.get("by") == "f"),
-            key=lambda row: (row["record_id"], row["sense_id"], row["candidate"]),
-        )
-        return {"relations": len(rows(head, relation) - rows(base, relation)),
-                "drops": sum(1 for row in parsed_drops if row.get("by") in ("x", "e")),
-                "automation_failure_candidates": failure_candidates}
 
     def row_count(self, rev: str, rel: str) -> int | None:
         """Number of JSONL rows of `rel` at `rev`; None if the file is not there."""
         res = self._git("show", f"{rev}:{rel}", check=False)
         return sum(1 for line in res.out.splitlines() if line.strip()) if res.ok else None
 
-    @_locked("verify_lock")
-    def verify_stage2(self, sha: str, kind: str, shard: str, batch: str | None, part: str | None,
-                      timeout: int = 900) -> tuple[bool, str]:
-        """Run the exact `admission-cli verify` for a Part / Batch / shard on commit `sha` (the latest master)."""
-        args = ["--shard", shard] + (["--batch", batch] if batch else []) + (["--part", part] if part else [])
-        if kind not in ("part", "batch", "shard") or (kind == "part") != bool(part) or (kind != "shard") != bool(batch):
-            raise GitError(f"잘못된 Stage 2 verify 범위: {kind} {shard} {batch} {part}")
-        path = self._verify_checkout(sha)
-        res = self.r.run(["node", "scripts/relation/admission-cli.mjs", "verify", *args], cwd=path, env=self.env,
-                         timeout=timeout)
-        tail = " ".join((res.err or res.out).split())[-300:]
-        return res.ok, tail
 
     @_locked("verify_lock")
     def verify_refine_outcome(self, sha: str, cli: str, shard: str, base: str, timeout: int = 1800,
                               judgments: Path | None = None) -> VerifyOutcome:
         """A cross-shard refinement PR (#9928): its Stage CLI `verify` runs the official whole-shard admission verify over
         every shard its base..`sha` edits affect, in one run, on the exact commit. Same failure contract as
-        `verify_stage2_outcome`."""
+        `parse_verify_failure`."""
         if not re.fullmatch(r"\d{3}", shard or "") or not re.fullmatch(r"[a-f0-9]{40}", base or ""):
             raise GitError(f"잘못된 정제 verify 범위: {shard} {base}")
         path = self._verify_checkout(sha)
@@ -1809,25 +1221,3 @@ class Git:
             tail = " ".join((res.err or res.out).split())[-1200:]
         return VerifyOutcome(False, tail, failure, res.code)
 
-    @_locked("verify_lock")
-    def verify_stage2_outcome(self, sha: str, kind: str, shard: str, batch: str | None, part: str | None,
-                              timeout: int = 900) -> VerifyOutcome:
-        """Like `verify_stage2` for a Batch / shard, but with `--json` so a deterministic failure is classifiable.
-
-        Only exit 2 with a complete valid JSON line fills `failure`; exit 1/124/127, broken JSON, a schema mismatch or
-        any other result is an unclassified failure. A checkout/fetch GitError/GitTransient propagates as before.
-        """
-        args = ["--shard", shard] + (["--batch", batch] if batch else []) + (["--part", part] if part else [])
-        if kind not in ("part", "batch", "shard") or (kind == "part") != bool(part) or (kind != "shard") != bool(batch):
-            raise GitError(f"잘못된 Stage 2 verify 범위: {kind} {shard} {batch} {part}")
-        path = self._verify_checkout(sha)
-        res = self.r.run(["node", "scripts/relation/admission-cli.mjs", "verify", *args, "--json"], cwd=path,
-                         env=self.env, timeout=timeout)
-        if res.ok:
-            return VerifyOutcome(True, "", code=res.code)
-        failure = parse_verify_failure(res.code, res.out)
-        if failure:
-            tail = f"{failure['family']} {failure['total']}건: {' '.join(failure['errors'][0].split())[:200]}"
-        else:
-            tail = " ".join((res.err or res.out).split())[-1200:]
-        return VerifyOutcome(False, tail, failure, res.code)

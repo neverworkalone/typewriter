@@ -6,15 +6,13 @@ Every scenario freezes the stage right after `finish_runs()` (pid=None) and befo
 import json
 import unittest
 
-from tests.test_reload import stage2_world
+from tests.fakes import refine_world
 from warroom.store import exit_verdict_key
 
 
 def World(models=None):
-    """A Codex World whose only shard has its preserved Stage 2 inputs: every scenario runs on one Stage 2 chunk."""
-    w = stage2_world()
-    w.cfg["producers"] = {"codex": {"adapter": "codex", "model": "gpt-x", "effort": "high"}}
-    return w
+    """A Codex World whose Refinement line starts Stage 4 shard 001: every scenario runs on one serial chunk."""
+    return refine_world(producers={"codex": {"adapter": "codex", "model": "gpt-x", "effort": "high"}})
 
 
 class Died(BaseException):
@@ -109,9 +107,9 @@ class ExitVerdictSurvives(unittest.TestCase):
         self.assertEqual((w.row()["state"], len(w.adapter.launches)), ("ERROR", 1))
 
     def test_zero_exit_and_missing_status_verdicts_do_not_need_the_gate(self):
-        # A Stage 2 chunk that exits 0 without an answer gets its one bounded re-entry (#2136); a lost exit status
-        # stays an ERROR. Either way the verdict is applied exactly once, whatever the gate or a restart does.
-        for name, code, want in (("exit0", 0, ("PRODUCING", "PRODUCING", 2)), ("missing", None, ("ERROR", "ERROR", 1))):
+        # A Stage 4 chunk that exits 0 without an answer keeps its worktree as an ERROR (no answer to save); a lost exit
+        # status stays an ERROR. Either way the verdict is applied exactly once, whatever the gate or a restart does.
+        for name, code, want in (("exit0", 0, ("ERROR", "ERROR", 1)), ("missing", None, ("ERROR", "ERROR", 1))):
             with self.subTest(name):
                 w = World()
                 self.addCleanup(w.tmp.cleanup)
@@ -140,7 +138,7 @@ class DeathBeforeTheVerdict(unittest.TestCase):
         w.tick()
 
     def test_zero_exit_and_missing_status_keep_their_original_error_after_death(self):
-        for name, code, want in (("exit0", 0, ("PRODUCING", 2)), ("missing", None, ("ERROR", 1))):
+        for name, code, want in (("exit0", 0, ("ERROR", 1)), ("missing", None, ("ERROR", 1))):
             with self.subTest(name):
                 w = World()
                 self.addCleanup(w.tmp.cleanup)

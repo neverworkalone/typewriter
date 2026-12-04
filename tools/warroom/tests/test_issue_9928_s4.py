@@ -5,9 +5,14 @@ from pathlib import Path
 from unittest import mock
 
 from tests.fakes import World, assign_profiles
-from warroom import prompts, refine, s3parallel, stage3, stage4
+from warroom import prompts, refine, s3parallel, stage4
 from warroom.adapters import RunSpec
 from warroom.store import STAGE3_METHOD
+
+
+def s3_ok(shard: str) -> str:
+    """The kept completion record of a retired Stage 3 shard (#10357)."""
+    return f"s3_ok_{shard}"
 
 S4_RELATION, S4_DROP = "data/relations/relation-001.jsonl", "data/relation-drops/drop-001.jsonl"
 OTHER = "data/relations/relation-007.jsonl"
@@ -46,26 +51,18 @@ class Stage4Registration(unittest.TestCase):
             self.w.sup._prepare_new_stage3(dict(self.w.store.line("codex", STAGE3_METHOD)))
         return prepare
 
-    def test_stage4_follows_stage3_per_shard_on_its_own_profile_and_continues_over_no_change_shards(self):
+    def test_stage4_starts_after_every_kept_stage3_completion_on_its_own_profile_and_continues_over_no_change_shards(self):
         w = self.w
-        self.assertEqual([spec.id for spec in refine.stages(STAGE3_METHOD)], ["s3", "s4"])   # the Refinement line
-        w.gh.merged_stage3_prs = [{"title": "[S3/Sol] 427", "merge_commit_sha": w.git.base_sha}]
-        w.store.set(stage3.ok_key("001"), w.git.base_sha)
-        self.start()
-        latest = w.store.latest_batch("codex", STAGE3_METHOD)
-        self.assertTrue(latest is None or latest["batch"] == "all", "Stage 3 is not done: no Stage 4")
-
-        w.gh.merged_stage3_prs = [{"title": "[S3/Sol] 428", "merge_commit_sha": w.git.base_sha}]
-
-        w.store.set(stage3.ok_key("428"), w.git.base_sha)   # its recorded final-shard completion
+        self.assertEqual([spec.id for spec in refine.stages(STAGE3_METHOD)], ["s4"])   # the Refinement line (#10357)
+        for n in range(1, 428):
+            w.store.set(s3_ok(f"{n:03d}"), w.git.base_sha)
+        self.start().assert_not_called()   # #10357 §2: shard 001 waits for all 428 kept Stage 3 completions
+        self.assertEqual(w.store.line("codex", STAGE3_METHOD)["run"], 0)
+        w.store.set(s3_ok("428"), w.git.base_sha)
         self.assertTrue(w.store.start_stage3("codex", "continuous")[0])
-        # Shards 001-002 completed without changes (no PR); the next selection is 003, gated on its Stage 3 success.
+        # Shards 001-002 completed without changes (no PR); the successor 003 reads no Stage 3 record.
         w.store.set(stage4.SPEC.nochange_key("001"), w.git.base_sha)
         w.store.set(stage4.SPEC.nochange_key("002"), w.git.base_sha)
-        self.start().assert_not_called()   # shard 003 has no Stage 3 success yet: the line ends
-        self.assertEqual(w.store.line("codex", STAGE3_METHOD)["run"], 0)
-        w.store.set(stage3.ok_key("003"), w.git.base_sha)
-        self.assertTrue(w.store.start_stage3("codex", "continuous")[0])
         self.start().assert_called_once()
         b = w.store.latest_batch("codex", STAGE3_METHOD)
         self.assertEqual((b["shard"], b["batch"], b["branch"]), ("003", "s4", "s4-codex-003"))
@@ -78,9 +75,8 @@ class Stage4Registration(unittest.TestCase):
     def test_missing_stage4_assignment_blocks_only_stage4(self):
         w = self.w
         del w.cfg["assignments"]["stage4"]
-        w.gh.merged_stage3_prs = [{"title": "[S3/Sol] 428", "merge_commit_sha": w.git.base_sha}]
-        w.store.set(stage3.ok_key("428"), w.git.base_sha)   # its recorded final-shard completion
-        w.store.set(stage3.ok_key("001"), w.git.base_sha)
+        for n in range(1, 429):
+            w.store.set(s3_ok(f"{n:03d}"), w.git.base_sha)
         self.start().assert_not_called()
         self.assertIn("Stage 4", w.store.line("codex", STAGE3_METHOD)["blocked"])
 
@@ -90,7 +86,6 @@ class Stage4Registration(unittest.TestCase):
         # #9929: Relation-only — any shard's Relation file, never a Drop file.
         self.assertTrue(spec.relations_only)
         self.assertEqual(spec.scope("001", [OTHER, other_drop, S4_DROP, "README.md"]), {S4_RELATION, OTHER})
-        self.assertEqual(stage3.SPEC.scope("001", [OTHER]), {S4_RELATION, S4_DROP}, "Stage 3 keeps its two files")
         pr = {"number": 5, "title": "[S4/Sol] 001", "body": "Refs #9929", "base_ref": "master"}
         self.assertEqual(refine.ops_for(spec).validate_pr(pr, [{"path": OTHER}]), "001", "a reverse-only PR is valid")
         for path in ("README.md", S4_DROP, other_drop):
@@ -219,7 +214,7 @@ class Stage4Finalize(unittest.TestCase):
 
 
 class Stage4RelationReplay(unittest.TestCase):
-    """#9929: a conflicting S4 PR is replayed Relation-only; Stage 3 keeps the Candidate/Drop replay."""
+    """#9929: a conflicting S4 PR is replayed Relation-only."""
 
     def replay(self, tag, pr_base=None):
         w = world(self)
@@ -250,13 +245,8 @@ class Stage4RelationReplay(unittest.TestCase):
 
     def test_replay_goes_onto_the_fetched_base_tip_not_the_stale_pr_base_sha(self):
         # #10779: GitHub keeps `base.sha` at the base the PR was opened on; master moving on is the conflict itself
-        call = self.replay("all", pr_base="d" * 40)
+        call = self.replay("s4", pr_base="d" * 40)
         self.assertEqual(call.args[3], "b" * 40)
-
-    def test_stage3_keeps_the_default_replay(self):
-        call = self.replay("all")
-        self.assertIs(call.kwargs["relations_only"], False)
-        self.assertEqual(call.args[4], {S4_RELATION, S4_DROP})
 
 
 class Stage4PolicySkip(unittest.TestCase):
@@ -277,7 +267,7 @@ class Stage4PolicySkip(unittest.TestCase):
         w.git.reg[str(path)] = "s4-codex-001"
         self.bid = w.store.create_batch(method=STAGE3_METHOD, producer="codex", shard="001", batch="s4",
                                         branch="s4-codex-001", worktree=str(path))
-        w.store.set(stage3.mode_key(self.bid), stage3.PARALLEL)
+        w.store.set(refine.mode_key(self.bid), refine.PARALLEL)
         w.store.update(self.bid, state="PRODUCING", run_kind=s3parallel.RUN_KIND)
         w.sup.s3p.poll(w.store.batch(self.bid))
 

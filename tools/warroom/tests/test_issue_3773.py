@@ -494,7 +494,7 @@ class CallChainTests(Harness):
         runner.run.assert_not_called()
         git, runner = self.git(self.fenced("verify"))
         with self.assertRaises(ResourceFenced):
-            git.verify_stage2("a" * 40, "shard", "001", None, None)
+            git.verify_refine_outcome("a" * 40, "scripts/relation/s4-cli.mjs", "001", "b" * 40)
         runner.run.assert_not_called()
         git, _ = self.git(self.fenced("verify"))
         git.fetch_base  # L4 itself is free while only L3 is fenced

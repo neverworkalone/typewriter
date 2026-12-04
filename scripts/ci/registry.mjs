@@ -233,7 +233,7 @@ const RAW_CI_CATEGORIES = Object.freeze({
         ]),
       },
       {
-        ...affectedTestCheck('scripts/relation/admission.test.mjs', 'Test Stage 2 Relation Admission preparation and accounting', [
+        ...affectedTestCheck('scripts/relation/admission.test.mjs', 'Test Relation Admission rules, preparation and accounting', [
           'scripts/relation/admission.mjs',
           'scripts/relation/candidate-contract.mjs',
           'scripts/relation/persisted-jsonl.mjs',
@@ -254,29 +254,6 @@ const RAW_CI_CATEGORIES = Object.freeze({
         ]),
       },
       {
-        ...affectedTestCheck('scripts/relation/admission-cli.test.mjs', 'Test Stage 2 Relation Admission CLI re-run behavior', [
-          'scripts/relation/admission-cli.mjs',
-          'scripts/relation/admission.mjs',
-          'scripts/relation/candidate-contract.mjs',
-          'scripts/relation/persisted-jsonl.mjs',
-          'scripts/relation/relation-delta.mjs',
-          'scripts/relation/selection-cli.mjs',
-        ]),
-      },
-      {
-        ...affectedTestCheck('scripts/relation/edit-cli.test.mjs', 'Test Stage 3 Relation edit CLI, direct apply and replayed amend', [
-          'scripts/relation/edit-cli.mjs',
-          'scripts/relation/refine/core.mjs',
-          'scripts/relation/refine/rules/s3.mjs',
-          'scripts/relation/selection-cli.mjs',
-          'scripts/relation/replay-cli.mjs',
-          'scripts/relation/relation-delta.mjs',
-          'scripts/relation/admission.mjs',
-          'scripts/relation/candidate-contract.mjs',
-          'scripts/relation/persisted-jsonl.mjs',
-        ]),
-      },
-      {
         ...affectedTestCheck('scripts/relation/polish-cli.test.mjs', 'Test Polish direct Relation Add/Drop, accounting and relation-key replay', [
           'scripts/relation/polish-cli.mjs',
           'scripts/relation/replay-cli.mjs',
@@ -292,7 +269,7 @@ const RAW_CI_CATEGORIES = Object.freeze({
           'scripts/relation/refine/rules/s4.mjs',
           'scripts/relation/refine/core.mjs',
           'scripts/relation/polish-cli.mjs',
-          'scripts/relation/admission-cli.mjs',
+          'scripts/relation/verify-cli.mjs',
           'scripts/relation/admission.mjs',
           'scripts/relation/persisted-jsonl.mjs',
           'scripts/relation/selection-cli.mjs',

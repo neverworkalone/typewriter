@@ -52,14 +52,6 @@
     }
   },
   "assignments": {
-    "stage2": {
-      "codex": "terra",
-      "claude": "sonnet"
-    },
-    "stage3": {
-      "codex": "luna-high",
-      "claude": "sonnet"
-    },
     "stage4": {
       "codex": "sol",
       "claude": "opus"
@@ -79,7 +71,6 @@
     "genonfire"
   ],
   "supervisor_workers": 16,
-  "stage2_max_parallel": 16,
   "refine_max_parallel": 16,
   "poll_seconds": 30,
   "pr_head_lag_timeout_seconds": 1800,

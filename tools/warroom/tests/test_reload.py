@@ -2,8 +2,7 @@
 import json
 import unittest
 
-from tests.fakes import HEAD1, World
-from tests.test_issue_1684 import ready
+from tests.fakes import HEAD1, World, assign_profiles, stage3_done
 from warroom import control
 from warroom.config import RESTART_KEYS, load_config, reload_problem
 
@@ -11,15 +10,21 @@ LUNA = {"label": "Luna", "adapter": "codex", "model": "gpt-x", "effort": "high"}
 SONNET = {"label": "Sonnet", "adapter": "claude", "model": "sonnet", "effort": "medium"}
 
 
-def stage2_world():
-    """A World whose only shard has its preserved Stage 2 inputs, so a Stage 2 Line can start a Part."""
+def stage_world():
+    """A World whose Refinement line can start Stage 4 shard 001 (the kept Stage 3 records are complete)."""
     w = World()
-    w.runner.set_batches(canon={1: 1000}, done={**ready("01", 500), **ready("02", 500)})
+    stage3_done(w.store)
+    w.runner.s4.chunks = 2
     return w
 
 
+def profiled(producers, **extra) -> dict:
+    """config.json whose producers' pins are same-named profiles assigned to every refinement Stage (#9934)."""
+    return assign_profiles(json.loads(json.dumps({"producers": producers, **extra})))
+
+
 def write(w, producers, **extra):
-    w.paths.config_file.write_text(json.dumps({"producers": producers, **extra}), "utf-8")
+    w.paths.config_file.write_text(json.dumps(profiled(producers, **extra)), "utf-8")
 
 
 def reload(w):
@@ -32,7 +37,7 @@ def reload(w):
 
 class ReloadTable(unittest.TestCase):
     def setUp(self):
-        self.w = stage2_world()
+        self.w = stage_world()
         write(self.w, {"codex": LUNA})
         self.assertTrue(reload(self.w)[0])
 
@@ -62,9 +67,9 @@ class ReloadTable(unittest.TestCase):
              json.dumps({"producers": {"codex": {**LUNA, "adapter": "claude", "model": "sonnet", "effort": "medium"}}}), False, "adapter를 바꿀"),
             ("in-use producer removed", json.dumps({"producers": {"claude": SONNET}}), False, "미완료"),
         ]
-        self.w.start("single", "codex", "s2")   # codex owns an unfinished Part for the whole table
+        self.w.start("single", "codex", "s3")   # codex owns an unfinished shard for the whole table
         self.w.tick()
-        self.assertIsNotNone(self.w.store.active_batch("codex", "s2"))
+        self.assertIsNotNone(self.w.store.active_batch("codex", "s3"))
         import re
         for name, raw, ok, frag in cases:
             with self.subTest(name):
@@ -88,8 +93,8 @@ class ReloadTable(unittest.TestCase):
             with self.subTest(key):
                 self.assertIn(key, reload_problem(base, {**base, key: "changed"}, set()))
         self.assertIsNone(reload_problem(base, {**base, "poll_seconds": 1}, {"codex"}))
-        c = {**base, "producers": {"c": SONNET}}
-        swapped = {**base, "producers": {"c": {**SONNET, "adapter": "codex", "effort": "high"}}}
+        c = {**base, "producers": {"c": SONNET}, "model_profiles": {}, "assignments": {}}
+        swapped = {**c, "producers": {"c": {**SONNET, "adapter": "codex", "effort": "high"}}}
         self.assertIn("adapter", reload_problem(c, swapped, {"c"}))
         self.assertIsNone(reload_problem(c, swapped, set()))   # idle producer: adapter may change
 
@@ -102,7 +107,7 @@ class ReloadTable(unittest.TestCase):
 
 class ReloadUnblocksAndRuns(unittest.TestCase):
     def setUp(self):
-        self.w = stage2_world()
+        self.w = stage_world()
         write(self.w, {"codex": LUNA})
         reload(self.w)
 
@@ -110,46 +115,46 @@ class ReloadUnblocksAndRuns(unittest.TestCase):
         self.w.tmp.cleanup()
 
     def test_unregistered_model_block_is_cleared_and_the_line_starts_after_reload(self):
-        self.w.store.line("claude", "s2")
-        self.w.store.set_line("claude", "s2", run=1, mode="single")   # a reservation Start could not prove
+        self.w.store.line("claude", "s3")
+        self.w.store.set_line("claude", "s3", run=1, mode="single")   # a reservation Start could not prove
         self.w.tick()
-        self.assertIn("등록되지 않은 모델", self.w.store.line("claude", "s2")["blocked"])
+        self.assertIn("등록되지 않은 모델", self.w.store.line("claude", "s3")["blocked"])
         write(self.w, {"codex": LUNA, "claude": SONNET})
         ok, _ = reload(self.w)
         self.assertTrue(ok)
-        self.assertEqual(self.w.store.line("claude", "s2")["blocked"], "")
-        self.w.start("single", "claude", "s2")
+        self.assertEqual(self.w.store.line("claude", "s3")["blocked"], "")
+        self.w.start("single", "claude", "s3")
         self.w.tick()
-        self.assertIsNotNone(self.w.store.active_batch("claude", "s2"))
+        self.assertIsNotNone(self.w.store.active_batch("claude", "s3"))
         self.assertEqual(self.w.adapter.launches[-1]["model"], "sonnet")
 
     def test_rejected_reload_keeps_the_block_and_the_old_config(self):
-        self.w.store.set_line("claude", "s2", run=1, mode="single")   # a reservation Start could not prove
+        self.w.store.set_line("claude", "s3", run=1, mode="single")   # a reservation Start could not prove
         self.w.tick()
         write(self.w, {"codex": LUNA, "claude": {**SONNET, "effort": ""}})
         self.assertFalse(reload(self.w)[0])
-        self.assertIn("등록되지 않은 모델", self.w.store.line("claude", "s2")["blocked"])
+        self.assertIn("등록되지 않은 모델", self.w.store.line("claude", "s3")["blocked"])
         self.assertNotIn("claude", self.w.sup.cfg["producers"])
 
     def test_running_batch_uses_reloaded_model_and_effort_on_its_next_run(self):
         write(self.w, {"codex": LUNA, "claude": SONNET})
         reload(self.w)
         self.w.adapter.plan.append({"session": "session-before-reload"})
-        self.w.start("single", "claude", "s2")
+        self.w.start("single", "claude", "s3")
         self.w.tick(2)
-        bid = self.w.store.active_batch("claude", "s2")["id"]
+        bid = self.w.store.active_batch("claude", "s3")["id"]
         write(self.w, {"codex": LUNA, "claude": {**SONNET, "model": "opus", "effort": "high"}})
         self.assertTrue(reload(self.w)[0])
-        control.stop_line(self.w.store, "claude", "s2")
+        control.stop_line(self.w.store, "claude", "s3")
         self.w.tick()
-        control.retry(self.w.store, "claude", "s2")
+        control.retry(self.w.store, "claude", "s3")
         self.w.tick(2)
 
-        batch = self.w.store.active_batch("claude", "s2")
+        batch = self.w.store.active_batch("claude", "s3")
         self.assertEqual(batch["state"], "PRODUCING")
+        # A refinement chunk with no kept final answer reruns as a fresh session, on the reloaded profile.
         self.assertEqual((self.w.adapter.launches[-1]["kind"], self.w.adapter.launches[-1]["model"],
-                          self.w.adapter.launches[-1]["effort"], self.w.adapter.launches[-1]["session"]),
-                         ("resume", "opus", "high", "session-before-reload"))
+                          self.w.adapter.launches[-1]["effort"]), ("start", "opus", "high"))
         runs = self.w.store.runs(bid)
         self.assertEqual((runs[0]["model"], runs[0]["effort"]), ("opus", "high"))
         self.assertEqual((runs[1]["model"], runs[1]["effort"]), ("sonnet", "medium"))
@@ -175,7 +180,7 @@ class RuntimeValueTypes(unittest.TestCase):
     """Every runtime consumer needs its value in the right type; a wrong one is refused before it replaces cfg."""
 
     def setUp(self):
-        self.w = stage2_world()
+        self.w = stage_world()
         write(self.w, {"codex": LUNA, "claude": SONNET})
         self.assertTrue(reload(self.w)[0])
 
@@ -219,16 +224,16 @@ class RuntimeValueTypes(unittest.TestCase):
 
     def test_consumers_keep_working_after_a_rejected_reload(self):
         # (a) WAITING_REVIEW keeps being watched; (c) a rate-limit failure keeps its bounded backoff
-        self.w.start("single", "claude", "s2")
+        self.w.start("single", "claude", "s3")
         self.w.tick()
-        b = self.w.store.active_batch("claude", "s2")
+        b = self.w.store.active_batch("claude", "s3")
         self.w.store.update(b["id"], state="WAITING_REVIEW", pid=None, pr_number=7, head_sha=HEAD1)
         self.w.pr_info(7, HEAD1)
         for key, value in [("poll_seconds", "300"), ("rate_limit_retries", "3"), ("rate_limit_backoff_seconds", None)]:
             write(self.w, {"codex": LUNA, "claude": SONNET}, **{key: value})
             self.assertFalse(reload(self.w)[0])
         self.w.tick(2)
-        self.assertEqual(self.w.store.active_batch("claude", "s2")["state"], "WAITING_REVIEW")
+        self.assertEqual(self.w.store.active_batch("claude", "s3")["state"], "WAITING_REVIEW")
         self.assertFalse(any(e["level"] == "error" and "예외" in e["msg"] for e in self.w.store.recent_events(50)))
         self.assertEqual(self.w.sup.cfg["rate_limit_retries"], 3)
 

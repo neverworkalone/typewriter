@@ -10,6 +10,7 @@ from pathlib import Path
 from warroom import batches
 from warroom.gitops import Git, IntegrationBlocked
 from warroom.shell import Result, Runner
+from warroom.store import STAGE3_METHOD
 
 ENV = {**os.environ, "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t",
        "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@t",
@@ -28,16 +29,15 @@ class PolishOccupancy(unittest.TestCase):
         return {"number": 9, "title": title, "body": body, "files": [{"path": p} for p in paths]}
 
     def test_formal_polish_data_pr_occupies_no_shard(self):
-        self.assertEqual(batches.pr_stage2_shards(self.pr()), set())
         self.assertEqual(batches.pr_stage3_shards(self.pr()), set())
-        self.assertEqual(batches.pr_stage2_shards(self.pr(body="Refs https://github.com/o/r/issues/8777")), set())
+        self.assertEqual(batches.pr_stage3_shards(self.pr(body="Refs https://github.com/o/r/issues/8777")), set())
 
     def test_every_other_shape_keeps_the_shard_occupancy(self):
-        for pr in (self.pr(body=""), self.pr(body="Refs #87770"), self.pr(title="[S2/Codex] 001_01 Part 01"),
+        for pr in (self.pr(body=""), self.pr(body="Refs #87770"), self.pr(title="[S9/Codex] 001"),
                    self.pr(paths=(RELATION, "scripts/relation/polish-cli.mjs")), self.pr(title="Polish")):
-            self.assertEqual(batches.pr_stage2_shards(pr), {"001"}, pr)
+            self.assertEqual(batches.pr_stage3_shards(pr), {"001"}, pr)
         no_body = {"number": 9, "title": "[Polish] x", "files": [{"path": RELATION}]}
-        self.assertEqual(batches.pr_claims({"method": batches.STAGE2_METHOD}, no_body), [(batches.STAGE2_METHOD, "001")])
+        self.assertEqual(batches.pr_claims({"method": STAGE3_METHOD}, no_body), [(STAGE3_METHOD, "001")])
 
 
 class ReplayRunner(Runner):
@@ -109,13 +109,6 @@ class RelationReplayMerge(unittest.TestCase):
         base = sh("git", "merge-base", self.before, sha, cwd=self.wt)
         self.assertEqual(self.runner.calls[0][1:], ["scripts/relation/replay-cli.mjs", "--base", base, "--ours", self.before,
                                                     "--theirs", sha, "--relations-only"])
-
-    def test_stage2_uses_its_checkpoint_replay(self):
-        sha = self.polish(**{RELATION: '{"a":1}\n{"polish":1}\n'})
-        self.runner.resolved = '{"a":1}\n{"polish":1}\n{"stage":3}\n'
-        self.git.replay_relation_merge(self.wt, BRANCH, "master", sha, {RELATION}, ".warroom-scratch/cp.json")
-        self.assertEqual(self.runner.calls[0][1:], ["scripts/relation/admission-cli.mjs", "replay", "--checkpoint",
-                                                    ".warroom-scratch/cp.json", "--theirs", sha])
 
     def assert_untouched(self):
         self.assertEqual(self.git.head(self.wt), self.before)

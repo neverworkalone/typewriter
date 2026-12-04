@@ -181,17 +181,18 @@ RESTART_PHASE_KEY = "restart_phase"
 MAINTENANCE_METHOD = "m"   # the hidden Maintainer's execution record lives in `batches` under this method
 MAINTENANCE_DIAGNOSIS_HOLD_PREFIX = "증거 검증 차단으로 HELD 인계"
 CLEARED_HOLD = "운영자가 Maintainer 실행을 Clear함 — Issue·결함 기록 보존, 명시적 Retry 전에는 자동 재시작하지 않습니다"
-STAGE2_METHOD = "s2"       # Stage 2 Relation Admission: ONE Part at a time across all models, not a Stage 1 queue method
-STAGE3_METHOD = "s3"       # Stage 3 editorial pass: one owned shard and one PR at a time
+# The Refinement line (S4, ...): one owned shard and one PR at a time. It keeps the historical method `s3` of the retired
+# Stage 3 (#10357), whose completion records (`s3_ok_SSS`) and execution kv keys it shares.
+STAGE3_METHOD = "s3"
 # #10171: the Drop line (D1) runs the same refinement engine beside the Refinement line, in parallel with it.
-# Not "d": that is the retired Stage 1 method D, whose rows stay in the DB.
+# Not "d": that was the retired Stage 1 method D.
 DROP_METHOD = "drop"
 REFINE_METHODS = (STAGE3_METHOD, DROP_METHOD)   # every line the shared refinement engine runs
 
 
 def refine_line_name(method: str) -> str:
-    """The name a refinement line's messages use: `Stage 3` (the historical Refinement line) or `Drop`."""
-    return "Drop" if method == DROP_METHOD else "Stage 3"
+    """The name a refinement line's messages use: `Refinement` or `Drop`."""
+    return "Drop" if method == DROP_METHOD else "Refinement"
 
 ACTIVE_STATES = ("PREPARE", "PRODUCING", "WAITING_REVIEW", "FIXING", "MERGED",
                  "CLEANUP", "PAUSED", "ERROR", "CLEARING")
@@ -199,12 +200,8 @@ ACTIVE_STATES = ("PREPARE", "PRODUCING", "WAITING_REVIEW", "FIXING", "MERGED",
 BATCH_KV_PREFIXES = ("last_poll_", "last_poll_fixhead_", "headlag_", "last_merge_check_", "no_pr_recovery_",
                      "verified_completion_run_", "defect_hold_", "cleanup_proof_", "stop_after_pr_",
                      "fix_claim_",
-                     "s2_run_start_", "s2_chunk_correction_", "s2_chunk_retry_fix_", "s2_links_start_",
-                     "s2_repair_state_", "s2_repair_run_start_",
-                     "s2_finalize_base_", "s2_commit_head_", "s2_fix_start_",
                      "s3_run_start_", "s3_wait_", "s3_apply_ready_", "s3_apply_result_", "s3_commit_head_",
                      "s3_merge_wait_", "s3_mode_", "s3_plan_", "s3_parallel_start_",
-                     "s2_mode_", "s2_plan_", "s2_defect_path_",
                      "pending_", "pr_create_")
 
 
@@ -388,11 +385,6 @@ class Store:
             return c.execute("SELECT key, value FROM kv WHERE substr(key, 1, ?)=? ORDER BY key",
                              (len(prefix), prefix)).fetchall()
 
-    def stage2_shards(self) -> set[str]:
-        """Shards with any Stage 2 batch row, whatever its state (a trace of earlier Stage 2 work)."""
-        with self._conn() as c:
-            return {r["shard"] for r in c.execute("SELECT DISTINCT shard FROM batches WHERE method=?", (STAGE2_METHOD,))}
-
     def delete_prefix(self, prefix: str) -> None:
         with self._conn() as c:
             c.execute("DELETE FROM kv WHERE substr(key, 1, ?)=?", (len(prefix), prefix))
@@ -426,16 +418,6 @@ class Store:
             if c.execute("SELECT 1 FROM batches WHERE method=? AND producer=? AND state!='COMPLETE'",
                          (f["method"], f["producer"])).fetchone():
                 raise LineBusy(f"{f['producer']}/{f['method']} 라인에 미완료 배치가 있습니다.")
-            if f["method"] == STAGE2_METHOD:   # Stage 2 owns ONE Part for the whole factory, whichever model holds it
-                held = c.execute("SELECT producer, shard, batch, state FROM batches WHERE method=? AND state!='COMPLETE'",
-                                 (STAGE2_METHOD,)).fetchone()
-                if held:
-                    raise LineBusy(f"Stage 2는 전체에서 한 Part만 점유합니다: {held['producer']}가 "
-                                   f"{held['shard']}_{held['batch']}({held['state']})를 소유 중입니다.")
-                s3 = c.execute("SELECT producer, shard, state FROM batches WHERE method=? AND shard=? "
-                               "AND state!='COMPLETE'", (STAGE3_METHOD, f["shard"])).fetchone()
-                if s3:
-                    raise LineBusy(f"Stage 3가 샤드 {f['shard']}를 점유 중입니다 ({s3['producer']}/{s3['state']}).")
             if f["method"] in REFINE_METHODS:
                 # One shard at a time per refinement line (#10171): the Refinement and Drop lines do not occupy each
                 # other; their concurrent edits meet by relation key (replay).
@@ -451,10 +433,6 @@ class Store:
                                   "AND state='COMPLETE' AND merged=1", (f["method"], f["shard"], f["batch"])).fetchone()
                 if prior:
                     raise LineBusy(f"{name} 샤드 {f['shard']}는 이미 {prior['producer']}의 완료 기록이 있습니다.")
-                s2 = c.execute("SELECT producer, batch, state FROM batches WHERE method=? AND shard=? "
-                               "AND state!='COMPLETE'", (STAGE2_METHOD, f["shard"])).fetchone()
-                if s2:
-                    raise LineBusy(f"Stage 2가 샤드 {f['shard']}를 점유 중입니다 ({s2['producer']}/{s2['batch']}/{s2['state']}).")
             cur = c.execute(
                 "INSERT INTO batches(method,producer,shard,batch,branch,worktree,state,"
                 "model_tier,records_total,run_kind,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
@@ -469,51 +447,6 @@ class Store:
                 c.execute("UPDATE lines SET shard_pin=?, blocked='', updated_at=? WHERE model=? AND method=?",
                           (f["shard_pin"], now, f["producer"], f["method"]))
             return cur.lastrowid
-
-    def restart_completed_stage2_for_reconcile(self, *, producer: str, shard: str, batch: str, branch: str,
-                                                worktree: str, model_tier: str = "free", run_kind: str,
-                                                from_run: bool = False, shard_pin: str | None = None) -> int | None:
-        """Reuse this producer's unique Stage 2 Part row for deterministic reconciliation after later Relation edits.
-
-        Stage 2 stores one row per Part. Reconciliation therefore reopens that completed identity in place, while its
-        earlier PR remains visible in the event history, instead of inventing a second Part key or violating UNIQUE.
-        """
-        now = time.time()
-        with self._conn() as c:
-            c.execute("BEGIN IMMEDIATE")
-            if from_run:
-                ln = c.execute("SELECT run, drain, force_stop FROM lines WHERE model=? AND method=?",
-                               (producer, STAGE2_METHOD)).fetchone()
-                if ln is None or not ln["run"] or ln["drain"] or ln["force_stop"]:
-                    raise LineNotRunnable(f"{producer}/{STAGE2_METHOD} 라인이 신규 배치를 받을 수 있는 상태가 아닙니다.")
-            if c.execute("SELECT 1 FROM batches WHERE method=? AND producer=? AND state!='COMPLETE'",
-                         (STAGE2_METHOD, producer)).fetchone():
-                raise LineBusy(f"{producer}/{STAGE2_METHOD} 라인에 미완료 배치가 있습니다.")
-            held = c.execute("SELECT producer, shard, batch, state FROM batches WHERE method=? AND state!='COMPLETE'",
-                             (STAGE2_METHOD,)).fetchone()
-            if held:
-                raise LineBusy(f"Stage 2는 전체에서 한 Part만 점유합니다: {held['producer']}가 "
-                               f"{held['shard']}_{held['batch']}({held['state']})를 소유 중입니다.")
-            prior = c.execute("SELECT id, pr_number FROM batches WHERE method=? AND producer=? AND shard=? AND batch=? "
-                              "AND state='COMPLETE'", (STAGE2_METHOD, producer, shard, batch)).fetchone()
-            if prior is None:
-                return None
-            batch_id = prior["id"]
-            c.execute("UPDATE batches SET branch=?, worktree=?, state='PREPARE', paused_from=NULL, pr_number=NULL, "
-                      "head_sha=NULL, session_id=NULL, pid=NULL, exit_file=NULL, log_file=NULL, run_kind=?, model_tier=?, "
-                      "retries=0, retry_after=NULL, records_done=NULL, records_total=NULL, progress_kind=NULL, "
-                      "progress_done=NULL, progress_total=NULL, error=NULL, merged=0, pause_reason='', defect_id=NULL, updated_at=? "
-                      "WHERE id=?", (branch, worktree, run_kind, model_tier, now, batch_id))
-            c.execute("DELETE FROM clear_requests WHERE batch_id=?", (batch_id,))
-            if prior["pr_number"] is not None:
-                c.execute("INSERT INTO events(batch_id,ts,level,msg) VALUES(?,?,?,?)",
-                          (batch_id, now, "info", f"Stage 2 Part가 후속 Relation 변경 조정으로 재개됨 (이전 PR #{prior['pr_number']})"))
-            if shard_pin is not None:
-                c.execute("INSERT OR IGNORE INTO lines(model,method,updated_at) VALUES(?,?,?)",
-                          (producer, STAGE2_METHOD, now))
-                c.execute("UPDATE lines SET shard_pin=?, blocked='', updated_at=? WHERE model=? AND method=?",
-                          (shard_pin, now, producer, STAGE2_METHOD))
-            return batch_id
 
     def update(self, batch_id: int, **fields) -> None:
         if not fields:
@@ -544,11 +477,6 @@ class Store:
             if b["method"] == MAINTENANCE_METHOD:
                 # Maintainer Drain outlives the Issue; cleanup only ends the current run.
                 c.execute("UPDATE lines SET run=0, updated_at=? WHERE model=? AND method=?",
-                          (now, b["producer"], b["method"]))
-            elif b["method"] == STAGE2_METHOD:
-                # Stage 2 keeps its run reservation between Parts unless Drain was requested.
-                c.execute("UPDATE lines SET run=0, drain=0, shard_pin='', updated_at=? "
-                          "WHERE model=? AND method=? AND drain!=0",
                           (now, b["producer"], b["method"]))
             else:
                 # This shares the write lock with request_drain_all: a Drain that wins before completion is
@@ -615,7 +543,7 @@ class Store:
                     or b is None or b["state"] != "PAUSED" or b["pause_reason"] != "shared_defect"
                     or b["defect_id"] != defect_id or b["paused_from"] != "PRODUCING"
                     or b["error_seq"] != approval.get("source_error_seq")
-                    or b["method"] not in ("s2", *REFINE_METHODS) or b["pid"] is not None
+                    or b["method"] not in REFINE_METHODS or b["pid"] is not None
                     or m is None or m["state"] != "PRODUCING" or m["batch"] != str(issue)
                     or m["pr_number"] is not None or m["merged"]
                     or maint is None or maint["state"] != "ACTIVE"
@@ -640,37 +568,7 @@ class Store:
                    if task is not None else None)
             if task is not None:
                 if approval.get("recovery_type") in ("resume_report_task", "continue_after_saved_report"):
-                    owner = approval.get("task_report")
-                    expected_kind = {"s2": "s2_parallel"}.get(b["method"])
-                    task_kinds = {"s2": {"s2_chunk_new", "s2_chunk_resume", "s2_chunk_fix",
-                                         "s2_chunk_format_fix"}}.get(b["method"], set())
-                    if (not isinstance(owner, dict) or b["run_kind"] != expected_kind
-                            or not isinstance(task, str) or not task or row is None
-                            or row["state"] not in (("SAVED",) if approval.get("recovery_type") == "continue_after_saved_report"
-                                                    else ("RUNNING", "FIXQ", "FAILED"))
-                            or row["state"] != approval.get("baseline_task_state")
-                            or row["state"] != owner.get("row_state")
-                            or row["chunk_id"] != approval.get("chunk") or row["chunk_id"] != owner.get("chunk")
-                            or row["run_id"] != approval.get("baseline_task_run_id")
-                            or row["run_id"] != owner.get("task_run_id")
-                            or row["session_id"] != approval.get("session_id")
-                            or row["session_id"] != owner.get("session_id")
-                            or owner.get("task") != task or owner.get("path") != approval.get("task_report_path")
-                            or owner.get("run_id") != approval.get("run_id")
-                            or owner.get("run_kind") not in task_kinds):
-                        return False
-                    if row["state"] == "FAILED":
-                        try:
-                            task_data = json.loads(row["data"] or "{}")
-                        except (TypeError, ValueError):
-                            return False
-                        if not isinstance(task_data, dict) or not task_data.get("ack"):
-                            return False
-                    run = c.execute("SELECT * FROM runs WHERE id=? AND batch_id=? AND task=?",
-                                    (owner["run_id"], b["id"], task)).fetchone()
-                    if (run is None or run["ended_at"] is None or run["kind"] != owner["run_kind"]
-                            or run["session_id"] != row["session_id"]):
-                        return False
+                    return False   # only the retired Stage 1/2 tasks wrote per-task reports (#9933, #10357)
                 else:
                     if (approval.get("recovery_type") != "resume_failed_task"
                             or not isinstance(task, str) or not task or row is None or row["state"] != "FAILED"
@@ -969,43 +867,9 @@ class Store:
                 c.execute("UPDATE lines SET drain=0, updated_at=? WHERE model=? AND method=?",
                           (now, model, method))
 
-    def start_stage2(self, model: str, mode: str) -> tuple[bool, str]:
-        """Reserve the single Stage 2 occupancy for `model` in ONE write transaction (shared with `create_batch`).
-
-        Refused while any model owns an unfinished Stage 2 Part (a restart with another model must recover that Part
-        through its owner) or another model already holds a run reservation, so two Starts can never both win.
-        """
-        now = time.time()
-        with self._conn() as c:
-            c.execute("BEGIN IMMEDIATE")
-            held = c.execute("SELECT producer, shard, batch, state FROM batches WHERE method=? AND state!='COMPLETE'",
-                             (STAGE2_METHOD,)).fetchone()
-            if held:
-                return False, (f"Stage 2는 전체에서 한 Part만 점유합니다: {held['producer']}가 미완료 Part "
-                               f"{held['shard']}_{held['batch']}({held['state']})를 소유 중입니다. "
-                               "같은 모델로 Retry하거나 Batch Detail에서 Clear하세요.")
-            other = c.execute("SELECT model FROM lines WHERE method=? AND run=1 AND model!=?",
-                              (STAGE2_METHOD, model)).fetchone()
-            if other:
-                return False, f"Stage 2는 이미 {other['model']}가 시작 예약 중입니다 (전체에서 한 작업만 허용)."
-            ln = c.execute("SELECT drain FROM lines WHERE model=? AND method=?", (model, STAGE2_METHOD)).fetchone()
-            if ln is not None and ln["drain"]:
-                return False, f"{model}/S2 라인이 Drain 중입니다. 해당 라인의 Cancel Drain 후 시작하세요."
-            c.execute("DELETE FROM kv WHERE key IN (?, ?)", (f"s2_wait_{model}", f"s2_poll_{model}"))
-            c.execute("INSERT OR IGNORE INTO lines(model,method,updated_at) VALUES(?,?,?)", (model, STAGE2_METHOD, now))
-            c.execute("UPDATE lines SET mode=?, force_stop=0, blocked='', run=1, shard_pin='', updated_at=? "
-                      "WHERE model=? AND method=?", ("continuous" if mode == "continuous" else "single", now, model,
-                                                    STAGE2_METHOD))
-        return True, ""
-
-    def stage2_merged_complete(self, shard: str, batch: str) -> bool:
-        with self._conn() as c:
-            return c.execute("SELECT 1 FROM batches WHERE method=? AND shard=? AND batch=? "
-                             "AND merged=1 AND state='COMPLETE' LIMIT 1", (STAGE2_METHOD, shard, batch)).fetchone() is not None
-
     def start_stage3(self, model: str, mode: str, method: str = STAGE3_METHOD) -> tuple[bool, str]:
-        """Reserve one shared run of a refinement line (the Refinement line `s3` or the Drop line `d`, #10171); same-shard
-        Stage 2 ownership is checked again at batch creation."""
+        """Reserve one shared run of a refinement line (the Refinement line `s3` or the Drop line `drop`, #10171); the
+        line's one-shard ownership is checked again at batch creation."""
         if method not in REFINE_METHODS:
             return False, f"정제 라인이 아닙니다: {method!r}"
         name = refine_line_name(method)
@@ -1331,7 +1195,7 @@ class Store:
             return c.execute("SELECT * FROM runs WHERE id=?", (run_id,)).fetchone()
 
     def finish_run(self, run_id: int, status) -> None:
-        """Close exactly one run (the parallel Stage 2 counterpart of `finish_runs`) and record its own usage."""
+        """Close exactly one run (the parallel chunk-task counterpart of `finish_runs`) and record its own usage."""
         with self._conn() as c:
             row = c.execute("SELECT log_file FROM runs WHERE id=? AND ended_at IS NULL", (run_id,)).fetchone()
         if row is None:
@@ -1348,7 +1212,7 @@ class Store:
             c.execute("UPDATE runs SET ended_at=?, exit_status=? WHERE id=? AND ended_at IS NULL",
                       (time.time(), "unknown" if status is None else str(status), run_id))
 
-    # --- parallel Stage 2 primary tasks (#3047) ---
+    # --- parallel chunk tasks (#3047, #3149): the `s2_tasks` table keeps its historical name ---
     def task_rows(self, batch_id: int):
         with self._conn() as c:
             return c.execute("SELECT * FROM s2_tasks WHERE batch_id=? ORDER BY task", (batch_id,)).fetchall()
@@ -1421,7 +1285,7 @@ class Store:
 
     def add_submit_failure(self, batch_id: int, run_id: int | None = None) -> None:
         """One rejected `save-chunk` of the AI run's own answer (the run already closed, so its CLI log cannot show it).
-        Parallel Stage 2 passes the run_id; without it the batch's latest run is meant."""
+        A parallel chunk task passes the run_id; without it the batch's latest run is meant."""
         with self._conn() as c:
             if run_id is not None:
                 c.execute("UPDATE runs SET submit_failures=COALESCE(submit_failures,0)+1 WHERE id=? AND batch_id=?",
@@ -1683,7 +1547,7 @@ class Store:
     def intake_candidates(self):
         """ERROR batches of the autonomous-recovery methods that carry an incident number and no incident row yet."""
         with self._conn() as c:
-            rows = c.execute("SELECT * FROM batches WHERE state='ERROR' AND error_seq>0 AND method IN ('s2','s3','drop') "
+            rows = c.execute("SELECT * FROM batches WHERE state='ERROR' AND error_seq>0 AND method IN ('s3','drop') "
                              "AND COALESCE(paused_from,'')!='CLEARING' ORDER BY id").fetchall()
             done = {r["event_key"] for r in c.execute("SELECT event_key FROM defects WHERE source='incident'")}
         return [r for r in rows if f"incident:{r['id']}:e{r['error_seq']}" not in done]
@@ -1691,7 +1555,7 @@ class Store:
     def legacy_errors(self):
         with self._conn() as c:
             return c.execute("SELECT id, method, shard, batch FROM batches WHERE state='ERROR' AND error_seq=0 "
-                             "AND method IN ('s2','s3','drop') ORDER BY id").fetchall()
+                             "AND method IN ('s3','drop') ORDER BY id").fetchall()
 
     def defect(self, defect_id: int):
         with self._conn() as c:
@@ -1796,58 +1660,9 @@ class Store:
                           "ON CONFLICT(key) DO UPDATE SET value=excluded.value", pair)
             return True
 
-    # --- Stage 2 verify blocks (Issue #2154): a completed Batch/shard whose exact verify fails deterministically ---
-    # Same `defects` table with source="verify" and batch_id=0 (no production batch exists: nothing is paused, and no
-    # batch-keyed path may treat 0 as one). The scope's defect_class identifies the single active block.
-    VERIFY_OPEN = ("REPORTED", "LINKED", "FIX_MERGED", "HELD")
-
-    def report_verify_failure(self, event_key: str, defect_class: str, report: str) -> int | None:
-        """Insert one verify block, or None when the event exists or the scope already has an active block."""
-        now = time.time()
-        with self._conn() as c:
-            c.execute("BEGIN IMMEDIATE")
-            if c.execute("SELECT 1 FROM defects WHERE event_key=?", (event_key,)).fetchone():
-                return None
-            if c.execute(f"SELECT 1 FROM defects WHERE source='verify' AND defect_class=? AND state IN ({','.join('?' * len(self.VERIFY_OPEN))})",
-                         (defect_class, *self.VERIFY_OPEN)).fetchone():
-                return None
-            return c.execute("INSERT INTO defects(event_key,batch_id,source,defect_class,state,report,created_at,updated_at)"
-                             " VALUES(?,?,?,?,?,?,?,?)", (event_key, 0, "verify", defect_class, "REPORTED", report,
-                                                          now, now)).lastrowid
-
-    def active_verify(self, defect_class: str):
-        """The scope's active block as a dict (row + `last_sha`, the master SHA it was last verified on), or None."""
-        with self._conn() as c:
-            row = c.execute(f"SELECT * FROM defects WHERE source='verify' AND defect_class=? AND state IN "
-                            f"({','.join('?' * len(self.VERIFY_OPEN))}) ORDER BY id DESC", (defect_class, *self.VERIFY_OPEN)).fetchone()
-        if row is None:
-            return None
-        try:
-            last = json.loads(row["report"]).get("sha", "")
-        except ValueError:
-            last = ""
-        return {**dict(row), "last_sha": last}
-
-    def last_verify_defect_id(self, defect_class: str) -> int:
-        with self._conn() as c:
-            row = c.execute("SELECT MAX(id) AS m FROM defects WHERE source='verify' AND defect_class=?", (defect_class,)).fetchone()
-        return row["m"] or 0
-
-    def release_verify(self, defect_id: int, sha: str, ok_key: str) -> bool:
-        """The scope's exact verify succeeded on `sha`: RELEASED and the `ok_key` cache in ONE transaction."""
-        now = time.time()
-        with self._conn() as c:
-            c.execute("BEGIN IMMEDIATE")
-            cur = c.execute(f"UPDATE defects SET state='RELEASED', integrated_sha=?, hold_reason=NULL, updated_at=? WHERE id=? "
-                            f"AND source='verify' AND state IN ({','.join('?' * len(self.VERIFY_OPEN))})",
-                            (sha, now, defect_id, *self.VERIFY_OPEN))
-            if cur.rowcount != 1:
-                return False
-            c.execute("INSERT INTO kv(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value", (ok_key, sha))
-            return True
 
     def link_defect(self, defect_id: int, issue_number: int) -> bool:
-        """REPORTED -> LINKED and the Maintainer queue row (QUEUED, if none) in ONE transaction (shared defects and verify blocks)."""
+        """REPORTED -> LINKED and the Maintainer queue row (QUEUED, if none) in ONE transaction (shared defects)."""
         now = time.time()
         with self._conn() as c:
             c.execute("BEGIN IMMEDIATE")

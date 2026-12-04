@@ -6,8 +6,7 @@ import unittest
 from unittest import mock
 from pathlib import Path
 
-from tests.fakes import World
-from tests.test_issue_1684 import ready
+from tests.fakes import World, assign_profiles, stage3_done
 from warroom import control, views
 from warroom.logtail import INITIAL_BYTES, LogTail, redact
 from warroom.store import SCHEMA_VERSION, Store
@@ -21,11 +20,13 @@ PRODUCERS = {
 
 
 def multi_world():
-    """Claude, Codex and a second Claude model (the Maintainer's), with one shard whose Stage 2 inputs are ready."""
+    """Claude, Codex and a second Claude model (the Maintainer's), with Stage 4 shard 001 ready on the Refinement line."""
     w = World()
     w.cfg["producers"] = json.loads(json.dumps(PRODUCERS))
-    done = {**ready("01", 500), **ready("02", 500)}
-    w.runner.set_batches(canon={1: 1000}, done=done)
+    # The production models run on `<id>-p` profiles; `sonnet` keeps its own pin for a Maintainer that names it.
+    assign_profiles(w.cfg, suffix="-p", only=("claude", "codex"))
+    stage3_done(w.store)
+    w.runner.s4.chunks = 2
     return w
 
 
@@ -80,10 +81,10 @@ class Migration(unittest.TestCase):
 
     def test_migrated_pending_stop_is_executed_and_pid_kept_until_exit(self):
         w = multi_world()
-        w.start("single", "codex", "s2")
+        w.start("single", "codex", "s3")
         w.tick()
         pid = w.row()["pid"]
-        w.store.set_line("codex", "s2", force_stop=1)            # what migration yields for a pending Stop
+        w.store.set_line("codex", "s3", force_stop=1)            # what migration yields for a pending Stop
         w.adapter.stop = lambda p: None                         # AI lingers
         w.tick(2)
         b = w.row()
@@ -206,13 +207,13 @@ class ElapsedDisplay(unittest.TestCase):
             "claude": {"adapter": "claude", "model": "claude-test", "effort": "high"},
             "codex": {"adapter": "codex", "model": "codex-test", "effort": "high"},
         }
-        batch_id = w.store.create_batch(method="s2", producer="claude", shard="001", batch="01-01",
-                                        branch="s2-claude-001-01-01", worktree=str(w.paths.worktrees / "s2"))
+        batch_id = w.store.create_batch(method="s3", producer="claude", shard="001", batch="s4",
+                                        branch="s4-claude-001", worktree=str(w.paths.worktrees / "s4"))
         w.store.update(batch_id, state="PRODUCING")
         self._set_intervals(w.store, batch_id, self.INTERVALS)
 
         with mock.patch("warroom.control.time.time", return_value=self.NOW):
-            status = control.line_status(w.store, "claude", "s2")
+            status = control.line_status(w.store, "claude", "s3")
             detail_usage = views.usage_text(w.store.runs(batch_id), now=self.NOW)
 
         expected_text = views.fmt_elapsed(600)

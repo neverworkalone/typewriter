@@ -21,11 +21,11 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import NamedTuple
 
-from . import auth, control, defects, progress, refine, stage2, stage3
+from . import auth, control, defects, refine
 from .config import maintainer_id, maintainer_problem
 from .github import GhTransient
 from .gitops import FastForwardBlocked, GitError, GitTransient, IntegrationBlocked, ResourceFenced
-from .store import MAINTENANCE_DIAGNOSIS_HOLD_PREFIX, MAINTENANCE_METHOD, STAGE2_METHOD, REFINE_METHODS, STAGE3_METHOD
+from .store import MAINTENANCE_DIAGNOSIS_HOLD_PREFIX, MAINTENANCE_METHOD, REFINE_METHODS
 
 _NODE_TEST = re.compile(r"(?:.+/)?[^/]+\.test\.mjs")   # `node --test <file>` regression files wherever they live (AGENTS.md)
 _PY_TEST = re.compile(r"tools/warroom/tests/test_[^/]+\.py")
@@ -296,9 +296,6 @@ class Maintenance:
             if d["issue_number"] and self.store.maintenance(d["issue_number"]) is None:
                 self.store.ensure_maintenance(d["issue_number"])
         for d in self.store.defects(("REPORTED",)):
-            if d["source"] == "verify":
-                self._publish_verify(d)
-                continue
             retry_key = f"defect:{d['id']}"
             if not self._issue_retry_due(retry_key):
                 continue
@@ -332,7 +329,6 @@ class Maintenance:
             self.store.link_defect(d["id"], number)
             self._issue_retry_succeeded(retry_key)
             self.store.log(d["batch_id"], f"urgent Issue #{number} 연결 (공통 결함 `{report['defect_class']}`)")
-        self._post_verify_evidence()
 
     def _recurrence_of(self, d) -> dict | None:
         if d["source"] != "incident":
@@ -394,77 +390,6 @@ class Maintenance:
             return None
         return number
 
-    # ---- Stage 2 Batch/Shard verify blocks (Issue #2154) -----------------------------------------------------------
-    def report_verify(self, f) -> None:
-        """Record a reproduced deterministic verify failure. A scope has exactly one active block: a repeat only
-        refreshes its evidence, a different fingerprint before the fix merges is added as evidence, and a failure that
-        survives a merged fix (or recurs while HELD) holds the block for the operator. Never a second Issue or PAUSE."""
-        cls = f.defect_class
-        block = self.store.active_verify(cls)
-        if block is None:
-            base = f"verify:{f.kind}:{f.shard}{':' + f.batch if f.batch else ''}:{f.fingerprint}"
-            key = f"{base}:after:{self.store.last_verify_defect_id(cls)}" if self.store.defect_by_event(base) else base
-            if self.store.report_verify_failure(key, cls, defects.verify_report(f)) is not None:
-                self.store.log(None, f"Stage 2 {f.scope} verify 실패({f.family} {f.total}건, 지문 {f.fingerprint}) → 범위 차단, urgent Issue 등록 대기",
-                               "error", line=self._line())
-            return
-        try:
-            d = defects.parse_verify(block["report"])
-        except defects.ReportProblem:
-            d = None   # unusable stored evidence: replaced by this reproduced failure below
-        same = d is not None and d["fingerprint"] == f.fingerprint
-        extra = d["extra"] if d else []
-        if d is not None and not same and block["state"] in ("REPORTED", "LINKED"):
-            if all(x["fingerprint"] != f.fingerprint for x in extra) and d["fingerprint"] != f.fingerprint:
-                extra = (extra + [{"fingerprint": f.fingerprint, "sha": f.sha, "total": f.total,
-                                   "errors": defects.verify_evidence(f.errors), "posted": False}])[-defects.VERIFY_EXTRA_MAX:]
-            report = defects.canonical({**d, "sha": f.sha, "extra": extra})
-        else:
-            report = defects.verify_report(f, extra)
-        fields = {"report": report}
-        if block["state"] in ("FIX_MERGED", "HELD"):
-            fields["state"] = "HELD"
-            old = d["fingerprint"] if d else "?"
-            fields["hold_reason"] = (f"수정 머지({(block['merge_sha'] or '')[:10]}) 후에도 최신 master {f.sha[:10]}에서 {f.scope} verify가 계속 실패합니다 "
-                                     f"(지문 {f.fingerprint}, 최초 {old}). 새 Issue/Maintainer를 자동으로 만들지 않습니다 — 운영자 확인 필요."
-                                     if block["state"] == "FIX_MERGED" else block["hold_reason"] or "운영자 확인 필요")
-            if block["state"] == "FIX_MERGED":
-                self.store.log(None, fields["hold_reason"], "error", line=self._line())
-        self.store.update_defect(block["id"], **fields)
-
-    def _line(self) -> str:
-        return f"{maintainer_id(self.cfg) or 'm'}/s2"
-
-    def _publish_verify(self, d) -> None:
-        retry_key = f"verify:{d['id']}"
-        if not self._issue_retry_due(retry_key):
-            return
-        try:
-            v = defects.parse_verify(d["report"])
-        except defects.ReportProblem as e:
-            self.store.update_defect(d["id"], state="HELD", hold_reason=f"verify 보고 스키마 오류 — Issue를 만들지 않습니다: {e}")
-            return self.store.log(None, f"Stage 2 verify 보고 거부(HELD): {e}", "error", line=self._line())
-        try:
-            issues = self.sup.gh.urgent_issues()
-        except Exception as e:
-            self._issue_retry_failed(retry_key, e)
-            return self.store.log(None, f"urgent Issue 조회 실패(차단 보존, 재시도 예정): {e}", "warn", line=self._line())
-        try:
-            number, fresh = self._find_or_create_issue(
-                defects.verify_issue_title(v),
-                defects.verify_issue_body(v, d["event_key"], d["defect_class"]), ["urgent"],
-                lambda: self._find_verify(issues, d, v))
-        except Exception as e:
-            self._issue_retry_failed(retry_key, e)
-            return self.store.log(None, f"urgent Issue 생성 실패(차단 보존, 재시도 예정): {e}", "warn", line=self._line())
-        if not fresh:
-            if not self._comment_once(number, d["event_key"], defects.verify_link_comment(v, d["event_key"])):
-                self._issue_retry_failed(retry_key, "Issue 연결 코멘트 실패")
-                return
-        self.store.link_defect(d["id"], number)
-        self._issue_retry_succeeded(retry_key)
-        self.store.log(None, f"urgent Issue #{number} 연결 (Stage 2 verify 차단 `{d['defect_class']}`)", line=self._line())
-
     def _comment_once(self, number: int, event_key: str, body: str) -> bool:
         """Add `body` to Issue `number` unless a comment with this event marker exists. False: GitHub failed (retried)."""
         try:
@@ -475,45 +400,7 @@ class Maintenance:
             return False
         return True
 
-    def _find_verify(self, issues, d, v) -> tuple[int | None, bool]:
-        """(number, created-for-this-event): 1) the Issue this exact event created (restart); 2) an open Issue of this
-        scope's class with no finished fix; 3) an open manual urgent Issue naming BOTH the scope label and the first
-        verify error (title similarity alone never links). DONE/HELD Issues are never reused for new work."""
-        for i in issues:
-            if (defects.EVENT_MARK, d["event_key"]) in defects.markers(i["body"]):
-                return i["number"], True
-        def usable(i):
-            m = self.store.maintenance(i["number"])
-            return i["state"] == "open" and (m is None or m["state"] in ("QUEUED", "ACTIVE"))
-        for i in issues:
-            if usable(i) and (defects.CLASS_MARK, d["defect_class"]) in defects.markers(i["body"]):
-                return i["number"], False
-        scope = re.compile(rf"(?<![0-9_]){re.escape(defects.verify_scope(v))}(?![0-9_])")
-        first = " ".join(v["errors"][0].split()).rstrip("…")
-        for i in issues:
-            if not usable(i) or any(k == defects.CLASS_MARK for k, _ in defects.markers(i["body"])):
-                continue
-            text = " ".join(f"{i.get('title', '')}\n{i['body']}".split())
-            if scope.search(text) and first in text:
-                return i["number"], False
-        return None, False
 
-    def _post_verify_evidence(self) -> None:
-        """Comment, once each, the additional fingerprints seen on an active scope before its fix merged."""
-        for d in self.store.defects(("LINKED",)):
-            if d["source"] != "verify" or not d["issue_number"]:
-                continue
-            try:
-                v = defects.parse_verify(d["report"])
-            except defects.ReportProblem:
-                continue
-            if all(x["posted"] for x in v["extra"]) or not self._due(f"verify_evidence_try_{d['id']}"):
-                continue
-            for x in v["extra"]:
-                if not x["posted"] and self._comment_once(d["issue_number"], f"{d['event_key']}:evidence:{x['fingerprint']}",
-                                                          defects.verify_evidence_comment(x, v, f"{d['event_key']}:evidence:{x['fingerprint']}")):
-                    x["posted"] = True
-            self.store.update_defect(d["id"], report=defects.canonical(v))
 
     # ---- 2. start the single Maintainer ------------------------------------------------------------------------
     def _start(self) -> None:
@@ -610,7 +497,7 @@ class Maintenance:
 
     # ---- 4. apply the merged fix to each paused batch, verify, retry once ------------------------------------------
     def _workers_running(self, b) -> bool:
-        """The batch's AI process, or (parallel Stage 2) ANY task run, is not confirmed gone."""
+        """The batch's AI process, or (parallel Refinement) ANY task run, is not confirmed gone."""
         return b["pid"] is not None or bool(self.store.open_task_runs(b["id"]))
 
     def _recovery_snapshot(self, d, b, applied_head: str | None) -> dict:
@@ -648,8 +535,6 @@ class Maintenance:
 
     def _release(self) -> None:
         for candidate in self.store.defects(("FIX_MERGED", "HELD")):
-            if candidate["source"] == "verify":
-                continue
             snapshot = self.store.batch(candidate["batch_id"])
             if snapshot is not None and control.retired(snapshot, self.cfg):
                 continue   # #9933: a retired batch's defect stays as recorded; it is never released or resumed
@@ -665,7 +550,7 @@ class Maintenance:
                 d = self.store.defect(candidate["id"])
                 if (b is None or d is None or d["batch_id"] != b["id"]
                         or (b["producer"], b["method"]) != (snapshot["producer"], snapshot["method"])
-                        or d["state"] not in ("FIX_MERGED", "HELD") or d["source"] == "verify"):
+                        or d["state"] not in ("FIX_MERGED", "HELD")):
                     continue
                 if (d["state"] == "HELD" and (d["source"] != "incident"
                         or not (d["hold_reason"] or "").startswith("재개 증명 불가:") or not d["merge_sha"])):
@@ -785,11 +670,11 @@ class Maintenance:
         return False
 
     def _retargeted_run_start(self, b, new_head: str, *, completed_pr_head: str | None = None) -> tuple[str, str] | None:
-        """Retarget a Stage 2/3 run baseline after the approved fix is integrated and verified.
+        """Retarget a Refinement run baseline after the approved fix is integrated and verified.
 
         Invariant: the baseline's owned HEAD may only advance to a HEAD that is a verified Maintainer integration of this
         same branch/worktree. The old HEAD must be an ancestor (a plain forward merge). An in-flight run also requires
-        its original remote boundary; a completed Stage 3 PR may instead rebind at its exact current owner PR HEAD.
+        its original remote boundary; a completed Refinement PR may instead rebind at its exact current owner PR HEAD.
         """
         if b["method"] in REFINE_METHODS and b["run_kind"] == "s3_finalize":
             commit_key = f"s3_commit_head_{b['id']}"
@@ -823,10 +708,7 @@ class Maintenance:
             return self._retargeted_s3_parallel(b, new_head)
         if b["method"] in REFINE_METHODS and isinstance(b["run_kind"], str) \
                 and b["run_kind"].startswith("s3_chunk_"):
-            key = stage3.run_start_key(b["id"])
-        elif b["method"] == STAGE2_METHOD:   # each Stage 2 step checks its OWN baseline key
-            key = {"s2_links_new": stage2.links_start_key, "s2_links_fix": stage2.links_start_key,
-                   "s2_repair_new": stage2.repair_run_start_key}.get(b["run_kind"], stage2.run_start_key)(b["id"])
+            key = refine.run_start_key(b["id"])
         else:
             return None
         raw = self.store.get(key)
@@ -843,35 +725,33 @@ class Maintenance:
             if self.sup.git.head(wt) != new_head or not self.sup.git.contains(wt, base["head"]) \
                     or self.sup.git.remote_head(b["branch"]) != base["remote_head"]:
                 return None
-            if b["method"] in REFINE_METHODS:
-                checkpoint = base.get("checkpoint")
-                chunk = base.get("chunk")
-                if (not isinstance(checkpoint, dict) or checkpoint.get("shard") != b["shard"]
-                        or chunk != stage3.next_chunk(checkpoint) or not isinstance(base.get("view"), dict)):
+            checkpoint = base.get("checkpoint")
+            chunk = base.get("chunk")
+            if (not isinstance(checkpoint, dict) or checkpoint.get("shard") != b["shard"]
+                    or chunk != refine.next_chunk(checkpoint) or not isinstance(base.get("view"), dict)):
+                return None
+            current = refine.ops(b).checkpoint(wt, b["shard"])
+            if current != checkpoint and not refine.chunk_saved_since(checkpoint, current):
+                return None
+            refreshed = refine.ops(b).refresh_pending_chunks(self.sup.runner, self.sup.env, wt, b["shard"])
+            if current == checkpoint:
+                current_view = refreshed.get("current_view")
+                if refreshed.get("current_chunk") != chunk or not isinstance(current_view, dict):
                     return None
-                current = refine.ops(b).checkpoint(wt, b["shard"])
-                if current != checkpoint and not stage3.chunk_saved_since(checkpoint, current):
-                    return None
-                refreshed = refine.ops(b).refresh_pending_chunks(self.sup.runner, self.sup.env, wt, b["shard"])
-                if current == checkpoint:
-                    current_view = refreshed.get("current_view")
-                    if refreshed.get("current_chunk") != chunk or not isinstance(current_view, dict):
-                        return None
-                    if refreshed.get("active_changed") or current_view != base["view"]:
-                        # The previous answer was bound to a different Stage 3 input view. Rebind the exact pending
-                        # chunk to the newly rendered Git inputs and make the Supervisor launch it afresh instead of
-                        # reusing the answer. refresh_pending_chunks also proves that every saved chunk's full raw view,
-                        # including hidden Relation row bindings, remains unchanged.
-                        base["view"] = current_view
-                        base["answer_invalidated"] = True
+                if refreshed.get("active_changed") or current_view != base["view"]:
+                    # The previous answer was bound to a different Refinement input view. Rebind the exact pending
+                    # chunk to the newly rendered Git inputs and make the Supervisor launch it afresh instead of
+                    # reusing the answer. refresh_pending_chunks also proves that every saved chunk's full raw view,
+                    # including hidden Relation row bindings, remains unchanged.
+                    base["view"] = current_view
+                    base["answer_invalidated"] = True
         except GitTransient:
             raise
         except Exception:
             return None
         if base["head"] != new_head:
             base["head"] = new_head
-            stage = "Stage 2" if b["method"] == STAGE2_METHOD else self.sup._stage(b)
-            self.store.log(b["id"], f"승인된 Maintainer 통합으로 {stage} 실행 Git 경계 기준을 HEAD {new_head[:10]}로 전환했습니다.")
+            self.store.log(b["id"], f"승인된 Maintainer 통합으로 {self.sup._stage(b)} 실행 Git 경계 기준을 HEAD {new_head[:10]}로 전환했습니다.")
         return key, json.dumps(base, sort_keys=True)
 
     def _retargeted_fix_baselines(self, b, new_head: str) -> list[tuple[str, str]] | None:
@@ -883,9 +763,7 @@ class Maintenance:
         branch/worktree's baseline, and only forward to a HEAD that contains the old one. [] = no baseline exists (a fix
         not yet started); None = a baseline exists but cannot be proven, so the integration is held."""
         wt = Path(b["worktree"])
-        keys = [f"s2_fix_start_{b['id']}"] if b["method"] == STAGE2_METHOD else []
-        if b["method"] in REFINE_METHODS:
-            keys = [self.sup._refine_fix(b)._key("start", b)]
+        keys = [self.sup._refine_fix(b)._key("start", b)] if b["method"] in REFINE_METHODS else []
         pairs = []
         try:
             for key in keys:
@@ -909,11 +787,11 @@ class Maintenance:
         return pairs
 
     def _retargeted_s3_parallel(self, b, new_head: str) -> tuple[str, str] | None:
-        """Parallel Stage 3: move the one baseline forward and name the pending tasks whose rendered view changed.
+        """Parallel Refinement: move the one baseline forward and name the pending tasks whose rendered view changed.
 
         Invalidation is decided from the CHECKPOINT and the prepared view digests, never from SQLite task state: a
         chunk the checkpoint holds is never invalidated (if its view changed, `refresh-pending` fails and this HOLDs)."""
-        key = stage3.parallel_start_key(b["id"])
+        key = refine.parallel_start_key(b["id"])
         wt = Path(b["worktree"])
         try:
             base = json.loads(self.store.get(key) or "null")
@@ -946,14 +824,12 @@ class Maintenance:
         return key, json.dumps(base, sort_keys=True)
 
     def adopt_released_baseline(self, b) -> None:
-        """Recover a released Stage 2/3 baseline only at this batch's verified Maintainer integration HEAD."""
-        if b["method"] == STAGE2_METHOD:
-            key = stage2.run_start_key(b["id"])
-        elif b["method"] in REFINE_METHODS and isinstance(b["run_kind"], str) \
+        """Recover a released Refinement baseline only at this batch's verified Maintainer integration HEAD."""
+        if b["method"] in REFINE_METHODS and isinstance(b["run_kind"], str) \
                 and b["run_kind"].startswith("s3_chunk_"):
-            key = stage3.run_start_key(b["id"])
+            key = refine.run_start_key(b["id"])
         elif b["method"] in REFINE_METHODS and b["run_kind"] == "s3_parallel":
-            key = stage3.parallel_start_key(b["id"])
+            key = refine.parallel_start_key(b["id"])
         elif b["method"] in REFINE_METHODS and b["run_kind"] == "s3_finalize":
             key = f"s3_finalize_released_head_{b['id']}"
         else:
@@ -1024,7 +900,7 @@ class Maintenance:
             and self.sup.git.head(Path(b["worktree"])) == new_head else None
 
     # ---- autonomous incident intake (Issues #3326, #3349) ---------------------------------------------------------
-    # Every non-ERROR -> ERROR transition of a Stage 2/Stage 3 batch carries an incident number (`Store.update`). The
+    # Every non-ERROR -> ERROR transition of a Refinement/Drop batch carries an incident number (`Store.update`). The
     # sweep below is the single intake boundary: whatever wrote the ERROR (`_fail`, a direct write, a parallel task, a
     # restart) is received here, after the batch's process and task runs are confirmed gone.
     DIAGNOSIS_FILE = ".warroom-scratch/incident-diagnosis.json"
@@ -1209,13 +1085,10 @@ class Maintenance:
     def _progress_snapshot(self, b) -> dict | None:
         try:
             if b["method"] in REFINE_METHODS:
-                done, total = stage3.progress(refine.ops(b).checkpoint(b["worktree"], b["shard"]))
+                done, total = refine.progress(refine.ops(b).checkpoint(b["worktree"], b["shard"]))
                 return {"kind": "chunks", "done": done, "total": total}
-            observed = progress.observe(b["worktree"], b["shard"], b["batch"], b["method"], b["producer"])
-            if observed is None:
-                return None
-            return {"kind": observed[0], "done": observed[1], "total": observed[2]}
-        except (OSError, ValueError, KeyError, TypeError, stage3.Stage3Error):
+            return None
+        except (OSError, ValueError, KeyError, TypeError, refine.RefineError):
             return None
 
     def _preserved(self, b, obs: dict, head_moves: bool, defect=None) -> str | None:
@@ -1262,48 +1135,8 @@ class Maintenance:
         """The only kv entries an incident bundle may carry: explicit per method (no `*_{bid}` sweep)."""
         bid = b["id"]
         extra = f"error_evidence_{bid}_{b['error_seq']}"
-        if b["method"] == STAGE2_METHOD:
-            return [stage2.run_start_key(bid), stage2.links_start_key(bid), stage2.repair_run_start_key(bid),
-                    f"s2_commit_head_{bid}", f"s2_defect_path_{bid}", extra]
-        return [stage3.run_start_key(bid), stage3.parallel_start_key(bid), f"s3_commit_head_{bid}", extra]
+        return [refine.run_start_key(bid), refine.parallel_start_key(bid), f"s3_commit_head_{bid}", extra]
 
-    def _task_report_scope(self, d, b) -> dict | None:
-        """Bind a per-task report path to its one task row and the exact run/session that wrote it."""
-        rel = self.store.get(f"s2_defect_path_{b['id']}")
-        if d["source"] != "report" or not isinstance(rel, str) or not rel:
-            return None
-        expected = {}
-        for row in self.store.task_rows(b["id"]):
-            if b["method"] == STAGE2_METHOD:
-                path = stage2.task_path(row["task"], "shared-defect.json")
-            else:
-                continue
-            if path == rel:
-                expected[row["task"]] = row
-        if len(expected) != 1:
-            return None
-        task, row = next(iter(expected.items()))
-        path = Path(b["worktree"]) / rel
-        try:
-            raw = path.read_text("utf-8", errors="replace")
-            normalized = defects.canonical(defects.parse(raw))
-        except OSError:
-            return None
-        except defects.ReportProblem:
-            return None
-        report_base = d["report"].partition("\n")[0]
-        report_event = defects.report_event_key(b["id"], raw)
-        if (normalized != report_base
-                or not (d["event_key"] == report_event or d["event_key"].startswith(report_event + ":after:"))):
-            return None
-        runs = [run for run in self.store.runs(b["id"]) if run["task"] == task]
-        run = self.store.run(row["run_id"]) if row["run_id"] is not None else (runs[0] if runs else None)
-        if (run is None or run["batch_id"] != b["id"] or run["task"] != task
-                or run["session_id"] != row["session_id"]):
-            return None
-        return {"path": rel, "task": task, "chunk": row["chunk_id"], "row_state": row["state"],
-                "task_run_id": row["run_id"], "run_id": run["id"], "run_kind": run["kind"],
-                "session_id": row["session_id"], "report_sha256": hashlib.sha256(raw.encode("utf-8")).hexdigest()}
 
     @staticmethod
     def _envelope_of(d):
@@ -1345,8 +1178,7 @@ class Maintenance:
                 task_scope = [{"task": row["task"], "chunk": row["chunk_id"], "state": row["state"],
                                "run_id": row["run_id"], "session_id": row["session_id"]}
                               for row in self.store.task_rows(ob["id"])]
-                task_report_path = self.store.get(f"s2_defect_path_{ob['id']}")
-                task_report = self._task_report_scope(d, ob)
+                task_report_path = task_report = None   # per-task report files belonged to the removed Stage 2 (#10357)
                 data = {
                     "version": 2,
                     "defect": {"id": d["id"], "event_key": d["event_key"], "source": d["source"],
@@ -1552,9 +1384,7 @@ class Maintenance:
 
     @staticmethod
     def _batch_investigation_scope(source, tasks) -> bool:
-        batch_steps = {(STAGE2_METHOD, "fix_new"), (STAGE2_METHOD, "fix_resume"),
-                       (STAGE2_METHOD, "s2_repair_new"), (STAGE2_METHOD, "s2_deterministic_finalize"),
-                       *((method, "s3_finalize") for method in REFINE_METHODS)}
+        batch_steps = {(method, "s3_finalize") for method in REFINE_METHODS}
         return (not tasks or ((source["method"], source["run_kind"]) in batch_steps
                               and all(isinstance(t, dict) and t.get("state") == "SAVED" for t in tasks)))
 
@@ -1653,11 +1483,7 @@ class Maintenance:
                     or not self._text(recovery.get("action"))):
                 return _cont("recovery_schema", "recovery에는 문자열 type과 비어 있지 않은 action이 필요합니다")
             if data["outcome"] == "no_code_resume":
-                expected_type = ("resume_same_session" if scope["task"] is None else
-                                 ("continue_after_saved_report" if evidence.get("task_report", {}).get("row_state") == "SAVED"
-                                  else "resume_report_task") if (d["source"] == "report"
-                                                           and evidence.get("task_report_path") is not None)
-                                 else "resume_failed_task")
+                expected_type = "resume_same_session" if scope["task"] is None else "resume_failed_task"
                 if (data.get("blocker") is not None or set(recovery) != {"type", "task", "chunk", "action"}
                         or recovery["type"] != expected_type):
                     return _cont("recovery_type", f"no_code_resume의 recovery는 type={expected_type}, task, chunk, action이어야 합니다")
@@ -1732,9 +1558,8 @@ class Maintenance:
                                                                     separators=(",", ":")).encode("utf-8")).hexdigest(),
                         "task": recovery["task"], "chunk": recovery["chunk"],
                         "recovery_type": recovery["type"],
-                        "run_id": (evidence["task_report"]["run_id"]
-                                   if recovery["type"] in ("resume_report_task", "continue_after_saved_report") else
-                                   task_row["run_id"] if task_row is not None else (source_run["id"] if source_run else None)),
+                        "run_id": (task_row["run_id"] if task_row is not None
+                                   else (source_run["id"] if source_run else None)),
                         "session_id": task_row["session_id"] if task_row is not None else source["session_id"],
                         "task_report": evidence.get("task_report"),
                         "task_report_path": evidence.get("task_report_path"),
@@ -1762,9 +1587,6 @@ class Maintenance:
             return self._validate_serial_scope(source, evidence, recovery)
         if not isinstance(task, str) or not task or not isinstance(chunk, str) or not chunk:
             return False
-        if (evidence.get("defect", {}).get("source") == "report"
-                and evidence.get("task_report_path") is not None):
-            return self._validate_report_task(source, evidence, recovery)
         row = self.store.task_row(source["id"], task)
         before = next((x for x in evidence.get("task_scope", []) if x.get("task") == task), None)
         if (row is None or before is None or row["state"] != "FAILED" or not row["run_id"]
@@ -1781,59 +1603,7 @@ class Maintenance:
                     and run["ended_at"] is not None and run["session_id"] == row["session_id"]
                     and not self.store.open_task_runs(source["id"]))
 
-    def _task_report_path(self, source, task: str) -> str | None:
-        if source["method"] == STAGE2_METHOD:
-            return stage2.task_path(task, "shared-defect.json")
-        return None
 
-    def _validate_report_task(self, source, evidence: dict, recovery: dict) -> bool:
-        """Validate the exact task whose stable shared-defect file caused the automatic pause."""
-        owner = evidence.get("task_report")
-        task, chunk = recovery.get("task"), recovery.get("chunk")
-        if (not isinstance(owner, dict) or evidence.get("defect", {}).get("source") != "report"
-                or owner.get("task") != task or owner.get("chunk") != chunk
-                or owner.get("path") != evidence.get("task_report_path")
-                or owner.get("path") != self._task_report_path(source, task)
-                or self.store.get(f"s2_defect_path_{source['id']}") != owner.get("path")
-                or not isinstance(owner.get("report_sha256"), str)
-                or not isinstance(owner.get("run_id"), int)
-                or not isinstance(owner.get("session_id"), str) or not owner["session_id"]
-                or not isinstance(owner.get("run_kind"), str)):
-            return False
-        row = self.store.task_row(source["id"], task)
-        before = next((x for x in evidence.get("task_scope", []) if x.get("task") == task), None)
-        if (row is None or before is None or row["state"] not in (("SAVED",) if recovery.get("type") == "continue_after_saved_report"
-                                        else ("RUNNING", "FIXQ", "FAILED"))
-                or row["state"] != owner.get("row_state") or row["chunk_id"] != chunk
-                or row["run_id"] != owner.get("task_run_id")
-                or row["session_id"] != owner.get("session_id")
-                or before.get("chunk") != chunk or before.get("state") != row["state"]
-                or before.get("run_id") != row["run_id"] or before.get("session_id") != row["session_id"]):
-            return False
-        if recovery.get("type") == "continue_after_saved_report":
-            return False   # only the removed D path had a demonstrated saved-report race (#9933)
-        if source["method"] == STAGE2_METHOD and not str(source["run_kind"] or "").startswith("s2_"):
-            return False
-        try:
-            raw = (Path(source["worktree"]) / owner["path"]).read_text("utf-8", errors="replace")
-            report_sha = hashlib.sha256(raw.encode("utf-8")).hexdigest()
-            report_event = defects.report_event_key(source["id"], raw)
-            defect_event = evidence.get("defect", {}).get("event_key")
-            normalized = defects.canonical(defects.parse(raw))
-            report_matches = (report_sha == owner["report_sha256"]
-                              and normalized == str(evidence.get("report", "")).partition("\n")[0]
-                              and (defect_event == report_event or
-                                   isinstance(defect_event, str) and defect_event.startswith(report_event + ":after:")))
-            data = json.loads(row["data"] or "{}")
-        except (OSError, TypeError, ValueError, defects.ReportProblem):
-            return False
-        if row["state"] == "FAILED" and (not isinstance(data, dict) or not data.get("ack")):
-            return False
-        run = self.store.run(owner["run_id"])
-        return bool(report_matches and isinstance(data, dict) and run is not None
-                    and run["batch_id"] == source["id"] and run["task"] == task
-                    and run["kind"] == owner["run_kind"] and run["session_id"] == owner["session_id"]
-                    and run["ended_at"] is not None and not self.store.open_task_runs(source["id"]))
 
     def _validate_serial_scope(self, source, evidence: dict, recovery: dict) -> bool:
         """Bind a legacy serial resume to its one active chunk and the last ended session."""
@@ -1849,13 +1619,10 @@ class Maintenance:
             return False
         wt = Path(source["worktree"])
         try:
-            if source["method"] == STAGE2_METHOD and str(source["run_kind"] or "").startswith("s2_chunk_"):
-                state = stage2.checkpoint(wt, source["shard"], source["batch"])
-                return bool(state is not None and state.get("pending_chunk") == chunk)
             if source["method"] in REFINE_METHODS and str(source["run_kind"] or "").startswith("s3_chunk_"):
                 state = refine.ops(source).checkpoint(wt, source["shard"])
-                return bool(state is not None and stage3.next_chunk(state) == chunk)
-        except (stage3.Stage3Error, OSError, ValueError, KeyError, TypeError):
+                return bool(state is not None and refine.next_chunk(state) == chunk)
+        except (refine.RefineError, OSError, ValueError, KeyError, TypeError):
             return False
         return False
 
@@ -2185,7 +1952,7 @@ class Maintenance:
                         and before.get("kind") == after.get("kind") and before.get("total") == after.get("total")
                         and type(before.get("done")) is int and type(after.get("done")) is int
                         and after["done"] > before["done"])
-        except (stage3.Stage3Error, OSError, ValueError, KeyError, TypeError):
+        except (refine.RefineError, OSError, ValueError, KeyError, TypeError):
             return False
 
     def _verify_recovery_progress(self) -> None:
@@ -2245,8 +2012,6 @@ class Maintenance:
         self._hold(d, b, f"재개 증명 불가: {b['run_kind'] or b['paused_from']}: {why}")
 
     def _release_incident(self, d, b) -> None:
-        if b["method"] == STAGE3_METHOD and b["batch"] == "all" and b["paused_from"] == "CLEANUP":
-            return self._release_merged_s3_cleanup(d, b)
         if self.store.get(f"stop_pin_{b['producer']}_{b['method']}") or self.store.clear_request(b["producer"], b["method"]):
             return   # the operator's Stop / Clear decides; the release transaction re-checks them as well
         try:
@@ -2264,52 +2029,10 @@ class Maintenance:
             return
         if not self._due(f"defect_release_try_{d['id']}"):
             return
-        if b["method"] == STAGE2_METHOD and b["paused_from"] == "CLEANUP":
-            # A merged Part is immutable. A shared fix may include CLI/CI files, but integrating those into its
-            # original worktree would rewrite the ownership boundary. Wait until the approved master data passes the
-            # exact Part gate, then use the preserved runtime release path; cleanup will run its full boundary checks.
-            if self._fix_not_loaded(d):
-                return
-            bb, pp = stage2.split_key(b["batch"])
-            sha = self.sup.git.fetch_base(self.cfg["base_branch"])
-            ok, detail = self.sup.git.verify_stage2(sha, "part", b["shard"], bb, pp)
-            if not ok:
-                key = f"defect_cleanup_wait_{d['id']}"
-                if self.store.get(key) != sha:
-                    self.store.set(key, sha)
-                    self.store.log(b["id"], f"수정 적용 후 최신 master {sha[:10]} Part verify 대기: {detail}", "warn")
-                return
-            return self._release_runtime(d, b, env)
         if runtime:
             return self._release_runtime(d, b, env)
         return self._release_worktree(d, b, env)
 
-    def _release_merged_s3_cleanup(self, d, b) -> None:
-        """Wait for the exact merged S3 shard to verify, retaining its original worktree and saved judgments."""
-        if self.store.get(f"stop_pin_{b['producer']}_{b['method']}") or self.store.clear_request(b["producer"], b["method"]):
-            return
-        try:
-            files = self.sup.git.changed_files(d["merge_sha"])
-        except Exception as error:
-            return self.store.log(b["id"], f"수정 변경 파일 조회 실패(재시도 예정): {error}", "warn")
-        env = self._envelope_of(d)
-        if not files or env is None:
-            return self._hold_unprovable(d, b, "수정 파일 또는 접수 관측값을 확인할 수 없습니다")
-        runtime = (all(f.startswith("tools/warroom/") for f in files)
-                   and any(f.startswith(("tools/warroom/warroom/", "tools/warroom/prompts/")) for f in files))
-        if runtime and self._runtime_not_ready(d, b, files):
-            return
-        if not self._due(f"defect_release_try_{d['id']}") or self._fix_not_loaded(d):
-            return
-        sha = self.sup.git.fetch_base(self.cfg["base_branch"])
-        ok, detail = self.sup.git.verify_stage2(sha, "shard", b["shard"], None, None)
-        if not ok:
-            key = f"defect_cleanup_wait_{d['id']}"
-            if self.store.get(key) != sha:
-                self.store.set(key, sha)
-                self.store.log(b["id"], f"수정 적용 후 최신 master {sha[:10]} shard verify 대기: {detail}", "warn")
-            return
-        return self._release_runtime(d, b, env)
 
     def _runtime_not_ready(self, d, b, files) -> bool:
         """True = wait (restart / checkout not yet carrying the fix) or held. Python: the loaded code_sha; prompts: the
@@ -2388,16 +2111,11 @@ class Maintenance:
         k, m = b["run_kind"] or "", b["method"]
         if k.startswith("fix_") and b["pr_number"] and b["paused_from"] == "FIXING":
             return "fix"
-        if m == STAGE2_METHOD:
-            if b["paused_from"] == "PREPARE" and not k:
-                return "s2_prepare"
-            return ("s2_chunk" if k.startswith("s2_chunk_") else "s2_links" if k in ("s2_links_new", "s2_links_fix")
-                    else "s2_repair" if k == "s2_repair_new" else "s2_finalize" if k == "s2_deterministic_finalize" else None)
         if m in REFINE_METHODS:
             if (b["paused_from"] == "PREPARE" and k in ("", "s3_chunk_new")
-                    and self.store.get(stage3.mode_key(b["id"])) == stage3.PARALLEL
-                    and self.store.get(stage3.parallel_start_key(b["id"])) is None
-                    and self.store.get(stage3.run_start_key(b["id"])) is None):
+                    and self.store.get(refine.mode_key(b["id"])) == refine.PARALLEL
+                    and self.store.get(refine.parallel_start_key(b["id"])) is None
+                    and self.store.get(refine.run_start_key(b["id"])) is None):
                 return "s3_prepare"
             if k == "s3_finalize" and b["paused_from"] == "PRODUCING" and not b["pr_number"]:
                 return "s3_finalize"   # finalize stopped before its data commit/push: see _s3_finalize_boundary
@@ -2406,31 +2124,21 @@ class Maintenance:
 
     def _first_head(self, b, kind: str) -> str | None:
         """The FIRST recorded HEAD of the batch's current baseline chain (never rewritten by this module)."""
-        if kind == "s2_finalize":
-            return self.store.get(f"s2_finalize_base_{b['id']}")
         if kind == "s3_finalize":
-            key = stage3.parallel_start_key if self.store.get(stage3.mode_key(b["id"])) == stage3.PARALLEL \
-                else stage3.run_start_key
+            key = refine.parallel_start_key if self.store.get(refine.mode_key(b["id"])) == refine.PARALLEL \
+                else refine.run_start_key
             try:
                 return json.loads(self.store.get(key(b["id"])) or "null")["head"]
             except (ValueError, KeyError, TypeError):
                 return None
-        key = {"s2_links": stage2.links_start_key, "s2_repair": stage2.repair_run_start_key,
-               "s3_chunk": stage3.run_start_key}.get(kind, stage2.run_start_key)(b["id"])
         try:
-            return json.loads(self.store.get(key) or "null")["head"]
+            return json.loads(self.store.get(refine.run_start_key(b["id"])) or "null")["head"]
         except (ValueError, KeyError, TypeError):
             return None
 
     def _prerun_guards(self, b, kind: str, base: dict, pending: dict) -> str | None:
         """Run the resume guards of this run_kind as PURE queries against the proposed baseline. None = they all pass."""
         sup = self.sup
-        if kind == "s2_chunk":
-            return sup._stage2_chunk_boundary_problem(b, None, base)
-        if kind == "s2_links":
-            return sup._stage2_links_boundary_problem(b, base)
-        if kind == "s2_repair":
-            return sup._stage2_repair_boundary_problem(b, base)
         if kind == "s3_chunk":
             return sup._stage3_chunk_boundary_problem(b, base)
         return "사전 실행할 guard가 없습니다"
@@ -2446,8 +2154,8 @@ class Maintenance:
                     or self.store.get(f"s3_commit_remote_head_{b['id']}") is not None
                     or self.store.get(f"s3_finalize_released_head_{b['id']}") is not None
                     or b["pr_number"] is not None or b["head_sha"] is not None or b["pid"] is not None
-                    or (self.store.get(stage3.mode_key(b["id"])) == stage3.PARALLEL
-                        and self.store.get(stage3.plan_key(b["id"])) != "closed")):
+                    or (self.store.get(refine.mode_key(b["id"])) == refine.PARALLEL
+                        and self.store.get(refine.plan_key(b["id"])) != "closed")):
                 return "S3 finalize가 데이터 commit 이전 단계임을 증명할 수 없습니다"
             checkpoint = refine.ops(b).checkpoint(wt, b["shard"])
             if (not isinstance(checkpoint, dict) or not checkpoint.get("chunk_total")
@@ -2493,9 +2201,9 @@ class Maintenance:
                     or b["pr_number"] is not None or b["head_sha"] is not None or b["pid"] is not None
                     or b["session_id"] is not None or self.store.runs(b["id"])
                     or self.store.task_rows(b["id"])
-                    or self.store.get(stage3.parallel_start_key(b["id"])) is not None
-                    or self.store.get(stage3.run_start_key(b["id"])) is not None
-                    or self.store.get(stage3.plan_key(b["id"])) is not None
+                    or self.store.get(refine.parallel_start_key(b["id"])) is not None
+                    or self.store.get(refine.run_start_key(b["id"])) is not None
+                    or self.store.get(refine.plan_key(b["id"])) is not None
                     or refine.ops(b).checkpoint(wt, b["shard"]) is not None
                     or self._workers_running(b)):
                 return "S3 PREPARE 이전의 빈 생산 경계를 증명할 수 없습니다"
@@ -2514,42 +2222,6 @@ class Maintenance:
         except (KeyError, TypeError, ValueError, OSError):
             return "S3 PREPARE 접수 증거를 확인할 수 없습니다"
 
-    def _s2_prepare_boundary(self, d, b, env, head: str | None = None) -> str | None:
-        """Only an untouched, pre-checkpoint Part may be restarted at PREPARE after integration."""
-        try:
-            obs = env["observed"]
-            facts = obs["git"]["value"]
-            old = facts["head"]
-            wt = Path(b["worktree"])
-            if (env["batch_id"] != b["id"] or env["branch"] != b["branch"]
-                    or env["worktree"] != b["worktree"] or env["paused_from"] != "PREPARE"
-                    or env["run_kind"] or not str(env["error"]).startswith(
-                        "Stage 2 병렬 task 계획 준비 실패: admission-cli prepare 실패:")
-                    or obs["git"]["status"] != "ok"
-                    or obs["checkpoint"]["status"] != "missing" or obs["runs"]["status"] != "missing"
-                    or facts["registered"] != b["branch"] or facts["dirty"] or facts["pr_number"] is not None
-                    or facts["pr_head"] is not None or not isinstance(old, str)
-                    or not re.fullmatch(r"[0-9a-f]{40}", old)
-                    or b["pr_number"] is not None or b["head_sha"] is not None or b["pid"] is not None
-                    or b["session_id"] is not None or self.store.runs(b["id"])
-                    or self.store.task_rows(b["id"]) or self.store.get(stage2.run_start_key(b["id"])) is not None
-                    or stage2.checkpoint(wt, b["shard"], b["batch"]) is not None
-                    or self._workers_running(b)):
-                return "S2 PREPARE 이전의 빈 생산 경계를 증명할 수 없습니다"
-            current = self._git_facts(b)
-            if (current["registered"] != b["branch"] or current["dirty"]
-                    or current["remote_head"] != facts["remote_head"] or current["pr_number"] is not None
-                    or current["pr_head"] is not None or (head is not None and current["head"] != head)):
-                return "S2 PREPARE Git 소유 경계가 변경되었습니다"
-            if current["head"] != old:
-                if self._fix_merged_integration_proof(b, d, old, current["head"]) is None:
-                    return "S2 PREPARE HEAD가 원본 또는 승인된 수정 통합이 아닙니다"
-                if head is None and not self.sup.git.verified_supervisor_integration(
-                        wt, b["branch"], self.cfg["base_branch"], old, current["head"]):
-                    return "S2 PREPARE 이전 통합의 Supervisor 소유 증거가 없습니다"
-            return None
-        except (KeyError, TypeError, ValueError, OSError):
-            return "S2 PREPARE 접수 증거를 확인할 수 없습니다"
 
     def _release_worktree(self, d, b, env) -> None:
         wt = Path(b["worktree"])
@@ -2563,60 +2235,17 @@ class Maintenance:
         if self._fix_not_loaded(d):
             return
         old_first = ((env.get("observed", {}).get("git", {}).get("value") or {}).get("head")
-                     if kind in ("s2_prepare", "s3_prepare") else self._first_head(b, kind) if kind != "fix" else None)
+                     if kind == "s3_prepare" else self._first_head(b, kind) if kind != "fix" else None)
         if kind != "fix" and not old_first:
             return self._hold_unprovable(d, b, "최초 기준 HEAD를 확인할 수 없습니다")
         if why := self._preserved(b, env["observed"], head_moves=True, defect=d):
             return self._hold_unprovable(d, b, why)
-        if kind in ("s2_prepare", "s3_prepare"):
-            if why := (self._s2_prepare_boundary if kind == "s2_prepare" else self._s3_prepare_boundary)(d, b, env):
+        if kind == "s3_prepare":
+            if why := self._s3_prepare_boundary(d, b, env):
                 return self._hold_unprovable(d, b, why)
         if kind == "s3_finalize":
             if why := self._s3_finalize_boundary(b, old_first):
                 return self._hold_unprovable(d, b, why)
-        finalize_remote = None
-        if kind == "s2_finalize":
-            # Finalization has no in-flight AI run to retarget. Require its own HEAD, completed
-            # repair page and unchanged owner boundary before moving the finalization baseline.
-            try:
-                state = self.sup._stage2_repair_state(b)
-                finalize_remote = self.sup.git.remote_head(b["branch"])
-                if (old_first != self.sup.git.head(wt) or self.sup.git.registered(wt) != b["branch"]
-                        or self.sup.git.dirty(wt).strip() or self._workers_running(b)):
-                    return self._hold_unprovable(d, b, "S2 finalize 소유 경계를 증명할 수 없습니다")
-                if state is None:
-                    # A read-only preflight can fail before any Repair state exists. Only accept that
-                    # boundary when no persisted Repair activity contradicts it; _preserved above
-                    # has already bound the checkpoint, remote and runs to the incident envelope.
-                    checkpoint = stage2.checkpoint(wt, b["shard"], b["batch"])
-                    if (not str(env.get("error", "")).startswith("Stage 2 read-only preflight failed:")
-                            or checkpoint is None or not checkpoint["complete"] or checkpoint["merged"]
-                            or checkpoint["pending_chunk"] is not None
-                            or checkpoint["decided"] != checkpoint["total"]
-                            or not checkpoint["optional_review_complete"]
-                            or not isinstance(checkpoint.get("premerge"), dict)
-                            or checkpoint["premerge"].get("status") != "ready"
-                            or checkpoint["repair_receipts"] != 0
-                            or self.store.get(stage2.repair_run_start_key(b["id"])) is not None
-                            or any(r["kind"] == "s2_repair_new" for r in self.store.runs(b["id"]))):
-                        return self._hold_unprovable(d, b, "S2 preflight 이전 repair 부재를 증명할 수 없습니다")
-                else:
-                    current = state["current"]
-                    identity = state["identity"]
-                    # A Supervisor master-integration may have moved the finalization baseline past the Repair
-                    # identity (the Supervisor's own finalize path accepts this with the same proof).
-                    base_moved = (identity["base_head"] != old_first and re.fullmatch(r"[a-f0-9]{40}", identity["base_head"] or "")
-                                  and self.sup.git.verified_supervisor_integration(
-                                      wt, b["branch"], self.cfg["base_branch"], identity["base_head"], old_first))
-                    if ((identity["base_head"] != old_first and not base_moved) or identity["branch"] != b["branch"]
-                            or identity["worktree"] != str(wt) or identity["remote_head"] != finalize_remote
-                            or not isinstance(current.get("groups"), list)
-                            or current.get("cursor") != len(current["groups"])
-                            or current.get("pending_answer") is not None or current.get("apply_intent") is not None
-                            or self.sup._stage2_repair_correction(current) is not None):
-                        return self._hold_unprovable(d, b, "완료된 S2 repair 및 finalize 소유 경계를 증명할 수 없습니다")
-            except (KeyError, ValueError, TypeError, OSError):
-                return self._hold_unprovable(d, b, "S2 finalize 기준 또는 repair 증거가 손상되었습니다")
         head, run_start = self._apply(d, b)
         if head is None:
             return
@@ -2628,16 +2257,10 @@ class Maintenance:
             pending = self._fix_merged_integration_proof(b, d, old_first, head)
             if pending is None:
                 return self._hold_unprovable(d, b, "수정 통합 HEAD를 FIX_MERGED 상태에서 직접 증명하지 못했습니다")
-            if kind in ("s2_prepare", "s3_prepare"):
-                if why := (self._s2_prepare_boundary if kind == "s2_prepare" else self._s3_prepare_boundary)(d, b, env, head):
+            if kind == "s3_prepare":
+                if why := self._s3_prepare_boundary(d, b, env, head):
                     return self._hold_unprovable(d, b, why)
                 pairs = []
-            elif kind == "s2_finalize":
-                if (self.sup.git.registered(wt) != b["branch"] or self.sup.git.head(wt) != head
-                        or self.sup.git.remote_head(b["branch"]) != finalize_remote or self.sup.git.dirty(wt).strip()
-                        or self._workers_running(b)):
-                    return self._hold_unprovable(d, b, "S2 finalize 통합 후 소유 경계가 변경되었습니다")
-                pairs = [(f"s2_finalize_base_{b['id']}", head)]
             elif kind == "s3_finalize":
                 if why := self._s3_finalize_boundary(b, old_first, head):
                     return self._hold_unprovable(d, b, why)
@@ -2663,8 +2286,8 @@ class Maintenance:
         counter that stopped the batch measured the defect, not the AI (#10779)."""
         if self._resume_kind(b) != "fix":
             return
-        for prefix in ("s2", "s3", "s4", "d1"):
-            self.store.delete(f"{prefix}_fix_apply_attempts_{b['id']}")
+        for spec in refine.stages():   # every registered Stage's own counter (#10357: no retired Stage keeps one)
+            self.store.delete(f"{spec.fix.prefix}_fix_apply_attempts_{b['id']}")
 
     def _fix_not_loaded(self, d) -> bool:
         """Fail closed: a fix that changed the Supervisor's own code is applied only when the running process PROVABLY
@@ -2757,18 +2380,11 @@ class Maintenance:
         Only the exact file of this defect event moves (to `.warroom-scratch/resolved-defects/`); a report whose content
         changed since is new evidence and stays. False: the move failed (retried on the next tick, batch stays PAUSED).
         """
-        # A parallel Stage 2 task writes its own report file; that exact file is the one set aside.
-        f = Path(b["worktree"]) / (self.store.get(f"s2_defect_path_{b['id']}") or defects.REPORT_FILE)
+        f = Path(b["worktree"]) / defects.REPORT_FILE
         try:
             raw = f.read_text("utf-8", errors="replace")
         except FileNotFoundError:
-            # The primary file may already be set aside by an interrupted earlier attempt: still finish its twins.
-            try:
-                self._archive_twins(d, b, f, d["event_key"].split(":after:")[0])
-            except OSError as e:
-                self.store.log(b["id"], f"해결된 공통 결함의 동일 보고서 보관 실패로 재개를 미룹니다(재시도 예정): {e}", "warn")
-                return False
-            return True
+            return True   # already set aside by an interrupted earlier attempt
         except OSError as e:
             self.store.log(b["id"], f"해결된 공통 결함 보고서를 읽지 못해 재개를 미룹니다(재시도 예정): {e}", "warn")
             return False
@@ -2779,23 +2395,11 @@ class Maintenance:
         try:
             dest.parent.mkdir(parents=True, exist_ok=True)
             f.replace(dest)
-            self._archive_twins(d, b, f, base)
         except OSError as e:
             self.store.log(b["id"], f"해결된 공통 결함 보고서 보관 실패로 재개를 미룹니다(재시도 예정): {e}", "warn")
             return False
         self.store.log(b["id"], f"해결된 공통 결함 #{d['id']} 보고서를 {dest.relative_to(b['worktree'])}로 보관")
-        self.store.delete(f"s2_defect_path_{b['id']}")
         return True
-
-    def _archive_twins(self, d, b, f: Path, base: str) -> None:
-        """Another task of the same parallel batch may have written the identical report: it is the same resolved event
-        and must not come back as a recurrence after the fix, so it is set aside with its twin (idempotent, OSError retries)."""
-        for other in self.sup._task_report_files(b):
-            twin = Path(b["worktree"]) / other
-            if twin != f and twin.is_file() and defects.report_event_key(
-                    b["id"], twin.read_text("utf-8", errors="replace")) == base:
-                (twin.parent / "resolved-defects").mkdir(parents=True, exist_ok=True)
-                twin.replace(twin.parent / "resolved-defects" / f"defect-{d['id']}-{twin.stem}.json")
 
     def resolved_note(self, b, short: bool = False) -> str:
         """Evidence-backed context: defects of this batch whose merged fix was applied and verified (RELEASED)."""
