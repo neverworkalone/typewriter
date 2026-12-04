@@ -727,8 +727,14 @@ class Recovery:
             cur = {"head": head, "conflict": info.get("mergeable") is False or info.get("mergeable_state") == "dirty",
                    "ci": ci, "pending": pending, "instance": self.sup.phase_instance, "observed_at": now}
             cur_all[str(n)] = cur
+            if what == "batch":
+                # `row` and `info` were read before the queries; a replay may have pushed and ended since, so the live
+                # "replaying" flag alone would present the replaced HEAD as an unchanged conflict. The HEAD the
+                # Supervisor records, read after the queries, must also be the one the previous scan saw.
+                cur["recorded"] = self.store.batch(row["id"])["head_sha"]
             prev = prev_all.get(str(n)) or {}
-            same = prev.get("head") == head and not fixing and prev.get("instance") == self.sup.phase_instance
+            same = prev.get("head") == head and not fixing and prev.get("instance") == self.sup.phase_instance \
+                and prev.get("recorded") == cur.get("recorded")
             if any(not self._pr_observation_after_run(case, prev) for case in cases):
                 same = False
             problem = None
