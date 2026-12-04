@@ -320,6 +320,26 @@ class PrFacts(Base):
         self.scan()   # the replay ended and the conflict stayed unchanged
         self.assertIsNotNone(self.w.store.recovery_case_by_key(f"batch:{self.b['id']}"))
 
+    def test_a_replay_that_pushes_and_ends_during_the_queries_does_not_open_a_case(self):
+        self.w.gh.prs[7]["mergeable"] = False
+        self.w.sup.replaying.add(self.b["id"])
+        self.scan()
+        required_check = self.w.gh.required_check
+
+        def replay_ends(head):   # after this scan read the old conflicting PR, before it judges it
+            self.w.store.update(self.b["id"], head_sha=HEAD2)
+            self.w.sup.replaying.discard(self.b["id"])
+            return required_check(head)
+
+        with mock.patch.object(self.w.gh, "required_check", side_effect=replay_ends):
+            self.w.sup.recovery._scan_prs(self.w.now + 1)
+        self.assertEqual(self.w.store.open_recovery_cases(), [])
+        self.w.gh.prs[7]["head_sha"] = HEAD2   # the pushed HEAD still conflicts and nothing resolves it
+        self.w.sup.recovery._scan_prs(self.w.now + 2)
+        self.assertEqual(self.w.store.open_recovery_cases(), [])
+        self.w.sup.recovery._scan_prs(self.w.now + 3)
+        self.assertIsNotNone(self.w.store.recovery_case_by_key(f"batch:{self.b['id']}"))
+
     def test_a_new_push_between_scans_is_not_a_failure(self):
         self.w.gh.checks = {HEAD1: "FAILURE", HEAD2: "FAILURE"}
         self.scan()
