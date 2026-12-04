@@ -921,9 +921,10 @@ function sensePattern(senseIds) {
  * Cross-shard context of several shards in one pass over the Relation files: for each shard (a Map of shard -> its
  * Canonical Sense IDs), the rows of every other shard's file that touch one of its Senses, in file then line order.
  * This is `loadShardTouchingRelations` for each shard, with every file read and decoded once instead of once per
- * shard; only the selected rows are kept.
+ * shard; only the selected rows are kept. `overrides` (path -> text, `null` when absent) and `reader` replace the
+ * checkout's content for a planned state that is not written yet (the Relation-only replay).
  */
-export async function touchingContexts(root, sensesByShard) {
+export async function touchingContexts(root, sensesByShard, { overrides = new Map(), reader = null } = {}) {
   const contexts = new Map([...sensesByShard.keys()].map((name) => [name, []]));
   const shardsOf = new Map();
   for (const [name, senseIds] of sensesByShard) {
@@ -933,11 +934,17 @@ export async function touchingContexts(root, sensesByShard) {
     }
   }
   const directory = path.join(root, 'data/relations');
-  if (!shardsOf.size || !existsSync(directory)) return contexts;
+  if (!shardsOf.size) return contexts;
   const wanted = new Set(shardsOf.keys());
-  for (const name of (await readdir(directory)).filter((item) => /^relation-\d{3}\.jsonl$/u.test(item)).sort()) {
+  const names = new Set(existsSync(directory) ? await readdir(directory) : []);
+  for (const relative of overrides.keys()) if (relative.startsWith('data/relations/')) names.add(path.posix.basename(relative));
+  for (const name of [...names].filter((item) => /^relation-\d{3}\.jsonl$/u.test(item)).sort()) {
     const owner = name.slice('relation-'.length, -'.jsonl'.length);
-    for (const { row } of parseRelationJsonlLinesMatching(await readFile(path.join(directory, name), 'utf8'), name, sensePattern(wanted))) {
+    const relative = `data/relations/${name}`;
+    const text = overrides.has(relative) ? overrides.get(relative) : reader ? await reader(relative)
+      : await readFile(path.join(directory, name), 'utf8');
+    if (!text) continue;
+    for (const { row } of parseRelationJsonlLinesMatching(text, name, sensePattern(wanted))) {
       const hit = new Set([...(shardsOf.get(row.source_sense_id) ?? []), ...('text' in row ? [] : shardsOf.get(row.target_sense_id) ?? [])]);
       for (const target of hit) if (target !== owner) contexts.get(target).push(row);
     }

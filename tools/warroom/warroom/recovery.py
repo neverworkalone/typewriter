@@ -707,7 +707,8 @@ class Recovery:
                 self._log_once(f"PR #{n} 조회 실패: {type(e).__name__}: {e}"[:300])
                 continue
             fixing = what == "batch" and (row["state"] == "FIXING" or row["pid"] is not None
-                                          or bool(self.store.open_task_runs(row["id"])))
+                                          or bool(self.store.open_task_runs(row["id"]))
+                                          or row["id"] in self.sup.replaying)   # a conflict being resolved now
             fixing = fixing or any(r["case_id"] in {c["id"] for c in cases}
                                    for r in self.store.open_recovery_runs())
             events = reviews.fix_events(head_sha=head, head_pushed_at=head_pushed_at, self_login=self.cfg.get("expected_account", ""),

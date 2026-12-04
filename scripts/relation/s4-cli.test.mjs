@@ -632,6 +632,22 @@ test('#10331 one-pass cross-shard context equals the per-shard context', async (
   assert.equal(contexts.get('002').length, RELATIONS_001.filter((row) => row.target_sense_id?.startsWith('w2')).length);
 });
 
+test('the one-pass context reads a planned, unwritten state in place of the checkout', async (t) => {
+  const root = await repository(t);
+  const { loadCanonical } = await import('./polish-cli.mjs');
+  const { shardSenseIds } = await import('./admission.mjs');
+  const { touchingContexts } = await import('./refine/rules/s4.mjs');
+  const { rowsByShard } = await loadCanonical(root);
+  const senses = new Map([['001', shardSenseIds(rowsByShard.get('001'))]]);
+  const planned = idRow('w2000-s1', 'w3-s1', 'near', 2, { polish: true });
+  const relative = 'data/relations/relation-002.jsonl';
+  const text = serializeRelationJsonl([planned]);
+  assert.equal((await touchingContexts(root, senses, { overrides: new Map([[relative, text]]) })).get('001').length, 1);
+  assert.equal((await touchingContexts(root, senses, { overrides: new Map([[relative, null]]) })).get('001').length, 0);
+  const reader = async (name) => (name === relative ? text : null);
+  assert.equal((await touchingContexts(root, senses, { reader })).get('001').length, 1);
+});
+
 // #10345: the Relation-only replay checks the latest -> replayed change with the Stage 4 `verify` scope.
 const BAD_002 = { ...idRow('w20001-s1', 'w20002-s1', 'near', 3, { polish: true }), target_record_id: 'w20003' };
 const MOOD_002 = idRow('w2000-s1', 'w1-s2', 'mood', 4, { polish: true });
