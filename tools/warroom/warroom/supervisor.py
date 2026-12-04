@@ -1136,10 +1136,18 @@ class Supervisor:
         if not maint:   # a Maintainer PR is Issue-scoped: its ownership proof is the head branch checked above
             expected = batches.expected_claim(b)
             for i in open_prs:
-                cands = batches.pr_claims(b, {"number": i["number"], "files": self.gh.pull_files(i["number"])})
-                if cands != [expected]:
-                    raise RecoveryBlocked(f"PR #{i['number']}의 Candidate 파일 소유권이 배치와 일치하지 않습니다 "
-                                          f"(기대 {expected}, 확인 {cands})")
+                files = self.gh.pull_files(i["number"])
+                cands = batches.pr_claims(b, {"number": i["number"], "files": files})
+                if cands == [expected]:
+                    continue
+                if b["method"] in REFINE_METHODS and refine.spec_for(b).cross_shard:   # #11415: title shard + scope
+                    try:
+                        if refine.ops(b).validate_pr(i, files) == b["shard"]:
+                            continue
+                    except refine.RefineError as error:
+                        raise RecoveryBlocked(str(error)) from error
+                raise RecoveryBlocked(f"PR #{i['number']}의 Candidate 파일 소유권이 배치와 일치하지 않습니다 "
+                                      f"(기대 {expected}, 확인 {cands})")
         # Every ownership proof comes BEFORE the first irreversible step: a failing check must never leave a closed PR.
         remote = self.git.remote_head(branch)
         if remote is not None:
@@ -2985,11 +2993,13 @@ class Supervisor:
                 raise FastForwardBlocked("PR 파일 목록을 확인할 수 없습니다")
             paths = {f["path"] for f in files}
             if b["method"] in REFINE_METHODS:
-                claim = batches.expected_claim(b)
-                found = batches.pr_claims(b, {"number": info["number"], "files": files})
-                expected = [] if not files else [claim]
-                if found != expected:
-                    raise FastForwardBlocked(f"PR #{info['number']}의 {self._stage(b)} 산출물 소유권이 샤드와 일치하지 않습니다")
+                # A cross-shard Stage's PR edits other shards' files by design (#9928, #11415): its ownership is the
+                # title shard and file scope `validate_pr` proves below, not one claim per touched shard file.
+                if not refine.spec_for(b).cross_shard:
+                    found = batches.pr_claims(b, {"number": info["number"], "files": files})
+                    if found != ([batches.expected_claim(b)] if files else []):
+                        raise FastForwardBlocked(
+                            f"PR #{info['number']}의 {self._stage(b)} 산출물 소유권이 샤드와 일치하지 않습니다")
                 try:
                     shard = refine.ops(b).validate_pr(info, files)
                 except refine.RefineError as error:
