@@ -1136,7 +1136,17 @@ class Supervisor:
         if not maint:   # a Maintainer PR is Issue-scoped: its ownership proof is the head branch checked above
             expected = batches.expected_claim(b)
             for i in open_prs:
-                cands = batches.pr_claims(b, {"number": i["number"], "files": self.gh.pull_files(i["number"])})
+                files = self.gh.pull_files(i["number"])
+                if b["method"] in REFINE_METHODS:   # #11415: claims ignore non-shard files, so always prove the scope
+                    try:
+                        shard = refine.ops(b).validate_pr(i, files)
+                    except refine.RefineError as error:
+                        raise RecoveryBlocked(str(error)) from error
+                    if shard != b["shard"]:
+                        raise RecoveryBlocked(f"PR #{i['number']}가 {self._stage(b)} 소유 샤드 {b['shard']}와 다릅니다 ({shard})")
+                    if refine.spec_for(b).cross_shard:   # its claims name every shard it edits (#9928)
+                        continue
+                cands = batches.pr_claims(b, {"number": i["number"], "files": files})
                 if cands != [expected]:
                     raise RecoveryBlocked(f"PR #{i['number']}의 Candidate 파일 소유권이 배치와 일치하지 않습니다 "
                                           f"(기대 {expected}, 확인 {cands})")
@@ -2985,11 +2995,13 @@ class Supervisor:
                 raise FastForwardBlocked("PR 파일 목록을 확인할 수 없습니다")
             paths = {f["path"] for f in files}
             if b["method"] in REFINE_METHODS:
-                claim = batches.expected_claim(b)
-                found = batches.pr_claims(b, {"number": info["number"], "files": files})
-                expected = [] if not files else [claim]
-                if found != expected:
-                    raise FastForwardBlocked(f"PR #{info['number']}의 {self._stage(b)} 산출물 소유권이 샤드와 일치하지 않습니다")
+                # A cross-shard Stage's PR edits other shards' files by design (#9928, #11415): its ownership is the
+                # title shard and file scope `validate_pr` proves below, not one claim per touched shard file.
+                if not refine.spec_for(b).cross_shard:
+                    found = batches.pr_claims(b, {"number": info["number"], "files": files})
+                    if found != ([batches.expected_claim(b)] if files else []):
+                        raise FastForwardBlocked(
+                            f"PR #{info['number']}의 {self._stage(b)} 산출물 소유권이 샤드와 일치하지 않습니다")
                 try:
                     shard = refine.ops(b).validate_pr(info, files)
                 except refine.RefineError as error:
@@ -3381,6 +3393,9 @@ class Supervisor:
                         self._adapter(b["producer"]).stop(b["pid"])
                     return self._fail(b, "ERROR", f"PR #{b['pr_number']}이 머지 없이 닫혔습니다. worktree 보존, 수동 조치 필요.")
                 if info["head_sha"] != b["head_sha"]:
+                    if self._pr_read_lags_own_push(b, info["head_sha"]):
+                        return self.store.log(b["id"], f"PR 조회가 방금 push한 HEAD {b['head_sha'][:10]}보다 뒤처져 다음 감시에서 "
+                                              "다시 확인합니다.", "warn")
                     self.store.update(b["id"], head_sha=info["head_sha"])
                     b = self.store.batch(b["id"])
                     self.store.log(b["id"], f"HEAD 변경 감지 → {info['head_sha'][:10]}")
@@ -3502,6 +3517,13 @@ class Supervisor:
             return self._transient_wait(f"b{b['id']}:watch", e, b["id"])
         except Exception as e:
             return self.store.log(b["id"], f"GitHub 폴링 실패(재시도 예정): {e}", "warn")
+
+    def _pr_read_lags_own_push(self, b, pr_head: str) -> bool:
+        """The PR API names an ancestor of the recorded HEAD while the worktree and origin's branch both hold the recorded
+        one: a read that has not caught up with our push. Recording it would leave the batch behind its own branch."""
+        wt, recorded = Path(b["worktree"]), b["head_sha"]
+        return bool(recorded and self.git.head(wt) == recorded and self.git.is_ancestor(pr_head, recorded, path=wt)
+                    and self.git.remote_head(b["branch"]) == recorded)
 
     def _replay_relation_pr(self, b, info) -> None:
         """#8784: rebuild an owned refinement PR that conflicts with its base by relation-key replay, verify and push it.

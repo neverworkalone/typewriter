@@ -2082,10 +2082,19 @@ class Maintenance:
                 return None   # the existing merged path takes over after the resume
             if info.get("state") != "open":
                 return f"PR #{b['pr_number']}이 머지 없이 닫혀 있어 재개하지 않습니다"
-            if info.get("head_sha") != b["head_sha"]:
+            if info.get("head_sha") != b["head_sha"] and not self._record_lags_owned_head(b, info.get("head_sha")):
                 return f"PR #{b['pr_number']} HEAD가 기록값과 다릅니다"
             return None
         return None if info.get("merged") is True else f"PR #{b['pr_number']}의 merged=true를 확인하지 못했습니다"
+
+    def _record_lags_owned_head(self, b, pr_head) -> bool:
+        """The recorded HEAD is only behind: the owned clean worktree, origin's branch and the PR all hold one HEAD that
+        descends from it (a lagging PR read after our own push was recorded). The PR watcher records it after the resume."""
+        wt = Path(b["worktree"])
+        return bool(pr_head and b["head_sha"] and self.sup.git.registered(wt) == b["branch"]
+                    and not self.sup.git.dirty(wt).strip() and self.sup.git.head(wt) == pr_head
+                    and self.sup.git.remote_head(b["branch"]) == pr_head
+                    and self.sup.git.is_ancestor(b["head_sha"], pr_head, path=wt))
 
     def _release_runtime(self, d, b, env) -> None:
         if why := self._preserved(b, env["observed"], head_moves=False):

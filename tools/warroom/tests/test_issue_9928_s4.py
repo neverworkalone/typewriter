@@ -6,8 +6,10 @@ from unittest import mock
 
 from tests.fakes import World, assign_profiles
 from warroom import prompts, refine, s3parallel, stage4
+from warroom.gitops import FastForwardBlocked
 from warroom.adapters import RunSpec
 from warroom.store import STAGE3_METHOD
+from warroom.supervisor import RecoveryBlocked
 
 
 def s3_ok(shard: str) -> str:
@@ -153,6 +155,61 @@ class Stage4Finalize(unittest.TestCase):
         self.assertIn("Refs #9929", body)
         self.assertIn("- Senses: 9 (input p 5, s 3, e 1; Polish 4, Policy Skip 1)", body)
         self.assertIn("- Affected Shards: 001, 007", body)
+
+    def test_a_pr_read_behind_our_push_is_not_recorded_as_the_batch_head(self):
+        w, branch, stale, pushed = self.w, "s4-codex-001", "a" * 40, "b" * 40
+        w.store.update(self.b["id"], state="WAITING_REVIEW", pr_number=7, head_sha=pushed, run_kind="s3_finalize")
+        w.pr_info(head=stale, head_ref=branch)
+        w.git.local_head, w.git.remote[branch] = pushed, pushed
+        w.git.ancestor_pairs.add((stale, pushed))
+        w.sup._watch(w.store.batch(self.b["id"]))
+        b = w.store.batch(self.b["id"])
+        self.assertEqual((b["state"], b["error"], b["head_sha"]), ("WAITING_REVIEW", None, pushed))
+
+    def test_a_resume_accepts_a_record_behind_the_owned_head_and_nothing_else(self):
+        w, branch, old, new = self.w, "s4-codex-001", "a" * 40, "b" * 40
+        w.store.update(self.b["id"], state="PAUSED", paused_from="WAITING_REVIEW", pr_number=7, head_sha=old)
+        b = w.store.batch(self.b["id"])
+        w.pr_info(head=new, head_ref=branch)
+        w.git.reg[b["worktree"]] = branch
+        w.git.local_head, w.git.remote[branch] = new, new
+        self.assertIn("HEAD", w.sup.maint._pr_state_problem(b))   # not a descendant of the record
+        w.git.ancestor_pairs.add((old, new))
+        self.assertIsNone(w.sup.maint._pr_state_problem(b))
+        w.git.remote[branch] = "c" * 40
+        self.assertIn("HEAD", w.sup.maint._pr_state_problem(b))
+
+    def test_a_stale_pr_head_over_a_cross_shard_pr_waits_and_a_foreign_scope_still_blocks(self):
+        """#11415: after the Supervisor's own replay push the PR API may still name the previous HEAD."""
+        w, branch, stale, pushed = self.w, "s4-codex-001", "a" * 40, "b" * 40
+        w.store.update(self.b["id"], state="WAITING_REVIEW", pr_number=7, head_sha=pushed, run_kind="s3_finalize")
+        w.pr_info(head=stale, head_ref=branch)
+        w.gh.prs[7] |= {"title": "[S4/Sol] 001", "body": "Refs #9929", "base_ref": "master"}
+        w.gh.files[7] = [{"path": S4_RELATION}, {"path": OTHER}]
+        w.git.local_head, w.git.remote[branch] = pushed, pushed
+        w.sup._watch(w.store.batch(self.b["id"]))
+        b = w.store.batch(self.b["id"])
+        self.assertEqual((b["state"], b["error"]), ("WAITING_REVIEW", None))
+        self.assertEqual(w.git.local_head, pushed)
+        # A real Update branch of the same cross-shard PR passes the ownership gate with every PR file protected.
+        info = w.gh.prs[7] | {"head_sha": "c" * 40}
+        self.assertEqual(w.sup._pr_protected_paths(b, info), {S4_RELATION, OTHER})
+        for title, files in (("[S4/Sol] 002", [OTHER]), ("[S4/Sol] 001", [OTHER, "data/canonical/x.jsonl"])):
+            w.gh.files[7] = [{"path": path} for path in files]
+            with self.assertRaises(FastForwardBlocked):
+                w.sup._pr_protected_paths(b, info | {"title": title})
+        w.gh.prs[7] |= {"head_sha": pushed}
+        # Clear proves the same ownership before it closes the cross-shard PR. A mixed file list whose only claim is the
+        # batch's own shard is still out of scope: nothing is closed or deleted.
+        w.gh.files[7] = [{"path": S4_RELATION}, {"path": "data/canonical/x.jsonl"}]
+        with self.assertRaisesRegex(RecoveryBlocked, "changed files do not match"):
+            w.sup._clear_teardown(b, {"prior_state": "PAUSED"})
+        self.assertEqual((w.gh.closed, w.git.remote[branch]), ([], pushed))
+        self.assertTrue(Path(b["worktree"]).exists())
+        w.gh.files[7] = [{"path": S4_RELATION}, {"path": OTHER}]
+        with mock.patch.object(w.store, "clear_request", return_value={"note": ""}):
+            w.sup._clear_teardown(b, {"prior_state": "PAUSED"})
+        self.assertEqual(w.gh.closed, [7])
 
     def test_zero_chunk_shard_completes_without_ai_commit_or_pr_and_resumes_cleanup(self):
         w = self.w
