@@ -238,6 +238,7 @@ class Recovery:
         if report.get("PR"):
             fields["pr_number"] = report["PR"]
         self.store.update_recovery_case(case["id"], **fields)
+        case = self._follow_issue(self.store.recovery_case(case["id"]))   # a BOUNDARY claim is judged on today's Issue
         self._log(f"case {case['key']} 실행 #{run['id']} 종료 (exit={status}, STATUS={report.get('STATUS') or '없음'})")
         if status == "not_started":
             return self._backoff(case, "복구 실행이 시작되지 않았습니다")
@@ -956,18 +957,26 @@ class Recovery:
             self.store.update_recovery_case(case["id"], blocking_unit=unit)
             self._log(f"case {case['key']}: 넘겨받았던 Maintainer 실행 #{bid}를 공식 Retry로 되돌립니다")
 
+    def _follow_issue(self, case):
+        """An ERROR the Maintainer took in after this case opened joins its Issue. A `batch:` case also moves on to the
+        Issue of its batch's later incident: the earlier, finished Issue says nothing about who works on it now."""
+        if case["issue"] and not case["key"].startswith("batch:"):
+            return case
+        for bid in self.store.recovery_case_batch_ids(case["id"]):
+            b = self.store.batch(bid)
+            if b is not None and (issue := self.group(b)[1]) is not None:
+                if issue != case["issue"]:
+                    self.store.update_recovery_case(case["id"], issue=issue)
+                    return self.store.recovery_case(case["id"])
+                break
+        return case
+
     def _advance(self, case, now: float) -> None:
         if case is None or case["state"] == "RESOLVED":
             return
         if any(r["case_id"] == case["id"] for r in self.store.open_recovery_runs()):
             return   # its run works; collection judges it when it ends
-        if not case["issue"]:   # an ERROR the Maintainer took in after this case opened joins its Issue
-            for bid in self.store.recovery_case_batch_ids(case["id"]):
-                b = self.store.batch(bid)
-                if b is not None and (issue := self.group(b)[1]) is not None:
-                    self.store.update_recovery_case(case["id"], issue=issue)
-                    case = self.store.recovery_case(case["id"])
-                    break
+        case = self._follow_issue(case)
         unit = _json(case["blocking_unit"], {})
         if unit.get("legacy") and not unit.get("legacy_done"):
             if self._tmux_alive(unit.get("tmux", "")) or self._tmux_alive("recovery-inspector"):
