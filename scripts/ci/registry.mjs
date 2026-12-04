@@ -430,6 +430,10 @@ const RAW_CI_CATEGORIES = Object.freeze({
   deep: {
     label: 'Selective implementation regressions and full-data reproducibility',
     checks: [
+      affectedTestCheck('scripts/ci/relation-merge-check.test.mjs', 'Test integration Relation change detection', [
+        '.github/workflows/ci.yml',
+        'scripts/ci/relation-merge-check.mjs',
+      ]),
       affectedTestCheck(
         'scripts/ci/changed-files.test.mjs',
         'Test exact PR changed-path selection and integration validation range',
