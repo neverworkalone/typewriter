@@ -2177,15 +2177,17 @@ class Maintenance:
                 return "S3 finalize 통합 후 HEAD가 변경되었습니다"
             # The Stage's own edit scope is its input: a cross-shard Stage (S4 onward, #9928) judged relations stored in
             # any shard, so an integration touching ANY shard data file invalidates the saved judgments.
-            changed = set(self.sup.git.changed_between(old_first, head))
-            touched = changed & refine.spec_for(b).scope(b["shard"], changed)
-            if touched:
-                return f"수정 통합이 S3 입력 파일을 바꿔 저장된 판정을 그대로 쓸 수 없습니다: {sorted(touched)}"
-            return None
+            return self._s3_finalize_inputs(b, old_first, head)
         except GitTransient:
             raise
         except (KeyError, TypeError, ValueError, OSError, GitError):
             return "S3 finalize 기준 증거가 손상되었습니다"
+
+    def _s3_finalize_inputs(self, b, old_head: str, new_head: str) -> str | None:
+        changed = set(self.sup.git.changed_between(old_head, new_head))
+        touched = changed & refine.spec_for(b).scope(b["shard"], changed)
+        return (f"수정 통합이 S3 입력 파일을 바꿔 저장된 판정을 그대로 쓸 수 없습니다: {sorted(touched)}"
+                if touched else None)
 
     def _s3_prepare_boundary(self, d, b, env, head: str | None = None) -> str | None:
         """Only an untouched Stage 3 shard whose parallel plan preparation failed (no baseline, checkpoint, task or
@@ -2252,6 +2254,11 @@ class Maintenance:
         if kind == "s3_finalize":
             if why := self._s3_finalize_boundary(b, old_first):
                 return self._hold_unprovable(d, b, why)
+            # A fast-forward would already replace the worktree's data before the post-integration guard runs.
+            # Refuse it first when its known target changes the saved judgments' input scope.
+            if self.sup.git.is_ancestor(old_first, d["merge_sha"], path=wt):
+                if why := self._s3_finalize_inputs(b, old_first, d["merge_sha"]):
+                    return self._hold_unprovable(d, b, why)
         head, run_start = self._apply(d, b)
         if head is None:
             return
