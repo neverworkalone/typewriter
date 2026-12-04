@@ -325,6 +325,47 @@ class PrFacts(Base):
         self.scan()
         self.assertEqual(self.w.store.open_recovery_cases(), [])
 
+    def test_case_review_observation_before_fix_run_is_not_reused(self):
+        w = self.w
+        cid = w.store.open_recovery_case("defect:42", "maintainer", pr_number=8)
+        w.store.update_recovery_case(cid, state="TRACKING")
+        w.pr_info(8, HEAD1, head_ref="recovery")
+        w.gh.reviews_ = [{"id": 42, "body": f"-1\nHEAD: {HEAD1}", "state": "COMMENTED",
+                          "user": {"login": "genonfire"}, "submitted_at": "2026-10-21T10:00:00Z"}]
+        r = w.sup.recovery
+        with mock.patch.object(w.store, "recovery_runs", return_value=[{"ended_at": w.now + 2}]):
+            r._scan_prs(w.now + 1)  # observed while the recovery fix is still running
+            r._scan_prs(w.now + 3)  # first observation after the fix
+            self.assertEqual(w.store.recovery_case(cid)["state"], "TRACKING")
+            self.assertIsNone(r._pr_stuck(8))
+            r._scan_prs(w.now + 4)  # a real unchanged blocker can still be detected
+            self.assertEqual(w.store.recovery_case(cid)["state"], "OPEN")
+            self.assertIn("review:42", r._pr_stuck(8))
+
+    def test_case_evidence_changes_when_pr_head_changes(self):
+        w = self.w
+        cid = w.store.open_recovery_case("defect:42", "maintainer", pr_number=8)
+        case = w.store.recovery_case(cid)
+        r = w.sup.recovery
+        r._save_obs({"pr": {"8": {"head": HEAD1, "pending": ["review:42"]}}})
+        before = r.evidence(case)
+        r._save_obs({"pr": {"8": {"head": HEAD2, "pending": []}}})
+        self.assertNotEqual(before, r.evidence(case))
+
+    def test_batch_target_also_fences_its_linked_case_observations(self):
+        w = self.w
+        cid = w.store.open_recovery_case("batch:linked", "pr", batch_ids=[self.b["id"]], pr_number=7)
+        w.store.update_recovery_case(cid, state="TRACKING")
+        w.gh.reviews_ = [{"id": 43, "body": f"-1\nHEAD: {HEAD1}", "state": "COMMENTED",
+                          "user": {"login": "genonfire"}, "submitted_at": "2026-10-21T10:00:00Z"}]
+        r = w.sup.recovery
+        with mock.patch.object(w.store, "recovery_runs", return_value=[{"ended_at": w.now + 2}]):
+            r._scan_prs(w.now + 1)
+            r._scan_prs(w.now + 3)
+            self.assertEqual(w.store.recovery_case(cid)["state"], "TRACKING")
+            r._scan_prs(w.now + 4)
+            self.assertEqual(w.store.recovery_case(cid)["state"], "OPEN")
+
     def approve(self, minutes_ago=31, head=HEAD1):
         stamp = self.w.now - minutes_ago * 60
         from datetime import datetime, timezone

@@ -22,7 +22,7 @@ function run(command, args, cwd) {
   return result.stdout;
 }
 
-function changedRelationShards(base, candidate, cwd) {
+export function changedRelationShards(base, candidate, cwd = REPOSITORY_DIRECTORY) {
   const output = run('git', [
     'diff', '--no-renames', '--name-only', '-z', `${base}...${candidate}`, '--', 'data/relations',
   ], cwd);
@@ -73,6 +73,12 @@ export function checkRelationMerge(base, candidate, cwd = REPOSITORY_DIRECTORY) 
 
 if (process.argv[1] && path.resolve(process.argv[1]) === SCRIPT_PATH) {
   try {
+    if (process.argv[2] === '--has-changes' && process.argv.length === 5) {
+      const [, , , base, candidate] = process.argv;
+      if (!SHA_PATTERN.test(base) || !SHA_PATTERN.test(candidate)) throw new TypeError('base and candidate must be full lowercase 40-character Git SHAs.');
+      console.log(`relation_shards_changed=${changedRelationShards(base, candidate).length > 0}`);
+      process.exit(0);
+    }
     const [, , base, candidate] = process.argv;
     if (process.argv.length !== 4) throw new TypeError('usage: node scripts/ci/relation-merge-check.mjs <base-sha> <candidate-sha>');
     checkRelationMerge(base, candidate);

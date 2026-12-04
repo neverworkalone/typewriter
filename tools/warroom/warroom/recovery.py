@@ -495,7 +495,18 @@ class Recovery:
         very fix) never counts, so the restarted Supervisor gets its own first turn."""
         obs = obs if obs is not None else self._obs()
         entry = obs.get("pr", {}).get(str(n)) or {}
+        for case in self.store.open_recovery_cases():
+            if case["pr_number"] == n and not self._pr_observation_after_run(case, entry):
+                return None
         return entry.get("stuck") if entry.get("instance") == self.sup.phase_instance else None
+
+    def _pr_observation_after_run(self, case, entry: dict) -> bool:
+        """A PR observation from before or during the latest recovery run cannot prove its fix is stuck."""
+        runs = self.store.recovery_runs(case["id"])
+        if not runs:
+            return True
+        end = runs[-1]["ended_at"]
+        return end is not None and entry.get("observed_at", 0) > end
 
     def batch_failure(self, b, obs: dict) -> tuple[str, str] | None:
         """(kind, reason) of a confirmed failure of one batch now, or None (normal / owner / limit / not yet)."""
@@ -677,6 +688,11 @@ class Recovery:
             if case["pr_number"] and case["pr_number"] not in targets:
                 targets[case["pr_number"]] = ("case", case)
         for n, (what, row) in sorted(targets.items()):
+            cases = [c for c in self.store.open_recovery_cases() if c["pr_number"] == n]
+            if what == "batch":
+                linked = self.store.recovery_case_for_batch(row["id"])
+                if linked is not None and all(c["id"] != linked["id"] for c in cases):
+                    cases.append(linked)
             try:
                 info = self.sup.gh.pull(n)
                 self._pulls[n] = (now, info)
@@ -692,18 +708,20 @@ class Recovery:
                 continue
             fixing = what == "batch" and (row["state"] == "FIXING" or row["pid"] is not None
                                           or bool(self.store.open_task_runs(row["id"])))
-            if what == "case":
-                fixing = any(r["case_id"] == row["id"] for r in self.store.open_recovery_runs())
+            fixing = fixing or any(r["case_id"] in {c["id"] for c in cases}
+                                   for r in self.store.open_recovery_runs())
             events = reviews.fix_events(head_sha=head, head_pushed_at=head_pushed_at, self_login=self.cfg.get("expected_account", ""),
                                         reviews=review_list, inline=[], issue=issue_list,
                                         trusted=self.cfg.get("trusted_reviewers", []))
             pending = sorted(e["key"] for e in events
                              if not (what == "batch" and self.store.is_handled(row["id"], n, head, e["key"])))
             cur = {"head": head, "conflict": info.get("mergeable") is False or info.get("mergeable_state") == "dirty",
-                   "ci": ci, "pending": pending, "instance": self.sup.phase_instance}
+                   "ci": ci, "pending": pending, "instance": self.sup.phase_instance, "observed_at": now}
             cur_all[str(n)] = cur
             prev = prev_all.get(str(n)) or {}
             same = prev.get("head") == head and not fixing and prev.get("instance") == self.sup.phase_instance
+            if any(not self._pr_observation_after_run(case, prev) for case in cases):
+                same = False
             problem = None
             if same and cur["conflict"] and prev.get("conflict"):
                 problem = "PR 충돌(CONFLICTING)이 새 push·수정 run 없이 남아 있습니다"
@@ -1082,7 +1100,9 @@ class Recovery:
                 batches.append({"id": bid, "state": b["state"], "error": (b["error"] or "")[:400], "head": b["head_sha"],
                                 "pr": b["pr_number"], "progress": self._progress(b)})
         report = _json(case["last_report"], {})
-        return {"batches": batches, "pr": case["pr_number"],
+        pr = (self._obs().get("pr") or {}).get(str(case["pr_number"])) or {}
+        pr_evidence = {k: pr.get(k) for k in ("head", "conflict", "ci", "pending")}
+        return {"batches": batches, "pr": case["pr_number"], "pr_evidence": pr_evidence,
                 "report": {k: report.get(k) for k in ("STATUS", "BLOCKER", "BOUNDARY", "exit")},
                 "maint": dict(self.store.maintenance(case["issue"])) if case["issue"] and self.store.maintenance(case["issue"]) else None,
                 "code": self.sup.code_sha}
