@@ -425,6 +425,14 @@ class PartialRecovery(Helpers, unittest.TestCase):
         self.part("chunk 001\nN 4")
         self.assertEqual(self.states(self.w)["001"], "SAVED")
 
+    def test_incident_prompt_is_delivered_when_a_partial_session_resumes(self):
+        self.w.store.set(f"s3_resume_prompt_{self.batch(self.w)['id']}", "1")
+        self.first()
+        launch = self.w.adapter.launches[-1]
+        self.assertEqual(launch["kind"], "resume")
+        self.assertIn("ONLY S3", launch["prompt"])
+        self.assertIn("<<<STAGE3_CHUNK_BEGIN>>>", launch["prompt"])
+
     def test_nothing_unresolved_is_cleaned_and_saved_without_another_run(self):
         launched = len(self.w.adapter.launches)
         self.first("chunk 001\nN 1 2 3 4\nN 2")

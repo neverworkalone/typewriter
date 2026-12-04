@@ -2100,7 +2100,11 @@ class Maintenance:
             return
         applied = self.sup.git.head(code_root)
         snapshot = self._recovery_snapshot(d, b, self.sup.git.head(Path(b["worktree"])))
-        if self.store.release_defect(d["id"], b["id"], None, None, force_run=False, fix_kind="runtime",
+        changed = self.sup.git.changed_files(d["merge_sha"])
+        delivery = ((f"s3_resume_prompt_{b['id']}", "1")
+                    if any(f.startswith("tools/warroom/prompts/") for f in changed)
+                    and self.sup.resume_prompt_names(b) else None)
+        if self.store.release_defect(d["id"], b["id"], None, delivery, force_run=False, fix_kind="runtime",
                                      applied_code_sha=applied, recovery_snapshot=snapshot):
             self._reset_fix_apply_attempts(b)
             self.store.log(b["id"], f"공통 수정 {d['merge_sha'][:10]} runtime 반영 확인(code {applied[:10]}, worktree 통합 없음) → "
