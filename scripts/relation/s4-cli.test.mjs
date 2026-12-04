@@ -467,6 +467,20 @@ test('saved replay refuses a changed selection before writing any relation', asy
   assert.equal(await read(root, 'data/relations/relation-001.jsonl'), before);
 });
 
+test('saved replay refuses a new cross-file duplicate before writing any relation', async (t) => {
+  const root = await repository(t);
+  const base = head(root);
+  const prepared = await cli(root, 'prepare', '--shard', '001');
+  await save(root, '001', (view) => [`A ${find(view, 'w6-s1', '').sense} w2001-s1 near 3`]);
+  await saveNone(root, 2, prepared.chunk_count);
+  await writeFile(path.join(root, 'data/relations/relation-002.jsonl'),
+    serializeRelationJsonl([...RELATIONS_002, idRow('w2001-s1', 'w6-s1', 'near', 4, { polish: true })]));
+  commitAll(root, 'Concurrent reverse addition');
+  const before = await read(root, 'data/relations/relation-001.jsonl');
+  await assert.rejects(cli(root, 'apply', '--shard', '001', '--base', base), /duplicate|duplicat|중복/iu);
+  assert.equal(await read(root, 'data/relations/relation-001.jsonl'), before);
+});
+
 test('#9929 Stage 4 prepares, saves every chunk, applies and verifies without any Candidate or Drop file', async (t) => {
   const root = await repository(t, { candidates: false });
   const prepared = await cli(root, 'prepare', '--shard', '001');
