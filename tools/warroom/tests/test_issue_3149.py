@@ -375,8 +375,13 @@ class PartialRecovery(Helpers, unittest.TestCase):
         cli = w.runner.s4
         original, save = cli.run, cli.save
 
+        def listed(cwd, name):
+            return [int(n) for line in (Path(cwd) / name).read_text("utf-8").splitlines()[1:] for n in line.split()[1:]]
+
         def numbers(cwd, name):
-            return {int(n) for line in (Path(cwd) / name).read_text("utf-8").splitlines()[1:] for n in line.split()[1:]}
+            return set(listed(cwd, name))
+
+        self.refuse_all = False
 
         def run(argv, cwd):
             if argv[2] != "salvage-chunk":
@@ -389,22 +394,27 @@ class PartialRecovery(Helpers, unittest.TestCase):
                                          "prompt_view": "".join(f"ONLY S{n}\n" for n in rest)}))
 
         def strict(cwd, shard, state, args):
-            if len(numbers(cwd, args["--in"])) < 4:
+            if len(numbers(cwd, args["--in"])) < 4 or self.refuse_all:
                 return Result(1, "", "chunk 001 has no verdict for Sense")
+            if len(listed(cwd, args["--in"])) > 4:
+                return Result(1, "", "chunk 001 has no verdict: judges a Sense more than once")
             return save(cwd, shard, state, args)
 
         cli.run, cli.save = run, strict
-        first = self.pid_of(w, "001")
-        w.adapter.running[first]["session"] = "sess-1"
-        w.adapter.running[first]["text"] = answer("chunk 001\nN 1 2")
-        w.adapter.finish(first)
-        w.tick()
+
+    def first(self, text="chunk 001\nN 1 2"):
+        pid = self.pid_of(self.w, "001")
+        self.w.adapter.running[pid]["session"] = "sess-1"
+        self.w.adapter.running[pid]["text"] = answer(text)
+        self.w.adapter.finish(pid)
+        self.w.tick()
 
     def part(self, text):
         self.respond(self.w, "001", text)
         self.w.tick()
 
     def test_only_the_open_senses_are_resumed_and_progress_continues_past_one_round(self):
+        self.first()
         launch = self.w.adapter.launches[-1]
         self.assertEqual((launch["kind"], launch["session"]), ("resume", "sess-1"))
         self.assertIn("ONLY S3\nONLY S4", launch["prompt"])
@@ -415,13 +425,26 @@ class PartialRecovery(Helpers, unittest.TestCase):
         self.part("chunk 001\nN 4")
         self.assertEqual(self.states(self.w)["001"], "SAVED")
 
+    def test_nothing_unresolved_is_cleaned_and_saved_without_another_run(self):
+        launched = len(self.w.adapter.launches)
+        self.first("chunk 001\nN 1 2 3 4\nN 2")
+        self.assertEqual((self.states(self.w)["001"], len(self.w.adapter.launches)), ("SAVED", launched))
+
+    def test_a_refusal_that_cleaning_cannot_change_stops_without_another_run(self):
+        self.refuse_all = True
+        launched = len(self.w.adapter.launches)
+        self.first("chunk 001\nN 1 2 3 4\nN 2")
+        self.assertEqual((self.states(self.w)["001"], len(self.w.adapter.launches)), ("FAILED", launched))
+
     def test_no_progress_stops_without_another_run(self):
+        self.first()
         launched = len(self.w.adapter.launches)
         self.part("chunk 001\nN 1")
         self.assertEqual((self.states(self.w)["001"], len(self.w.adapter.launches)), ("FAILED", launched))
         self.assertIn("진전이 없어", json.loads(self.tasks(self.w)["001"]["data"])["error"])
 
     def test_a_failed_resume_falls_back_to_a_new_session_for_the_same_part(self):
+        self.first()
         self.respond(self.w, "001", "session not found", code=1)
         self.w.tick(2)
         launch = self.w.adapter.launches[-1]

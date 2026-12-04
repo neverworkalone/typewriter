@@ -725,7 +725,7 @@ class ParallelStage3:
             data["save_failures"] = data.get("save_failures", 0) + 1   # a real strict rejection of this answer
             self.store.log(b["id"], f"[{task}] 저장 거부: {detail[:300]}", "warn")
             if self._salvageable(b, row, data, error.full):
-                return self._recover_part(b, row, data, detail)
+                return self._recover_part(b, row, data, detail, round_)
             if self._correctable(b, row, data, error.full):   # `detail` is only the tail of a long refusal
                 return self._queue_correction(b, row, data, error.full)
             return self._task_failed(b, row, data, f"[{task}] 저장이 거부됐습니다(AI 재호출 없음): {detail[:500]}", "save_rejected")
@@ -742,9 +742,10 @@ class ParallelStage3:
         return (getattr(rule, "salvages", False) and not data.get("split") and not (data.get("response") or {}).get("composed")
                 and rule.correctable_rejection(detail, row["chunk_id"]))
 
-    def _recover_part(self, b, row, data, detail: str) -> None:
-        """Keep what the refused answer settles and queue only the unresolved Senses. It continues for as long as that
-        set strictly shrinks (so it ends); otherwise the task fails with every answer preserved."""
+    def _recover_part(self, b, row, data, detail: str, round_: _Round) -> None:
+        """Three outcomes of what the refused answer settles. Nothing unresolved: the CLI's cleaned text goes to the
+        strict save, without the AI. A strictly smaller unresolved set (so recovery ends): only those Senses are queued.
+        Otherwise the task fails with every answer preserved."""
         task, response = row["task"], data.get("response") or {}
         try:
             result = refine.ops(b).salvage_chunk(self.sup.runner, self._env(b), self._wt(b), b["shard"], row["chunk_id"],
@@ -753,7 +754,9 @@ class ParallelStage3:
             return self._task_failed(b, row, data, f"[{task}] 거부된 답변의 정상 판정을 확인하지 못했습니다: {error}", "save_rejected")
         open_, before = result["unresolved"], (data.get("partial") or {}).get("unresolved")
         named = ", ".join(map(str, open_[:20]))
-        if not open_ or (before is not None and not set(open_) < set(before)):
+        if not open_:
+            return self._resave_cleaned(b, row, data, result["text"], detail, round_)
+        if before is not None and not set(open_) < set(before):
             return self._task_failed(b, row, data, f"[{task}] 부분 복구에 진전이 없어 중단합니다 (미해결 Sense {named}): "
                                                    f"{detail[:300]}", "save_rejected")
         kept = self._decisions(b, task).with_name("partial.txt")
@@ -768,6 +771,25 @@ class ParallelStage3:
             data.pop(key, None)
         self._set(b, task, data, state="PENDING", run_id=None, session_id=None, view_sha256=None)
         self.store.log(b["id"], f"[{task}] 정상 판정은 보존하고 미해결 Sense {len(open_)}개만 다시 판정합니다: {named}", "warn")
+
+    def _resave_cleaned(self, b, row, data, text: str, detail: str, round_: _Round) -> None:
+        """Repeats and unknown numbers were all that was wrong: keep the refused answer aside and save the cleaned one.
+        A refusal of text that cleaning no longer changes is no progress, so this cannot repeat."""
+        task, path = row["task"], self._decisions(b, row["task"])
+        old = path.read_bytes()
+        if old == text.encode("utf-8"):
+            return self._task_failed(b, row, data, f"[{task}] 교정할 것이 없는 답변이 거부돼 중단합니다: {detail[:300]}",
+                                     "save_rejected")
+        path.with_name(f"previous-{hashlib.sha256(old).hexdigest()[:12]}.txt").write_bytes(old)
+        tmp = path.with_name(path.name + ".tmp")
+        tmp.write_text(text, "utf-8")
+        tmp.replace(path)
+        self._reconcile_submit_failures(b, row, data)
+        data.pop("save_failures", None)
+        data["response"]["sha256"] = hashlib.sha256(text.encode("utf-8")).hexdigest()
+        self._set(b, task, data, state="RESPONDED")
+        self.store.log(b["id"], f"[{task}] 중복·미지 번호만 정리한 답변을 AI 호출 없이 다시 저장합니다", "warn")
+        self._save_task(b, self.store.task_row(b["id"], task), round_)
 
     def _open_part(self, b, row, data, sha: str) -> str | None:
         """The input of a partial task's unresolved Senses, or None after failing it: the view and the settled verdicts
