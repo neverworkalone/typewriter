@@ -228,6 +228,7 @@ D1(#10171)이 S3 이후 어차피 삭제할 관계를 새 생산에서 승인·�
   - 재결속(Drop+Add)은 통째로 이기거나 진다. 저장·AI 종료 순서는 결과에 영향을 주지 않는다.
   - 같은 checkpoint로 다시 실행하면 `already-applied`다. 바뀐 것이 없으면 `no-change`다.
 - **편집 범위:** 모든 편집은 생산 샤드의 확정 `p` Sense에 직접 연결된 관계와, 그 관계의 정당한 Sense 재결속뿐이다. 다른 `s/e` Sense의 독립 편집으로 확대하지 않는다. 이 검사는 apply/amend 공통 함수 하나(`assertScope`)가 맡는다. 역방향만 고쳐 생산 샤드 파일이 바뀌지 않는 PR도 정상이다. 바뀌는 파일은 어느 샤드든 `data/relations/` 아래 Relation 파일뿐이다.
+- **리뷰 경계:** Stage 1은 독립 Git checkout에서 허용된 Relation 파일 변경과 구체적인 기술적 결함만 확인한다. 의미 재판정·표본 검사·CLI 검증 중복·생산 자료 및 verify 증거 요구·verify 재실행은 금지한다. 접근 불가능한 생산 자료는 차단 사유가 아니다. 공식 apply/amend/replay/verify 및 기존 CI는 유지한다.
 - **PR·리뷰 수정:** PR 제목 `[S4/<Model>] SSS`, 본문 `Refs #9929`. `decisions --base`는 base..HEAD의 관계 키 차이에서 PR의 Add/Drop/Set을 복원한다(원장 없음). `amend`는 `A|C <source> <target|"text"> <type> <tier>`, `D|K <source> <target|"text">` delta를 적용해 PR base에서 같은 Relation 전용 Polish 계산을 다시 한다. 관계 조회, 계획, 검증은 모두 같은 Git base에 결속된다. 같은 논리 편집이면 apply와 같은 bytes가 나온다.
 - **검증:** `verify --shard SSS --base <merge-base>`는 PR 편집이 닿는 샤드(편집된 Sense의 소유 샤드와 생산 샤드)를 `shards`로 계산한다. 그중 구조 검증 대상 `validated`의 Relation 무결성(`verifyRelationIntegrity`, 공통 `validateRelationRows`)을 한 번의 실행으로 검사한다(Canonical 1회 로드, Candidate·Drop 미로드). 결과의 `counts`는 `shards`와 `validated` 전체를 담으며, 검증하지 않은 샤드는 줄 수만 센다.
   - `validated`는 두 가지다. ① 변경 파일 중 **순수 삭제로 증명되지 않은** 파일의 샤드: 남은 줄이 원본 줄과 같고, 순서와 개수도 원본을 넘지 않아야 순수 삭제다. ② 모든 Add/Set의 source·target 소유 샤드.
