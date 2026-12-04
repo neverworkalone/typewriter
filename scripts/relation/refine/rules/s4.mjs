@@ -327,7 +327,7 @@ export async function parseDecisionText(text, view, checkpoint, { explicit = fal
       if (rest.length !== 3 || !entry || !TYPES.has(rest[1]) || relevance === null) { drop(line, 'use C <n> <type> <tier>'); continue; }
       const { relation } = entry;
       if (relation.type === rest[1] && relation.tier === relevance) { drop(line, 'Type/Tier unchanged'); continue; }
-      if (rest[1] === 'action' && relation.dir !== 'X' && !ACTION_TARGET_POS.includes(relation.pos)) { drop(line, 'action target POS'); continue; }
+      if (rest[1] === 'action' && relation.dir !== 'X' && !ACTION_TARGET_POS.includes(relation.dir === 'R' ? entry.sense.pos : relation.pos)) { drop(line, 'action target POS'); continue; }
       proposals.push({ line, sense: entry.sense, decision: { action: 'set',
         ops: [{ op: 'set', ...storedRow(relation), type: rest[1], relevance }] } });
       continue;
@@ -573,7 +573,13 @@ export async function applyCheckpoint({ shard, root, checkpoint, readView }) {
   for (const decision of checkpoint.decisions) {
     if (!selection.polished.has(decision.sense)) throw new RefineInputError(`${label} decision names non-Polish Sense ${decision.sense}`);
   }
-  const { applied, conflicts } = resolveDecisions(checkpoint.decisions);
+  // Older saved reverse Set decisions checked the counterpart's POS instead of the stored target's POS.
+  // Discard the same invalid whole decision that save-chunk now rejects, before resolving key conflicts.
+  const discarded = checkpoint.decisions.filter((decision) => decision.ops.some((op) =>
+    op.op === 'set' && op.type === 'action' && op.target_sense_id
+      && !ACTION_TARGET_POS.includes(canonical.index.senses.get(op.target_sense_id)?.sense.pos)));
+  const rejected = new Set(discarded);
+  const { applied, conflicts } = resolveDecisions(checkpoint.decisions.filter((decision) => !rejected.has(decision)));
   const ops = applied.flatMap((decision) => decision.ops);
   assertScope(ops, selection, shard, canonical, [...originals.values()], await decisionLookup(root, selection, canonical, opSenseIds(ops)));
   const differing = new Set(dataStatus(root));
@@ -591,6 +597,7 @@ export async function applyCheckpoint({ shard, root, checkpoint, readView }) {
     decisions: Object.fromEntries(['add', 'drop', 'set', 'rebind'].map((action) => [action, applied.filter((decision) => decision.action === action).length])),
     edits: counts(ops),
     conflicts,
+    discarded,
     affected_shards: planned.affected_shards,
     changed_files: changedFiles,
   };

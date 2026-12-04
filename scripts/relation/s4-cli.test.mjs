@@ -602,3 +602,27 @@ test('#10345 a Stage 4 replay Add checks the target shard from the merge checkou
   await assert.rejects(replay({ base, ours, theirs, relationsOnly: true }, root), (error) => error instanceof AdmissionVerifyError
     && /reverse-duplicate/u.test(error.message));
 });
+
+test('reverse action Set checks the stored target and recovers older saved decisions', async (t) => {
+  const root = await repository(t, { select: (id) => id === EXCLUDED ? 'e' : 'p' });
+  const prepared = await cli(root, 'prepare', '--shard', '001');
+  const saved = await save(root, '001', (view) => {
+    const reverse = find(view, 'w1-s2', '반짝이다');
+    const validReverse = find(view, 'w5-s1', '흐르다');
+    const forward = find(view, 'w1-s1', '물결');
+    return [`C ${reverse.relation} action 2`, `C ${forward.relation} mood 2`, `C ${validReverse.relation} action 7`];
+  });
+  assert.equal(saved.discarded.length, 1);
+  const checkpointPath = path.join(root, '.warroom-scratch/relation-s4-001.json');
+  const checkpoint = JSON.parse(await readFile(checkpointPath, 'utf8'));
+  checkpoint.decisions.push({ chunk: '001', sense: 'w1-s2', action: 'set', ops: [
+    { op: 'set', source_sense_id: 'w2001-s1', target_sense_id: 'w1-s2', type: 'action', relevance: 2 },
+  ] });
+  await writeFile(checkpointPath, JSON.stringify(checkpoint));
+  await saveNone(root, 2, prepared.chunk_count);
+  const result = await cli(root, 'apply', '--shard', '001');
+  assert.equal(result.discarded.length, 1);
+  assert.equal((await relations(root, '002'))[0].type, 'sensory');
+  assert.equal((await relations(root, '001')).find((row) => row.target_sense_id === 'w3-s1').type, 'mood');
+  assert.equal((await relations(root, '001')).find((row) => row.target_sense_id === 'w5-s1').relevance, 7);
+});
