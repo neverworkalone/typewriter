@@ -21,6 +21,7 @@ H 8
 - `D <n> <1-11>` whole Drop of Sense n, with its category number (one line per Sense).
 - `N <n...>` these Senses fall in no category.
 - `H <n...>` applicability is unclear (normal hold).
+- List each number separately with spaces; do not write ranges such as `N 1-3`. Always include the `chunk` header.
 
 Write the verdicts in ascending Sense order (an `N`/`H` line groups only neighbouring numbers) and check before answering that no shown number was skipped; never reconsider or comment inside a line. Every displayed Sense appears exactly once. A missing, repeated or conflicting verdict refuses the whole answer; nothing is filled in. No prose, Markdown fences or other lines.
 

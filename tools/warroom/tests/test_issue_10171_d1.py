@@ -75,6 +75,14 @@ class DropLineRegistration(unittest.TestCase):
         self.assertEqual(len(warnings), 1)
         with self.assertRaises(NoJudgment):
             stage_d1.normalize_decisions("chunk 001\nmaybe\n", "001", context)
+        text, warnings = stage_d1.normalize_decisions("chunk 001\nN 1-2\nH 3\n", "001", context)
+        self.assertEqual(text, "chunk 001\nN 1 2\nH 3\n")
+        self.assertEqual(warnings, [])
+        for bad in ("N 2-1", "N 1-4", "D 1-2 4", "N 1-999999999"):
+            with self.assertRaises(NoJudgment):
+                stage_d1.normalize_decisions(f"chunk 001\n{bad}\n", "001", context)
+        text, _ = stage_d1.normalize_decisions("chunk 001\nN 1-2\nD 2 4\n", "001", context)
+        self.assertEqual(text, "chunk 001\nN 1 2\nD 2 4\n")  # conflict remains for strict CLI
         prompt = "chunk 001/002 senses 3\nW\t말w1\t-\nS1\tnoun\t뜻 1.\nS2\tnoun\t뜻 2.\nW\t말w2\t-\nS3\tnoun\t뜻 3."
         stage_d1.validate_prompt_view(prompt, context, 2)
         with self.assertRaises(RefineError):

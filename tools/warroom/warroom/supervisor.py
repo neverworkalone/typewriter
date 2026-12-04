@@ -474,9 +474,14 @@ class Supervisor:
             return self.s3p.poll(b)
         return self._poll_run(b)
 
-    # Templates used by the next AI launch, if one is needed, after a released batch resumes (#3349). No run_kind is
-    # modelled since Stage 2 retired (#10357): None = "cannot prove what is delivered", so a prompt-only fix is held.
     def resume_prompt_names(self, b) -> set[str] | None:
+        # Only the open parallel plan has a transactional delivery marker consumed by every resumed launch.
+        if (b["method"] in REFINE_METHODS and b["run_kind"] == s3parallel.RUN_KIND
+                and b["paused_from"] == "PRODUCING" and not b["pr_number"]
+                and s3parallel.is_parallel(self.store, b) and s3parallel.plan_state(self.store, b) == "open"
+                and any(r["state"] in ("PENDING", "FAILED") for r in self.store.task_rows(b["id"]))):
+            spec = refine.spec_for(b)
+            return {spec.chunk_prompt, spec.policy_card} | ({"whole_drop_card"} if spec.id == "d1" else set())
         return None
 
     def prompt_checkout_clean(self, paths: list[str]) -> bool:
@@ -1701,7 +1706,13 @@ class Supervisor:
                 if reviewed is not None:
                     pre["reviewed"] = reviewed
                 self.store.set(pre_key, json.dumps(pre, sort_keys=True))
-                result = refine.ops(b).apply(self.runner, self.env, wt, b["shard"])
+                replay_base = self.store.get(f"s3_finalize_replay_base_{b['id']}")
+                if replay_base is None:
+                    result = refine.ops(b).apply(self.runner, self.env, wt, b["shard"])
+                else:
+                    result = refine.ops(b).apply(self.runner, self.env, wt, b["shard"], base=replay_base)
+                    self.store.log_once(b["id"], "最新承認 Relation を保持した replay 衝突: " +
+                                        json.dumps(result.get("replay_conflicts", []), ensure_ascii=False, sort_keys=True))
                 result.update(pre)
                 self.store.set(result_key, json.dumps(result, sort_keys=True))
             elif self.store.get(applied_key) == "1":

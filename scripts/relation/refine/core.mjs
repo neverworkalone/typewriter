@@ -662,14 +662,14 @@ export function createRefineCli(rule) {
     return { context, beforeRelations, relationNext, dropNext, summary, newDrops, afterOwnRows, afterOwnDrops };
   }
 
-  async function applyEdits(shard, root, scope = null) {
+  async function applyEdits(shard, root, scope = null, base = null) {
     const checkpoint = await loadCheckpoint(shard, root, scope);
     if (checkpoint.completed_chunks.length !== checkpoint.chunk_total) {
       fail(`${label} has ${checkpoint.completed_chunks.length}/${checkpoint.chunk_total} completed chunks`);
     }
     if (rule.keyed) {
       // The keyed rule rebuilds every affected data file from HEAD through the shared Polish path (#9928).
-      const result = await rule.applyCheckpoint({ shard, root, checkpoint,
+      const result = await rule.applyCheckpoint({ shard, root, checkpoint, base,
         readView: (chunk) => readFile(chunkFile(shard, chunk, root, scope), 'utf8') });
       // A rule whose PR is described by its judgments (D1, #10171) keeps the checkpoint and the views its decisions
       // are bound to for report, decisions and amend; the batch's scratch cleanup removes them.
@@ -884,7 +884,8 @@ export function createRefineCli(rule) {
     if (command !== 'salvage-chunk' && options.keep !== null) fail(`--keep is only valid for salvage-chunk\n${rule.usage}`);
     if (['save-chunk', 'amend'].includes(command) && !options.input) fail(`${command} requires --in\n${rule.usage}`);
     if (!['save-chunk', 'salvage-chunk', 'amend'].includes(command) && options.input) fail(`--in is only valid for save-chunk/amend\n${rule.usage}`);
-    if (['decisions', 'amend'].includes(command) !== (options.base !== null)) fail(`--base is required by, and only valid for, decisions/amend\n${rule.usage}`);
+    if (['decisions', 'amend'].includes(command) && options.base === null) fail(`--base is required by decisions/amend\n${rule.usage}`);
+    if (options.base !== null && !(['decisions', 'amend'].includes(command) || (command === 'apply' && rule.crossShard && rule.relationsOnly))) fail(`--base is not valid for this command\n${rule.usage}`);
     if (command !== 'decisions' && options.senses !== null) fail(`--senses is only valid for decisions\n${rule.usage}`);
     if (!['read-chunk', 'report', 'decisions'].includes(command) && options.output) fail(`--out is only valid for read-chunk/report/decisions\n${rule.usage}`);
     if (options.chunk !== null) {
@@ -919,7 +920,7 @@ export function createRefineCli(rule) {
     else if (options.command === 'save-chunk' && options.chunk !== null) result = await saveChunkByNumber(options.shard, options.chunk, options.input, options.expect, root);
     else if (options.command === 'save-chunk') result = await saveChunk(options.shard, options.input, root, options.scope);
     else if (options.command === 'salvage-chunk') result = await salvageChunk(options.shard, options.chunk, options.input, options.keep, options.expect, root);
-    else if (options.command === 'apply') result = await applyEdits(options.shard, root, options.scope);
+    else if (options.command === 'apply') result = await applyEdits(options.shard, root, options.scope, options.base);
     else if (options.command === 'decisions') {
       result = await listDecisions(options.shard, root, options.base,
         options.senses === null ? null : new Set(options.senses.split(',').filter(Boolean)));

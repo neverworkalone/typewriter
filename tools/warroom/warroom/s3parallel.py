@@ -654,9 +654,9 @@ class ParallelStage3:
         self.sup._fail(b, "ERROR", f"{self.sup._stage(b)} 정책 거부 범위를 확정하지 못한 청크 "
                                    f"{', '.join(r['task'] for r in held)}를 보류합니다. 다른 청크는 저장됐고 최종화하지 않습니다 — 오너 결정 필요")
 
-    def _accept_answer(self, b, row, data, run) -> None:
+    def _accept_answer(self, b, row, data, run, recovered_answer=None) -> None:
         task, ad = row["task"], self._adapter(b)
-        final = ad.final_answer(Path(run["log_file"]))
+        final = recovered_answer if recovered_answer is not None else ad.final_answer(Path(run["log_file"]))
         if complete_response(final, row["chunk_id"]) is None:   # no answer / no header / header only: never an implicit `none`
             return self._missing_answer(b, row, data, "현재 청크 헤더와 판정 본문이 있는 응답이 없습니다.")
         chunk, record = row["chunk_id"], record_of(row)
@@ -948,7 +948,10 @@ class ParallelStage3:
                 handle = None
                 if resume_sid:
                     try:
-                        handle = ad.resume(resume_sid, prompts.stage3_partial(chunk, prompt_view, d1=refine.spec_for(b).id == "d1"), wt, env, run, log, ex, **extra)
+                        resume_prompt = prompts.stage3_partial(chunk, prompt_view, d1=refine.spec_for(b).id == "d1")
+                        if sup.store.get(f"s3_resume_prompt_{b['id']}"):
+                            resume_prompt += "\n\n" + prompts.stage3_chunk(b, chunk, prompt_view, resumed=True)
+                        handle = ad.resume(resume_sid, resume_prompt, wt, env, run, log, ex, **extra)
                     except LaunchDenied:
                         raise
                     except Exception as error:   # this session cannot be resumed: a new one gets the same part only
@@ -1007,6 +1010,21 @@ class ParallelStage3:
             if not data.get("ack"):
                 continue
             kind = data.get("failure_kind")
+            if (kind == "no_response" and data.get("partial") and refine.spec_for(b).id == "d1"
+                    and self.store.get(f"s3_resume_prompt_{b['id']}") and row["run_id"] is not None):
+                run = self.store.run(row["run_id"])
+                if (run and run["batch_id"] == b["id"] and run["task"] == row["task"]
+                        and run["session_id"] == row["session_id"] and run["ended_at"] is not None
+                        and run["exit_status"] == "0" and row["view_sha256"]):
+                    answer = self._adapter(b).final_answer(Path(run["log_file"]))
+                    # An isolated D1 partial response can omit only the chunk header; never infer verdicts.
+                    lines = answer.strip().splitlines() if isinstance(answer, str) else []
+                    rule = refine.spec_for(b).rule
+                    if lines and all(any(p.fullmatch(line.strip()) for p in rule._LINE.values()) for line in lines):
+                        if self._open_part(b, row, data, row["view_sha256"]) is None:
+                            continue
+                        self._accept_answer(b, row, data, run, f"chunk {row['chunk_id']}\n" + "\n".join(lines))
+                        continue
             if kind == "ownership":
                 continue   # stays FAILED: the operator must inspect it (or Clear)
             if kind == "save_rejected":

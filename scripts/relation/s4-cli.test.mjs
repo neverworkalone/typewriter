@@ -436,6 +436,69 @@ test('a move to an unshown sibling with an existing relation preserves the origi
 const head = (root) => git(root, 'rev-parse', 'HEAD');
 const commitAll = (root, message) => { git(root, 'add', '-A', 'data'); git(root, 'commit', '-qm', message); return head(root); };
 
+test('saved Stage 4 decisions replay over newer relation keys without restoring a concurrent deletion', async (t) => {
+  const root = await repository(t);
+  const base = head(root);
+  const prepared = await cli(root, 'prepare', '--shard', '001');
+  await save(root, '001', (view) => [`C ${find(view, 'w1-s1', '물결').relation} mood 2`,
+    `A ${find(view, 'w6-s1', '').sense} "적적함" mood 3`]);
+  await saveNone(root, 2, prepared.chunk_count);
+  await writeFile(path.join(root, 'data/relations/relation-001.jsonl'), serializeRelationJsonl(RELATIONS_001.slice(1)));
+  commitAll(root, 'Concurrent deletion');
+  const result = await cli(root, 'apply', '--shard', '001', '--base', base);
+  assert.equal(result.status, 'applied');
+  assert.equal(result.replay_conflicts.length, 1);
+  const rows = await relations(root, '001');
+  assert.ok(!rows.some((row) => row.source_sense_id === 'w1-s1' && row.target_sense_id === 'w3-s1'));
+  assert.ok(rows.some((row) => row.source_sense_id === 'w6-s1' && row.text === '적적함'));
+});
+
+test('saved rebind preserves its original when latest data adds its reverse destination', async (t) => {
+  const root = await repository(t, { select: (id) => id === 'w1-s2' ? 's' : selection(id) });
+  const base = head(root);
+  const prepared = await cli(root, 'prepare', '--shard', '001');
+  await save(root, '001', (view) => [`M ${find(view, 'w1-s1', '별빛').relation} w1-s2`,
+    `A ${find(view, 'w6-s1', '').sense} "적적함" mood 3`]);
+  await saveNone(root, 2, prepared.chunk_count);
+  await writeFile(path.join(root, 'data/relations/relation-002.jsonl'),
+    serializeRelationJsonl([...RELATIONS_002, idRow('w2000-s1', 'w1-s2', 'mood', 2, { polish: true })]));
+  commitAll(root, 'Concurrent rebind destination');
+  const result = await cli(root, 'apply', '--shard', '001', '--base', base);
+  assert.ok(result.discarded.some((decision) => decision.action === 'rebind'));
+  const own = await relations(root, '001');
+  assert.ok(own.some((row) => row.source_sense_id === 'w1-s1' && row.target_sense_id === 'w2000-s1'));
+  assert.ok(own.some((row) => row.source_sense_id === 'w6-s1' && row.text === '적적함'));
+  assert.ok((await relations(root, '002')).some((row) => row.source_sense_id === 'w2000-s1' && row.target_sense_id === 'w1-s2'));
+});
+
+test('saved replay refuses a changed selection before writing any relation', async (t) => {
+  const root = await repository(t);
+  const base = head(root);
+  const prepared = await cli(root, 'prepare', '--shard', '001');
+  await save(root, '001', (view) => [`A ${find(view, 'w6-s1', '').sense} "적적함" mood 3`]);
+  await saveNone(root, 2, prepared.chunk_count);
+  const file = path.join(root, 'data/relation-selection/selection-002.jsonl');
+  await writeFile(file, (await readFile(file, 'utf8')).replace('"d":"p"', '"d":"s"'));
+  commitAll(root, 'Changed selection');
+  const before = await read(root, 'data/relations/relation-001.jsonl');
+  await assert.rejects(cli(root, 'apply', '--shard', '001', '--base', base), /Canonical or selection inputs changed/u);
+  assert.equal(await read(root, 'data/relations/relation-001.jsonl'), before);
+});
+
+test('saved replay refuses a new cross-file duplicate before writing any relation', async (t) => {
+  const root = await repository(t);
+  const base = head(root);
+  const prepared = await cli(root, 'prepare', '--shard', '001');
+  await save(root, '001', (view) => [`A ${find(view, 'w6-s1', '').sense} w2001-s1 near 3`]);
+  await saveNone(root, 2, prepared.chunk_count);
+  await writeFile(path.join(root, 'data/relations/relation-002.jsonl'),
+    serializeRelationJsonl([...RELATIONS_002, idRow('w2001-s1', 'w6-s1', 'near', 4, { polish: true })]));
+  commitAll(root, 'Concurrent reverse addition');
+  const before = await read(root, 'data/relations/relation-001.jsonl');
+  await assert.rejects(cli(root, 'apply', '--shard', '001', '--base', base), /duplicate|duplicat|중복/iu);
+  assert.equal(await read(root, 'data/relations/relation-001.jsonl'), before);
+});
+
 test('#9929 Stage 4 prepares, saves every chunk, applies and verifies without any Candidate or Drop file', async (t) => {
   const root = await repository(t, { candidates: false });
   const prepared = await cli(root, 'prepare', '--shard', '001');

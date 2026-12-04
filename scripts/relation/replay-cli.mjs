@@ -105,7 +105,7 @@ function accounting(args) {
  * of both ends of every Add/Set are checked against the final state: a rebuilt file is read from `after`, any other from
  * the merge checkout, and the cross-shard context the same way.
  */
-async function checkRelationShards(root, before, after) {
+export async function checkRelationShards(root, before, after, { reader = null } = {}) {
   const changed = [...after.keys()];
   if (changed.every((relative) => pureDeletion(before.get(relative), after.get(relative)))) return;
   const read = (texts) => async (relative) => texts.get(relative) ?? null;
@@ -116,12 +116,13 @@ async function checkRelationShards(root, before, after) {
   if (!shards.length) return;
   const shardSenses = new Set(shards.flatMap((shard) => (rowsByShard.get(shard) ?? [])
     .flatMap((record) => record.senses.map((sense) => sense.id))));
-  const afterAll = await scanTouching(root, shardSenses, after, { relationsOnly: true });
+  const afterAll = await scanTouching(root, shardSenses, after, { relationsOnly: true, reader });
   for (const shard of shards) {
     const canonicalRows = rowsByShard.get(shard);
     if (!canonicalRows) throw new ReplayInputError(`shard ${shard} has no Canonical file`);
     const senseIds = new Set(canonicalRows.flatMap((record) => record.senses.map((sense) => sense.id)));
     const relationText = after.has(RELATION_FILE(shard)) ? after.get(RELATION_FILE(shard))
+      : reader ? await reader(RELATION_FILE(shard))
       : existsSync(path.join(root, RELATION_FILE(shard))) ? await readFile(path.join(root, RELATION_FILE(shard)), 'utf8') : null;
     validateRelationRows({ relationRows: relationText ? parseRelationJsonl(relationText, RELATION_FILE(shard)) : [], index,
       shardSenseIds: senseIds, otherRelationRows: afterAll.relations.filter((entry) => entry.file !== RELATION_FILE(shard)

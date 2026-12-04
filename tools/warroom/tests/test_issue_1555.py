@@ -8,6 +8,7 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from tests.fakes import HEAD1, HEAD2
 from tests.test_lines import PRODUCERS, multi_world
@@ -1495,6 +1496,20 @@ class IncidentRecoveryProof(unittest.TestCase):
         self.assertEqual(d["state"], "HELD")
         self.assertIn("prompt 집합을 정할 수 없어", d["hold_reason"])
 
+    def test_parallel_prompt_fix_releases_with_atomic_delivery_marker(self):
+        w = self.w
+        b, d = self.merged([self.PROMPT], run_kind="s3_parallel")
+        w.store.set(refine.mode_key(b["id"]), refine.PARALLEL)
+        w.store.set(refine.plan_key(b["id"]), "open")
+        w.store.add_tasks(b["id"], [("001", "001")])
+        self.assertEqual(w.sup.resume_prompt_names(b), {"s4_chunk", "s4_policy_card"})
+        with mock.patch.object(w.sup.maint, "_preserved", return_value=None), \
+             mock.patch.object(w.sup.maint, "_verify", return_value=None), \
+             mock.patch.object(w.sup.maint, "_archive_report", return_value=True):
+            w.sup.maint._release_incident(d, b)
+        self.assertEqual(w.store.defect(d["id"])["state"], "RELEASED")
+        self.assertEqual(w.store.get(f"s3_resume_prompt_{b['id']}"), "1")
+
 
     def test_changed_or_unobserved_state_holds(self):
         for label, arrange in (("head moved", lambda w, b: setattr(w.git, "local_head", "d" * 40)),
@@ -1543,6 +1558,50 @@ class IncidentRecoveryProof(unittest.TestCase):
         self.assertEqual((d["state"], d["fix_kind"], w.store.batch(b["id"])["state"]), ("RELEASED", "runtime", "PREPARE"))
 
     # ---- Worktree integration ---------------------------------------------------------------------------------------
+
+    def test_advanced_finalize_releases_with_original_base_for_key_replay(self):
+        from unittest.mock import patch
+        w = self.w
+        b = make_batch(w, "s3", shard="001", batch="s4", run_kind="s3_finalize")
+        Path(b["worktree"]).mkdir(parents=True, exist_ok=True)
+        maint = w.sup.maint
+        d = {"id": 17, "merge_sha": MERGE}
+        with patch.object(maint, "_resume_kind", return_value="s3_finalize"), \
+             patch.object(maint, "_fix_not_loaded", return_value=False), \
+             patch.object(maint, "_first_head", return_value=HEAD1), \
+             patch.object(maint, "_preserved", return_value=None), \
+             patch.object(maint, "_s3_finalize_boundary", return_value=None), \
+             patch.object(maint, "_fix_merged_integration_proof", return_value={"ok": True}), \
+             patch.object(w.git, "head", return_value=HEAD2), \
+             patch.object(w.git, "is_ancestor", return_value=True), \
+             patch.object(w.git, "verified_supervisor_integration", return_value=True), \
+             patch.object(maint, "_apply", return_value=(HEAD2, None)) as apply, \
+             patch.object(maint, "_archive_report", return_value=True), \
+             patch.object(maint, "_recovery_snapshot", return_value={}), \
+             patch.object(w.store, "release_defect", return_value=True) as release:
+            maint._release_worktree(d, b, {"observed": {}})
+        apply.assert_called_once_with(d, b, integration_sha=w.sup.code_sha)
+        self.assertIn((f"s3_finalize_replay_base_{b['id']}", HEAD1), release.call_args.args[3])
+
+    def test_advanced_finalize_without_supervisor_reflog_is_not_replayed(self):
+        from unittest.mock import patch
+        w = self.w
+        b = make_batch(w, "s3", shard="001", batch="s4", run_kind="s3_finalize")
+        Path(b["worktree"]).mkdir(parents=True, exist_ok=True)
+        maint = w.sup.maint
+        d = {"id": 17, "merge_sha": MERGE}
+        with patch.object(maint, "_resume_kind", return_value="s3_finalize"), \
+             patch.object(maint, "_fix_not_loaded", return_value=False), \
+             patch.object(maint, "_first_head", return_value=HEAD1), \
+             patch.object(maint, "_preserved", return_value=None), \
+             patch.object(maint, "_fix_merged_integration_proof", return_value={"ok": True}), \
+             patch.object(w.git, "head", return_value=HEAD2), \
+             patch.object(w.git, "verified_supervisor_integration", return_value=False), \
+             patch.object(maint, "_apply") as apply, \
+             patch.object(maint, "_hold_unprovable") as hold:
+            maint._release_worktree(d, b, {"observed": {}})
+        apply.assert_not_called()
+        self.assertIn("소유 증거", hold.call_args.args[2])
 
     def test_finalize_fast_forward_checks_saved_inputs_before_moving_head(self):
         from unittest.mock import patch

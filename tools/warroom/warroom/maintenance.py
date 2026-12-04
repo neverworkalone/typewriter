@@ -2100,7 +2100,11 @@ class Maintenance:
             return
         applied = self.sup.git.head(code_root)
         snapshot = self._recovery_snapshot(d, b, self.sup.git.head(Path(b["worktree"])))
-        if self.store.release_defect(d["id"], b["id"], None, None, force_run=False, fix_kind="runtime",
+        changed = self.sup.git.changed_files(d["merge_sha"])
+        delivery = ((f"s3_resume_prompt_{b['id']}", "1")
+                    if any(f.startswith("tools/warroom/prompts/") for f in changed)
+                    and self.sup.resume_prompt_names(b) else None)
+        if self.store.release_defect(d["id"], b["id"], None, delivery, force_run=False, fix_kind="runtime",
                                      applied_code_sha=applied, recovery_snapshot=snapshot):
             self._reset_fix_apply_attempts(b)
             self.store.log(b["id"], f"공통 수정 {d['merge_sha'][:10]} runtime 반영 확인(code {applied[:10]}, worktree 통합 없음) → "
@@ -2149,7 +2153,7 @@ class Maintenance:
             return sup.s3p.boundary_problem(b, base)
         return "사전 실행할 guard가 없습니다"
 
-    def _s3_finalize_boundary(self, b, old_first: str, head: str | None = None) -> str | None:
+    def _s3_finalize_boundary(self, b, old_first: str, head: str | None = None, *, replay: bool = False) -> str | None:
         """A refinement Stage (S3, S4, ...: one `s3` line, run_kind `s3_finalize`) finalize may continue at a Maintainer-integrated HEAD only while it stopped BEFORE its data commit:
         every chunk is saved in the local checkpoint, nothing was committed, pushed or opened as a PR, and the owned
         worktree is clean at the shard's recorded start HEAD. After integration (`head` given), the integration must not
@@ -2177,6 +2181,11 @@ class Maintenance:
                 return "S3 finalize 통합 후 HEAD가 변경되었습니다"
             # The Stage's own edit scope is its input: a cross-shard Stage (S4 onward, #9928) judged relations stored in
             # any shard, so an integration touching ANY shard data file invalidates the saved judgments.
+            if replay:
+                changed = self.sup.git.changed_between(old_first, head)
+                if any(p.startswith(("data/canonical/", "data/relation-selection/")) for p in changed):
+                    return "S4 Canonical 또는 selection 입력이 변경되었습니다"
+                return None
             return self._s3_finalize_inputs(b, old_first, head)
         except GitTransient:
             raise
@@ -2252,14 +2261,29 @@ class Maintenance:
             if why := self._s3_prepare_boundary(d, b, env):
                 return self._hold_unprovable(d, b, why)
         if kind == "s3_finalize":
-            if why := self._s3_finalize_boundary(b, old_first):
+            current = self.sup.git.head(wt)
+            replay = refine.spec_for(b).id == "s4" and current != old_first
+            if replay:
+                if (self._fix_merged_integration_proof(b, d, old_first, current) is None
+                        or not self.sup.git.verified_supervisor_integration(wt, b["branch"], self.cfg["base_branch"], old_first, current)):
+                    return self._hold_unprovable(d, b, "기존 S4 HEAD 이동의 Supervisor 통합 소유 증거가 없습니다")
+                if why := self._s3_finalize_boundary(b, old_first, current, replay=True):
+                    return self._hold_unprovable(d, b, why)
+                code = self.sup.code_sha
+                if not code or not self.sup.git.is_ancestor(current, code, path=wt):
+                    return self._hold_unprovable(d, b, "로드된 S4 수정이 현재 HEAD의 승인된 후손이 아닙니다")
+                changed = self.sup.git.changed_between(old_first, code)
+                if any(p.startswith(("data/canonical/", "data/relation-selection/")) for p in changed):
+                    return self._hold_unprovable(d, b, "S4 Canonical 또는 selection 입력이 변경되었습니다")
+            elif why := self._s3_finalize_boundary(b, old_first):
                 return self._hold_unprovable(d, b, why)
             # A fast-forward would already replace the worktree's data before the post-integration guard runs.
             # Refuse it first when its known target changes the saved judgments' input scope.
-            if self.sup.git.is_ancestor(old_first, d["merge_sha"], path=wt):
+            if not replay and self.sup.git.is_ancestor(old_first, d["merge_sha"], path=wt):
                 if why := self._s3_finalize_inputs(b, old_first, d["merge_sha"]):
                     return self._hold_unprovable(d, b, why)
-        head, run_start = self._apply(d, b)
+        head, run_start = (self._apply(d, b, integration_sha=self.sup.code_sha)
+                           if kind == "s3_finalize" and replay else self._apply(d, b))
         if head is None:
             return
         if kind == "fix":
@@ -2275,9 +2299,11 @@ class Maintenance:
                     return self._hold_unprovable(d, b, why)
                 pairs = []
             elif kind == "s3_finalize":
-                if why := self._s3_finalize_boundary(b, old_first, head):
+                if why := self._s3_finalize_boundary(b, old_first, head, replay=replay):
                     return self._hold_unprovable(d, b, why)
                 pairs = [(f"s3_finalize_released_head_{b['id']}", head)]
+                if replay:
+                    pairs.append((f"s3_finalize_replay_base_{b['id']}", old_first))
             else:
                 moved = self._retargeted_run_start(b, head)
                 if moved is None:
@@ -2430,7 +2456,7 @@ class Maintenance:
                 "수정 후에도 같은 결함이 실제로 재현되거나 새로운 결함이 확인되면 그때는 새 증거로 `shared-defect.json`을 "
                 "다시 작성해 보고하고 멈춘다.\n")
 
-    def _apply(self, d, b) -> tuple[str, tuple[str, str] | None]:
+    def _apply(self, d, b, *, integration_sha: str | None = None) -> tuple[str, tuple[str, str] | None]:
         wt, git = Path(b["worktree"]), self.sup.git
         initial_pr = None
         batch_head = None
@@ -2452,7 +2478,7 @@ class Maintenance:
             if local != pr_head and not git.contains(wt, pr_head):
                 raise IntegrationBlocked(f"로컬 HEAD {local[:10]}가 PR HEAD {pr_head[:10]}를 포함하지 않습니다 "
                                          "(HEAD 불일치)")
-        head = git.integrate(wt, b["branch"], self.cfg["base_branch"], d["merge_sha"])
+        head = git.integrate(wt, b["branch"], self.cfg["base_branch"], integration_sha or d["merge_sha"])
         if not git.contains(wt, d["merge_sha"]):   # proof by the commit actually applied, not by the Issue/PR state
             raise IntegrationBlocked("수정 commit이 배치 HEAD에 포함된 것을 확인하지 못했습니다")
         problem = self._verify(d, wt)
