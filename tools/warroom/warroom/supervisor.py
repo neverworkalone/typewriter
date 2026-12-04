@@ -47,6 +47,8 @@ TRANSIENT = (GhTransient, GitTransient)
 S3_FIX_CONTEXT_ROWS = 400   # base rows shown to a refinement review fix; more are read with one `decisions --senses` call
 
 
+MERGE_ORDER_HOLD_SECONDS = 3600   # longest a single-shard finalize waits for one cross-shard PR to merge
+
 class DuplicateClaim(Exception):
     pass
 
@@ -1684,6 +1686,28 @@ class Supervisor:
             )
         self.store.log_once(b["id"], "중복 ID pair Link Repair를 text-only로 보존: " + "; ".join(details))
 
+    def merge_order_blocker(self, b):
+        """The cross-shard Stage PR this batch's finalize waits for, or None.
+
+        Such a PR (S4) edits the Relation files of most shards, so every single-shard PR merged meanwhile (D1) conflicts
+        with it, and its replay takes longer than the gap between those merges: it never reaches CI or merge. A
+        single-shard batch without a PR therefore waits while one is in review. The wait is bounded once per waited-for
+        PR, so a PR that stays unmerged cannot stop the other line."""
+        if b["method"] not in REFINE_METHODS or b["pr_number"] or refine.spec_for(b).cross_shard:
+            return None
+        for other in self.store.incomplete_batches():
+            if (other["method"] not in REFINE_METHODS or other["state"] != "WAITING_REVIEW" or not other["pr_number"]
+                    or control.retired(other, self.cfg) or not refine.spec_for(other).cross_shard):
+                continue
+            key = f"merge_order_{other['id']}"
+            since = self.store.get(key)
+            if since is None:
+                since = str(self.clock())
+                self.store.set(key, since)
+            if self.clock() - float(since) < MERGE_ORDER_HOLD_SECONDS:
+                return other
+        return None
+
     def _stage3_finalize(self, b) -> None:
         if self._finalization_held(b, "s3_finalize"):
             return
@@ -1700,6 +1724,10 @@ class Supervisor:
             info = self._find_recovery_pr(b)
             if info is not None:
                 return self._to_review(b, info)
+            ahead = self.merge_order_blocker(b)
+            if ahead is not None:
+                return self.store.log_once(b["id"], f"PR #{ahead['pr_number']}(여러 shard를 바꾼 PR)이 머지될 수 있도록 "
+                                           f"{self._stage(b)} 최종화를 잠시 미룹니다 (최대 {MERGE_ORDER_HOLD_SECONDS // 60}분).")
             checkpoint = refine.ops(b).checkpoint(wt, b["shard"])
             applied_key = f"s3_apply_ready_{b['id']}"
             result_key = f"s3_apply_result_{b['id']}"

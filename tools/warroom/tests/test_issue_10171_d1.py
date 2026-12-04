@@ -212,6 +212,58 @@ class IndependentOfStage4(unittest.TestCase):
         self.assertEqual(read, [])
 
 
+class MergeOrder(unittest.TestCase):
+    """A single-shard finalize waits, for a bounded time, while a cross-shard Stage PR is in review."""
+
+    def setUp(self):
+        from warroom.supervisor import MERGE_ORDER_HOLD_SECONDS
+        self.hold = MERGE_ORDER_HOLD_SECONDS
+        w = self.w = world(self)
+        ids = [w.store.create_batch(method=method, producer="codex", shard=shard, batch=tag,
+                                    branch=f"{tag}-codex-{shard}", worktree=str(w.paths.worktrees / f"{tag}-{shard}"))
+               for method, shard, tag in (("s3", "002", "s4"), (DROP_METHOD, "036", "d1"))]
+        self.s4, self.d1 = ids
+        w.store.update(self.s4, state="WAITING_REVIEW", pr_number=7, head_sha="a" * 40)
+        w.store.update(self.d1, state="PRODUCING", run_kind="s3_finalize")
+
+    def blocker(self, bid):
+        return self.w.sup.merge_order_blocker(self.w.store.batch(bid))
+
+    def test_the_drop_batch_waits_without_touching_its_worktree(self):
+        self.assertEqual(self.blocker(self.d1)["id"], self.s4)
+        with mock.patch.object(self.w.sup, "_find_recovery_pr", return_value=None), \
+                mock.patch("warroom.refine.ops") as ops:
+            self.w.sup._stage3_finalize_do(self.w.store.batch(self.d1))
+        ops.assert_not_called()   # no checkpoint read, apply, commit or PR while it waits
+        self.assertIsNone(self.w.store.batch(self.d1)["error"])
+        self.assertIsNone(self.blocker(self.s4))   # the cross-shard batch itself never waits
+
+    def test_the_wait_is_not_counted_and_a_real_stall_after_it_is_still_detected(self):
+        recovery, now = self.w.sup.recovery, self.w.sup.clock()
+        key = str(self.d1)
+
+        def observe(turn):
+            recovery._observe(now + turn * 100_000)
+            return recovery._obs()["stall"].get(key, {}).get("count", 0)
+
+        recovery._save_obs({"stall": {key: {"fp": recovery._fingerprint(self.w.store.batch(self.d1)), "count": 99}}})
+        with mock.patch.object(recovery, "batch_failure", return_value=None):
+            for turn in range(1, 6):
+                self.assertEqual(observe(turn), 0)
+            self.w.store.set(f"merge_order_{self.s4}", str(self.w.sup.clock() - self.hold - 1))   # the wait expired
+            self.assertEqual(observe(6), 0)   # a new observation window
+            self.assertEqual([observe(turn) for turn in range(7, 10)], [1, 2, 3])
+
+    def test_the_wait_ends_on_merge_pause_or_the_time_bound(self):
+        self.assertIsNotNone(self.blocker(self.d1))
+        for state in ("PAUSED", "COMPLETE"):
+            self.w.store.update(self.s4, state=state)
+            self.assertIsNone(self.blocker(self.d1))
+        self.w.store.update(self.s4, state="WAITING_REVIEW")
+        self.w.store.set(f"merge_order_{self.s4}", str(self.w.sup.clock() - self.hold - 1))
+        self.assertIsNone(self.blocker(self.d1))
+
+
 class LazyOpenPrFiles(unittest.TestCase):
     def test_open_prs_lists_metadata_and_fetches_each_prs_files_once_and_never_as_empty(self):
         runner = mock.Mock()
