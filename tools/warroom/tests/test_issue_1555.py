@@ -8,6 +8,7 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from tests.fakes import HEAD1, HEAD2
 from tests.test_lines import PRODUCERS, multi_world
