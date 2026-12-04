@@ -659,6 +659,56 @@ class MaintainerRelease(Helpers, unittest.TestCase):
         self.assertEqual((result["head"], result["invalidated"]), (HEAD2, ["002"]))
 
 
+    def paused_incident(self, w):
+        """A parallel shard paused by a shared incident whose merged fix also changes files outside War Room."""
+        b = self.batch(w)
+        w.store.update_task(b["id"], "001", state="FAILED")
+        w.store.update(b["id"], state="PAUSED", paused_from="PRODUCING", pause_reason="shared_defect", pid=None)
+        for run in w.store.open_task_runs(b["id"]):
+            w.store.finish_run(run["id"], 0)
+        defect = w.store.report_defect(self.batch(w)["id"], "e", "incident", "c", "FIX_MERGED", "{}", "shared_defect", None)
+        if defect is None:
+            self.fail("incident not recorded")
+        w.store.update_defect(defect, state="FIX_MERGED", merge_sha="f" * 40)
+        w.store.update(b["id"], defect_id=defect)
+        return w.store.batch(b["id"]), w.store.defect(defect)
+
+    def release(self, w, b, d, *, remote):
+        base = json.loads(w.store.get(refine.parallel_start_key(b["id"])))
+        git, maint = w.sup.git, w.sup.maint
+        git.registered = lambda path: b["branch"]
+        git.head = lambda path: HEAD2
+        git.remote_head = lambda branch: remote
+        git.contains = lambda path, sha: True
+        git.is_ancestor = lambda old, new, path=None: True
+        git.dirty = lambda path: ""
+        with mock.patch.object(Path, "is_dir", return_value=True), \
+                mock.patch.object(maint, "_fix_not_loaded", return_value=False), \
+                mock.patch.object(maint, "_preserved", return_value=None), \
+                mock.patch.object(maint, "_apply", return_value=(HEAD2, None)), \
+                mock.patch.object(maint, "_archive_report", return_value=True), \
+                mock.patch.object(maint, "_recovery_snapshot", return_value=None):
+            maint._release_worktree(d, b, {"observed": {}})
+        return base
+
+    def test_open_parallel_chunks_resume_after_a_worktree_fix(self):
+        w = self.world(3)
+        b, d = self.paused_incident(w)
+        remote = json.loads(w.store.get(refine.parallel_start_key(b["id"])))["remote_head"]
+        self.release(w, b, d, remote=remote)
+        self.assertEqual(w.store.defect(d["id"])["state"], "RELEASED")
+        self.assertEqual(w.store.batch(b["id"])["state"], "PRODUCING")
+        self.assertEqual(json.loads(w.store.get(refine.parallel_start_key(b["id"])))["head"], HEAD2)
+
+    def test_a_moved_remote_branch_still_holds_the_parallel_shard(self):
+        w = self.world(3)
+        b, d = self.paused_incident(w)
+        base = self.release(w, b, d, remote="9" * 40)
+        self.assertEqual(w.store.defect(d["id"])["state"], "HELD")
+        self.assertEqual(w.store.batch(b["id"])["state"], "PAUSED")
+        self.assertEqual(json.loads(w.store.get(refine.parallel_start_key(b["id"]))), base)
+
+
 if __name__ == "__main__":
     unittest.main()
 

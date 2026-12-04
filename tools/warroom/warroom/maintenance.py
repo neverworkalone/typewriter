@@ -21,7 +21,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import NamedTuple
 
-from . import auth, control, defects, refine
+from . import auth, control, defects, refine, s3parallel
 from .config import maintainer_id, maintainer_problem
 from .github import GhTransient
 from .gitops import FastForwardBlocked, GitError, GitTransient, IntegrationBlocked, ResourceFenced
@@ -2119,6 +2119,9 @@ class Maintenance:
                 return "s3_prepare"
             if k == "s3_finalize" and b["paused_from"] == "PRODUCING" and not b["pr_number"]:
                 return "s3_finalize"   # finalize stopped before its data commit/push: see _s3_finalize_boundary
+            if (k == s3parallel.RUN_KIND and b["paused_from"] == "PRODUCING" and not b["pr_number"]
+                    and s3parallel.is_parallel(self.store, b) and s3parallel.plan_state(self.store, b) == "open"):
+                return "s3_parallel"   # chunk tasks still open: nothing committed, the parallel baseline binds them
             return "s3_chunk" if k.startswith("s3_chunk_") else None
         return None
 
@@ -2131,8 +2134,9 @@ class Maintenance:
                 return json.loads(self.store.get(key(b["id"])) or "null")["head"]
             except (ValueError, KeyError, TypeError):
                 return None
+        key = refine.parallel_start_key if kind == "s3_parallel" else refine.run_start_key
         try:
-            return json.loads(self.store.get(refine.run_start_key(b["id"])) or "null")["head"]
+            return json.loads(self.store.get(key(b["id"])) or "null")["head"]
         except (ValueError, KeyError, TypeError):
             return None
 
@@ -2141,6 +2145,8 @@ class Maintenance:
         sup = self.sup
         if kind == "s3_chunk":
             return sup._stage3_chunk_boundary_problem(b, base)
+        if kind == "s3_parallel":
+            return sup.s3p.boundary_problem(b, base)
         return "사전 실행할 guard가 없습니다"
 
     def _s3_finalize_boundary(self, b, old_first: str, head: str | None = None) -> str | None:
