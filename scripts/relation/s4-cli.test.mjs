@@ -406,6 +406,31 @@ test('a selected Relation can move to an unselected sibling Sense without author
   await assert.rejects(cli(root, 'amend', '--shard', '001', '--base', base, '--in', delta), /neither end is a selected Polish Sense/u);
 });
 
+test('a move to an unshown sibling with an existing relation preserves the original whole decision', async (t) => {
+  const root = await repository(t, { select: (id) => id === 'w1-s2' ? 's' : selection(id) });
+  const file = path.join(root, 'data/relations/relation-002.jsonl');
+  await writeFile(file, serializeRelationJsonl([...RELATIONS_002, idRow('w2000-s1', 'w1-s2', 'mood', 2, { polish: true })]));
+  git(root, 'add', 'data');
+  git(root, 'commit', '-qm', 'Existing sibling relation');
+  const prepared = await cli(root, 'prepare', '--shard', '001');
+  const saved = await save(root, '001', (view) => [`M ${find(view, 'w1-s1', '별빛').relation} w1-s2`,
+    `C ${find(view, 'w1-s1', '물결').relation} mood 2`]);
+  assert.ok(saved.discarded.some((line) => line.includes('this relation already exists')));
+  // Model a checkpoint saved by the previous CLI before the check existed.
+  const checkpointPath = path.join(root, '.warroom-scratch/relation-s4-001.json');
+  const checkpoint = JSON.parse(await readFile(checkpointPath, 'utf8'));
+  checkpoint.decisions.push({ chunk: '001', sense: 'w1-s1', action: 'rebind', ops: [
+    { op: 'drop', source_sense_id: 'w1-s1', target_sense_id: 'w2000-s1' },
+    { op: 'add', source_sense_id: 'w1-s2', target_sense_id: 'w2000-s1', type: 'mood', relevance: 3 },
+  ] });
+  await writeFile(checkpointPath, JSON.stringify(checkpoint));
+  await saveNone(root, 2, prepared.chunk_count);
+  const result = await cli(root, 'apply', '--shard', '001');
+  assert.ok(result.discarded.some((decision) => decision.action === 'rebind'));
+  assert.ok((await relations(root, '001')).some((row) => row.source_sense_id === 'w1-s1' && row.target_sense_id === 'w2000-s1'));
+  assert.ok((await relations(root, '002')).some((row) => row.source_sense_id === 'w2000-s1' && row.target_sense_id === 'w1-s2' && row.relevance === 2));
+});
+
 // ---- #9929: Relation-only Stage 4 -------------------------------------------------------------------------------
 
 const head = (root) => git(root, 'rev-parse', 'HEAD');

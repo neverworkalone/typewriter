@@ -261,6 +261,11 @@ export async function parseDecisionText(text, view, checkpoint, { explicit = fal
     return ids.filter(Boolean);
   });
   const decisionOf = await decisionLookup(root, selection, canon, named);
+  // A move may name an unselected sibling, whose relations are absent from this view.
+  const moveTargets = new Set(body.filter((line) => /^M\s/u.test(line)).map((line) => line.split(/\s+/u)[2])
+    .filter((id) => SENSE_ID.test(id ?? '') && ![...senses.values()].some((sense) => sense.sense_id === id)));
+  const moveRows = moveTargets.size ? (await scanTouching(root, moveTargets, new Map(), { relationsOnly: true })).relations : [];
+  const moveKeys = new Set(moveRows.map(({ row }) => keyOf(row)));
   const policy = new Set();
   const policyRecords = new Set();
   const proposals = [];
@@ -285,7 +290,7 @@ export async function parseDecisionText(text, view, checkpoint, { explicit = fal
       if (type === 'action' && !ACTION_TARGET_POS.includes(found.sense.pos)) return `action must target a ${ACTION_TARGET_POS.join(' or ')} Sense`;
     }
     const key = keyOf({ source_sense_id: source.sense_id, ...counterpart });
-    if (keysBySense.get(source.sense_id)?.has(key)) return 'this relation already exists';
+    if (keysBySense.get(source.sense_id)?.has(key) || (moveTargets.has(source.sense_id) && moveKeys.has(key))) return 'this relation already exists';
     return null;
   };
 
@@ -578,6 +583,18 @@ export async function applyCheckpoint({ shard, root, checkpoint, readView }) {
   const discarded = checkpoint.decisions.filter((decision) => decision.ops.some((op) =>
     op.op === 'set' && op.type === 'action' && op.target_sense_id
       && !ACTION_TARGET_POS.includes(canonical.index.senses.get(op.target_sense_id)?.sense.pos)));
+  // Earlier checkpoints could move to a sibling whose existing relations were not shown in the view. Reject the
+  // whole rebind, not just its add, so the original relationship is preserved.
+  const rebinds = checkpoint.decisions.filter((decision) => decision.action === 'rebind');
+  const adds = rebinds.flatMap((decision) => decision.ops.filter((op) => op.op === 'add'));
+  if (adds.length) {
+    const keys = new Set(adds.map(opKey));
+    const ids = new Set(adds.flatMap((op) => [op.source_sense_id, op.target_sense_id].filter(Boolean)));
+    const existing = new Set((await scanTouching(root, ids, new Map(), { relationsOnly: true, keys })).relations.map(({ row }) => keyOf(row)));
+    for (const decision of rebinds) {
+      if (decision.ops.some((op) => op.op === 'add' && existing.has(opKey(op)))) discarded.push(decision);
+    }
+  }
   const rejected = new Set(discarded);
   const { applied, conflicts } = resolveDecisions(checkpoint.decisions.filter((decision) => !rejected.has(decision)));
   const ops = applied.flatMap((decision) => decision.ops);
