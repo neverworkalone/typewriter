@@ -55,6 +55,12 @@ class IntegrationBlocked(Exception):
     """A shared fix cannot be brought into a batch worktree safely (conflict, wrong state); nothing was changed."""
 
 
+# Time budget of one official refinement data check. A replay runs the same whole-corpus row check as the Stage
+# `verify` after a per-file merge of every changed shard file, so the two share it: a PR that changed 419 shard files
+# needed over 14 minutes to replay (#11404).
+REFINE_CHECK_TIMEOUT = 1800
+
+
 @dataclass(frozen=True)
 class VerifyOutcome:
     """Result of a Batch/Shard verify (#2154). `failure` = {family, errors, total} only for a deterministic rows/accounting
@@ -881,7 +887,7 @@ class Git:
     _DATA_FILE = re.compile(r"data/(?:relations/relation|relation-drops/drop)-\d{3}\.jsonl")
 
     def replay_relation_merge(self, path: Path, branch: str, base: str, sha: str, owned: set[str], *,
-                              timeout: int = 900,
+                              timeout: int = REFINE_CHECK_TIMEOUT,
                               relations_only: bool = False, drops_only: bool = False) -> tuple[str, dict]:
         """Merge `sha` (on origin/<base>) into an owned PR worktree, rebuilding shared shard data by relation key (#8784).
 
@@ -1200,7 +1206,7 @@ class Git:
 
 
     @_locked("verify_lock")
-    def verify_refine_outcome(self, sha: str, cli: str, shard: str, base: str, timeout: int = 1800,
+    def verify_refine_outcome(self, sha: str, cli: str, shard: str, base: str, timeout: int = REFINE_CHECK_TIMEOUT,
                               judgments: Path | None = None) -> VerifyOutcome:
         """A cross-shard refinement PR (#9928): its Stage CLI `verify` runs the official whole-shard admission verify over
         every shard its base..`sha` edits affect, in one run, on the exact commit. Same failure contract as
