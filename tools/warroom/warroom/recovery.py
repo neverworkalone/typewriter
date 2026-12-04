@@ -688,6 +688,11 @@ class Recovery:
             if case["pr_number"] and case["pr_number"] not in targets:
                 targets[case["pr_number"]] = ("case", case)
         for n, (what, row) in sorted(targets.items()):
+            cases = [c for c in self.store.open_recovery_cases() if c["pr_number"] == n]
+            if what == "batch":
+                linked = self.store.recovery_case_for_batch(row["id"])
+                if linked is not None and all(c["id"] != linked["id"] for c in cases):
+                    cases.append(linked)
             try:
                 info = self.sup.gh.pull(n)
                 self._pulls[n] = (now, info)
@@ -703,8 +708,8 @@ class Recovery:
                 continue
             fixing = what == "batch" and (row["state"] == "FIXING" or row["pid"] is not None
                                           or bool(self.store.open_task_runs(row["id"])))
-            if what == "case":
-                fixing = any(r["case_id"] == row["id"] for r in self.store.open_recovery_runs())
+            fixing = fixing or any(r["case_id"] in {c["id"] for c in cases}
+                                   for r in self.store.open_recovery_runs())
             events = reviews.fix_events(head_sha=head, head_pushed_at=head_pushed_at, self_login=self.cfg.get("expected_account", ""),
                                         reviews=review_list, inline=[], issue=issue_list,
                                         trusted=self.cfg.get("trusted_reviewers", []))
@@ -715,7 +720,7 @@ class Recovery:
             cur_all[str(n)] = cur
             prev = prev_all.get(str(n)) or {}
             same = prev.get("head") == head and not fixing and prev.get("instance") == self.sup.phase_instance
-            if what == "case" and not self._pr_observation_after_run(row, prev):
+            if any(not self._pr_observation_after_run(case, prev) for case in cases):
                 same = False
             problem = None
             if same and cur["conflict"] and prev.get("conflict"):

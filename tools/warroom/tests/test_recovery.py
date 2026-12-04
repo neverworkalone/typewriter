@@ -352,6 +352,20 @@ class PrFacts(Base):
         r._save_obs({"pr": {"8": {"head": HEAD2, "pending": []}}})
         self.assertNotEqual(before, r.evidence(case))
 
+    def test_batch_target_also_fences_its_linked_case_observations(self):
+        w = self.w
+        cid = w.store.open_recovery_case("batch:linked", "pr", batch_ids=[self.b["id"]], pr_number=7)
+        w.store.update_recovery_case(cid, state="TRACKING")
+        w.gh.reviews_ = [{"id": 43, "body": f"-1\nHEAD: {HEAD1}", "state": "COMMENTED",
+                          "user": {"login": "genonfire"}, "submitted_at": "2026-10-21T10:00:00Z"}]
+        r = w.sup.recovery
+        with mock.patch.object(w.store, "recovery_runs", return_value=[{"ended_at": w.now + 2}]):
+            r._scan_prs(w.now + 1)
+            r._scan_prs(w.now + 3)
+            self.assertEqual(w.store.recovery_case(cid)["state"], "TRACKING")
+            r._scan_prs(w.now + 4)
+            self.assertEqual(w.store.recovery_case(cid)["state"], "OPEN")
+
     def approve(self, minutes_ago=31, head=HEAD1):
         stamp = self.w.now - minutes_ago * 60
         from datetime import datetime, timezone
