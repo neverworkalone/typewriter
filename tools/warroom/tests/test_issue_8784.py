@@ -1,11 +1,13 @@
 """Issue #8784 PR-2: formal Polish data PRs never occupy a shard; a conflicting Stage 2/3 PR is rebuilt by relation-key
 replay through the official CLI instead of a textual Git merge."""
+import inspect
 import json
 import os
 import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from warroom import batches
 from warroom.gitops import Git, IntegrationBlocked
@@ -109,6 +111,16 @@ class RelationReplayMerge(unittest.TestCase):
         base = sh("git", "merge-base", self.before, sha, cwd=self.wt)
         self.assertEqual(self.runner.calls[0][1:], ["scripts/relation/replay-cli.mjs", "--base", base, "--ours", self.before,
                                                     "--theirs", sha, "--relations-only"])
+
+    def test_replay_gets_at_least_the_stage_verify_time_budget(self):
+        # #11404: the replay checks the same shard data as the Stage `verify`, so it must not time out earlier.
+        sha = self.polish(**{RELATION: '{"a":1}\n{"polish":1}\n'})
+        self.runner.resolved = '{"a":1}\n{"polish":1}\n{"stage":3}\n'
+        with mock.patch.object(self.runner, "run", wraps=self.runner.run) as run:
+            self.git.replay_relation_merge(self.wt, BRANCH, "master", sha, {RELATION})
+        budget = next(c.kwargs["timeout"] for c in run.call_args_list if "scripts/relation/replay-cli.mjs" in c.args[0])
+        verify = inspect.signature(type(self.git).verify_refine_outcome).parameters["timeout"].default
+        self.assertGreaterEqual(budget, verify)
 
     def assert_untouched(self):
         self.assertEqual(self.git.head(self.wt), self.before)
