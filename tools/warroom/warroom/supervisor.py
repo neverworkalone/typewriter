@@ -119,6 +119,7 @@ class Supervisor:
         self.clock = clock
         self.lanes = Lanes()
         self.launch_gate = LaunchGate()
+        self.replaying: set[int] = set()   # batches whose relation replay runs now (no pid or run row shows it)
         self.launch_gate.guard = self._stop_requested   # an in-flight tick admits no new AI once STOPPING is recorded
         for ad in (adapter.values() if isinstance(adapter, dict) else [adapter]):
             if hasattr(ad, 'required_launch_gate'):   # every AI spawn must run inside a permit (#3787)
@@ -3508,6 +3509,13 @@ class Supervisor:
         Only a PR whose shared changes are its own shard Relation/Drop files is replayed, once per (PR HEAD, base). Its
         decisions are re-applied key by key onto the latest base by the official CLI (no AI run, no re-judgment); a key the
         latest data changed keeps the latest value. Completed work is never re-checked or reopened by this step."""
+        self.replaying.add(b["id"])
+        try:
+            self._replay_owned_relation_pr(b, info)
+        finally:
+            self.replaying.discard(b["id"])
+
+    def _replay_owned_relation_pr(self, b, info) -> None:
         wt, number = Path(b["worktree"]), b["pr_number"]
         base_ref, head = info.get("base_ref"), info.get("head_sha")
         if base_ref != self.cfg["base_branch"]:

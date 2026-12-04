@@ -216,7 +216,7 @@ class Stage4Finalize(unittest.TestCase):
 class Stage4RelationReplay(unittest.TestCase):
     """#9929: a conflicting S4 PR is replayed Relation-only."""
 
-    def replay(self, tag, pr_base=None):
+    def replay(self, tag, pr_base=None, during=None):
         w = world(self)
         path = w.paths.worktrees / f"{tag}-001"
         path.mkdir(parents=True)
@@ -231,10 +231,15 @@ class Stage4RelationReplay(unittest.TestCase):
                         "base_ref": w.cfg["base_branch"], "base_sha": w.git.base_sha}
         w.gh.files[60] = [{"path": S4_RELATION}, {"path": OTHER}]
         info = {"base_ref": w.cfg["base_branch"], "base_sha": pr_base or w.git.base_sha, "head_sha": head}
-        merged = mock.Mock(return_value=("c" * 40, {"ok": True, "files": []}))
+        def result(*_args, **_kwargs):
+            if during:
+                during(w, bid)
+            return "c" * 40, {"ok": True, "files": []}
+        merged = mock.Mock(side_effect=result)
         with mock.patch.object(w.git, "replay_relation_merge", merged, create=True), \
                 mock.patch.object(w.sup, "_refine_verify", return_value=(True, "")):
             w.sup._replay_relation_pr(w.store.batch(bid), info)
+        self.assertEqual(w.sup.replaying, set())
         self.assertEqual(w.store.batch(bid)["error"] or "", "")
         return merged.call_args
 
@@ -242,6 +247,11 @@ class Stage4RelationReplay(unittest.TestCase):
         call = self.replay("s4")
         self.assertIs(call.kwargs["relations_only"], True)
         self.assertEqual(call.args[4], {S4_RELATION, OTHER})
+
+    def test_the_batch_is_marked_replaying_only_while_the_replay_runs(self):
+        seen = []
+        self.replay("s4", during=lambda w, bid: seen.append(w.sup.replaying == {bid}))
+        self.assertEqual(seen, [True])
 
     def test_replay_goes_onto_the_fetched_base_tip_not_the_stale_pr_base_sha(self):
         # #10779: GitHub keeps `base.sha` at the base the PR was opened on; master moving on is the conflict itself
