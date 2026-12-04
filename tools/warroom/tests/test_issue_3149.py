@@ -8,7 +8,7 @@ from pathlib import Path
 
 from tests.fakes import HEAD1, HEAD2, REFINE_PRODUCERS as PRODUCERS, World, assign_profiles, stage3_done
 from warroom.adapters import classify_codex_failure
-from warroom import control, refine, s3parallel, taskruns
+from warroom import control, refine, s3parallel, stage_d1, taskruns
 from warroom.store import STAGE3_METHOD, Store
 
 S3 = STAGE3_METHOD
@@ -290,6 +290,46 @@ class SaveRejection(Helpers, unittest.TestCase):
         w.tick(2)
         self.assertEqual(json.loads(self.tasks(w)["002"]["data"])["save_failures"], 2)   # not a third save
         self.assertEqual(w.runner.s4.saves.count("002"), 0)
+
+    def test_refused_answer_content_is_corrected_once_in_a_new_session(self):
+        # #11365: an answer that skips Senses is refused by the official save; the same chunk is judged once more.
+        refusal = "Stage 4 chunk 002 has no valid judgment: x"
+        w = self.world(3)
+        w.runner.s4.reject["002"] = refusal
+        self.respond(w, "002", "chunk 002\nD 1")
+        first = self.tasks(w)["002"]["run_id"]
+        w.tick()
+        self.assertEqual((self.states(w)["002"], self.batch(w)["state"]), ("RUNNING", "PRODUCING"))
+        self.assertNotEqual(self.tasks(w)["002"]["run_id"], first)
+        self.assertIn(refusal, w.adapter.launches[-1]["prompt"])
+        self.assertEqual(w.store.run(first)["submit_failures"], 1)
+        w.runner.s4.reject.clear()
+        self.respond(w, "002", "chunk 002\nD 1")
+        w.tick()
+        self.assertEqual(self.states(w)["002"], "SAVED")
+
+    def test_a_task_already_failed_is_corrected_after_retry_and_only_once(self):
+        w = self.reject_one()   # the preserved state of a batch stopped before the correction existed
+        for task in ("001", "003"):
+            self.respond(w, task)
+        w.tick(2)
+        w.runner.s4.reject["002"] = "Stage 4 chunk 002 has no valid judgment: x"
+        self.assertTrue(control.retry(w.store, "claude", S3))
+        w.tick(2)   # the preserved answer is re-saved first, then judged again
+        self.assertEqual(self.states(w)["002"], "RUNNING")
+        launched = len(w.adapter.launches)
+        self.respond(w, "002", "chunk 002\nD 1")
+        w.tick(2)
+        self.assertEqual((self.states(w)["002"], self.batch(w)["state"]), ("FAILED", "ERROR"))
+        self.assertEqual(len(w.adapter.launches), launched)
+
+    def test_only_d1_refusals_of_the_answer_itself_are_correctable(self):
+        for detail in ("has no verdict for Sense 47, 77, 81", "judges Sense 3 more than once (N 3)",
+                       "names unknown Sense 101 (N 101)", "has no judgment"):
+            self.assertTrue(stage_d1.correctable_rejection(f"D1 chunk 005 {detail}", "005"), detail)
+        for detail in ("D1 chunk 005 is already saved", "D1 chunk 005 view changed since it was launched",
+                       "D1 prepared view contains non-Skip Sense w1-s1", "D1 chunk 004 has no judgment"):
+            self.assertFalse(stage_d1.correctable_rejection(detail, "005"), detail)
 
     def test_answer_file_alone_never_retries_when_pins_or_view_changed(self):
         w = self.reject_one()

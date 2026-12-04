@@ -48,6 +48,7 @@ TRANSIENT = (GhTransient, GitTransient)
 _ERRORS = (GitError, RefineError, OSError, ValueError, KeyError, TypeError)
 HARD = ("auth", "usage_limit", "free_quota", "effort", "fast_unavailable")
 MAX_SAVE_FAILURES = 2
+MAX_CORRECTIONS = 1
 RECORD_DONE = ("RESPONDED", "POLICY", "MERGED")
 
 
@@ -376,8 +377,8 @@ class ParallelStage3:
             if answer.exists():
                 answer.replace(answer.with_name(f"superseded-{old}.txt"))
             data.setdefault("superseded", []).append({"view_sha256": old, "run_id": row["run_id"]})
-            for key in ("response", "save_failures", "failure_kind", "error", "ack"):
-                data.pop(key, None)
+            for key in ("response", "save_failures", "failure_kind", "error", "ack", "correction"):
+                data.pop(key, None)   # `correction` named Senses of the old view
             self._set(b, task, data, state="PENDING", run_id=None, session_id=None, view_sha256=None)
             self.store.log(b["id"], f"[{task}] 승인된 통합으로 view가 바뀌어 이전 응답을 superseded로 보존하고 새 세션으로 다시 판정합니다", "warn")
         base["invalidated"] = remaining
@@ -701,8 +702,10 @@ class ParallelStage3:
                 return self._task_failed(b, row, data, f"[{task}] 실행 시 입력 view가 바뀌어 저장하지 않았습니다. 응답을 보존합니다: {detail[:300]}", "input_changed")
             if "already saved with different decisions" in detail or "outside 001" in detail:
                 return self._task_failed(b, row, data, f"[{task}] 이미 다른 판정이 저장돼 있어 덮어쓰지 않습니다: {detail[:300]}", "ownership")
-            data["save_failures"] = data.get("save_failures", 0) + 1   # a real strict rejection: never retried by the AI
+            data["save_failures"] = data.get("save_failures", 0) + 1   # a real strict rejection of this answer
             self.store.log(b["id"], f"[{task}] 저장 거부: {detail[:300]}", "warn")
+            if self._correctable(b, row, data, detail):
+                return self._queue_correction(b, row, data, detail)
             return self._task_failed(b, row, data, f"[{task}] 저장이 거부됐습니다(AI 재호출 없음): {detail[:500]}", "save_rejected")
         except (OSError, ValueError) as error:
             return self._task_failed(b, row, data, f"[{task}] 판정 저장 처리 실패: {error}. 응답을 보존합니다.", "run_failed")
@@ -710,6 +713,26 @@ class ParallelStage3:
             return self._task_failed(b, row, data, f"[{task}] 저장 결과가 checkpoint에 반영되지 않았습니다", "ownership")
         self._set(b, task, data, state="SAVED")
         self.store.log(b["id"], f"[{task}] 판정이 save-chunk --chunk를 통과해 저장됐습니다" + (" (already_saved)" if result.get("already_saved") else ""))
+
+    def _correctable(self, b, row, data, detail: str) -> bool:
+        """One correction per task, only for a refusal of the answer's own content. A composed answer is never
+        resubmitted: it holds a refused record (#10047)."""
+        if data.get("corrections", 0) >= MAX_CORRECTIONS or data.get("split") or (data.get("response") or {}).get("composed"):
+            return False
+        check = getattr(refine.spec_for(b).rule, "correctable_rejection", None)
+        return check is not None and check(detail, row["chunk_id"])
+
+    def _queue_correction(self, b, row, data, detail: str) -> None:
+        """Judge the same chunk again in a new session that is told the official refusal; the refused answer is kept
+        aside at launch and nothing is filled in for it."""
+        task = row["task"]
+        self._reconcile_submit_failures(b, row, data)   # counted on the refused answer's run before it is forgotten
+        data["corrections"] = data.get("corrections", 0) + 1
+        data["correction"] = detail[:500]
+        for key in ("response", "save_failures", "failure_kind", "error", "ack"):
+            data.pop(key, None)
+        self._set(b, task, data, state="PENDING", run_id=None, session_id=None, view_sha256=None)
+        self.store.log(b["id"], f"[{task}] 저장 거부 진단을 전달해 이 청크만 새 세션에서 1회 교정합니다", "warn")
 
     def _reconcile_submit_failures(self, b, row, data) -> None:
         """Count a real rejection on the answer's own run exactly once, however often the Supervisor restarted."""
@@ -731,7 +754,8 @@ class ParallelStage3:
         busy = {r["task"] for r in taskruns.open_runs(self.store, b["id"])}
         due = [r for r in sorted(rows.values(), key=lambda r: r["task"])
                if r["state"] == "PENDING" and r["task"] not in busy and _data(r).get("retry_after", 0) <= now]
-        retried = lambda r: bool(_data(r).get("fresh_retries") or _data(r).get("transient_retries") or _data(r).get("superseded"))
+        retried = lambda r: bool(_data(r).get("fresh_retries") or _data(r).get("transient_retries") or _data(r).get("superseded")
+                                  or _data(r).get("corrections"))
         queue = [r for r in due if retried(r)] + [r for r in due if not retried(r)]
         if not queue:
             return
@@ -791,7 +815,7 @@ class ParallelStage3:
                 if parent is None or parent["state"] != "SPLIT" or sha != parent["view_sha256"]:
                     self._held(b, row, data, f"[{task}] 거부된 청크 view와 record view의 결속을 증명하지 못해 실행하지 않고 보류합니다")
                     return True
-            prompt = prompts.stage3_chunk(b, chunk, prompt_view)
+            prompt = prompts.stage3_chunk(b, chunk, prompt_view, correction=data.get("correction"))
             old = self._decisions(b, task)
             if old.exists():   # an earlier attempt's answer is kept aside, never read as this run's answer
                 old.replace(old.with_name(f"previous-{hashlib.sha256(old.read_bytes()).hexdigest()[:12]}.txt"))
