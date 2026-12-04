@@ -515,6 +515,9 @@ class Recovery:
             return None
         if b["retry_after"] and b["retry_after"] > self.now():
             return None
+        if b["state"] == "PRODUCING" and b["run_kind"] == "s3_finalize" and b["pid"] is None \
+                and self.sup.merge_order_blocker(b) is not None:
+            return None   # a bounded, deliberate wait for a cross-shard PR to merge, not a stall
         key, issue = self.group(b)
         if b["method"] == MAINTENANCE_METHOD:
             st = self.maintainer_state(issue, obs)
