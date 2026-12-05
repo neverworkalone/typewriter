@@ -6274,7 +6274,6 @@
 {"id":"w80425","sid":"w80425-s1","tt":"대필가","tp":"association","rv":4}
 {"id":"w80425","sid":"w80425-s1","tt":"대리제작","tp":"near","rv":3}
 {"id":"w80425","sid":"w80425-s1","tt":"의뢰작","tp":"association","rv":5}
-{"id":"w80425","sid":"w80425-s1","tid":"w29479","tsid":"w29479-s1","tp":"association","rv":6,"ver":1,"fm":["공저"],"rfm":[]}
 {"id":"w80425","sid":"w80425-s1","tid":"w268567","tsid":"w268567-s1","tp":"association","rv":5,"ver":1,"fm":["익명"],"rfm":[]}
 {"id":"w80425","sid":"w80425-s1","tid":"w411641","tsid":"w411641-s1","tp":"near","rv":4,"ver":1,"fm":["대서"],"rfm":[]}
 {"id":"w80425","sid":"w80425-s1","tid":"w288963","tsid":"w288963-s1","tp":"association","rv":5,"ver":1,"fm":["제작"],"rfm":[]}
@@ -9616,7 +9615,6 @@
 {"id":"w80611","sid":"w80611-s1","tid":"w207848","tsid":"w207848-s1","tp":"association","rv":4,"ver":1,"fm":["신용 공여"],"rfm":[]}
 {"id":"w80611","sid":"w80611-s1","tt":"공공 금융","tp":"association","rv":5}
 {"id":"w80611","sid":"w80611-s1","tid":"w518833","tsid":"w518833-s1","tp":"near","rv":2,"ver":1,"fm":["빌려주다"],"rfm":[]}
-{"id":"w80611","sid":"w80611-s1","tid":"w28447","tsid":"w28447-s1","tp":"near","rv":5,"ver":1,"fm":["공급하다"],"rfm":[]}
 {"id":"w80611","sid":"w80611-s1","tid":"w411822","tsid":"w411822-s1","tp":"near","rv":3,"ver":1,"fm":["대여하다"],"rfm":[]}
 {"id":"w80611","sid":"w80611-s1","tid":"w496817","tsid":"w496817-s1","tp":"association","rv":6,"ver":1,"fm":["투자하다"],"rfm":[]}
 {"id":"w80611","sid":"w80611-s1","tt":"금융하다","tp":"near","rv":4}
@@ -9667,7 +9665,7 @@
 {"id":"w80611","sid":"w80611-s2","tt":"내려주다","tp":"near","rv":5}
 {"id":"w80611","sid":"w80611-s2","tt":"꾸어주다","tp":"near","rv":2}
 {"id":"w80611","sid":"w80611-s2","tid":"w310470","tsid":"w310470-s1","tp":"action","rv":5,"ver":1,"fm":["진휼하다"],"rfm":[]}
-{"id":"w80611","sid":"w80611-s2","tid":"w28447","tsid":"w28447-s1","tp":"action","rv":5,"ver":1,"fm":["공급하다"],"rfm":[]}
+{"id":"w80611","sid":"w80611-s2","tid":"w28447","tsid":"w28447-s1","tp":"association","rv":6,"ver":1,"fm":["공급하다"],"rfm":[]}
 {"id":"w80611","sid":"w80611-s2","tid":"w456524","tsid":"w456524-s1","tp":"association","rv":7,"ver":1,"fm":["아전"],"rfm":[]}
 {"id":"w80611","sid":"w80611-s2","tid":"w437813","tsid":"w437813-s1","tp":"association","rv":7,"ver":1,"fm":["사또"],"rfm":[]}
 {"id":"w80611","sid":"w80611-s2","tt":"조선시대","tp":"scene","rv":7}
@@ -17411,7 +17409,6 @@
 {"id":"w81064","sid":"w81064-s1","tid":"w515315","tsid":"w515315-s1","tp":"association","rv":6,"ver":1,"fm":["대관"],"rfm":[]}
 {"id":"w81064","sid":"w81064-s1","tid":"w44677","tsid":"w44677-s1","tp":"scene","rv":5,"ver":1,"fm":["극장"],"rfm":[]}
 {"id":"w81064","sid":"w81064-s1","tid":"w234990","tsid":"w234990-s1","tp":"scene","rv":7,"ver":1,"fm":["연극"],"rfm":[]}
-{"id":"w81064","sid":"w81064-s1","tid":"w29011","tsid":"w29011-s1","tp":"scene","rv":6,"ver":1,"fm":["공연"],"rfm":[]}
 {"id":"w81064","sid":"w81064-s1","tt":"좌석 예약","tp":"association","rv":5}
 {"id":"w81064","sid":"w81064-s1","tid":"w499306","tsid":"w499306-s1","tp":"association","rv":6,"ver":1,"fm":["티켓"],"rfm":[]}
 {"id":"w81064","sid":"w81064-s1","tid":"w33382","tsid":"w33382-s1","tp":"scene","rv":6,"ver":1,"fm":["관중석"],"rfm":[]}

@@ -4845,7 +4845,6 @@
 {"id":"w32308","sid":"w32308-s1","tid":"w421116","tsid":"w421116-s1","tp":"scene","rv":6,"ver":1,"fm":["매표소"],"rfm":[]}
 {"id":"w32308","sid":"w32308-s1","tid":"w499306","tsid":"w499306-s1","tp":"association","rv":5,"ver":1,"fm":["티켓"],"rfm":[]}
 {"id":"w32308","sid":"w32308-s1","tid":"w382460","tsid":"w382460-s1","tp":"action","rv":5,"ver":1,"fm":["환호"],"rfm":[]}
-{"id":"w32308","sid":"w32308-s1","tid":"w29011","tsid":"w29011-s1","tp":"action","rv":4,"ver":1,"fm":["공연"],"rfm":[]}
 {"id":"w32308","sid":"w32308-s1","tid":"w433318","tsid":"w433318-s1","tp":"association","rv":5,"ver":1,"fm":["배우"],"rfm":[]}
 {"id":"w32311","sid":"w32311-s1","tid":"w489243","tsid":"w489243-s1","tp":"near","rv":3,"ver":1,"fm":["체증"],"rfm":[]}
 {"id":"w32311","sid":"w32311-s1","tid":"w46780","tsid":"w46780-s1","tp":"near","rv":3,"ver":1,"fm":["급체"],"rfm":[]}
@@ -11985,7 +11984,7 @@
 {"id":"w32845","sid":"w32845-s2","tid":"w408640","tsid":"w408640-s1","tp":"association","rv":5,"ver":1,"fm":["노장탈"],"rfm":[]}
 {"id":"w32845","sid":"w32845-s2","tt":"취발이탈","tp":"association","rv":5}
 {"id":"w32845","sid":"w32845-s2","tid":"w428273","tsid":"w428273-s2","tp":"association","rv":6,"ver":1,"fm":["미얄할미"],"rfm":[]}
-{"id":"w32845","sid":"w32845-s2","tid":"w29011","tsid":"w29011-s1","tp":"action","rv":5,"ver":1,"fm":["공연"],"rfm":[]}
+{"id":"w32845","sid":"w32845-s2","tid":"w29011","tsid":"w29011-s1","tp":"association","rv":5,"ver":1,"fm":["공연"],"rfm":[]}
 {"id":"w32845","sid":"w32845-s2","tid":"w420031","tsid":"w420031-s4","tp":"association","rv":6,"ver":1,"fm":["마당"],"rfm":[]}
 {"id":"w32846","sid":"w32846-s1","tid":"w470771","tsid":"w470771-s1","tp":"association","rv":3,"ver":1,"fm":["자외선"],"rfm":[]}
 {"id":"w32846","sid":"w32846-s1","tid":"w271036","tsid":"w271036-s1","tp":"action","rv":4,"ver":1,"fm":["일광욕"],"rfm":[]}
@@ -13473,7 +13472,6 @@
 {"id":"w32960","sid":"w32960-s1","tid":"w413150","tsid":"w413150-s1","tp":"association","rv":5,"ver":1,"fm":["덕행"],"rfm":[]}
 {"id":"w32960","sid":"w32960-s1","tid":"w272219","tsid":"w272219-s1","tp":"action","rv":5,"ver":1,"fm":["자선사업"],"rfm":[]}
 {"id":"w32960","sid":"w32960-s1","tid":"w28778","tsid":"w28778-s1","tp":"association","rv":5,"ver":1,"fm":["공덕"],"rfm":[]}
-{"id":"w32960","sid":"w32960-s1","tid":"w29307","tsid":"w29307-s1","tp":"association","rv":6,"ver":1,"fm":["공공"],"rfm":[]}
 {"id":"w32960","sid":"w32960-s1","tid":"w48851","tsid":"w48851-s1","tp":"action","rv":5,"ver":1,"fm":["기부"],"rfm":[]}
 {"id":"w32960","sid":"w32960-s1","tid":"w436767","tsid":"w436767-s1","tp":"action","rv":6,"ver":1,"fm":["사회사업"],"rfm":[]}
 {"id":"w32960","sid":"w32960-s1","tid":"w508392","tsid":"w508392-s1","tp":"action","rv":5,"ver":1,"fm":["후원"],"rfm":[]}
@@ -13486,14 +13484,12 @@
 {"id":"w32961","sid":"w32961-s1","tid":"w402095","tsid":"w402095-s1","tp":"action","rv":4,"ver":1,"fm":["기부하다"],"rfm":[]}
 {"id":"w32961","sid":"w32961-s1","tid":"w395316","tsid":"w395316-s1","tp":"action","rv":4,"ver":1,"fm":["구휼하다"],"rfm":[]}
 {"id":"w32961","sid":"w32961-s1","tid":"w316484","tsid":"w316484-s1","tp":"action","rv":4,"ver":1,"fm":["지원하다"],"rfm":[]}
-{"id":"w32961","sid":"w32961-s1","tid":"w28501","tsid":"w28501-s1","tp":"action","rv":4,"ver":1,"fm":["공헌하다"],"rfm":[]}
 {"id":"w32961","sid":"w32961-s1","tid":"w451460","tsid":"w451460-s1","tp":"near","rv":3,"ver":1,"fm":["시혜"],"rfm":[]}
 {"id":"w32961","sid":"w32961-s1","tt":"사회공헌","tp":"association","rv":4}
 {"id":"w32961","sid":"w32961-s1","tid":"w272219","tsid":"w272219-s1","tp":"association","rv":4,"ver":1,"fm":["자선사업"],"rfm":[]}
 {"id":"w32961","sid":"w32961-s1","tt":"이롭게하다","tp":"near","rv":3}
 {"id":"w32961","sid":"w32961-s1","tid":"w263072","tsid":"w263072-s1","tp":"association","rv":4,"ver":1,"fm":["이익"],"rfm":[]}
 {"id":"w32961","sid":"w32961-s1","tid":"w503264","tsid":"w503264-s1","tp":"association","rv":4,"ver":1,"fm":["혜택"],"rfm":[]}
-{"id":"w32961","sid":"w32961-s1","tid":"w29307","tsid":"w29307-s1","tp":"association","rv":5,"ver":1,"fm":["공공"],"rfm":[]}
 {"id":"w32961","sid":"w32961-s1","tid":"w257729","tsid":"w257729-s1","tp":"action","rv":4,"ver":1,"fm":["원조"],"rfm":[]}
 {"id":"w32961","sid":"w32961-s1","tid":"w394825","tsid":"w394825-s1","tp":"association","rv":5,"ver":1,"fm":["공익사업"],"rfm":[]}
 {"id":"w32962","sid":"w32962-s1","tid":"w129038","tsid":"w129038-s1","tp":"near","rv":1,"ver":1,"fm":["미치광이"],"rfm":[]}
