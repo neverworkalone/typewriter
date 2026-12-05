@@ -108,8 +108,8 @@ function isWarRoomPath(filePath) {
   return /^(?:tools\/warroom\/warroom\/|tools\/warroom\/tests\/|tools\/warroom\/run-tests\.mjs$|tools\/warroom\/requirements\.txt$|war$|dashboard$)/u.test(filePath);
 }
 
-// Pure production data lanes (#5807): Stage 1 Candidate files, or Stage 2/3 Relation/Drop files. Filename/content
-// contracts are enforced by scripts/ci/data-pr-check.mjs, which fails instead of passing an unexpected name.
+// Pure production data lanes (#5807): Stage 1 Candidate files, or Stage 2/3 Relation/Drop files. The filename
+// contract is enforced by scripts/ci/data-pr-check.mjs, which fails instead of passing an unexpected name.
 function dataLaneOf(filePath) {
   if (filePath.startsWith('data/relation-candidates/')) return 'candidate';
   if (/^data\/relations\/relation-[^/]+\.jsonl$/u.test(filePath) || /^data\/relation-drops\/drop-[^/]+\.jsonl$/u.test(filePath)) {
