@@ -18,7 +18,8 @@ function option(argv, flag) {
   return value && !value.startsWith('--') ? value : null;
 }
 
-export async function run(argv, { root = REPOSITORY_DIRECTORY, fullOtherRows = false } = {}) {
+export async function run(argv, { root = REPOSITORY_DIRECTORY, fullOtherRows = false,
+  corpusVerifyMinShards = stage4.CORPUS_VERIFY_MIN_SHARDS } = {}) {
   if (argv[0] === 'lookup') {
     const text = option(argv, '--text');
     if (argv.length !== 3 || !text) fail(`lookup requires --text <form>[,<form>...]\n${stage4.usage}`);
@@ -38,7 +39,17 @@ export async function run(argv, { root = REPOSITORY_DIRECTORY, fullOtherRows = f
     // `shards`: every affected shard. `validated`: those whose Relation file is not a proven pure deletion or that own
     // an end of an Add/Set; only they get the full structural check (#10331). Their cross-shard context is read in
     // one pass over the Relation files.
-    const { shards, validated } = await stage4.verifyPlan({ shard, root, base, head: gitHead(root), canonical });
+    const plan = await stage4.verifyPlan({ shard, root, base, head: gitHead(root), canonical });
+    const { shards } = plan;
+    if (plan.validated.length >= corpusVerifyMinShards) {
+      const validated = await stage4.verifyCorpus(root, canonical);
+      const counts = {};
+      for (const name of [...new Set([...shards, ...validated])].sort()) counts[name] = { relations: await stage4.relationLineCount(root, name), drops: 0 };
+      const payload = { version: 1, ok: true, shards, validated, counts };
+      console.log(JSON.stringify(payload));
+      return payload;
+    }
+    const { validated } = plan;
     const contexts = await stage4.touchingContexts(root, new Map(validated.map((name) => [name, shardSenseIds(rowsByShard.get(name) ?? [])])));
     const counts = {};
     for (const name of [...new Set([...shards, ...validated])].sort()) {

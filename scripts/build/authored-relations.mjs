@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 
 import { MEANING_RELATION_ORIGINS } from '../../src/runtime/dictionary-contract.js';
-import { buildCanonicalIndex, createRelationDuplicateIndex, validateRelationRows } from '../relation/admission.mjs';
+import { AdmissionVerifyError, buildCanonicalIndex, createRelationDuplicateIndex, validateRelationRows } from '../relation/admission.mjs';
 import { deserializeRelationRow, isText, relationTextKey } from '../relation/persisted-jsonl.mjs';
 
 /**
@@ -238,7 +238,12 @@ export async function validateScannedApprovedRelations(scanned, { index, shardSe
     try {
       validateRelationRows({ relationRows: rows.map(({ row }) => row), index, shardSenseIds: owned, duplicateIndex: duplicates });
     } catch (error) {
-      throw new Error(`relation-${shard}.jsonl: ${error.message}`);
+      const file = `relation-${shard}.jsonl`;
+      // A row finding keeps its family and error list, so a Stage verify reports it as data, not as a CLI crash.
+      if (error instanceof AdmissionVerifyError) {
+        throw new AdmissionVerifyError(error.family, error.errors.map((item) => `${file}: ${item}`), `${file}: ${error.message}`);
+      }
+      throw new Error(`${file}: ${error.message}`);
     }
   }
   return { fileCount: scanned.files.length, rowCount: scanned.rowCount };

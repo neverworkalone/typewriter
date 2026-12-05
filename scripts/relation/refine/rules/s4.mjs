@@ -16,7 +16,8 @@ import { existsSync } from 'node:fs';
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 
-import { ACTION_TARGET_POS, normalizeCandidate, sameSpellingTargets } from '../../admission.mjs';
+import { scanApprovedRelationFiles, validateScannedApprovedRelations } from '../../../build/authored-relations.mjs';
+import { ACTION_TARGET_POS, normalizeCandidate, sameSpellingTargets, shardSenseIds } from '../../admission.mjs';
 import { ADMISSION_TYPES, exclusionKey, parseRelationJsonl, parseRelationJsonlLinesMatching } from '../../persisted-jsonl.mjs';
 import { apply as polishApply, discardStaged, installStaged, loadCanonical, PolishInputError, scanTouching, stageText } from '../../polish-cli.mjs';
 import { readSelection, SelectionError } from '../../selection-cli.mjs';
@@ -950,6 +951,26 @@ export async function touchingContexts(root, sensesByShard, { overrides = new Ma
     }
   }
   return contexts;
+}
+
+/**
+ * From this many structurally checked shards on, `verify` checks every Relation file at once with the build's corpus
+ * validator (#9922: one duplicate index for the corpus) instead of one shard at a time. A cross-shard S4 PR changes
+ * almost every file (shard 017: 387 of 421 validated): per shard, the touching-row scan and 387 separate duplicate
+ * indexes took 120-140 s and 3.7 GB; the corpus pass takes about 47 s and 1.2 GB. Per shard costs about 0.3 s plus a
+ * fixed 24 s scan, so below this a small PR stays on the per-shard path. Same row checks; the corpus pass also covers
+ * the remaining files.
+ */
+export const CORPUS_VERIFY_MIN_SHARDS = 80;
+
+/** The structural check of every Relation file of the checkout in one pass; returns the checked shards. */
+export async function verifyCorpus(root, canonical) {
+  const directory = path.join(root, 'data/relations');
+  const files = (existsSync(directory) ? await readdir(directory) : []).filter((name) => /^relation-\d{3}\.jsonl$/u.test(name)).sort()
+    .map((name) => ({ shard: name.slice('relation-'.length, -'.jsonl'.length), path: path.join(directory, name) }));
+  const owned = new Map([...canonical.rowsByShard].map(([name, rows]) => [name, shardSenseIds(rows)]));
+  await validateScannedApprovedRelations(await scanApprovedRelationFiles(files), { index: canonical.index, shardSenseIds: owned });
+  return files.map((file) => file.shard);
 }
 
 /** Non-empty line count of a Relation file in the checkout: the row count of a shard whose file is not re-checked. */

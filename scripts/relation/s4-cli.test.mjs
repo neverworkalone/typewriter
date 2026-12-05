@@ -614,6 +614,31 @@ test('#10331 Stage 4 verify checks both owner shards of an Add even when the oth
   assert.deepEqual(verified.counts['001'], { relations: RELATIONS_001.length + 1, drops: 0 });
 });
 
+test('a Stage 4 verify over many shards checks every file in one corpus pass with the same findings', async (t) => {
+  const corpus = (root, ...argv) => quiet(() => run(argv, { root, corpusVerifyMinShards: 1 }));
+  const root = await repository(t);
+  const base = head(root);
+  await writeFile(path.join(root, 'data/relations/relation-001.jsonl'), serializeRelationJsonl([...RELATIONS_001,
+    idRow('w6-s1', 'w2000-s1', 'mood', 3, { polish: true })]));
+  commitAll(root, '[S4/Sol] 001 add');
+  const verified = await corpus(root, 'verify', '--shard', '001', '--base', base);
+  assert.deepEqual(verified.shards, ['001', '002']);
+  assert.deepEqual(verified.validated, ['001', '002']);
+  assert.deepEqual(verified.counts['001'], { relations: RELATIONS_001.length + 1, drops: 0 });
+  git(root, 'reset', '-q', '--hard', base);
+  // A reverse duplicate across two files stays a data finding (family + file), not a CLI crash.
+  await writeFile(path.join(root, 'data/relations/relation-002.jsonl'), serializeRelationJsonl([...RELATIONS_002,
+    idRow('w2000-s1', 'w1-s1', 'near', 2, { polish: true })]));
+  commitAll(root, 'reverse duplicate');
+  await assert.rejects(corpus(root, 'verify', '--shard', '001', '--base', base), (error) => error instanceof AdmissionVerifyError
+    && error.family === 'rows' && /relation-002\.jsonl: .*reverse-duplicate/u.test(error.errors[0]));
+  git(root, 'reset', '-q', '--hard', base);
+  await writeFile(path.join(root, 'data/relations/relation-001.jsonl'), serializeRelationJsonl([...RELATIONS_001,
+    { ...idRow('w6-s1', 'w1-s2', 'mood', 3, { polish: true }), target_record_id: 'w3' }]));
+  commitAll(root, 'wrong binding');
+  await assert.rejects(corpus(root, 'verify', '--shard', '001', '--base', base), /is not a sense of w3/u);
+});
+
 test('#10331 one-pass cross-shard context equals the per-shard context', async (t) => {
   const root = await repository(t);
   await writeFile(path.join(root, 'data/relations/relation-002.jsonl'), serializeRelationJsonl([...RELATIONS_002,
