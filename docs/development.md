@@ -208,16 +208,14 @@ workflow, unknown-path, and missing-diff cases retain the Normal fallback.
 Pure production data PRs use a lightweight data lane instead (#5807). A PR qualifies when every changed path is an
 added or modified Stage 1 Candidate file, or every changed path is an added or modified
 `data/relations/relation-SSS.jsonl` / `data/relation-drops/drop-SSS.jsonl` file (Stage 2/3). That PR runs only
-`scripts/ci/data-pr-check.mjs`, which reads the changed files and their bound Canonical shard at the integration
-candidate. For Candidates it checks the Candidate v1 batch contract. For Relations and Drops it checks the compact
-JSONL fields and values, Canonical ID format, source Sense binding and shard scope, and same-file duplicates. It does
-not install dependencies or run `ci:normal`, Deep selection, or builds. It is storage-format and change-scope
-evidence, not a semantic or global-integrity proof. Exact target Senses, cross-shard conflicts and candidate
-accounting belong to the official production CLI, the independent PR review and the Deep CI full audit. A mix of
-lanes, any other path, a deletion or a rename keeps the ordinary gates above.
+`scripts/ci/data-pr-check.mjs`, which judges the exact Git changed-path list: the lane's directory and filename
+contract. It opens and fetches no data blob, installs no dependencies and runs no `ci:normal`, Deep selection or
+build. It is change-scope evidence only. Data contents belong to the official production CLI, the independent PR
+review and Deep CI, so a data defect can sit on `master` until the next Deep CI run. A mix of lanes, any other path, a
+deletion or a rename keeps the ordinary gates above.
 
 The PR job first checks out only `.github/` and `scripts/` from a blob-less clone with full commit history, so the
-merge-base range stays exact. A data-lane PR fetches only the blobs it reads. Every other PR, and any PR whose lane
+merge-base range stays exact. A data-lane PR fetches no data blob. Every other PR, and any PR whose lane
 selection fails, restores every path except `data/` before the schema and Deep-selection steps, which read `data/` only
 from Git objects. `data/` (about 1.7 GB of HEAD blobs, about 160 s to fetch) is then restored for every gate that reads
 it; only a classified documentation-only or War Room-only PR with no selected Deep check and no SQL schema change
