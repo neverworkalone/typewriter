@@ -2869,14 +2869,12 @@
 {"id":"w31015","sid":"w31015-s1","tid":"w433431","tsid":"w433431-s1","tp":"association","rv":4,"ver":1,"fm":["브레이크"],"rfm":[]}
 {"id":"w31015","sid":"w31015-s1","tid":"w246649","tsid":"w246649-s1","tp":"association","rv":5,"ver":1,"fm":["운전"],"rfm":[]}
 {"id":"w31015","sid":"w31015-s1","tid":"w486298","tsid":"w486298-s3","tp":"association","rv":4,"ver":1,"fm":["지각"],"rfm":[]}
-{"id":"w31015","sid":"w31015-s1","tid":"w46648","tsid":"w46648-s1","tp":"scene","rv":5,"ver":1,"fm":["급정거"],"rfm":[]}
 {"id":"w31015","sid":"w31015-s1","tid":"w130845","tsid":"w130845-s1","tp":"near","rv":2,"ver":1,"fm":["반응시간"],"rfm":[]}
 {"id":"w31015","sid":"w31015-s1","tid":"w289508","tsid":"w289508-s1","tp":"association","rv":4,"ver":1,"fm":["정지거리"],"rfm":[]}
 {"id":"w31015","sid":"w31015-s1","tid":"w354615","tsid":"w354615-s1","tp":"association","rv":4,"ver":1,"fm":["판단"],"rfm":[]}
 {"id":"w31015","sid":"w31015-s1","tid":"w472961","tsid":"w472961-s3","tp":"association","rv":4,"ver":1,"fm":["인지"],"rfm":[]}
 {"id":"w31015","sid":"w31015-s1","tid":"w247240","tsid":"w247240-s1","tp":"association","rv":4,"ver":1,"fm":["운전자"],"rfm":[]}
 {"id":"w31015","sid":"w31015-s1","tid":"w36960","tsid":"w36960-s1","tp":"association","rv":6,"ver":1,"fm":["교통안전"],"rfm":[]}
-{"id":"w31015","sid":"w31015-s1","tid":"w46707","tsid":"w46707-s1","tp":"action","rv":5,"ver":1,"fm":["급제동"],"rfm":[]}
 {"id":"w31015","sid":"w31015-s1","tid":"w477155","tsid":"w477155-s1","tp":"association","rv":5,"ver":1,"fm":["제동"],"rfm":[]}
 {"id":"w31015","sid":"w31015-s1","tid":"w483771","tsid":"w483771-s1","tp":"association","rv":6,"ver":1,"fm":["차량"],"rfm":[]}
 {"id":"w31015","sid":"w31015-s1","tid":"w479056","tsid":"w479056-s1","tp":"association","rv":6,"ver":1,"fm":["정지"],"rfm":[]}
@@ -3894,7 +3892,6 @@
 {"id":"w31142","sid":"w31142-s1","tid":"w358272","tsid":"w358272-s1","tp":"near","rv":3,"ver":1,"fm":["폄하하다"],"rfm":[]}
 {"id":"w31143","sid":"w31143-s1","tid":"w449174","tsid":"w449174-s1","tp":"near","rv":3,"ver":1,"fm":["속도위반"],"rfm":[]}
 {"id":"w31143","sid":"w31143-s1","tid":"w430451","tsid":"w430451-s1","tp":"association","rv":5,"ver":1,"fm":["범칙금"],"rfm":[]}
-{"id":"w31143","sid":"w31143-s1","tid":"w46365","tsid":"w46365-s1","tp":"association","rv":4,"ver":1,"fm":["급가속"],"rfm":[]}
 {"id":"w31143","sid":"w31143-s1","tid":"w478113","tsid":"w478113-s1","tp":"association","rv":4,"ver":1,"fm":["제한속도"],"rfm":[]}
 {"id":"w31143","sid":"w31143-s1","tid":"w139577","tsid":"w139577-s1","tp":"association","rv":6,"ver":1,"fm":["벌점"],"rfm":[]}
 {"id":"w31143","sid":"w31143-s1","tid":"w433431","tsid":"w433431-s1","tp":"association","rv":5,"ver":1,"fm":["브레이크"],"rfm":[]}
@@ -7924,7 +7921,7 @@
 {"id":"w31525","sid":"w31525-s2","tid":"w228881","tsid":"w228881-s1","tp":"scene","rv":5,"ver":1,"fm":["에어쇼"],"rfm":[]}
 {"id":"w31525","sid":"w31525-s2","tid":"w300333","tsid":"w300333-s1","tp":"association","rv":5,"ver":1,"fm":["조종사"],"rfm":[]}
 {"id":"w31525","sid":"w31525-s2","tid":"w102549","tsid":"w102549-s1","tp":"action","rv":4,"ver":1,"fm":["롤링"],"rfm":[]}
-{"id":"w31525","sid":"w31525-s2","tid":"w46910","tsid":"w46910-s1","tp":"action","rv":5,"ver":1,"fm":["급선회"],"rfm":[]}
+{"id":"w31525","sid":"w31525-s2","tid":"w46910","tsid":"w46910-s1","tp":"association","rv":5,"ver":1,"fm":["급선회"],"rfm":[]}
 {"id":"w31525","sid":"w31525-s2","tid":"w451312","tsid":"w451312-s4","tp":"action","rv":5,"ver":1,"fm":["스핀"],"rfm":[]}
 {"id":"w31525","sid":"w31525-s2","tid":"w161570","tsid":"w161570-s1","tp":"association","rv":5,"ver":1,"fm":["비행술"],"rfm":[]}
 {"id":"w31525","sid":"w31525-s2","tid":"w47914","tsid":"w47914-s1","tp":"action","rv":5,"ver":1,"fm":["기동"],"rfm":[]}
