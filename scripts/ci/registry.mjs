@@ -227,6 +227,18 @@ const RAW_CI_CATEGORIES = Object.freeze({
         tier: 'normal',
       },
       {
+        ...inProcessCheck('Validate every stored Drop and Candidate file against the full Canonical index', 'stored-relation-inputs'),
+        tier: 'deep',
+        schedule: 'affected',
+        paths: [
+          'scripts/validate/stored-relation-inputs.mjs',
+          'scripts/relation/admission.mjs',
+          'scripts/relation/candidate-contract.mjs',
+          'scripts/relation/persisted-jsonl.mjs',
+          'scripts/ci/run-category.mjs',
+        ],
+      },
+      {
         ...affectedTestCheck('scripts/relation/candidate-contract.test.mjs', 'Test relation Candidate v1 batch contract', [
           'scripts/relation/candidate-contract.mjs',
           'scripts/relation/validate-candidate-changes.mjs',
@@ -234,6 +246,7 @@ const RAW_CI_CATEGORIES = Object.freeze({
       },
       {
         ...affectedTestCheck('scripts/relation/admission.test.mjs', 'Test Relation Admission rules, preparation and accounting', [
+          'scripts/validate/stored-relation-inputs.mjs',
           'scripts/relation/admission.mjs',
           'scripts/relation/candidate-contract.mjs',
           'scripts/relation/persisted-jsonl.mjs',

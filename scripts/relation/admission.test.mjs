@@ -1,4 +1,7 @@
 import assert from 'node:assert/strict';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
 import test from 'node:test';
 
 import {
@@ -18,6 +21,7 @@ import {
 import {
   parseDropExclusionJsonl, parseDropJsonl, parseRelationJsonl, preservedExclusionLines, serializeDropJsonl, serializeRelationJsonl,
 } from './persisted-jsonl.mjs';
+import { validateStoredRelationInputs } from '../validate/stored-relation-inputs.mjs';
 import { projectRootReferences } from '../stdict/stage2-root-references.mjs';
 
 test('excluded root context requires exact STDICT sense-code links and current Canonical endpoints', () => {
@@ -720,4 +724,36 @@ test('#8784 a Polish Relation is Candidate-independent: it claims nothing, cover
   // Deleting the Polish cover orphans exactly that real Candidate.
   assert.deepEqual(orphanedCandidateDrops({ canonicalRows: shardRows, candidateFiles: files, removedRelationRows: [polish(cover), polish(noCandidateText)],
     relationRows: rest, dropRows: drops, index, includeText: true }), [{ source_record_id: 'w1', source_sense_id: 'w1-s1', candidate: '유일', reason: 'z' }]);
+});
+
+test('Deep stored Drop/Candidate contract rejects bad binding and non-UTF-8 bytes', async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), 'typewriter-stored-inputs-'));
+  const write = async (file, contents) => {
+    await mkdir(path.dirname(path.join(root, file)), { recursive: true });
+    await writeFile(path.join(root, file), contents);
+  };
+  const records = [{ id: 'w100', lemma: '바람', senses: [{ id: 'w100-s1', gloss: '공기의 움직임.' }] }];
+  const run = () => validateStoredRelationInputs({
+    repositoryDirectory: root,
+    canonicalShards: new Map([['007', records]]),
+    index: buildCanonicalIndex(records),
+  });
+  try {
+    const drop = 'data/relation-drops/drop-007.jsonl';
+    const candidate = 'data/relation-candidates/007/007_01_c_claude.jsonl';
+    await write(drop, `${JSON.stringify({ id: 'w100', sid: 'w100-s1', cd: '산들', by: 'e' })}\n`);
+    await write(candidate, `${JSON.stringify({ record_id: 'w100', senses: [{ sense_id: 'w100-s1', candidates: ['산들'] }] })}\n`);
+    assert.deepEqual(await run(), { dropFiles: 1, candidateFiles: 1 });
+    for (const file of [drop, candidate]) {
+      const valid = await readFile(path.join(root, file), 'utf8');
+      await write(file, `\uFEFF${valid}`);
+      await assert.rejects(run(), (error) => error.message.includes(`${file}:`) && /not valid JSON/u.test(error.message));
+      await write(file, valid);
+    }
+    await write(drop, `${JSON.stringify({ id: 'w100', sid: 'w100-s9', cd: '산들', by: 'e' })}\n`);
+    await write(candidate, Buffer.from([0xff, 0x0a]));
+    await assert.rejects(run(), (error) => /is not a sense of w100/u.test(error.message) && /is not valid UTF-8/u.test(error.message));
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
 });
