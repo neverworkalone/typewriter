@@ -21,6 +21,9 @@ import { deserializeRelationRow, isText, relationTextKey } from '../relation/per
  */
 export const DEFAULT_RELATIONS_DIRECTORY = path.resolve('data/relations');
 
+// Invalid bytes must fail instead of becoming U+FFFD; a BOM is kept so it still fails JSON parsing.
+const utf8 = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
+
 /** Exact approved Relation files of a directory in shard order, as `{ shard, path }` (Stage 2 backups are ignored). */
 export function listApprovedRelationFiles(directory) {
   if (!directory || !existsSync(directory)) return [];
@@ -33,7 +36,11 @@ export async function readApprovedRelationFile(file) {
   if (file.rows) return file;
   const name = path.basename(file.path);
   const rows = [];
-  (await readFile(file.path, 'utf8')).split(/\r?\n/u).forEach((text, index) => {
+  const bytes = await readFile(file.path);
+  let contents;
+  try { contents = utf8.decode(bytes); }
+  catch { throw new Error(`${name} is not valid UTF-8`); }
+  contents.split(/\r?\n/u).forEach((text, index) => {
     if (text.length === 0) return;
     try {
       rows.push({ row: deserializeRelationRow(JSON.parse(text)), line: index + 1 });
