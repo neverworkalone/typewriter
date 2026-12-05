@@ -1629,11 +1629,12 @@ class Supervisor:
         return new_head
 
     def _own_prepr_replay(self, b, wt: Path, committed: str, head: str) -> bool:
-        """True iff the unpushed HEAD is this finalize's pre-PR replay of the recorded data commit, read from Git alone
-        (a stop right after the merge commit leaves no other record): a merge whose first parent is that commit, whose
-        second parent is on the base branch, and which adds only this Stage's data files over that base commit."""
+        """True iff HEAD is this finalize's pre-PR replay of the recorded data commit, read from Git alone (a stop right
+        after the merge commit, or after its push but before the PR, leaves no other record): not pushed or pushed
+        exactly as HEAD, a merge whose first parent is that commit, whose second parent is on the base branch, and which
+        adds only this Stage's data files over that base commit."""
         spec = refine.spec_for(b)
-        if (not spec.cross_shard or self.git.remote_head(b["branch"]) is not None
+        if (not spec.cross_shard or self.git.remote_head(b["branch"]) not in (None, head)
                 or self.git.commit_parent(wt) != committed
                 or not self.git.contains_on_base(f"{head}^2", self.cfg["base_branch"])):
             return False

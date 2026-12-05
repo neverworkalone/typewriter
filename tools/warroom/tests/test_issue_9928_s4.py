@@ -202,8 +202,36 @@ class Stage4Finalize(unittest.TestCase):
             setattr(w.git, name, value)
             self.assertFalse(w.sup._own_prepr_replay(b, Path(b["worktree"]), committed, "e" * 40), name)
             setattr(w.git, name, saved)
-        w.git.remote["s4-codex-001"] = "e" * 40   # pushed: no longer this finalize's unpushed replay
+        w.git.remote["s4-codex-001"] = "e" * 40   # pushed exactly as HEAD (stop before the PR): still ours
+        self.assertTrue(w.sup._own_prepr_replay(b, Path(b["worktree"]), committed, "e" * 40))
+        w.git.remote["s4-codex-001"] = "d" * 40   # a remote that moved elsewhere is not
         self.assertFalse(w.sup._own_prepr_replay(b, Path(b["worktree"]), committed, "e" * 40))
+
+    def test_a_stop_after_the_replay_push_and_before_the_pr_resumes_to_the_pr(self):
+        from warroom.github import GhTransient
+        w, merged = self.w, "e" * 40
+        w.git.changed_between_paths, w.git.on_base = [OTHER], True
+
+        def replay(path, branch, base, sha, owned, **kwargs):
+            w.git.ancestor_pairs |= {(w.git.local_head, merged), (sha, merged)}
+            w.git.commit_parent_sha, w.git.local_head = w.git.local_head, merged
+            return merged, {"ok": True}
+
+        def applied(*_args):
+            w.git.dirty_text = f" M {OTHER}\n"
+            return {"status": "applied", "affected_shards": ["001", "007"], "conflicts": []}
+        with mock.patch.object(w.git, "replay_relation_merge", side_effect=replay, create=True):
+            with mock.patch.object(w.gh, "open_prs", side_effect=GhTransient("api down")), \
+                    self.assertRaises(GhTransient):
+                self.finalize(applied)
+            self.assertEqual(w.git.remote["s4-codex-001"], merged)
+            with mock.patch.object(self.ops, "checkpoint", return_value=None), \
+                    mock.patch.object(self.ops, "report", return_value={"shard": "001"}):
+                w.sup._stage3_finalize_do(w.store.batch(self.b["id"]))
+        b = w.store.batch(self.b["id"])
+        self.assertEqual(b["state"], "WAITING_REVIEW", b["error"])
+        self.assertEqual(len(w.gh.created_prs), 1)
+        self.assertEqual(w.git.pushes, ["s4-codex-001"])
 
     def test_a_pr_read_behind_our_push_is_not_recorded_as_the_batch_head(self):
         w, branch, stale, pushed = self.w, "s4-codex-001", "a" * 40, "b" * 40
