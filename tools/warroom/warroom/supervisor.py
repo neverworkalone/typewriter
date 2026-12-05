@@ -30,7 +30,7 @@ from .adapters import (NO_CHILD_ERRNOS, PREFLIGHT_PENDING, RunSpec, classify_cla
 from .config import (adapter_label, config_problem, load_config, registry, registry_problems,
                      refine_problem, reload_problem, role_for, run_spec)
 from .github import GhError, GhTransient
-from .gitops import CleanupBlocked, FastForwardBlocked, FastForwardRace, GitError, GitTransient, IntegrationBlocked, RefineAmendRejected, ResourceFenced
+from .gitops import CleanupBlocked, FastForwardBlocked, FastForwardRace, Git, GitError, GitTransient, IntegrationBlocked, RefineAmendRejected, ResourceFenced
 from .lanes import Lanes
 from .launch_gate import LaunchDenied, LaunchGate
 from . import maintenance as maint_results
@@ -1596,6 +1596,39 @@ class Supervisor:
             "timed out", "timeout", "network", "module not found", "cannot find module", "command not found",
         ))
 
+    def _replay_before_pr(self, b, wt: Path, head: str) -> str:
+        """A cross-shard Stage PR (S4) edits most shards' Relation files, so a single-shard PR (D1) merged after its work
+        base always meets it: replayed only after review, that costs a second verify and a re-review. Before the first
+        push, bring the latest master in by the same relation-key replay; finalize then verifies and submits that HEAD
+        once. Nothing happens when master has not moved, shares no changed shard data file with this commit or the
+        branch was already pushed; a replay that cannot run leaves the commit as it was for the ordinary review replay."""
+        spec = refine.spec_for(b)
+        if not spec.cross_shard or self.git.remote_head(b["branch"]) is not None:
+            return head
+        base_ref = self.cfg["base_branch"]
+        tip = self.git.fetch_base(base_ref)
+        if self.git.contains(wt, tip):
+            return head
+        common = self.git.merge_base(wt, head, tip)
+        ours = set(self.git.changed_between(common, head))
+        data = lambda paths: {p for p in paths if Git._DATA_FILE.fullmatch(p)}
+        if not data(ours) & data(self.git.changed_between(common, tip)):
+            return head
+        try:
+            new_head, report = self.git.replay_relation_merge(wt, b["branch"], base_ref, tip, spec.scope(b["shard"], ours),
+                                                              relations_only=spec.relations_only,
+                                                              drops_only=spec.replay_drops_only)
+        except IntegrationBlocked as error:
+            self.store.log(b["id"], f"PR 전 최신 master relation replay를 건너뜁니다(리뷰 중 replay로 처리): {error}", "warn")
+            return head
+        self.store.set(f"s3_prepr_replay_{b['id']}", new_head)
+        conflicts = report.get("conflicts")
+        if conflicts is None:
+            conflicts = [c for file in report.get("files") or [] for c in file.get("conflicts") or []]
+        self.store.log(b["id"], f"PR 전 최신 master {tip[:10]}를 관계 키 replay로 반영: {head[:10]} -> {new_head[:10]}"
+                       + (f"; 최신 값 유지 {len(conflicts)}건: {', '.join(conflicts[:10])}" if conflicts else ""))
+        return new_head
+
     def _stage3_finalize_verify(self, b, head: str) -> str | None:
         """Verify this exact Stage 3 commit; return an error or reported after a proven shared CLI crash."""
         verify, command = self._refine_verify_call(b, head)
@@ -1791,10 +1824,13 @@ class Supervisor:
             head = self.git.head(wt)
             self.maint.adopt_released_baseline(self.store.batch(b["id"]))
             released_head = self.store.get(f"s3_finalize_released_head_{b['id']}")
+            replayed_head = self.store.get(f"s3_prepr_replay_{b['id']}")
             if committed is not None:
                 if committed == head:
                     if changed or set(self.git.changed_files(head)) - spec.scope(b["shard"], self.git.changed_files(head)):
                         raise GitError(f"기록된 {self._stage(b)} commit이 허용 파일 범위를 벗어났습니다 ({committed} / {head})")
+                elif replayed_head == head and self.git.contains(wt, committed):
+                    pass   # this finalize's own pre-PR replay over the recorded data commit, not yet pushed
                 elif (released_head != head or not self.git.contains(wt, committed)
                       or set(self.git.changed_files(committed)) - spec.scope(b["shard"], self.git.changed_files(committed))):
                     raise GitError(f"기록된 {self._stage(b)} commit과 승인된 Maintainer 통합 HEAD가 다릅니다 ({committed} / {head})")
@@ -1822,6 +1858,7 @@ class Supervisor:
                 self.store.log(b["id"], f"{self._stage(b)} 변경이 없는 샤드를 명시적 empty commit으로 기록했습니다")
             if self.git.dirty(wt).strip():
                 raise GitError(f"{self._stage(b)} commit 뒤 worktree가 깨끗하지 않아 push를 중단합니다")
+            head = self._replay_before_pr(b, wt, head)
             remote = self.git.remote_head(b["branch"])
             remote_key = f"s3_commit_remote_head_{b['id']}"
             previous_remote = self.store.get(remote_key)
@@ -3738,6 +3775,14 @@ class Supervisor:
                 self.store.log(b["id"], f"머지 커밋 {merge_sha[:10]}이 아직 origin/{base}에 보이지 않습니다 — 재확인 예정", "warn")
                 return False
             if self.store.get(refine.ops(b).ok_key(b["shard"])) == merge_sha:
+                return True
+            if refine.spec_for(b).cross_shard and b["shard"] != f"{refine.SHARDS:03d}":
+                # A cross-shard Stage's next shard verifies, at finalize, every shard its PR affects (nearly all) on a
+                # tree containing this merge, so a blocking second verify here only delays that next shard. The final
+                # shard, whose record completes the Stage (#10512), still verifies its merged change.
+                self.store.set(refine.ops(b).ok_key(b["shard"]), merge_sha)
+                self.store.log(b["id"], f"머지 변경 {merge_sha[:10]}을 {self._stage(b)} 샤드 {b['shard']} 완료로 기록합니다 "
+                               f"(머지 후 verify는 다음 샤드 최종화 verify가 대신합니다)")
                 return True
             parent = self.git.merge_base(Path(b["worktree"]), f"{merge_sha}^1", merge_sha)
             outcome = self._refine_verify_call(b, merge_sha, parent)[0]()

@@ -260,6 +260,7 @@ class ParallelStage3:
                 if self._halted_by_boundary(b, round_):
                     break
                 self._save_task(b, self.store.task_row(b["id"], row["task"]), round_)
+                self._refill_after_save(b, round_)   # a freed slot starts now, not after every other save
         b = self.store.batch(b["id"])
         if b["state"] != "PRODUCING":
             return
@@ -275,6 +276,17 @@ class ParallelStage3:
             return self._finish(b)
         if self._only_held_left(b, rows):
             return self._halt_held(b, rows)
+        self._fill_slots(b, rows, round_)
+
+    def _refill_after_save(self, b, round_: _Round) -> None:
+        """Each save-chunk takes seconds and several answers often arrive in one tick: start a pending task in the slot
+        a save just freed instead of after the whole save loop. The same gates as the end of the tick apply."""
+        b = self.store.batch(b["id"])
+        if b["state"] != "PRODUCING":
+            return
+        rows = {r["task"]: r for r in self.store.task_rows(b["id"])}
+        if any(r["state"] == "FAILED" for r in rows.values()):
+            return
         self._fill_slots(b, rows, round_)
 
     def _all_saved(self, b, rows) -> bool:
