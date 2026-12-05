@@ -133,7 +133,6 @@
 {"id":"w23151","sid":"w23151-s1","tt":"반복 이행","tp":"action","rv":3}
 {"id":"w23151","sid":"w23151-s1","tt":"채권 관계","tp":"association","rv":3}
 {"id":"w23151","sid":"w23151-s1","tt":"서비스 계약","tp":"association","rv":5}
-{"id":"w23151","sid":"w23151-s1","tid":"w35295","tsid":"w35295-s2","tp":"association","rv":6,"ver":1,"fm":["구독"],"rfm":[]}
 {"id":"w23151","sid":"w23151-s1","tid":"w365761","tsid":"w365761-s1","tp":"association","rv":7,"ver":1,"fm":["할부"],"rfm":[]}
 {"id":"w23151","sid":"w23151-s1","tid":"w21086","tsid":"w21086-s2","tp":"association","rv":5,"ver":1,"fm":["계약법"],"rfm":[]}
 {"id":"w23151","sid":"w23151-s1","tt":"정기 지급","tp":"action","rv":4}
@@ -5312,7 +5311,6 @@
 {"id":"w23684","sid":"w23684-s1","tid":"w125636","tsid":"w125636-s3","tp":"association","rv":6,"ver":1,"fm":["물리"],"rfm":[]}
 {"id":"w23684","sid":"w23684-s1","tid":"w504837","tsid":"w504837-s1","tp":"association","rv":6,"ver":1,"fm":["화학"],"rfm":[]}
 {"id":"w23684","sid":"w23684-s1","tid":"w87187","tsid":"w87187-s1","tp":"association","rv":5,"ver":1,"fm":["돌"],"rfm":[]}
-{"id":"w23684","sid":"w23684-s1","tid":"w34674","tsid":"w34674-s1","tp":"association","rv":5,"ver":1,"fm":["광물"],"rfm":[]}
 {"id":"w23684","sid":"w23684-s1","tid":"w179923","tsid":"w179923-s1","tp":"association","rv":4,"ver":1,"fm":["상전이"],"rfm":[]}
 {"id":"w23684","sid":"w23684-s1","tt":"응집상","tp":"association","rv":5}
 {"id":"w23684","sid":"w23684-s1","tt":"고체역학","tp":"association","rv":6}
@@ -7835,7 +7833,7 @@
 {"id":"w24012","sid":"w24012-s1","tid":"w124680","tsid":"w124680-s2","tp":"association","rv":6,"ver":1,"fm":["문헌학"],"rfm":[]}
 {"id":"w24012","sid":"w24012-s1","tid":"w391724","tsid":"w391724-s1","tp":"action","rv":4,"ver":1,"fm":["검증"],"rfm":[]}
 {"id":"w24012","sid":"w24012-s1","tt":"문서감정","tp":"action","rv":6}
-{"id":"w24012","sid":"w24012-s1","tid":"w34337","tsid":"w34337-s1","tp":"action","rv":4,"ver":1,"fm":["교열"],"rfm":[]}
+{"id":"w24012","sid":"w24012-s1","tid":"w34337","tsid":"w34337-s1","tp":"association","rv":4,"ver":1,"fm":["교열"],"rfm":[]}
 {"id":"w24012","sid":"w24012-s1","tid":"w254336","tsid":"w254336-s1","tp":"action","rv":4,"ver":1,"fm":["원전비평"],"rfm":[]}
 {"id":"w24012","sid":"w24012-s1","tid":"w497687","tsid":"w497687-s1","tp":"association","rv":6,"ver":1,"fm":["판본"],"rfm":[]}
 {"id":"w24012","sid":"w24012-s1","tid":"w504435","tsid":"w504435-s1","tp":"action","rv":4,"ver":1,"fm":["확인"],"rfm":[]}
