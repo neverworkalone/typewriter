@@ -445,13 +445,11 @@ const RAW_CI_CATEGORIES = Object.freeze({
           'scripts/ci/run-category.mjs',
         ],
       ),
-      affectedTestCheck('scripts/ci/data-pr-check.test.mjs', 'Test lightweight pure data PR contract check', [
+      affectedTestCheck('scripts/ci/data-pr-check.test.mjs', 'Test pure data PR path scope check', [
         '.github/workflows/ci.yml',
         'scripts/ci/changed-files.mjs',
         'scripts/ci/data-pr-check.mjs',
         'scripts/relation/candidate-contract.mjs',
-        'scripts/relation/persisted-jsonl.mjs',
-        'schema/canonical-record.schema.json',
       ]),
       {
         ...globalCanonicalAuditCheck(),
