@@ -3559,7 +3559,6 @@
 {"id":"w467506","sid":"w467506-s1","tt":"도로주행","tp":"association","rv":5}
 {"id":"w467506","sid":"w467506-s1","tid":"w205169","tsid":"w205169-s2","tp":"association","rv":5,"ver":1,"fm":["시동"],"rfm":[]}
 {"id":"w467506","sid":"w467506-s1","tid":"w402169","tsid":"w402169-s1","tp":"association","rv":6,"ver":1,"fm":["교통"],"rfm":[]}
-{"id":"w467506","sid":"w467506-s1","tid":"w84588","tsid":"w84588-s1","tp":"scene","rv":6,"ver":1,"fm":["도로"],"rfm":[]}
 {"id":"w467506","sid":"w467506-s1","tid":"w483771","tsid":"w483771-s1","tp":"association","rv":5,"ver":1,"fm":["차량"],"rfm":[]}
 {"id":"w467506","sid":"w467506-s1","tt":"안전운전","tp":"association","rv":4}
 {"id":"w467506","sid":"w467506-s1","tt":"방어운전","tp":"association","rv":5}
@@ -5357,7 +5356,7 @@
 {"id":"w467699","sid":"w467699-s3","tid":"w343986","tsid":"w343986-s2","tp":"association","rv":4,"ver":1,"fm":["키"],"rfm":[]}
 {"id":"w467699","sid":"w467699-s3","tid":"w477276","tsid":"w477276-s1","tp":"association","rv":6,"ver":1,"fm":["잡초"],"rfm":[]}
 {"id":"w467699","sid":"w467699-s3","tid":"w276808","tsid":"w276808-s1","tp":"scene","rv":7,"ver":1,"fm":["장마"],"rfm":[]}
-{"id":"w467699","sid":"w467699-s3","tid":"w84298","tsid":"w84298-s1","tp":"association","rv":6,"ver":1,"fm":["덩굴"],"rfm":[]}
+{"id":"w467699","sid":"w467699-s3","tid":"w84298","tsid":"w84298-s1","tp":"sensory","rv":6,"ver":1,"fm":["덩굴"],"rfm":[]}
 {"id":"w467699","sid":"w467699-s3","tid":"w154818","tsid":"w154818-s1","tp":"scene","rv":7,"ver":1,"fm":["봄비"],"rfm":[]}
 {"id":"w467699","sid":"w467699-s3","tid":"w367507","tsid":"w367507-s1","tp":"scene","rv":7,"ver":1,"fm":["햇살"],"rfm":[]}
 {"id":"w467699","sid":"w467699-s3","tt":"쑤욱쑤욱","tp":"near","rv":3}
@@ -7624,7 +7623,6 @@
 {"id":"w467924","sid":"w467924-s2","tid":"w409358","tsid":"w409358-s1","tp":"scene","rv":7,"ver":1,"fm":["노을"],"rfm":[]}
 {"id":"w467925","sid":"w467925-s1","tt":"쭈그러짐","tp":"near","rv":3}
 {"id":"w467925","sid":"w467925-s1","tt":"시듦","tp":"near","rv":4}
-{"id":"w467925","sid":"w467925-s1","tid":"w84298","tsid":"w84298-s1","tp":"association","rv":5,"ver":1,"fm":["덩굴"],"rfm":[]}
 {"id":"w467925","sid":"w467925-s1","tt":"말라비틀어짐","tp":"near","rv":3}
 {"id":"w467925","sid":"w467925-s1","tid":"w389762","tsid":"w389762-s1","tp":"scene","rv":7,"ver":1,"fm":["가을"],"rfm":[]}
 {"id":"w467925","sid":"w467925-s1","tt":"주름박","tp":"near","rv":4}
