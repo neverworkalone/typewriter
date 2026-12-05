@@ -3544,7 +3544,6 @@
 {"id":"w310980","sid":"w310980-s1","tid":"w313021","tsid":"w313021-s1","tp":"association","rv":4,"ver":1,"fm":["진도"],"rfm":[]}
 {"id":"w310980","sid":"w310980-s1","tid":"w499841","tsid":"w499841-s1","tp":"scene","rv":4,"ver":1,"fm":["피해"],"rfm":[]}
 {"id":"w310980","sid":"w310980-s1","tt":"조기경보","tp":"association","rv":6}
-{"id":"w310980","sid":"w310980-s1","tid":"w80632","tsid":"w80632-s1","tp":"association","rv":5,"ver":1,"fm":["대비"],"rfm":[]}
 {"id":"w310981","sid":"w310981-s1","tid":"w488455","tsid":"w488455-s1","tp":"association","rv":5,"ver":1,"fm":["지진파"],"rfm":[]}
 {"id":"w310981","sid":"w310981-s1","tid":"w489838","tsid":"w489838-s1","tp":"action","rv":3,"ver":1,"fm":["측정"],"rfm":[]}
 {"id":"w310981","sid":"w310981-s1","tt":"진원지 거리","tp":"near","rv":3}
@@ -3857,7 +3856,6 @@
 {"id":"w311020","sid":"w311020-s1","tid":"w477256","tsid":"w477256-s2","tp":"near","rv":4,"ver":1,"fm":["장파"],"rfm":[]}
 {"id":"w311020","sid":"w311020-s1","tid":"w503114","tsid":"w503114-s1","tp":"association","rv":5,"ver":1,"fm":["해안"],"rfm":[]}
 {"id":"w311020","sid":"w311020-s1","tid":"w499093","tsid":"w499093-s1","tp":"near","rv":3,"ver":1,"fm":["파도"],"rfm":[]}
-{"id":"w311020","sid":"w311020-s1","tid":"w81096","tsid":"w81096-s1","tp":"association","rv":6,"ver":1,"fm":["대양"],"rfm":[]}
 {"id":"w311020","sid":"w311020-s1","tid":"w434586","tsid":"w434586-s1","tp":"association","rv":5,"ver":1,"fm":["범람"],"rfm":[]}
 {"id":"w311020","sid":"w311020-s1","tid":"w286810","tsid":"w286810-s1","tp":"association","rv":4,"ver":1,"fm":["재난"],"rfm":[]}
 {"id":"w311020","sid":"w311020-s1","tid":"w114172","tsid":"w114172-s1","tp":"association","rv":5,"ver":1,"fm":["먼바다"],"rfm":[]}
@@ -5946,7 +5944,7 @@
 {"id":"w311309","sid":"w311309-s3","tid":"w210689","tsid":"w210689-s1","tp":"association","rv":5,"ver":1,"fm":["식탐"],"rfm":[]}
 {"id":"w311309","sid":"w311309-s3","tid":"w496573","tsid":"w496573-s2","tp":"action","rv":4,"ver":1,"fm":["폭식"],"rfm":[]}
 {"id":"w311309","sid":"w311309-s3","tid":"w503766","tsid":"w503766-s1","tp":"near","rv":4,"ver":1,"fm":["허겁지겁"],"rfm":[]}
-{"id":"w311309","sid":"w311309-s3","tid":"w80290","tsid":"w80290-s1","tp":"association","rv":6,"ver":1,"fm":["대식가"],"rfm":[]}
+{"id":"w311309","sid":"w311309-s3","tid":"w80290","tsid":"w80290-s1","tp":"sensory","rv":5,"ver":1,"fm":["대식가"],"rfm":[]}
 {"id":"w311309","sid":"w311309-s3","tid":"w451100","tsid":"w451100-s1","tp":"sensory","rv":6,"ver":1,"fm":["소음"],"rfm":[]}
 {"id":"w311309","sid":"w311309-s3","tid":"w114289","tsid":"w114289-s2","tp":"association","rv":5,"ver":1,"fm":["먹성"],"rfm":[]}
 {"id":"w311309","sid":"w311309-s3","tid":"w504321","tsid":"w504321-s2","tp":"sensory","rv":4,"ver":1,"fm":["후루룩"],"rfm":[]}
@@ -5982,7 +5980,6 @@
 {"id":"w311310","sid":"w311310-s3","tid":"w496573","tsid":"w496573-s2","tp":"action","rv":5,"ver":1,"fm":["폭식"],"rfm":[]}
 {"id":"w311310","sid":"w311310-s3","tt":"먹방","tp":"scene","rv":6}
 {"id":"w311310","sid":"w311310-s3","tid":"w503766","tsid":"w503766-s1","tp":"near","rv":3,"ver":1,"fm":["허겁지겁"],"rfm":[]}
-{"id":"w311310","sid":"w311310-s3","tid":"w80290","tsid":"w80290-s1","tp":"association","rv":5,"ver":1,"fm":["대식가"],"rfm":[]}
 {"id":"w311310","sid":"w311310-s3","tt":"식사 예절","tp":"scene","rv":6}
 {"id":"w311310","sid":"w311310-s3","tid":"w451100","tsid":"w451100-s1","tp":"sensory","rv":6,"ver":1,"fm":["소음"],"rfm":[]}
 {"id":"w311310","sid":"w311310-s3","tid":"w114289","tsid":"w114289-s2","tp":"association","rv":5,"ver":1,"fm":["먹성"],"rfm":[]}
