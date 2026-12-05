@@ -11,7 +11,8 @@ import { parseDropExclusionJsonl, parseDropJsonl } from '../relation/persisted-j
  * Canonical rows come from the caller's already loaded context; data files are read once, one at a time.
  */
 
-const decoder = new TextDecoder('utf-8', { fatal: true });
+// A BOM is kept so it fails JSON parsing here exactly as it does for the readers of these files.
+const decoder = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
 
 async function readUtf8(filePath, name) {
   const bytes = await readFile(filePath);

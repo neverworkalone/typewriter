@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
@@ -744,6 +744,12 @@ test('Deep stored Drop/Candidate contract rejects bad binding and non-UTF-8 byte
     await write(drop, `${JSON.stringify({ id: 'w100', sid: 'w100-s1', cd: '산들', by: 'e' })}\n`);
     await write(candidate, `${JSON.stringify({ record_id: 'w100', senses: [{ sense_id: 'w100-s1', candidates: ['산들'] }] })}\n`);
     assert.deepEqual(await run(), { dropFiles: 1, candidateFiles: 1 });
+    for (const file of [drop, candidate]) {
+      const valid = await readFile(path.join(root, file), 'utf8');
+      await write(file, `\uFEFF${valid}`);
+      await assert.rejects(run(), (error) => error.message.includes(`${file}:`) && /not valid JSON/u.test(error.message));
+      await write(file, valid);
+    }
     await write(drop, `${JSON.stringify({ id: 'w100', sid: 'w100-s9', cd: '산들', by: 'e' })}\n`);
     await write(candidate, Buffer.from([0xff, 0x0a]));
     await assert.rejects(run(), (error) => /is not a sense of w100/u.test(error.message) && /is not valid UTF-8/u.test(error.message));
