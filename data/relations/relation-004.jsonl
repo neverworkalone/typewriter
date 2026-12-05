@@ -2772,7 +2772,6 @@
 {"id":"w3172","sid":"w3172-s1","tid":"w465327","tsid":"w465327-s1","tp":"action","rv":5,"ver":1,"fm":["운동"],"rfm":["각"]}
 {"id":"w3172","sid":"w3172-s1","tid":"w143981","tsid":"w143981-s1","tp":"action","rv":3,"ver":1,"fm":["보행"],"rfm":["각"]}
 {"id":"w3172","sid":"w3172-s1","tid":"w500865","tsid":"w500865-s1","tp":"association","rv":3,"ver":1,"fm":["하체"],"rfm":["각"]}
-{"id":"w3172","sid":"w3172-s1","tid":"w31671","tsid":"w31671-s1","tp":"association","rv":4,"ver":1,"fm":["관절"],"rfm":["각"]}
 {"id":"w3172","sid":"w3172-s1","tid":"w197525","tsid":"w197525-s1","tp":"association","rv":5,"ver":1,"fm":["슬개골"],"rfm":["각"]}
 {"id":"w3172","sid":"w3172-s1","tid":"w72853","tsid":"w72853-s1","tp":"association","rv":3,"ver":1,"fm":["다리뼈"],"rfm":["각"]}
 {"id":"w3172","sid":"w3172-s1","tid":"w82219","tsid":"w82219-s1","tp":"association","rv":5,"ver":1,"fm":["대퇴골"],"rfm":["각"]}
@@ -7063,7 +7062,6 @@
 {"id":"w3392","sid":"w3392-s1","tt":"상호주관","tp":"near","rv":1}
 {"id":"w3392","sid":"w3392-s1","tid":"w181708","tsid":"w181708-s1","tp":"near","rv":1,"ver":1,"fm":["상호주관성"],"rfm":["간주관적"]}
 {"id":"w3392","sid":"w3392-s1","tid":"w481948","tsid":"w481948-s1","tp":"association","rv":5,"ver":1,"fm":["주관성"],"rfm":["간주관적"]}
-{"id":"w3392","sid":"w3392-s1","tid":"w31638","tsid":"w31638-s1","tp":"near","rv":3,"ver":1,"fm":["공통"],"rfm":["간주관적"]}
 {"id":"w3392","sid":"w3392-s1","tt":"공통 인식","tp":"near","rv":3}
 {"id":"w3392","sid":"w3392-s1","tt":"공통감각","tp":"association","rv":5}
 {"id":"w3392","sid":"w3392-s1","tid":"w391661","tsid":"w391661-s1","tp":"association","rv":5,"ver":1,"fm":["공감"],"rfm":["간주관적"]}
@@ -7105,7 +7103,6 @@
 {"id":"w3392","sid":"w3392-s1","tt":"공유의미","tp":"near","rv":3}
 {"id":"w3392","sid":"w3392-s2","tt":"상호주관적","tp":"near","rv":1}
 {"id":"w3392","sid":"w3392-s2","tid":"w481948","tsid":"w481948-s1","tp":"association","rv":5,"ver":1,"fm":["주관성"],"rfm":[]}
-{"id":"w3392","sid":"w3392-s2","tid":"w31638","tsid":"w31638-s1","tp":"near","rv":3,"ver":1,"fm":["공통"],"rfm":[]}
 {"id":"w3392","sid":"w3392-s2","tid":"w30462","tsid":"w30462-s2","tp":"near","rv":2,"ver":1,"fm":["공통적"],"rfm":[]}
 {"id":"w3392","sid":"w3392-s2","tt":"공통 인식","tp":"association","rv":3}
 {"id":"w3392","sid":"w3392-s2","tt":"공통감각","tp":"association","rv":5}
@@ -14445,7 +14442,7 @@
 {"id":"w4014","sid":"w4014-s1","tid":"w451489","tsid":"w451489-s1","tp":"association","rv":6,"ver":1,"fm":["수당"],"rfm":[]}
 {"id":"w4014","sid":"w4014-s1","tt":"과지급","tp":"near","rv":2}
 {"id":"w4014","sid":"w4014-s1","tt":"액수 초과","tp":"near","rv":3}
-{"id":"w4014","sid":"w4014-s1","tid":"w31206","tsid":"w31206-s1","tp":"near","rv":3,"ver":1,"fm":["과잉"],"rfm":[]}
+{"id":"w4014","sid":"w4014-s1","tid":"w31206","tsid":"w31206-s1","tp":"association","rv":5,"ver":1,"fm":["과잉"],"rfm":[]}
 {"id":"w4014","sid":"w4014-s1","tt":"추가 지급","tp":"near","rv":3}
 {"id":"w4014","sid":"w4014-s1","tid":"w326978","tsid":"w326978-s1","tp":"near","rv":2,"ver":1,"fm":["초과액"],"rfm":[]}
 {"id":"w4014","sid":"w4014-s1","tid":"w31096","tsid":"w31096-s1","tp":"near","rv":3,"ver":1,"fm":["과납"],"rfm":[]}
@@ -14896,7 +14893,7 @@
 {"id":"w4043","sid":"w4043-s1","tid":"w516751","tsid":"w516751-s1","tp":"scene","rv":5,"ver":1,"fm":["옆자리"],"rfm":[]}
 {"id":"w4043","sid":"w4043-s1","tid":"w308150","tsid":"w308150-s1","tp":"near","rv":2,"ver":1,"fm":["지근거리"],"rfm":[]}
 {"id":"w4043","sid":"w4043-s1","tid":"w44795","tsid":"w44795-s1","tp":"near","rv":3,"ver":1,"fm":["근거리"],"rfm":[]}
-{"id":"w4044","sid":"w4044-s1","tid":"w31259","tsid":"w31259-s1","tp":"near","rv":3,"ver":1,"fm":["과부"],"rfm":[]}
+{"id":"w4044","sid":"w4044-s1","tid":"w31259","tsid":"w31259-s1","tp":"association","rv":4,"ver":1,"fm":["과부"],"rfm":[]}
 {"id":"w4044","sid":"w4044-s1","tid":"w276593","tsid":"w276593-s1","tp":"near","rv":3,"ver":1,"fm":["이혼녀"],"rfm":[]}
 {"id":"w4044","sid":"w4044-s1","tid":"w489985","tsid":"w489985-s1","tp":"near","rv":5,"ver":1,"fm":["첩"],"rfm":[]}
 {"id":"w4044","sid":"w4044-s1","tid":"w406290","tsid":"w406290-s2","tp":"near","rv":2,"ver":1,"fm":["내연"],"rfm":[]}
@@ -15909,7 +15906,7 @@
 {"id":"w4158","sid":"w4158-s1","tid":"w444254","tsid":"w444254-s1","tp":"association","rv":6,"ver":1,"fm":["석탄"],"rfm":[]}
 {"id":"w4158","sid":"w4158-s1","tid":"w445797","tsid":"w445797-s1","tp":"association","rv":6,"ver":1,"fm":["산림"],"rfm":[]}
 {"id":"w4158","sid":"w4158-s1","tid":"w34674","tsid":"w34674-s1","tp":"association","rv":6,"ver":1,"fm":["광물"],"rfm":[]}
-{"id":"w4158","sid":"w4158-s1","tid":"w31206","tsid":"w31206-s1","tp":"near","rv":4,"ver":1,"fm":["과잉"],"rfm":[]}
+{"id":"w4158","sid":"w4158-s1","tid":"w31206","tsid":"w31206-s1","tp":"association","rv":5,"ver":1,"fm":["과잉"],"rfm":[]}
 {"id":"w4160","sid":"w4160-s1","tt":"임시 채권","tp":"near","rv":1}
 {"id":"w4160","sid":"w4160-s1","tid":"w396480","tsid":"w396480-s1","tp":"action","rv":5,"ver":1,"fm":["교부"],"rfm":[]}
 {"id":"w4160","sid":"w4160-s1","tt":"본채권","tp":"association","rv":3}
