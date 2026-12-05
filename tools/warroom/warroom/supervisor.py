@@ -1686,13 +1686,7 @@ class Supervisor:
         if base is None:
             base = self.git.merge_base(Path(b["worktree"]), head, f"origin/{self.cfg['base_branch']}")
         judgments = Path(b["worktree"]) if spec.verify_judgments else None   # D1: its kept judgments (#10171)
-
-        def call():
-            outcome = self.git.verify_refine_outcome(head, spec.cli, b["shard"], base, judgments=judgments)
-            if outcome.ok:   # the exact change last proved: a merge of this HEAD onto this base needs no second verify
-                self.store.set(f"s3_verified_{b['id']}", json.dumps({"head": head, "base": base}, sort_keys=True))
-            return outcome
-        return (call,
+        return (lambda: self.git.verify_refine_outcome(head, spec.cli, b["shard"], base, judgments=judgments),
                 f"node {spec.cli} verify --shard {b['shard']} --base {base}"
                 + (f" --judgments {judgments}" if judgments else ""))
 
@@ -3793,20 +3787,16 @@ class Supervisor:
                 return False
             if self.store.get(refine.ops(b).ok_key(b["shard"])) == merge_sha:
                 return True
-            parent = self.git.merge_base(Path(b["worktree"]), f"{merge_sha}^1", merge_sha)
-            try:
-                proved = json.loads(self.store.get(f"s3_verified_{b['id']}") or "{}")
-            except ValueError:
-                proved = {}
-            if (refine.spec_for(b).cross_shard and b["shard"] != f"{refine.SHARDS:03d}"
-                    and proved == {"head": info.get("head_sha"), "base": parent}):
-                # The merged PR HEAD is the one verified, onto the very base this merge landed on: the merged tree is
-                # that verified tree, so a second verify would only repeat it and delay the next shard. Any master
-                # move in between, or the final shard whose record completes the Stage (#10512), still verifies.
+            if refine.spec_for(b).cross_shard and b["shard"] != f"{refine.SHARDS:03d}":
+                # Owner decision (PR #11494): a merged shard's data is fixed by relation key whenever a defect is found,
+                # before publication, and the next shard's finalize verify (nearly every shard) and Deep CI find it; a
+                # blocking verify here only delays the next shard. The final shard, whose record completes the Stage
+                # (#10512), still verifies its merged change.
                 self.store.set(refine.ops(b).ok_key(b["shard"]), merge_sha)
-                self.store.log(b["id"], f"머지 변경 {merge_sha[:10]}은 verify한 HEAD {parent[:10]}..{proved['head'][:10]}와 "
-                               f"같아 {self._stage(b)} 샤드 {b['shard']} 완료로 기록합니다")
+                self.store.log(b["id"], f"머지 변경 {merge_sha[:10]}을 {self._stage(b)} 샤드 {b['shard']} 완료로 기록합니다 "
+                               f"(머지 후 verify 생략: 다음 샤드 최종화 verify와 Deep CI가 대신 검사)")
                 return True
+            parent = self.git.merge_base(Path(b["worktree"]), f"{merge_sha}^1", merge_sha)
             outcome = self._refine_verify_call(b, merge_sha, parent)[0]()
             ok, detail = outcome.ok, outcome.tail
         except TRANSIENT as error:

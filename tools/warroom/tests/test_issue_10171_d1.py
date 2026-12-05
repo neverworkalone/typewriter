@@ -348,32 +348,16 @@ class DropVerifyAndReplay(unittest.TestCase):
                 self.assertEqual(w.git.refine_verify_judgments, [path if spec.verify_judgments else None])
                 self.assertEqual(base.call_args.args[1:], (f"{merge}^1", merge))
 
-    def test_a_non_final_s4_merge_skips_verify_only_when_it_is_the_verified_head_on_the_verified_base(self):
-        """The merged tree equals the last verified one only when the merged PR HEAD was verified onto the very parent
-        the merge landed on; no record, another HEAD or a master move in between (push → merge) still verifies."""
-        merge, head, parent = "c" * 40, "a" * 40, "d" * 40
-        for record, verified in ((None, True), ({"head": head, "base": parent}, False),
-                                 ({"head": head, "base": "e" * 40}, True), ({"head": "f" * 40, "base": parent}, True)):
-            w = world(self)
-            w.now, w.git.on_base = 10 ** 9, True
-            b, _ = self.batch(w, STAGE3_METHOD, "s4", "017")
-            if record:
-                w.store.set(f"s3_verified_{b['id']}", json.dumps(record))
-            with mock.patch.object(w.git, "merge_base", return_value=parent, create=True):
-                self.assertTrue(w.sup._stage3_merged_verify(b, {"number": 7, "merge_commit_sha": merge, "head_sha": head}))
-            self.assertEqual(w.store.get(stage4.SPEC.ok_key("017")), merge)
-            self.assertEqual(bool(w.git.__dict__.get("refine_verify_calls")), verified, record)
-
-    def test_a_successful_verify_records_the_exact_head_and_base_it_proved(self):
+    def test_a_non_final_s4_shard_completes_at_merge_without_a_second_verify(self):
+        """Owner decision (PR #11494): a non-final S4 shard records its merge_sha at merge without a blocking verify,
+        even when master moved between its last verify and the merge; the final shard still verifies (above)."""
         w = world(self)
+        w.now, w.git.on_base = 10 ** 9, True
         b, _ = self.batch(w, STAGE3_METHOD, "s4", "017")
-        w.git.refine_verify_fail = ("017",)
-        with mock.patch.object(w.git, "merge_base", return_value="b" * 40, create=True):
-            self.assertFalse(w.sup._refine_verify_call(b, "a" * 40)[0]().ok)
-            self.assertIsNone(w.store.get(f"s3_verified_{b['id']}"))
-            w.git.refine_verify_fail = ()
-            self.assertTrue(w.sup._refine_verify_call(b, "a" * 40)[0]().ok)
-        self.assertEqual(json.loads(w.store.get(f"s3_verified_{b['id']}")), {"head": "a" * 40, "base": "b" * 40})
+        with mock.patch.object(w.git, "merge_base", side_effect=AssertionError("no verify range"), create=True):
+            self.assertTrue(w.sup._stage3_merged_verify(b, {"number": 7, "merge_commit_sha": "c" * 40}))
+        self.assertEqual(w.store.get(stage4.SPEC.ok_key("017")), "c" * 40)
+        self.assertEqual(w.git.__dict__.get("refine_verify_calls", []), [])
 
     def test_a_cleanup_retry_after_master_moved_finishes_without_the_removed_worktree(self):
         """#10338: S4/D1 verified the merged change and recorded its merge_sha; the worktree was removed and the run
