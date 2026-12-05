@@ -290,11 +290,11 @@ class LazyOpenPrFiles(unittest.TestCase):
 
 
 class DropVerifyAndReplay(unittest.TestCase):
-    def batch(self, w, method, tag):
-        path = w.paths.worktrees / f"{tag}-001"
+    def batch(self, w, method, tag, shard="001"):
+        path = w.paths.worktrees / f"{tag}-{shard}"
         path.mkdir(parents=True)
-        w.git.reg[str(path)] = f"{tag}-codex-001"
-        bid = w.store.create_batch(method=method, producer="codex", shard="001", batch=tag, branch=f"{tag}-codex-001",
+        w.git.reg[str(path)] = f"{tag}-codex-{shard}"
+        bid = w.store.create_batch(method=method, producer="codex", shard=shard, batch=tag, branch=f"{tag}-codex-{shard}",
                                    worktree=str(path))
         return w.store.batch(bid), path
 
@@ -331,22 +331,33 @@ class DropVerifyAndReplay(unittest.TestCase):
         self.assertFalse(stage4.SPEC.replay_drops_only, "S4 keeps its cross-shard replay")
 
     def test_merged_verify_uses_each_stages_own_verify_of_the_merged_change(self):
-        """#10330: after merge, S4 and D1 run their CLI verify over exactly merge_sha^1..merge_sha (D1 with its kept
-        judgments), and only success records the ok key: the verified merge_sha (#10338)."""
-        merge, parent = "c" * 40, "d" * 40
-        for tag, method, spec in (("s4", STAGE3_METHOD, stage4.SPEC), ("d1", DROP_METHOD, stage_d1.SPEC)):
+        """#10330: after merge, D1 and the final S4 shard run their CLI verify over exactly merge_sha^1..merge_sha (D1
+        with its kept judgments), and only success records the ok key: the verified merge_sha (#10338)."""
+        merge, parent, final = "c" * 40, "d" * 40, f"{refine.SHARDS:03d}"
+        for tag, method, spec, shard in (("s4", STAGE3_METHOD, stage4.SPEC, final), ("d1", DROP_METHOD, stage_d1.SPEC, "001")):
             for fail in (False, True):
                 w = world(self)
                 w.now, w.git.on_base = 10 ** 9, True
-                w.git.refine_verify_fail = ("001",) if fail else ()
-                b, path = self.batch(w, method, tag)
+                w.git.refine_verify_fail = (shard,) if fail else ()
+                b, path = self.batch(w, method, tag, shard)
                 with mock.patch.object(w.git, "merge_base", return_value=parent, create=True) as base:
                     result = w.sup._stage3_merged_verify(b, {"number": 7, "merge_commit_sha": merge})
                 self.assertEqual(result, not fail, (tag, [e["msg"] for e in w.store.events_after(0)][-3:]))
-                self.assertEqual(w.store.get(spec.ok_key("001")), None if fail else merge, tag)
-                self.assertEqual(w.git.refine_verify_calls, [(merge, spec.cli, "001", parent)])
+                self.assertEqual(w.store.get(spec.ok_key(shard)), None if fail else merge, tag)
+                self.assertEqual(w.git.refine_verify_calls, [(merge, spec.cli, shard, parent)])
                 self.assertEqual(w.git.refine_verify_judgments, [path if spec.verify_judgments else None])
                 self.assertEqual(base.call_args.args[1:], (f"{merge}^1", merge))
+
+    def test_a_non_final_s4_shard_completes_at_merge_without_a_second_verify(self):
+        """Owner decision (PR #11494): a non-final S4 shard records its merge_sha at merge without a blocking verify,
+        even when master moved between its last verify and the merge; the final shard still verifies (above)."""
+        w = world(self)
+        w.now, w.git.on_base = 10 ** 9, True
+        b, _ = self.batch(w, STAGE3_METHOD, "s4", "017")
+        with mock.patch.object(w.git, "merge_base", side_effect=AssertionError("no verify range"), create=True):
+            self.assertTrue(w.sup._stage3_merged_verify(b, {"number": 7, "merge_commit_sha": "c" * 40}))
+        self.assertEqual(w.store.get(stage4.SPEC.ok_key("017")), "c" * 40)
+        self.assertEqual(w.git.__dict__.get("refine_verify_calls", []), [])
 
     def test_a_cleanup_retry_after_master_moved_finishes_without_the_removed_worktree(self):
         """#10338: S4/D1 verified the merged change and recorded its merge_sha; the worktree was removed and the run
