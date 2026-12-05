@@ -156,6 +156,83 @@ class Stage4Finalize(unittest.TestCase):
         self.assertIn("- Senses: 9 (input p 5, s 3, e 1; Polish 4, Policy Skip 1)", body)
         self.assertIn("- Affected Shards: 001, 007", body)
 
+    def test_a_moved_master_is_replayed_before_the_first_push_and_a_stop_right_after_it_resumes(self):
+        """A D1 merged after the S4 work base shares its Relation file: finalize replays the latest master by relation
+        key before the first push, then verifies and submits that HEAD once. A stop right after the replay merge commit
+        (nothing else recorded) resumes from that HEAD, recognised from Git alone."""
+        w, tip, merged = self.w, self.w.git.base_sha, "e" * 40
+        w.git.changed_between_paths, w.git.on_base = [OTHER], True
+        calls = []
+
+        class Stop(BaseException):
+            pass
+
+        def replay(path, branch, base, sha, owned, **kwargs):
+            calls.append((sha, set(owned), kwargs))
+            w.git.ancestor_pairs |= {(w.git.local_head, merged), (sha, merged)}
+            w.git.commit_parent_sha, w.git.local_head = w.git.local_head, merged
+            raise Stop()
+
+        def applied(*_args):
+            w.git.dirty_text = f" M {OTHER}\n"
+            return {"status": "applied", "affected_shards": ["001", "007"], "conflicts": []}
+        with mock.patch.object(w.git, "replay_relation_merge", side_effect=replay, create=True):
+            with self.assertRaises(Stop):
+                self.finalize(applied)
+            self.assertEqual(calls, [(tip, {S4_RELATION, OTHER}, {"relations_only": True, "drops_only": False})])
+            self.assertFalse(w.git.__dict__.get("refine_verify_calls"))
+            w.store.update(self.b["id"], state="PRODUCING", run_kind="s3_finalize", error=None)
+            with mock.patch.object(self.ops, "checkpoint", return_value=None), \
+                    mock.patch.object(self.ops, "report", return_value={"shard": "001"}):
+                w.sup._stage3_finalize_do(w.store.batch(self.b["id"]))
+        b = w.store.batch(self.b["id"])
+        self.assertEqual(b["state"], "WAITING_REVIEW", b["error"])
+        self.assertEqual(len(calls), 1, "the replayed HEAD already contains the latest master")
+        self.assertEqual([c[0] for c in w.git.refine_verify_calls], [merged])
+        self.assertEqual(w.git.remote["s4-codex-001"], merged)
+
+    def test_a_merge_commit_not_over_the_recorded_data_commit_is_not_taken_for_a_pre_pr_replay(self):
+        w, committed = self.w, "a" * 40
+        b = w.store.batch(self.b["id"])
+        w.git.local_head, w.git.on_base, w.git.changed_between_paths = "e" * 40, True, [OTHER]
+        w.git.commit_parent_sha = committed
+        self.assertTrue(w.sup._own_prepr_replay(b, Path(b["worktree"]), committed, "e" * 40))
+        for name, value in (("commit_parent_sha", "c" * 40), ("on_base", False), ("changed_between_paths", ["src/x.js"])):
+            saved = getattr(w.git, name)
+            setattr(w.git, name, value)
+            self.assertFalse(w.sup._own_prepr_replay(b, Path(b["worktree"]), committed, "e" * 40), name)
+            setattr(w.git, name, saved)
+        w.git.remote["s4-codex-001"] = "e" * 40   # pushed exactly as HEAD (stop before the PR): still ours
+        self.assertTrue(w.sup._own_prepr_replay(b, Path(b["worktree"]), committed, "e" * 40))
+        w.git.remote["s4-codex-001"] = "d" * 40   # a remote that moved elsewhere is not
+        self.assertFalse(w.sup._own_prepr_replay(b, Path(b["worktree"]), committed, "e" * 40))
+
+    def test_a_stop_after_the_replay_push_and_before_the_pr_resumes_to_the_pr(self):
+        from warroom.github import GhTransient
+        w, merged = self.w, "e" * 40
+        w.git.changed_between_paths, w.git.on_base = [OTHER], True
+
+        def replay(path, branch, base, sha, owned, **kwargs):
+            w.git.ancestor_pairs |= {(w.git.local_head, merged), (sha, merged)}
+            w.git.commit_parent_sha, w.git.local_head = w.git.local_head, merged
+            return merged, {"ok": True}
+
+        def applied(*_args):
+            w.git.dirty_text = f" M {OTHER}\n"
+            return {"status": "applied", "affected_shards": ["001", "007"], "conflicts": []}
+        with mock.patch.object(w.git, "replay_relation_merge", side_effect=replay, create=True):
+            with mock.patch.object(w.gh, "open_prs", side_effect=GhTransient("api down")), \
+                    self.assertRaises(GhTransient):
+                self.finalize(applied)
+            self.assertEqual(w.git.remote["s4-codex-001"], merged)
+            with mock.patch.object(self.ops, "checkpoint", return_value=None), \
+                    mock.patch.object(self.ops, "report", return_value={"shard": "001"}):
+                w.sup._stage3_finalize_do(w.store.batch(self.b["id"]))
+        b = w.store.batch(self.b["id"])
+        self.assertEqual(b["state"], "WAITING_REVIEW", b["error"])
+        self.assertEqual(len(w.gh.created_prs), 1)
+        self.assertEqual(w.git.pushes, ["s4-codex-001"])
+
     def test_a_pr_read_behind_our_push_is_not_recorded_as_the_batch_head(self):
         w, branch, stale, pushed = self.w, "s4-codex-001", "a" * 40, "b" * 40
         w.store.update(self.b["id"], state="WAITING_REVIEW", pr_number=7, head_sha=pushed, run_kind="s3_finalize")

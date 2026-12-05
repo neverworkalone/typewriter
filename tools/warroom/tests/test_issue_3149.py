@@ -130,6 +130,17 @@ class Scheduling(Helpers, unittest.TestCase):
         self.assertEqual(self.count(w, "RUNNING"), 16)   # 017 took the freed slot
         self.assertEqual(self.states(w)["017"], "RUNNING")
 
+    def test_a_slot_freed_by_a_save_starts_before_the_next_save_of_the_same_tick(self):
+        """Answers arriving together are saved one by one (seconds each): the slot each save frees starts at once."""
+        w = self.world(4, cap=2)
+        self.respond(w, "001")
+        self.respond(w, "002")
+        seen, real = [], w.sup.s3p._save_task
+        w.sup.s3p._save_task = lambda b, row, round_: seen.append((row["task"], self.states(w)["003"])) or real(b, row, round_)
+        w.tick()
+        self.assertEqual(seen, [("001", "PENDING"), ("002", "RUNNING")])
+        self.assertEqual(self.states(w), {"001": "SAVED", "002": "SAVED", "003": "RUNNING", "004": "RUNNING"})
+
     def test_five_chunks_run_five_and_cap_one_is_sequential(self):
         self.assertEqual(self.count(self.world(5), "RUNNING"), 5)
         w = self.world(3, cap=1)
