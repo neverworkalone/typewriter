@@ -1421,7 +1421,7 @@
 {"id":"w84164","sid":"w84164-s1","tid":"w134009","tsid":"w134009-s1","tp":"action","rv":4,"ver":1,"fm":["발굴하다"],"rfm":[]}
 {"id":"w84164","sid":"w84164-s1","tid":"w400474","tsid":"w400474-s1","tp":"action","rv":5,"ver":1,"fm":["굴착하다"],"rfm":[]}
 {"id":"w84164","sid":"w84164-s1","tid":"w383986","tsid":"w383986-s2","tp":"action","rv":5,"ver":1,"fm":["훼손하다"],"rfm":[]}
-{"id":"w84164","sid":"w84164-s1","tid":"w132915","tsid":"w132915-s1","tp":"action","rv":5,"ver":1,"fm":["밀반출하다"],"rfm":[]}
+{"id":"w84164","sid":"w84164-s1","tid":"w132915","tsid":"w132915-s1","tp":"association","rv":5,"ver":1,"fm":["밀반출하다"],"rfm":[]}
 {"id":"w84164","sid":"w84164-s1","tid":"w449426","tsid":"w449426-s1","tp":"scene","rv":7,"ver":1,"fm":["손전등"],"rfm":[]}
 {"id":"w84164","sid":"w84164-s1","tid":"w457586","tsid":"w457586-s1","tp":"association","rv":6,"ver":1,"fm":["암거래"],"rfm":[]}
 {"id":"w84164","sid":"w84164-s1","tid":"w423377","tsid":"w423377-s2","tp":"scene","rv":5,"ver":1,"fm":["묘지"],"rfm":[]}
@@ -6164,7 +6164,6 @@
 {"id":"w84654","sid":"w84654-s1","tid":"w193175","tsid":"w193175-s2","tp":"association","rv":5,"ver":1,"fm":["송구"],"rfm":[]}
 {"id":"w84654","sid":"w84654-s1","tt":"빠른 발","tp":"association","rv":4}
 {"id":"w84654","sid":"w84654-s1","tt":"스타트","tp":"association","rv":4}
-{"id":"w84654","sid":"w84654-s1","tid":"w132767","tsid":"w132767-s1","tp":"association","rv":6,"ver":1,"fm":["발"],"rfm":[]}
 {"id":"w84654","sid":"w84654-s1","tt":"귀루","tp":"association","rv":4}
 {"id":"w84654","sid":"w84654-s1","tid":"w318522","tsid":"w318522-s1","tp":"association","rv":5,"ver":1,"fm":["질주"],"rfm":[]}
 {"id":"w84654","sid":"w84654-s1","tid":"w446915","tsid":"w446915-s1","tp":"association","rv":4,"ver":1,"fm":["수비"],"rfm":[]}
@@ -14219,7 +14218,6 @@
 {"id":"w85288","sid":"w85288-s1","tt":"문화 교류","tp":"association","rv":6}
 {"id":"w85288","sid":"w85288-s1","tid":"w426750","tsid":"w426750-s1","tp":"near","rv":5,"ver":1,"fm":["반입되다"],"rfm":[]}
 {"id":"w85288","sid":"w85288-s1","tt":"흘러들어오다","tp":"near","rv":3}
-{"id":"w85288","sid":"w85288-s1","tid":"w133167","tsid":"w133167-s1","tp":"near","rv":5,"ver":1,"fm":["밀려들다"],"rfm":[]}
 {"id":"w85288","sid":"w85288-s1","tid":"w193061","tsid":"w193061-s1","tp":"near","rv":4,"ver":1,"fm":["스며들다"],"rfm":[]}
 {"id":"w85288","sid":"w85288-s1","tt":"이식","tp":"association","rv":6}
 {"id":"w85288","sid":"w85288-s1","tid":"w507885","tsid":"w507885-s3","tp":"near","rv":3,"ver":1,"fm":["흘러들다"],"rfm":[]}
