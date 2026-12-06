@@ -2290,7 +2290,6 @@
 {"id":"w125150","sid":"w125150-s1","tt":"라면값","tp":"association","rv":6}
 {"id":"w125150","sid":"w125150-s1","tid":"w384170","tsid":"w384170-s1","tp":"association","rv":3,"ver":1,"fm":["가격"],"rfm":[]}
 {"id":"w125150","sid":"w125150-s1","tid":"w427606","tsid":"w427606-s1","tp":"association","rv":3,"ver":1,"fm":["물가 지수"],"rfm":[]}
-{"id":"w125150","sid":"w125150-s1","tid":"w175770","tsid":"w175770-s1","tp":"association","rv":4,"ver":1,"fm":["생활비"],"rfm":[]}
 {"id":"w125150","sid":"w125150-s1","tid":"w265771","tsid":"w265771-s1","tp":"association","rv":4,"ver":1,"fm":["인플레이션"],"rfm":[]}
 {"id":"w125150","sid":"w125150-s1","tid":"w95810","tsid":"w95810-s1","tp":"association","rv":5,"ver":1,"fm":["디플레이션"],"rfm":[]}
 {"id":"w125150","sid":"w125150-s1","tid":"w392398","tsid":"w392398-s1","tp":"association","rv":6,"ver":1,"fm":["경제"],"rfm":[]}
@@ -2338,7 +2337,6 @@
 {"id":"w125153","sid":"w125153-s1","tt":"화폐가치 하락","tp":"association","rv":5}
 {"id":"w125153","sid":"w125153-s1","tt":"라면값","tp":"association","rv":6}
 {"id":"w125153","sid":"w125153-s1","tid":"w442303","tsid":"w442303-s2","tp":"association","rv":6,"ver":1,"fm":["서민"],"rfm":[]}
-{"id":"w125153","sid":"w125153-s1","tid":"w175770","tsid":"w175770-s1","tp":"association","rv":5,"ver":1,"fm":["생활비"],"rfm":[]}
 {"id":"w125153","sid":"w125153-s1","tt":"경제 위기","tp":"association","rv":7}
 {"id":"w125153","sid":"w125153-s1","tid":"w466407","tsid":"w466407-s1","tp":"association","rv":7,"ver":1,"fm":["월급"],"rfm":[]}
 {"id":"w125153","sid":"w125153-s1","tid":"w332862","tsid":"w332862-s1","tp":"sensory","rv":6,"ver":1,"fm":["체감"],"rfm":[]}
@@ -3956,7 +3954,7 @@
 {"id":"w125309","sid":"w125309-s2","tid":"w313325","tsid":"w313325-s1","tp":"association","rv":4,"ver":1,"fm":["진용"],"rfm":[]}
 {"id":"w125309","sid":"w125309-s2","tt":"보좌진","tp":"association","rv":6}
 {"id":"w125309","sid":"w125309-s2","tid":"w364779","tsid":"w364779-s1","tp":"association","rv":6,"ver":1,"fm":["해고"],"rfm":[]}
-{"id":"w125309","sid":"w125309-s2","tid":"w175390","tsid":"w175390-s1","tp":"mood","rv":5,"ver":1,"fm":["새바람"],"rfm":[]}
+{"id":"w125309","sid":"w125309-s2","tid":"w175390","tsid":"w175390-s1","tp":"association","rv":5,"ver":1,"fm":["새바람"],"rfm":[]}
 {"id":"w125310","sid":"w125310-s1","tid":"w117807","tsid":"w117807-s1","tp":"association","rv":4,"ver":1,"fm":["모내기"],"rfm":[]}
 {"id":"w125310","sid":"w125310-s1","tid":"w207180","tsid":"w207180-s1","tp":"association","rv":3,"ver":1,"fm":["써레질"],"rfm":[]}
 {"id":"w125310","sid":"w125310-s1","tid":"w408605","tsid":"w408605-s1","tp":"scene","rv":6,"ver":1,"fm":["논두렁"],"rfm":[]}
@@ -8435,12 +8433,10 @@
 {"id":"w125837","sid":"w125837-s1","tid":"w265771","tsid":"w265771-s1","tp":"association","rv":4,"ver":1,"fm":["인플레이션"],"rfm":[]}
 {"id":"w125837","sid":"w125837-s1","tid":"w480805","tsid":"w480805-s1","tp":"association","rv":5,"ver":1,"fm":["조사원"],"rfm":[]}
 {"id":"w125837","sid":"w125837-s1","tid":"w447380","tsid":"w447380-s1","tp":"association","rv":3,"ver":1,"fm":["소비자 물가"],"rfm":[]}
-{"id":"w125837","sid":"w125837-s1","tid":"w175770","tsid":"w175770-s1","tp":"association","rv":5,"ver":1,"fm":["생활비"],"rfm":[]}
 {"id":"w125837","sid":"w125837-s1","tid":"w398781","tsid":"w398781-s1","tp":"association","rv":4,"ver":1,"fm":["경제 지표"],"rfm":[]}
 {"id":"w125837","sid":"w125837-s1","tid":"w318270","tsid":"w318270-s2","tp":"association","rv":3,"ver":1,"fm":["지수"],"rfm":[]}
 {"id":"w125837","sid":"w125837-s1","tid":"w384170","tsid":"w384170-s1","tp":"association","rv":3,"ver":1,"fm":["가격"],"rfm":[]}
 {"id":"w125837","sid":"w125837-s1","tid":"w484713","tsid":"w484713-s1","tp":"association","rv":4,"ver":1,"fm":["조사"],"rfm":[]}
-{"id":"w125837","sid":"w125837-s1","tid":"w175694","tsid":"w175694-s1","tp":"association","rv":4,"ver":1,"fm":["상품"],"rfm":[]}
 {"id":"w125837","sid":"w125837-s1","tid":"w427606","tsid":"w427606-s1","tp":"association","rv":2,"ver":1,"fm":["물가지수"],"rfm":[]}
 {"id":"w125837","sid":"w125837-s1","tid":"w196034","tsid":"w196034-s1","tp":"association","rv":5,"ver":1,"fm":["수치"],"rfm":[]}
 {"id":"w125837","sid":"w125837-s1","tid":"w401215","tsid":"w401215-s1","tp":"association","rv":5,"ver":1,"fm":["그래프"],"rfm":[]}
