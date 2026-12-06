@@ -172,7 +172,7 @@
 {"id":"w30684","sid":"w30684-s1","tid":"w410483","tsid":"w410483-s2","tp":"association","rv":5,"ver":1,"fm":["담보"],"rfm":[]}
 {"id":"w30684","sid":"w30684-s1","tid":"w431758","tsid":"w431758-s1","tp":"association","rv":5,"ver":1,"fm":["변제"],"rfm":[]}
 {"id":"w30684","sid":"w30684-s1","tid":"w327213","tsid":"w327213-s1","tp":"association","rv":6,"ver":1,"fm":["채무"],"rfm":[]}
-{"id":"w30684","sid":"w30684-s1","tid":"w131066","tsid":"w131066-s1","tp":"action","rv":6,"ver":1,"fm":["반환"],"rfm":[]}
+{"id":"w30684","sid":"w30684-s1","tid":"w131066","tsid":"w131066-s1","tp":"association","rv":6,"ver":1,"fm":["반환"],"rfm":[]}
 {"id":"w30684","sid":"w30684-s1","tt":"맡긴돈","tp":"near","rv":3}
 {"id":"w30685","sid":"w30685-s1","tid":"w465854","tsid":"w465854-s1","tp":"association","rv":3,"ver":1,"fm":["유가증권"],"rfm":[]}
 {"id":"w30685","sid":"w30685-s1","tid":"w450090","tsid":"w450090-s1","tp":"association","rv":4,"ver":1,"fm":["수표"],"rfm":[]}
@@ -1495,7 +1495,6 @@
 {"id":"w30866","sid":"w30866-s1","tid":"w426579","tsid":"w426579-s1","tp":"association","rv":4,"ver":1,"fm":["반란"],"rfm":[]}
 {"id":"w30866","sid":"w30866-s1","tid":"w396823","tsid":"w396823-s1","tp":"association","rv":5,"ver":1,"fm":["군대"],"rfm":[]}
 {"id":"w30866","sid":"w30866-s1","tid":"w291192","tsid":"w291192-s1","tp":"scene","rv":5,"ver":1,"fm":["전란"],"rfm":[]}
-{"id":"w30866","sid":"w30866-s1","tid":"w131821","tsid":"w131821-s1","tp":"near","rv":4,"ver":1,"fm":["반란군"],"rfm":[]}
 {"id":"w30866","sid":"w30866-s1","tid":"w404988","tsid":"w404988-s1","tp":"scene","rv":4,"ver":1,"fm":["내전"],"rfm":[]}
 {"id":"w30866","sid":"w30866-s1","tid":"w482548","tsid":"w482548-s1","tp":"association","rv":5,"ver":1,"fm":["진영"],"rfm":[]}
 {"id":"w30866","sid":"w30866-s1","tid":"w424432","tsid":"w424432-s1","tp":"action","rv":6,"ver":1,"fm":["무장"],"rfm":[]}
@@ -11006,7 +11005,6 @@
 {"id":"w30681","sid":"w30681-s1","tid":"w123037","tsid":"w123037-s1","tp":"near","rv":2,"by":"p"}
 {"id":"w31393","sid":"w31393-s1","tid":"w125360","tsid":"w125360-s1","tp":"near","rv":3,"by":"p"}
 {"id":"w31297","sid":"w31297-s1","tid":"w127708","tsid":"w127708-s1","tp":"association","rv":4,"by":"p"}
-{"id":"w31833","sid":"w31833-s1","tid":"w130669","tsid":"w130669-s2","tp":"near","rv":3,"by":"p"}
 {"id":"w30929","sid":"w30929-s2","tid":"w133546","tsid":"w133546-s1","tp":"action","rv":5,"by":"p"}
 {"id":"w30997","sid":"w30997-s2","tid":"w133546","tsid":"w133546-s1","tp":"action","rv":5,"by":"p"}
 {"id":"w31801","sid":"w31801-s1","tid":"w134550","tsid":"w134550-s1","tp":"action","rv":5,"by":"p"}
