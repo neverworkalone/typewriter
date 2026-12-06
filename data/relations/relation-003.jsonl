@@ -1055,7 +1055,6 @@
 {"id":"w1640","sid":"w1640-s1","tid":"w462820","tsid":"w462820-s1","tp":"association","rv":6,"ver":1,"fm":["옷핀"],"rfm":["가봉하다"]}
 {"id":"w1640","sid":"w1640-s1","tid":"w309283","tsid":"w309283-s1","tp":"association","rv":6,"ver":1,"fm":["줄자"],"rfm":["가봉하다"]}
 {"id":"w1640","sid":"w1640-s1","tid":"w282808","tsid":"w282808-s1","tp":"association","rv":5,"ver":1,"fm":["재단사"],"rfm":["가봉하다"]}
-{"id":"w1640","sid":"w1640-s1","tid":"w132116","tsid":"w132116-s1","tp":"association","rv":5,"ver":1,"fm":["바늘"],"rfm":["가봉하다"]}
 {"id":"w1640","sid":"w1640-s1","tt":"피팅룸","tp":"scene","rv":5}
 {"id":"w1640","sid":"w1640-s1","tt":"가봉선","tp":"association","rv":5}
 {"id":"w1640","sid":"w1640-s1","tid":"w93838","tsid":"w93838-s1","tp":"association","rv":5,"ver":1,"fm":["듬성듬성"],"rfm":["가봉하다"]}
@@ -3830,7 +3829,7 @@
 {"id":"w2111","sid":"w2111-s1","tid":"w397888","tsid":"w397888-s1","tp":"near","rv":3,"ver":1,"fm":["귀빈"],"rfm":["가빈"]}
 {"id":"w2111","sid":"w2111-s1","tid":"w449017","tsid":"w449017-s1","tp":"near","rv":1,"ver":1,"fm":["손님"],"rfm":["가빈"]}
 {"id":"w2111","sid":"w2111-s1","tid":"w64012","tsid":"w64012-s1","tp":"near","rv":4,"ver":1,"fm":["내빈"],"rfm":["가빈"]}
-{"id":"w2111","sid":"w2111-s1","tid":"w132080","tsid":"w132080-s1","tp":"mood","rv":4,"ver":1,"fm":["반가움"],"rfm":["가빈"]}
+{"id":"w2111","sid":"w2111-s1","tid":"w132080","tsid":"w132080-s1","tp":"scene","rv":4,"ver":1,"fm":["반가움"],"rfm":["가빈"]}
 {"id":"w2111","sid":"w2111-s1","tid":"w142002","tsid":"w142002-s1","tp":"near","rv":2,"ver":1,"fm":["방문객"],"rfm":["가빈"]}
 {"id":"w2111","sid":"w2111-s1","tid":"w508866","tsid":"w508866-s1","tp":"association","rv":3,"ver":1,"fm":["환대"],"rfm":["가빈"]}
 {"id":"w2111","sid":"w2111-s1","tid":"w194758","tsid":"w194758-s1","tp":"scene","rv":5,"ver":1,"fm":["손님상"],"rfm":["가빈"]}
@@ -9168,7 +9167,7 @@
 {"id":"w2754","sid":"w2754-s1","tid":"w467695","tsid":"w467695-s2","tp":"association","rv":5,"ver":1,"fm":["운문"],"rfm":["가서"]}
 {"id":"w2754","sid":"w2754-s1","tid":"w475354","tsid":"w475354-s1","tp":"association","rv":6,"ver":1,"fm":["작가"],"rfm":["가서"]}
 {"id":"w2754","sid":"w2754-s1","tt":"서(序)","tp":"near","rv":1}
-{"id":"w2755","sid":"w2755-s1","tid":"w132080","tsid":"w132080-s1","tp":"mood","rv":2,"ver":1,"fm":["반가움"],"rfm":["가서만금"]}
+{"id":"w2755","sid":"w2755-s1","tid":"w132080","tsid":"w132080-s1","tp":"association","rv":3,"ver":1,"fm":["반가움"],"rfm":["가서만금"]}
 {"id":"w2755","sid":"w2755-s1","tt":"소중함","tp":"association","rv":4}
 {"id":"w2755","sid":"w2755-s1","tid":"w458625","tsid":"w458625-s1","tp":"association","rv":3,"ver":1,"fm":["안부"],"rfm":["가서만금"]}
 {"id":"w2755","sid":"w2755-s1","tt":"고향 소식","tp":"scene","rv":3}
