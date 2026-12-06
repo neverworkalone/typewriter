@@ -2200,7 +2200,6 @@
 {"id":"w301120","sid":"w301120-s1","tid":"w498370","tsid":"w498370-s1","tp":"association","rv":5,"ver":1,"fm":["판별"],"rfm":[]}
 {"id":"w301120","sid":"w301120-s1","tid":"w390876","tsid":"w390876-s1","tp":"association","rv":4,"ver":1,"fm":["거짓"],"rfm":[]}
 {"id":"w301120","sid":"w301120-s1","tid":"w479867","tsid":"w479867-s1","tp":"association","rv":4,"ver":1,"fm":["진실"],"rfm":[]}
-{"id":"w301120","sid":"w301120-s1","tid":"w169802","tsid":"w169802-s1","tp":"association","rv":5,"ver":1,"fm":["사실"],"rfm":[]}
 {"id":"w301120","sid":"w301120-s1","tt":"진짜와 가짜","tp":"near","rv":3}
 {"id":"w301120","sid":"w301120-s1","tid":"w505112","tsid":"w505112-s1","tp":"near","rv":5,"ver":1,"fm":["허위"],"rfm":[]}
 {"id":"w301120","sid":"w301120-s1","tid":"w390216","tsid":"w390216-s1","tp":"association","rv":5,"ver":1,"fm":["가짜"],"rfm":[]}
@@ -3204,7 +3203,6 @@
 {"id":"w301269","sid":"w301269-s1","tid":"w471535","tsid":"w471535-s1","tp":"association","rv":4,"ver":1,"fm":["임신"],"rfm":[]}
 {"id":"w301269","sid":"w301269-s1","tid":"w440341","tsid":"w440341-s1","tp":"association","rv":5,"ver":1,"fm":["산모"],"rfm":[]}
 {"id":"w301269","sid":"w301269-s1","tid":"w461659","tsid":"w461659-s1","tp":"association","rv":5,"ver":1,"fm":["예정일"],"rfm":[]}
-{"id":"w301269","sid":"w301269-s1","tid":"w170212","tsid":"w170212-s1","tp":"sensory","rv":5,"ver":1,"fm":["산통"],"rfm":[]}
 {"id":"w301269","sid":"w301269-s1","tid":"w519021","tsid":"w519021-s1","tp":"association","rv":7,"ver":1,"fm":["산후조리"],"rfm":[]}
 {"id":"w301269","sid":"w301269-s1","tid":"w496987","tsid":"w496987-s1","tp":"association","rv":7,"ver":1,"fm":["태교"],"rfm":[]}
 {"id":"w301269","sid":"w301269-s1","tid":"w440944","tsid":"w440944-s1","tp":"near","rv":1,"ver":1,"fm":["산달"],"rfm":[]}
@@ -3592,7 +3590,6 @@
 {"id":"w301320","sid":"w301320-s1","tt":"방수막","tp":"association","rv":5}
 {"id":"w301320","sid":"w301320-s1","tid":"w429515","tsid":"w429515-s1","tp":"association","rv":5,"ver":1,"fm":["방습"],"rfm":[]}
 {"id":"w301320","sid":"w301320-s1","tt":"멤브레인","tp":"near","rv":4}
-{"id":"w301320","sid":"w301320-s1","tid":"w169402","tsid":"w169402-s2","tp":"association","rv":7,"ver":1,"fm":["샌드위치"],"rfm":[]}
 {"id":"w301320","sid":"w301320-s1","tid":"w362760","tsid":"w362760-s1","tp":"association","rv":7,"ver":1,"fm":["피부"],"rfm":[]}
 {"id":"w301326","sid":"w301326-s1","tid":"w429104","tsid":"w429104-s1","tp":"association","rv":3,"ver":1,"fm":["별"],"rfm":[]}
 {"id":"w301326","sid":"w301326-s1","tt":"별무리","tp":"near","rv":3}
@@ -3648,7 +3645,6 @@
 {"id":"w301330","sid":"w301330-s1","tid":"w461731","tsid":"w461731-s1","tp":"sensory","rv":7,"ver":1,"fm":["오로라"],"rfm":[]}
 {"id":"w301330","sid":"w301330-s1","tt":"중립 대기","tp":"near","rv":2}
 {"id":"w301330","sid":"w301330-s1","tid":"w252877","tsid":"w252877-s1","tp":"sensory","rv":8,"ver":1,"fm":["유성"],"rfm":[]}
-{"id":"w301330","sid":"w301330-s1","tid":"w169415","tsid":"w169415-s2","tp":"scene","rv":6,"ver":1,"fm":["상공"],"rfm":[]}
 {"id":"w301330","sid":"w301330-s1","tid":"w483045","tsid":"w483045-s1","tp":"association","rv":6,"ver":1,"fm":["중립"],"rfm":[]}
 {"id":"w301330","sid":"w301330-s1","tt":"천이 영역","tp":"association","rv":6}
 {"id":"w301330","sid":"w301330-s1","tid":"w488054","tsid":"w488054-s1","tp":"association","rv":7,"ver":1,"fm":["지표"],"rfm":[]}
@@ -4171,7 +4167,7 @@
 {"id":"w301446","sid":"w301446-s2","tid":"w264069","tsid":"w264069-s1","tp":"association","rv":5,"ver":1,"fm":["의전"],"rfm":[]}
 {"id":"w301446","sid":"w301446-s2","tid":"w422801","tsid":"w422801-s2","tp":"association","rv":5,"ver":1,"fm":["만찬"],"rfm":[]}
 {"id":"w301446","sid":"w301446-s2","tid":"w304207","tsid":"w304207-s1","tp":"near","rv":5,"ver":1,"fm":["주연"],"rfm":[]}
-{"id":"w301446","sid":"w301446-s2","tid":"w169888","tsid":"w169888-s1","tp":"association","rv":6,"ver":1,"fm":["사교"],"rfm":[]}
+{"id":"w301446","sid":"w301446-s2","tid":"w169888","tsid":"w169888-s1","tp":"scene","rv":6,"ver":1,"fm":["사교"],"rfm":[]}
 {"id":"w301446","sid":"w301446-s2","tid":"w244811","tsid":"w244811-s1","tp":"association","rv":5,"ver":1,"fm":["예절"],"rfm":[]}
 {"id":"w301446","sid":"w301446-s2","tid":"w394878","tsid":"w394878-s1","tp":"association","rv":6,"ver":1,"fm":["공식"],"rfm":[]}
 {"id":"w301446","sid":"w301446-s2","tid":"w395931","tsid":"w395931-s1","tp":"association","rv":5,"ver":1,"fm":["격식"],"rfm":[]}
@@ -6703,7 +6699,6 @@
 {"id":"w301823","sid":"w301823-s1","tid":"w211215","tsid":"w211215-s1","tp":"association","rv":6,"ver":1,"fm":["싹"],"rfm":[]}
 {"id":"w301823","sid":"w301823-s2","tid":"w440341","tsid":"w440341-s1","tp":"association","rv":4,"ver":1,"fm":["산모"],"rfm":[]}
 {"id":"w301823","sid":"w301823-s2","tid":"w493325","tsid":"w493325-s1","tp":"near","rv":3,"ver":1,"fm":["출산"],"rfm":[]}
-{"id":"w301823","sid":"w301823-s2","tid":"w170212","tsid":"w170212-s1","tp":"sensory","rv":5,"ver":1,"fm":["산통"],"rfm":[]}
 {"id":"w301823","sid":"w301823-s2","tt":"빠른 출산","tp":"near","rv":2}
 {"id":"w301823","sid":"w301823-s2","tid":"w452602","tsid":"w452602-s1","tp":"association","rv":4,"ver":1,"fm":["신생아"],"rfm":[]}
 {"id":"w301823","sid":"w301823-s2","tid":"w461659","tsid":"w461659-s1","tp":"association","rv":5,"ver":1,"fm":["예정일"],"rfm":[]}
