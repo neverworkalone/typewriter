@@ -176,7 +176,7 @@
 {"id":"w30684","sid":"w30684-s1","tt":"맡긴돈","tp":"near","rv":3}
 {"id":"w30685","sid":"w30685-s1","tid":"w465854","tsid":"w465854-s1","tp":"association","rv":3,"ver":1,"fm":["유가증권"],"rfm":[]}
 {"id":"w30685","sid":"w30685-s1","tid":"w450090","tsid":"w450090-s1","tp":"association","rv":4,"ver":1,"fm":["수표"],"rfm":[]}
-{"id":"w30685","sid":"w30685-s1","tid":"w142881","tsid":"w142881-s1","tp":"action","rv":3,"ver":1,"fm":["보관"],"rfm":[]}
+{"id":"w30685","sid":"w30685-s1","tid":"w142881","tsid":"w142881-s1","tp":"association","rv":4,"ver":1,"fm":["보관"],"rfm":[]}
 {"id":"w30685","sid":"w30685-s1","tid":"w327213","tsid":"w327213-s1","tp":"association","rv":7,"ver":1,"fm":["채무"],"rfm":[]}
 {"id":"w30685","sid":"w30685-s1","tid":"w306671","tsid":"w306671-s1","tp":"association","rv":5,"ver":1,"fm":["증서"],"rfm":[]}
 {"id":"w30685","sid":"w30685-s1","tid":"w399467","tsid":"w399467-s2","tp":"association","rv":4,"ver":1,"fm":["금전"],"rfm":[]}
@@ -2088,7 +2088,7 @@
 {"id":"w30944","sid":"w30944-s2","tid":"w33360","tsid":"w33360-s1","tp":"scene","rv":4,"ver":1,"fm":["관청"],"rfm":[]}
 {"id":"w30944","sid":"w30944-s2","tid":"w518408","tsid":"w518408-s1","tp":"association","rv":4,"ver":1,"fm":["기록물"],"rfm":[]}
 {"id":"w30944","sid":"w30944-s2","tid":"w494052","tsid":"w494052-s2","tp":"near","rv":3,"ver":1,"fm":["책"],"rfm":[]}
-{"id":"w30944","sid":"w30944-s2","tid":"w142881","tsid":"w142881-s1","tp":"action","rv":4,"ver":1,"fm":["보관"],"rfm":[]}
+{"id":"w30944","sid":"w30944-s2","tid":"w142881","tsid":"w142881-s1","tp":"association","rv":5,"ver":1,"fm":["보관"],"rfm":[]}
 {"id":"w30944","sid":"w30944-s2","tid":"w32438","tsid":"w32438-s1","tp":"scene","rv":5,"ver":1,"fm":["관아"],"rfm":[]}
 {"id":"w30944","sid":"w30944-s2","tid":"w83864","tsid":"w83864-s1","tp":"near","rv":3,"ver":1,"fm":["도서"],"rfm":[]}
 {"id":"w30944","sid":"w30944-s2","tid":"w276379","tsid":"w276379-s1","tp":"scene","rv":5,"ver":1,"fm":["장서각"],"rfm":[]}
@@ -7859,7 +7859,7 @@
 {"id":"w31537","sid":"w31537-s1","tid":"w444612","tsid":"w444612-s2","tp":"association","rv":4,"ver":1,"fm":["상생"],"rfm":[]}
 {"id":"w31537","sid":"w31537-s1","tid":"w478358","tsid":"w478358-s1","tp":"association","rv":4,"ver":1,"fm":["존엄"],"rfm":[]}
 {"id":"w31537","sid":"w31537-s1","tid":"w439332","tsid":"w439332-s3","tp":"association","rv":6,"ver":1,"fm":["사회"],"rfm":[]}
-{"id":"w31537","sid":"w31537-s1","tid":"w143453","tsid":"w143453-s1","tp":"action","rv":5,"ver":1,"fm":["보장"],"rfm":[]}
+{"id":"w31537","sid":"w31537-s1","tid":"w143453","tsid":"w143453-s1","tp":"association","rv":6,"ver":1,"fm":["보장"],"rfm":[]}
 {"id":"w31537","sid":"w31537-s1","tid":"w436618","tsid":"w436618-s1","tp":"association","rv":6,"ver":1,"fm":["복지"],"rfm":[]}
 {"id":"w31537","sid":"w31537-s1","tid":"w176612","tsid":"w176612-s1","tp":"association","rv":3,"ver":1,"fm":["생존"],"rfm":[]}
 {"id":"w31537","sid":"w31537-s1","tid":"w270224","tsid":"w270224-s1","tp":"association","rv":5,"ver":1,"fm":["인류"],"rfm":[]}
@@ -9385,7 +9385,6 @@
 {"id":"w31686","sid":"w31686-s1","tid":"w114153","tsid":"w114153-s2","tp":"association","rv":8,"ver":1,"fm":["먹"],"rfm":[]}
 {"id":"w31686","sid":"w31686-s1","tid":"w506085","tsid":"w506085-s3","tp":"association","rv":5,"ver":1,"fm":["행정"],"rfm":[]}
 {"id":"w31686","sid":"w31686-s1","tid":"w404934","tsid":"w404934-s1","tp":"action","rv":5,"ver":1,"fm":["기록"],"rfm":[]}
-{"id":"w31686","sid":"w31686-s1","tid":"w142881","tsid":"w142881-s1","tp":"action","rv":6,"ver":1,"fm":["보관"],"rfm":[]}
 {"id":"w31686","sid":"w31686-s1","tid":"w457560","tsid":"w457560-s1","tp":"association","rv":6,"ver":1,"fm":["양식"],"rfm":[]}
 {"id":"w31691","sid":"w31691-s1","tid":"w462370","tsid":"w462370-s1","tp":"association","rv":5,"ver":1,"fm":["연루"],"rfm":[]}
 {"id":"w31691","sid":"w31691-s1","tid":"w462690","tsid":"w462690-s1","tp":"near","rv":3,"ver":1,"fm":["연관"],"rfm":[]}
