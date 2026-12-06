@@ -6399,7 +6399,6 @@
 {"id":"w91068","sid":"w91068-s1","tid":"w398131","tsid":"w398131-s1","tp":"association","rv":4,"ver":1,"fm":["국적"],"rfm":[]}
 {"id":"w91068","sid":"w91068-s1","tid":"w429677","tsid":"w429677-s1","tp":"association","rv":6,"ver":1,"fm":["백성"],"rfm":[]}
 {"id":"w91068","sid":"w91068-s1","tid":"w402903","tsid":"w402903-s1","tp":"near","rv":4,"ver":1,"fm":["나라"],"rfm":[]}
-{"id":"w91068","sid":"w91068-s1","tid":"w96069","tsid":"w96069-s2","tp":"association","rv":6,"ver":1,"fm":["땅"],"rfm":[]}
 {"id":"w91069","sid":"w91069-s1","tid":"w105246","tsid":"w105246-s1","tp":"association","rv":3,"ver":1,"fm":["룸메이트"],"rfm":[]}
 {"id":"w91069","sid":"w91069-s1","tid":"w367658","tsid":"w367658-s1","tp":"near","rv":1,"ver":1,"fm":["한방"],"rfm":[]}
 {"id":"w91069","sid":"w91069-s1","tid":"w502307","tsid":"w502307-s1","tp":"association","rv":4,"ver":1,"fm":["합숙"],"rfm":[]}
@@ -6562,7 +6561,6 @@
 {"id":"w91087","sid":"w91087-s1","tid":"w308753","tsid":"w308753-s1","tp":"association","rv":6,"ver":1,"fm":["지방 행정"],"rfm":[]}
 {"id":"w91087","sid":"w91087-s1","tid":"w40173","tsid":"w40173-s1","tp":"association","rv":4,"ver":1,"fm":["군현"],"rfm":[]}
 {"id":"w91087","sid":"w91087-s1","tid":"w485542","tsid":"w485542-s1","tp":"association","rv":5,"ver":1,"fm":["지방"],"rfm":[]}
-{"id":"w91087","sid":"w91087-s1","tid":"w96069","tsid":"w96069-s3","tp":"near","rv":6,"ver":1,"fm":["땅"],"rfm":[]}
 {"id":"w91087","sid":"w91087-s1","tt":"한 고장","tp":"near","rv":4}
 {"id":"w91087","sid":"w91087-s1","tid":"w312108","tsid":"w312108-s1","tp":"association","rv":7,"ver":1,"fm":["지도"],"rfm":[]}
 {"id":"w91087","sid":"w91087-s1","tid":"w392924","tsid":"w392924-s2","tp":"association","rv":6,"ver":1,"fm":["경계"],"rfm":[]}
@@ -8357,7 +8355,7 @@
 {"id":"w91306","sid":"w91306-s1","tid":"w310885","tsid":"w310885-s1","tp":"association","rv":6,"ver":1,"fm":["지진"],"rfm":[]}
 {"id":"w91306","sid":"w91306-s1","tid":"w410156","tsid":"w410156-s2","tp":"near","rv":2,"ver":1,"fm":["내려앉다"],"rfm":[]}
 {"id":"w91306","sid":"w91306-s1","tid":"w480503","tsid":"w480503-s3","tp":"near","rv":3,"ver":1,"fm":["주저앉다"],"rfm":[]}
-{"id":"w91306","sid":"w91306-s1","tid":"w96096","tsid":"w96096-s1","tp":"association","rv":3,"ver":1,"fm":["땅바닥"],"rfm":[]}
+{"id":"w91306","sid":"w91306-s1","tid":"w96096","tsid":"w96096-s1","tp":"scene","rv":3,"ver":1,"fm":["땅바닥"],"rfm":[]}
 {"id":"w91306","sid":"w91306-s1","tid":"w508771","tsid":"w508771-s1","tp":"association","rv":5,"ver":1,"fm":["흙"],"rfm":[]}
 {"id":"w91306","sid":"w91306-s1","tid":"w427051","tsid":"w427051-s2","tp":"scene","rv":6,"ver":1,"fm":["발밑"],"rfm":[]}
 {"id":"w91306","sid":"w91306-s1","tid":"w92946","tsid":"w92946-s1","tp":"association","rv":5,"ver":1,"fm":["둘레"],"rfm":[]}
@@ -13291,13 +13289,12 @@
 {"id":"w91421","sid":"w91421-s1","tid":"w94340","tsid":"w94340-s1","tp":"near","rv":3,"by":"p"}
 {"id":"w91422","sid":"w91422-s1","tid":"w94374","tsid":"w94374-s1","tp":"near","rv":1,"by":"p"}
 {"id":"w91488","sid":"w91488-s1","tid":"w92906","tsid":"w92906-s1","tp":"near","rv":2,"by":"p"}
-{"id":"w91502","sid":"w91502-s1","tid":"w95095","tsid":"w95095-s1","tp":"action","rv":3,"by":"p"}
 {"id":"w91504","sid":"w91504-s1","tid":"w95095","tsid":"w95095-s1","tp":"near","rv":1,"by":"p"}
 {"id":"w91532","sid":"w91532-s1","tid":"w9313","tsid":"w9313-s1","tp":"near","rv":4,"by":"p"}
 {"id":"w91553","sid":"w91553-s1","tid":"w92576","tsid":"w92576-s1","tp":"near","rv":3,"by":"p"}
 {"id":"w91568","sid":"w91568-s1","tid":"w92341","tsid":"w92341-s1","tp":"near","rv":1,"by":"p"}
 {"id":"w91637","sid":"w91637-s1","tid":"w93254","tsid":"w93254-s1","tp":"near","rv":3,"by":"p"}
-{"id":"w91650","sid":"w91650-s2","tid":"w95436","tsid":"w95436-s2","tp":"sensory","rv":3,"by":"p"}
+{"id":"w91650","sid":"w91650-s2","tid":"w95436","tsid":"w95436-s2","tp":"near","rv":3,"by":"p"}
 {"id":"w91681","sid":"w91681-s1","tid":"w91682","tsid":"w91682-s1","tp":"association","rv":3,"by":"p"}
 {"id":"w91686","sid":"w91686-s1","tid":"w92312","tsid":"w92312-s1","tp":"near","rv":1,"by":"p"}
 {"id":"w90389","sid":"w90389-s2","tt":"간장 종지만 한 속","tp":"association","rv":5,"by":"p"}
