@@ -1141,7 +1141,6 @@
 {"id":"w3008","sid":"w3008-s1","tt":"검지발가락","tp":"association","rv":5}
 {"id":"w3008","sid":"w3008-s1","tt":"약지발가락","tp":"association","rv":5}
 {"id":"w3008","sid":"w3008-s1","tid":"w177416","tsid":"w177416-s1","tp":"association","rv":5,"ver":1,"fm":["새끼발가락"],"rfm":["가운뎃발가락"]}
-{"id":"w3008","sid":"w3008-s1","tid":"w138179","tsid":"w138179-s1","tp":"association","rv":3,"ver":1,"fm":["발등"],"rfm":["가운뎃발가락"]}
 {"id":"w3008","sid":"w3008-s1","tid":"w223825","tsid":"w223825-s1","tp":"association","rv":4,"ver":1,"fm":["양말"],"rfm":["가운뎃발가락"]}
 {"id":"w3008","sid":"w3008-s1","tid":"w202786","tsid":"w202786-s1","tp":"association","rv":4,"ver":1,"fm":["슬리퍼"],"rfm":["가운뎃발가락"]}
 {"id":"w3008","sid":"w3008-s1","tid":"w355212","tsid":"w355212-s1","tp":"association","rv":4,"ver":1,"fm":["티눈"],"rfm":["가운뎃발가락"]}
@@ -2683,7 +2682,6 @@
 {"id":"w3172","sid":"w3172-s1","tid":"w297285","tsid":"w297285-s1","tp":"association","rv":3,"ver":1,"fm":["종아리"],"rfm":["각"]}
 {"id":"w3172","sid":"w3172-s1","tid":"w477545","tsid":"w477545-s1","tp":"association","rv":3,"ver":1,"fm":["정강이"],"rfm":["각"]}
 {"id":"w3172","sid":"w3172-s1","tid":"w427771","tsid":"w427771-s1","tp":"association","rv":4,"ver":1,"fm":["발가락"],"rfm":["각"]}
-{"id":"w3172","sid":"w3172-s1","tid":"w138179","tsid":"w138179-s1","tp":"association","rv":4,"ver":1,"fm":["발등"],"rfm":["각"]}
 {"id":"w3172","sid":"w3172-s1","tid":"w394958","tsid":"w394958-s1","tp":"action","rv":4,"ver":1,"fm":["걸음"],"rfm":["각"]}
 {"id":"w3172","sid":"w3172-s1","tid":"w410481","tsid":"w410481-s1","tp":"action","rv":4,"ver":1,"fm":["달리기"],"rfm":["각"]}
 {"id":"w3172","sid":"w3172-s1","tid":"w465327","tsid":"w465327-s1","tp":"action","rv":5,"ver":1,"fm":["운동"],"rfm":["각"]}
@@ -8004,7 +8002,6 @@
 {"id":"w3467","sid":"w3467-s1","tid":"w171638","tsid":"w171638-s1","tp":"scene","rv":6,"ver":1,"fm":["산봉우리"],"rfm":["가시거리"]}
 {"id":"w3467","sid":"w3467-s1","tt":"뿌연 하늘","tp":"scene","rv":5}
 {"id":"w3467","sid":"w3467-s1","tid":"w472563","tsid":"w472563-s1","tp":"association","rv":6,"ver":1,"fm":["일기예보"],"rfm":["가시거리"]}
-{"id":"w3467","sid":"w3467-s1","tid":"w138263","tsid":"w138263-s1","tp":"scene","rv":7,"ver":1,"fm":["뱃길"],"rfm":["가시거리"]}
 {"id":"w3467","sid":"w3467-s1","tid":"w130370","tsid":"w130370-s1","tp":"sensory","rv":5,"ver":1,"fm":["박무"],"rfm":["가시거리"]}
 {"id":"w3467","sid":"w3467-s1","tt":"야간 운전","tp":"scene","rv":6}
 {"id":"w3467","sid":"w3467-s1","tid":"w481126","tsid":"w481126-s1","tp":"association","rv":6,"ver":1,"fm":["전조등"],"rfm":["가시거리"]}
@@ -14093,7 +14090,7 @@
 {"id":"w4018","sid":"w4018-s1","tid":"w461607","tsid":"w461607-s1","tp":"association","rv":4,"ver":1,"fm":["온돌"],"rfm":[]}
 {"id":"w4018","sid":"w4018-s1","tt":"발 화로","tp":"near","rv":2}
 {"id":"w4018","sid":"w4018-s1","tid":"w316577","tsid":"w316577-s1","tp":"near","rv":3,"ver":1,"fm":["질화로"],"rfm":[]}
-{"id":"w4018","sid":"w4018-s1","tid":"w137770","tsid":"w137770-s1","tp":"action","rv":3,"ver":1,"fm":["방한"],"rfm":[]}
+{"id":"w4018","sid":"w4018-s1","tid":"w137770","tsid":"w137770-s1","tp":"association","rv":3,"ver":1,"fm":["방한"],"rfm":[]}
 {"id":"w4018","sid":"w4018-s1","tid":"w360412","tsid":"w360412-s1","tp":"scene","rv":3,"ver":1,"fm":["한겨울"],"rfm":[]}
 {"id":"w4018","sid":"w4018-s1","tt":"족온기","tp":"near","rv":2}
 {"id":"w4018","sid":"w4018-s1","tid":"w286371","tsid":"w286371-s1","tp":"association","rv":4,"ver":1,"fm":["전기요"],"rfm":[]}
