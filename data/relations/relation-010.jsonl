@@ -4796,7 +4796,7 @@
 {"id":"w10874","sid":"w10874-s1","tt":"임금체불","tp":"association","rv":7}
 {"id":"w10874","sid":"w10874-s1","tid":"w398061","tsid":"w398061-s1","tp":"action","rv":5,"ver":1,"fm":["관리"],"rfm":[]}
 {"id":"w10874","sid":"w10874-s1","tid":"w147871","tsid":"w147871-s1","tp":"association","rv":5,"ver":1,"fm":["부당"],"rfm":[]}
-{"id":"w10874","sid":"w10874-s1","tid":"w170470","tsid":"w170470-s1","tp":"action","rv":6,"ver":1,"fm":["삭감"],"rfm":[]}
+{"id":"w10874","sid":"w10874-s1","tid":"w170470","tsid":"w170470-s1","tp":"association","rv":6,"ver":1,"fm":["삭감"],"rfm":[]}
 {"id":"w10874","sid":"w10874-s1","tid":"w234708","tsid":"w234708-s1","tp":"action","rv":5,"ver":1,"fm":["예금"],"rfm":[]}
 {"id":"w10874","sid":"w10874-s1","tt":"급여명세서","tp":"association","rv":6}
 {"id":"w10874","sid":"w10874-s1","tt":"저축통장","tp":"association","rv":5}
@@ -7865,7 +7865,6 @@
 {"id":"w11160","sid":"w11160-s1","tid":"w1666","tsid":"w1666-s1","tp":"association","rv":4,"ver":1,"fm":["가르침"],"rfm":[]}
 {"id":"w11161","sid":"w11161-s1","tid":"w444265","tsid":"w444265-s1","tp":"association","rv":4,"ver":1,"fm":["선문답"],"rfm":[]}
 {"id":"w11161","sid":"w11161-s1","tid":"w141602","tsid":"w141602-s1","tp":"association","rv":4,"ver":1,"fm":["법문"],"rfm":[]}
-{"id":"w11161","sid":"w11161-s1","tid":"w170419","tsid":"w170419-s1","tp":"association","rv":3,"ver":1,"fm":["사제"],"rfm":[]}
 {"id":"w11161","sid":"w11161-s1","tid":"w508057","tsid":"w508057-s3","tp":"association","rv":5,"ver":1,"fm":["화두"],"rfm":[]}
 {"id":"w11161","sid":"w11161-s1","tid":"w317935","tsid":"w317935-s1","tp":"action","rv":5,"ver":1,"fm":["참선"],"rfm":[]}
 {"id":"w11161","sid":"w11161-s1","tid":"w286929","tsid":"w286929-s1","tp":"action","rv":5,"ver":1,"fm":["전법"],"rfm":[]}
@@ -10431,7 +10430,6 @@
 {"id":"w11441","sid":"w11441-s3","tt":"최신화","tp":"near","rv":3}
 {"id":"w11441","sid":"w11441-s3","tid":"w415140","tsid":"w415140-s1","tp":"association","rv":5,"ver":1,"fm":["데이터베이스"],"rfm":[]}
 {"id":"w11441","sid":"w11441-s3","tid":"w331236","tsid":"w331236-s1","tp":"association","rv":4,"ver":1,"fm":["추가"],"rfm":[]}
-{"id":"w11441","sid":"w11441-s3","tid":"w170184","tsid":"w170184-s1","tp":"association","rv":4,"ver":1,"fm":["삭제"],"rfm":[]}
 {"id":"w11441","sid":"w11441-s3","tid":"w404934","tsid":"w404934-s1","tp":"association","rv":6,"ver":1,"fm":["기록"],"rfm":[]}
 {"id":"w11441","sid":"w11441-s3","tid":"w424779","tsid":"w424779-s1","tp":"association","rv":5,"ver":1,"fm":["문서"],"rfm":[]}
 {"id":"w11441","sid":"w11441-s3","tid":"w484160","tsid":"w484160-s1","tp":"association","rv":4,"ver":1,"fm":["정보"],"rfm":[]}
@@ -11046,7 +11044,6 @@
 {"id":"w11498","sid":"w11498-s3","tid":"w142053","tsid":"w142053-s1","tp":"association","rv":5,"ver":1,"fm":["버전"],"rfm":[]}
 {"id":"w11498","sid":"w11498-s3","tt":"패치","tp":"association","rv":5}
 {"id":"w11498","sid":"w11498-s3","tid":"w331236","tsid":"w331236-s1","tp":"association","rv":4,"ver":1,"fm":["추가"],"rfm":[]}
-{"id":"w11498","sid":"w11498-s3","tid":"w170184","tsid":"w170184-s1","tp":"association","rv":4,"ver":1,"fm":["삭제"],"rfm":[]}
 {"id":"w11498","sid":"w11498-s3","tid":"w415316","tsid":"w415316-s3","tp":"association","rv":5,"ver":1,"fm":["데이터"],"rfm":[]}
 {"id":"w11498","sid":"w11498-s3","tid":"w515656","tsid":"w515656-s1","tp":"near","rv":2,"ver":1,"fm":["업데이트"],"rfm":[]}
 {"id":"w11498","sid":"w11498-s3","tt":"변경 이력","tp":"association","rv":5}
@@ -13203,7 +13200,6 @@
 {"id":"w11741","sid":"w11741-s1","tid":"w435018","tsid":"w435018-s1","tp":"association","rv":6,"ver":1,"fm":["붓"],"rfm":[]}
 {"id":"w11741","sid":"w11741-s1","tid":"w205836","tsid":"w205836-s1","tp":"association","rv":4,"ver":1,"fm":["시구"],"rfm":[]}
 {"id":"w11741","sid":"w11741-s1","tid":"w396499","tsid":"w396499-s3","tp":"near","rv":3,"ver":1,"fm":["고치다"],"rfm":[]}
-{"id":"w11741","sid":"w11741-s1","tid":"w170184","tsid":"w170184-s1","tp":"association","rv":5,"ver":1,"fm":["삭제"],"rfm":[]}
 {"id":"w11742","sid":"w11742-s1","tid":"w489398","tsid":"w489398-s1","tp":"near","rv":3,"ver":1,"fm":["첨삭"],"rfm":[]}
 {"id":"w11742","sid":"w11742-s1","tid":"w465821","tsid":"w465821-s1","tp":"association","rv":4,"ver":1,"fm":["원고"],"rfm":[]}
 {"id":"w11742","sid":"w11742-s1","tt":"붉은 펜","tp":"association","rv":6}
