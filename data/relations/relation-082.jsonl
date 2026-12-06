@@ -379,7 +379,6 @@
 {"id":"w111888","sid":"w111888-s1","tid":"w430312","tsid":"w430312-s2","tp":"association","rv":5,"ver":1,"fm":["발단"],"rfm":[]}
 {"id":"w111888","sid":"w111888-s1","tid":"w393159","tsid":"w393159-s1","tp":"association","rv":4,"ver":1,"fm":["계기"],"rfm":[]}
 {"id":"w111888","sid":"w111888-s1","tid":"w473002","tsid":"w473002-s1","tp":"association","rv":5,"ver":1,"fm":["인과"],"rfm":[]}
-{"id":"w111888","sid":"w111888-s1","tid":"w166346","tsid":"w166346-s1","tp":"near","rv":5,"ver":1,"fm":["사연"],"rfm":[]}
 {"id":"w111888","sid":"w111888-s1","tid":"w332885","tsid":"w332885-s1","tp":"association","rv":5,"ver":1,"fm":["초래"],"rfm":[]}
 {"id":"w111888","sid":"w111888-s1","tid":"w463354","tsid":"w463354-s1","tp":"association","rv":6,"ver":1,"fm":["영향"],"rfm":[]}
 {"id":"w111888","sid":"w111888-s1","tid":"w401353","tsid":"w401353-s2","tp":"near","rv":5,"ver":1,"fm":["근거"],"rfm":[]}
@@ -2824,7 +2823,7 @@
 {"id":"w112133","sid":"w112133-s2","tid":"w450022","tsid":"w450022-s2","tp":"association","rv":6,"ver":1,"fm":["수습"],"rfm":[]}
 {"id":"w112133","sid":"w112133-s2","tid":"w250706","tsid":"w250706-s1","tp":"near","rv":3,"ver":1,"fm":["완결"],"rfm":[]}
 {"id":"w112133","sid":"w112133-s2","tid":"w419839","tsid":"w419839-s1","tp":"association","rv":5,"ver":1,"fm":["뒤처리"],"rfm":[]}
-{"id":"w112135","sid":"w112135-s1","tid":"w165880","tsid":"w165880-s1","tp":"near","rv":3,"ver":1,"fm":["사냥하다"],"rfm":[]}
+{"id":"w112135","sid":"w112135-s1","tid":"w165880","tsid":"w165880-s1","tp":"association","rv":5,"ver":1,"fm":["사냥하다"],"rfm":[]}
 {"id":"w112135","sid":"w112135-s1","tid":"w191629","tsid":"w191629-s1","tp":"association","rv":4,"ver":1,"fm":["송골매"],"rfm":[]}
 {"id":"w112135","sid":"w112135-s1","tid":"w436402","tsid":"w436402-s1","tp":"scene","rv":4,"ver":1,"fm":["사냥터"],"rfm":[]}
 {"id":"w112135","sid":"w112135-s1","tt":"맹금류","tp":"association","rv":4}
@@ -2997,7 +2996,6 @@
 {"id":"w112153","sid":"w112153-s1","tid":"w310609","tsid":"w310609-s1","tp":"scene","rv":5,"ver":1,"fm":["지평선"],"rfm":[]}
 {"id":"w112153","sid":"w112153-s1","tid":"w474935","tsid":"w474935-s1","tp":"near","rv":2,"ver":1,"fm":["전망"],"rfm":[]}
 {"id":"w112153","sid":"w112153-s1","tid":"w398611","tsid":"w398611-s1","tp":"association","rv":6,"ver":1,"fm":["관측"],"rfm":[]}
-{"id":"w112153","sid":"w112153-s1","tid":"w166397","tsid":"w166397-s1","tp":"scene","rv":7,"ver":1,"fm":["산마루"],"rfm":[]}
 {"id":"w112153","sid":"w112153-s1","tid":"w355663","tsid":"w355663-s1","tp":"sensory","rv":5,"ver":1,"fm":["풍경"],"rfm":[]}
 {"id":"w112153","sid":"w112153-s1","tid":"w397976","tsid":"w397976-s2","tp":"near","rv":3,"ver":1,"fm":["관망"],"rfm":[]}
 {"id":"w112153","sid":"w112153-s1","tt":"아득함","tp":"sensory","rv":5}
@@ -4299,7 +4297,6 @@
 {"id":"w112268","sid":"w112268-s1","tid":"w415776","tsid":"w415776-s1","tp":"association","rv":7,"ver":1,"fm":["들것"],"rfm":[]}
 {"id":"w112268","sid":"w112268-s1","tid":"w439648","tsid":"w439648-s1","tp":"association","rv":5,"ver":1,"fm":["사인교"],"rfm":[]}
 {"id":"w112268","sid":"w112268-s1","tid":"w399191","tsid":"w399191-s1","tp":"association","rv":7,"ver":1,"fm":["관원"],"rfm":[]}
-{"id":"w112268","sid":"w112268-s1","tid":"w165674","tsid":"w165674-s1","tp":"scene","rv":8,"ver":1,"fm":["산길"],"rfm":[]}
 {"id":"w112268","sid":"w112268-s1","tid":"w20343","tsid":"w20343-s1","tp":"scene","rv":8,"ver":1,"fm":["고개"],"rfm":[]}
 {"id":"w112268","sid":"w112268-s1","tid":"w427142","tsid":"w427142-s1","tp":"sensory","rv":7,"ver":1,"fm":["발걸음"],"rfm":[]}
 {"id":"w112269","sid":"w112269-s1","tt":"야간근무","tp":"scene","rv":5}
@@ -4793,7 +4790,6 @@
 {"id":"w112320","sid":"w112320-s1","tid":"w258994","tsid":"w258994-s1","tp":"association","rv":3,"ver":1,"fm":["응사"],"rfm":[]}
 {"id":"w112320","sid":"w112320-s1","tt":"길들이기","tp":"action","rv":3}
 {"id":"w112320","sid":"w112320-s1","tt":"전통 사냥","tp":"association","rv":5}
-{"id":"w112320","sid":"w112320-s1","tid":"w165882","tsid":"w165882-s1","tp":"association","rv":6,"ver":1,"fm":["사냥개"],"rfm":[]}
 {"id":"w112320","sid":"w112320-s1","tid":"w485107","tsid":"w485107-s2","tp":"association","rv":5,"ver":1,"fm":["조련"],"rfm":[]}
 {"id":"w112320","sid":"w112320-s1","tt":"새사냥","tp":"near","rv":4}
 {"id":"w112320","sid":"w112320-s1","tid":"w94186","tsid":"w94186-s1","tp":"scene","rv":5,"ver":1,"fm":["들판"],"rfm":[]}
@@ -4827,7 +4823,6 @@
 {"id":"w112321","sid":"w112321-s1","tt":"매 부리기","tp":"action","rv":3}
 {"id":"w112321","sid":"w112321-s1","tid":"w406575","tsid":"w406575-s1","tp":"association","rv":3,"ver":1,"fm":["꿩"],"rfm":[]}
 {"id":"w112321","sid":"w112321-s1","tid":"w500476","tsid":"w500476-s2","tp":"association","rv":4,"ver":1,"fm":["포획"],"rfm":[]}
-{"id":"w112321","sid":"w112321-s1","tid":"w165881","tsid":"w165881-s1","tp":"association","rv":4,"ver":1,"fm":["사냥감"],"rfm":[]}
 {"id":"w112321","sid":"w112321-s1","tid":"w443437","tsid":"w443437-s1","tp":"association","rv":4,"ver":1,"fm":["사냥꾼"],"rfm":[]}
 {"id":"w112321","sid":"w112321-s1","tid":"w434438","tsid":"w434438-s1","tp":"action","rv":4,"ver":1,"fm":["부리다"],"rfm":[]}
 {"id":"w112321","sid":"w112321-s1","tid":"w358643","tsid":"w358643-s2","tp":"action","rv":5,"ver":1,"fm":["풀어놓다"],"rfm":[]}
@@ -4840,7 +4835,6 @@
 {"id":"w112321","sid":"w112321-s1","tt":"겨울 들판","tp":"scene","rv":5}
 {"id":"w112321","sid":"w112321-s1","tid":"w368087","tsid":"w368087-s1","tp":"association","rv":4,"ver":1,"fm":["해동청"],"rfm":[]}
 {"id":"w112321","sid":"w112321-s1","tid":"w443921","tsid":"w443921-s1","tp":"association","rv":4,"ver":1,"fm":["새매"],"rfm":[]}
-{"id":"w112321","sid":"w112321-s1","tid":"w165882","tsid":"w165882-s1","tp":"association","rv":6,"ver":1,"fm":["사냥개"],"rfm":[]}
 {"id":"w112321","sid":"w112321-s1","tid":"w436402","tsid":"w436402-s1","tp":"scene","rv":4,"ver":1,"fm":["사냥터"],"rfm":[]}
 {"id":"w112321","sid":"w112321-s1","tt":"가죽두건","tp":"association","rv":5}
 {"id":"w112321","sid":"w112321-s1","tid":"w379700","tsid":"w379700-s1","tp":"association","rv":5,"ver":1,"fm":["활공"],"rfm":[]}
@@ -10574,7 +10568,6 @@
 {"id":"w112823","sid":"w112823-s1","tid":"w451783","tsid":"w451783-s1","tp":"scene","rv":4,"ver":1,"fm":["식민지"],"rfm":[]}
 {"id":"w112823","sid":"w112823-s1","tid":"w401934","tsid":"w401934-s1","tp":"association","rv":4,"ver":1,"fm":["국익"],"rfm":[]}
 {"id":"w112823","sid":"w112823-s1","tt":"식민 경제","tp":"association","rv":5}
-{"id":"w112823","sid":"w112823-s1","tid":"w166269","tsid":"w166269-s1","tp":"association","rv":3,"ver":1,"fm":["사리사욕"],"rfm":[]}
 {"id":"w112823","sid":"w112823-s1","tid":"w263461","tsid":"w263461-s1","tp":"association","rv":4,"ver":1,"fm":["유착"],"rfm":[]}
 {"id":"w112823","sid":"w112823-s1","tid":"w215201","tsid":"w215201-s1","tp":"association","rv":6,"ver":1,"fm":["아부"],"rfm":[]}
 {"id":"w112823","sid":"w112823-s1","tid":"w242654","tsid":"w242654-s1","tp":"association","rv":4,"ver":1,"fm":["외세"],"rfm":[]}
@@ -11551,7 +11544,6 @@
 {"id":"w112909","sid":"w112909-s2","tid":"w222823","tsid":"w222823-s1","tp":"association","rv":7,"ver":1,"fm":["앵무"],"rfm":[]}
 {"id":"w112909","sid":"w112909-s2","tid":"w415142","tsid":"w415142-s2","tp":"near","rv":2,"ver":1,"fm":["도가머리"],"rfm":[]}
 {"id":"w112909","sid":"w112909-s2","tid":"w120460","tsid":"w120460-s1","tp":"association","rv":6,"ver":1,"fm":["목털"],"rfm":[]}
-{"id":"w112909","sid":"w112909-s2","tid":"w166086","tsid":"w166086-s1","tp":"association","rv":7,"ver":1,"fm":["사자"],"rfm":[]}
 {"id":"w112909","sid":"w112909-s2","tid":"w476469","tsid":"w476469-s1","tp":"association","rv":6,"ver":1,"fm":["장식"],"rfm":[]}
 {"id":"w112913","sid":"w112913-s1","tid":"w421304","tsid":"w421304-s1","tp":"association","rv":3,"ver":1,"fm":["먹물"],"rfm":[]}
 {"id":"w112913","sid":"w112913-s1","tid":"w291521","tsid":"w291521-s1","tp":"sensory","rv":5,"ver":1,"fm":["잿빛"],"rfm":[]}
@@ -12253,7 +12245,6 @@
 {"id":"w112954","sid":"w112954-s1","tid":"w323761","tsid":"w323761-s1","tp":"action","rv":4,"ver":1,"fm":["쪼다"],"rfm":[]}
 {"id":"w112954","sid":"w112954-s1","tid":"w492547","tsid":"w492547-s1","tp":"association","rv":7,"ver":1,"fm":["콧구멍"],"rfm":[]}
 {"id":"w112954","sid":"w112954-s1","tid":"w406356","tsid":"w406356-s1","tp":"association","rv":6,"ver":1,"fm":["날개"],"rfm":[]}
-{"id":"w112954","sid":"w112954-s1","tid":"w165881","tsid":"w165881-s1","tp":"association","rv":5,"ver":1,"fm":["사냥감"],"rfm":[]}
 {"id":"w112954","sid":"w112954-s1","tid":"w486294","tsid":"w486294-s1","tp":"association","rv":6,"ver":1,"fm":["쥐"],"rfm":[]}
 {"id":"w112954","sid":"w112954-s1","tid":"w495531","tsid":"w495531-s1","tp":"association","rv":6,"ver":1,"fm":["토끼"],"rfm":[]}
 {"id":"w112954","sid":"w112954-s1","tid":"w501517","tsid":"w501517-s1","tp":"sensory","rv":7,"ver":1,"fm":["피"],"rfm":[]}
@@ -12820,7 +12811,6 @@
 {"id":"w113005","sid":"w113005-s1","tid":"w166086","tsid":"w166086-s1","tp":"association","rv":6,"ver":1,"fm":["사자"],"rfm":[]}
 {"id":"w113005","sid":"w113005-s1","tid":"w400545","tsid":"w400545-s1","tp":"association","rv":4,"ver":1,"fm":["굶주림"],"rfm":[]}
 {"id":"w113005","sid":"w113005-s1","tid":"w266533","tsid":"w266533-s1","tp":"sensory","rv":5,"ver":1,"fm":["으르렁"],"rfm":[]}
-{"id":"w113005","sid":"w113005-s1","tid":"w165573","tsid":"w165573-s1","tp":"association","rv":6,"ver":1,"fm":["사체"],"rfm":[]}
 {"id":"w113005","sid":"w113005-s1","tid":"w113360","tsid":"w113360-s1","tp":"association","rv":5,"ver":1,"fm":["먹이사슬"],"rfm":[]}
 {"id":"w113005","sid":"w113005-s1","tid":"w353799","tsid":"w353799-s1","tp":"association","rv":5,"ver":1,"fm":["포식자"],"rfm":[]}
 {"id":"w113005","sid":"w113005-s1","tt":"피식자","tp":"association","rv":6}
@@ -12861,7 +12851,6 @@
 {"id":"w113009","sid":"w113009-s1","tid":"w3220","tsid":"w3220-s1","tp":"association","rv":3,"ver":1,"fm":["가축"],"rfm":[]}
 {"id":"w113009","sid":"w113009-s1","tid":"w449392","tsid":"w449392-s1","tp":"association","rv":3,"ver":1,"fm":["소"],"rfm":[]}
 {"id":"w113009","sid":"w113009-s1","tid":"w413678","tsid":"w413678-s1","tp":"association","rv":3,"ver":1,"fm":["닭"],"rfm":[]}
-{"id":"w113009","sid":"w113009-s1","tid":"w165881","tsid":"w165881-s1","tp":"association","rv":5,"ver":1,"fm":["사냥감"],"rfm":[]}
 {"id":"w113009","sid":"w113009-s1","tid":"w210019","tsid":"w210019-s1","tp":"association","rv":3,"ver":1,"fm":["식용"],"rfm":[]}
 {"id":"w113009","sid":"w113009-s1","tid":"w259392","tsid":"w259392-s1","tp":"association","rv":4,"ver":1,"fm":["육류"],"rfm":[]}
 {"id":"w113009","sid":"w113009-s1","tid":"w92293","tsid":"w92293-s1","tp":"association","rv":5,"ver":1,"fm":["돼지고기"],"rfm":[]}
@@ -15093,7 +15082,7 @@
 {"id":"w112484","sid":"w112484-s3","tid":"w425124","tsid":"w425124-s3","tp":"near","rv":1,"by":"p"}
 {"id":"w112484","sid":"w112484-s3","tid":"w428504","tsid":"w428504-s1","tp":"near","rv":4,"by":"p"}
 {"id":"w112484","sid":"w112484-s3","tid":"w504788","tsid":"w504788-s4","tp":"near","rv":5,"by":"p"}
-{"id":"w112485","sid":"w112485-s1","tid":"w166504","tsid":"w166504-s1","tp":"action","rv":6,"by":"p"}
+{"id":"w112485","sid":"w112485-s1","tid":"w166504","tsid":"w166504-s1","tp":"sensory","rv":5,"by":"p"}
 {"id":"w112485","sid":"w112485-s2","tid":"w412836","tsid":"w412836-s1","tp":"association","rv":7,"by":"p"}
 {"id":"w112485","sid":"w112485-s3","tid":"w375615","tsid":"w375615-s4","tp":"near","rv":4,"by":"p"}
 {"id":"w112485","sid":"w112485-s3","tid":"w382609","tsid":"w382609-s1","tp":"near","rv":2,"by":"p"}
