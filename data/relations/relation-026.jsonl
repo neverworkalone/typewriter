@@ -221,7 +221,7 @@
 {"id":"w30694","sid":"w30694-s1","tid":"w32379","tsid":"w32379-s1","tp":"association","rv":7,"ver":1,"fm":["관리"],"rfm":[]}
 {"id":"w30694","sid":"w30694-s1","tid":"w272267","tsid":"w272267-s1","tp":"action","rv":5,"ver":1,"fm":["임명"],"rfm":[]}
 {"id":"w30694","sid":"w30694-s1","tid":"w32292","tsid":"w32292-s1","tp":"association","rv":7,"ver":1,"fm":["관료"],"rfm":[]}
-{"id":"w30694","sid":"w30694-s1","tid":"w145139","tsid":"w145139-s1","tp":"near","rv":2,"ver":1,"fm":["벼슬자리"],"rfm":[]}
+{"id":"w30694","sid":"w30694-s1","tid":"w145139","tsid":"w145139-s1","tp":"association","rv":3,"ver":1,"fm":["벼슬자리"],"rfm":[]}
 {"id":"w30694","sid":"w30694-s1","tid":"w277512","tsid":"w277512-s1","tp":"action","rv":5,"ver":1,"fm":["임용"],"rfm":[]}
 {"id":"w30697","sid":"w30697-s1","tid":"w326343","tsid":"w326343-s1","tp":"near","rv":4,"ver":1,"fm":["초과"],"rfm":[]}
 {"id":"w30697","sid":"w30697-s1","tid":"w498846","tsid":"w498846-s1","tp":"association","rv":4,"ver":1,"fm":["한도"],"rfm":[]}
@@ -4108,7 +4108,7 @@
 {"id":"w31190","sid":"w31190-s1","tid":"w3146","tsid":"w3146-s1","tp":"association","rv":3,"ver":1,"fm":["가피"],"rfm":[]}
 {"id":"w31191","sid":"w31191-s1","tid":"w42082","tsid":"w42082-s2","tp":"near","rv":3,"ver":1,"fm":["귀의하다"],"rfm":[]}
 {"id":"w31191","sid":"w31191-s1","tid":"w486280","tsid":"w486280-s1","tp":"near","rv":3,"ver":1,"fm":["지니다"],"rfm":[]}
-{"id":"w31191","sid":"w31191-s1","tid":"w145225","tsid":"w145225-s1","tp":"near","rv":3,"ver":1,"fm":["보호하다"],"rfm":[]}
+{"id":"w31191","sid":"w31191-s1","tid":"w145225","tsid":"w145225-s1","tp":"association","rv":6,"ver":1,"fm":["보호하다"],"rfm":[]}
 {"id":"w31191","sid":"w31191-s1","tid":"w216488","tsid":"w216488-s2","tp":"mood","rv":4,"ver":1,"fm":["아끼다"],"rfm":[]}
 {"id":"w31191","sid":"w31191-s1","tid":"w4638","tsid":"w4638-s2","tp":"near","rv":2,"ver":1,"fm":["간직하다"],"rfm":[]}
 {"id":"w31191","sid":"w31191-s1","tid":"w199820","tsid":"w199820-s1","tp":"near","rv":3,"ver":1,"fm":["수호하다"],"rfm":[]}
@@ -9508,7 +9508,6 @@
 {"id":"w31698","sid":"w31698-s1","tid":"w464503","tsid":"w464503-s1","tp":"action","rv":4,"ver":1,"fm":["운영"],"rfm":[]}
 {"id":"w31698","sid":"w31698-s1","tid":"w33415","tsid":"w33415-s1","tp":"association","rv":4,"ver":1,"fm":["관할"],"rfm":[]}
 {"id":"w31698","sid":"w31698-s1","tid":"w387593","tsid":"w387593-s1","tp":"action","rv":4,"ver":1,"fm":["감독"],"rfm":[]}
-{"id":"w31698","sid":"w31698-s1","tid":"w145212","tsid":"w145212-s1","tp":"action","rv":5,"ver":1,"fm":["보완"],"rfm":[]}
 {"id":"w31698","sid":"w31698-s1","tid":"w318368","tsid":"w318368-s1","tp":"action","rv":5,"ver":1,"fm":["집행"],"rfm":[]}
 {"id":"w31698","sid":"w31698-s1","tid":"w317318","tsid":"w317318-s1","tp":"mood","rv":7,"ver":1,"fm":["책임감"],"rfm":[]}
 {"id":"w31698","sid":"w31698-s1","tid":"w403203","tsid":"w403203-s1","tp":"association","rv":6,"ver":1,"fm":["권위"],"rfm":[]}
@@ -10971,7 +10970,7 @@
 {"id":"w30815","sid":"w30815-s1","tid":"w142273","tsid":"w142273-s1","tp":"near","rv":1,"by":"p"}
 {"id":"w31770","sid":"w31770-s2","tid":"w144232","tsid":"w144232-s1","tp":"association","rv":5,"by":"p"}
 {"id":"w31770","sid":"w31770-s4","tid":"w145224","tsid":"w145224-s1","tp":"near","rv":2,"by":"p"}
-{"id":"w31770","sid":"w31770-s2","tid":"w145224","tsid":"w145224-s2","tp":"near","rv":4,"by":"p"}
+{"id":"w31770","sid":"w31770-s2","tid":"w145224","tsid":"w145224-s2","tp":"association","rv":5,"by":"p"}
 {"id":"w31299","sid":"w31299-s1","tid":"w150024","tsid":"w150024-s1","tp":"action","rv":4,"by":"p"}
 {"id":"w31796","sid":"w31796-s1","tid":"w150024","tsid":"w150024-s1","tp":"action","rv":6,"by":"p"}
 {"id":"w31796","sid":"w31796-s2","tid":"w150024","tsid":"w150024-s1","tp":"action","rv":4,"by":"p"}
