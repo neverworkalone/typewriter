@@ -279,6 +279,7 @@ D2([#11941](https://github.com/neverworkalone/typewriter/issues/11941))는 D1 �
 - **CLI:** `scripts/relation/d2-cli.mjs`(`pnpm run relation:d2`). D1의 규칙 `rules/d1.mjs`(`createDropRule`)에 D2 프로필 `rules/d2.mjs`를 준 것이다.
 - **Mechanical Drop:** 확정 `s` 중 자기 파일의 Relation이 닿고 Canonical lemma에 띄어쓰기가 있는 Sense는 `prepare`가 D로 정해 checkpoint의 `mechanical`에 AI 판정과 구분해 기록한다. `search_forms`·뜻풀이는 보지 않고, p/e에는 적용하지 않는다. AI 입력에서 제외되며 `amend`로 바꾸지 않는다. `report`·`decisions`에는 판정 `M`으로 보인다.
 - **AI 판정:** 남은 Sense만 보인다. `D <n> <1-11|A1-A8>`, `N <n...>`, `H <n...>`. AI 대상이 0개면 청크가 없고 AI 세션 없이 apply로 간다.
+- **품사별 허용 범주(#11963, #11941 §3.3):** Canonical 품사가 `verb`·`adjective`(보조 용언 포함)인 Sense는 범주 9·11만 D이고 1~8·10·A1~A8은 금지다. 기타 품사는 19개 범주를 모두 쓰며, Mechanical Drop은 모든 품사에 우선한다. 다른 끝점의 D로 인한 관계 삭제는 그대로다. `save-chunk`와 `amend`는 금지 D를 거부하고(N/H로 바꾸지 않는다) `salvage-chunk`는 미해결로 남긴다. `apply`와 `verify`는 보존된 금지 D를 실패 처리한다. 따라서 구 정책 checkpoint는 그대로 적용되지 않는다. 열린 PR은 `amend`로 교정하고, 미적용 checkpoint는 `apply`가 Sense를 명시해 중단하므로 오너에게 보고한다.
 - **apply·verify:** 삭제 대상은 Mechanical D와 AI D의 합집합이다. `verify`는 Mechanical 조건을 Canonical에서 다시 계산해 AI 판정과 합친 집합과 실제 삭제 diff를 대조한다(`d2-scope`). 최신 승인 키 예외, amend, replay, 머지 후 verify는 D1과 같다.
 - **집계:** 확정 s, `no_relations`, Mechanical D, AI D/N/H, Policy Skip, 범주별 AI D, 삭제한 고유 관계 수. 무변경 완료도 같은 집계를 남긴다.
 - **착수:** Drop 라인의 기존 Start가 첫 미완료 단계를 고른다. D1 최종 완료(`d1_ok_428`, 무변경 완료 포함)는 D2 001에서만 확인하고, 이후는 D2 자체의 최신 생산 PR과 연속 무변경 완료로 001→428 진행한다. S4는 기다리지 않는다.

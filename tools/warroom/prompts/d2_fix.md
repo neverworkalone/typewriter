@@ -22,6 +22,8 @@ D2 review is a light technical review centred on the deletion verification. A fi
   H <sense_id>          unclear: hold (its Relations come back unchanged, unless another D end still drops one)
   ```
 
+  A `verb` or `adjective` Sense takes `D <sense_id> 9` or `11` only, and a kept `D` that breaks this must be changed in the same amend input.
+
   Only Senses this PR judged; a Policy Skip is not amended. A Mechanical Drop (verdict `M`, a multi-word lemma) is decided by rule and is not amended. D2 changes Relation rows only; never write Drop rows yourself.
 
 When every event is judged, write `.warroom-scratch/d2-fix-response.json` as one JSON object with exactly these keys, then stop:
