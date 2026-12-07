@@ -1699,7 +1699,7 @@
 {"id":"w378304","sid":"w378304-s1","tid":"w401451","tsid":"w401451-s1","tp":"association","rv":7,"ver":1,"fm":["규칙"],"rfm":[]}
 {"id":"w378304","sid":"w378304-s1","tid":"w425289","tsid":"w425289-s1","tp":"association","rv":7,"ver":1,"fm":["명령"],"rfm":[]}
 {"id":"w378304","sid":"w378304-s1","tid":"w396567","tsid":"w396567-s1","tp":"association","rv":5,"ver":1,"fm":["교사"],"rfm":[]}
-{"id":"w378305","sid":"w378305-s1","tid":"w179685","tsid":"w179685-s2","tp":"association","rv":6,"ver":1,"fm":["샛길"],"rfm":[]}
+{"id":"w378305","sid":"w378305-s1","tid":"w179685","tsid":"w179685-s2","tp":"scene","rv":5,"ver":1,"fm":["샛길"],"rfm":[]}
 {"id":"w378305","sid":"w378305-s1","tid":"w464158","tsid":"w464158-s1","tp":"association","rv":5,"ver":1,"fm":["오솔길"],"rfm":[]}
 {"id":"w378305","sid":"w378305-s1","tid":"w419654","tsid":"w419654-s1","tp":"association","rv":5,"ver":1,"fm":["뒷길"],"rfm":[]}
 {"id":"w378305","sid":"w378305-s1","tid":"w397136","tsid":"w397136-s1","tp":"association","rv":5,"ver":1,"fm":["골목길"],"rfm":[]}
@@ -6801,7 +6801,6 @@
 {"id":"w378863","sid":"w378863-s1","tid":"w454990","tsid":"w454990-s1","tp":"near","rv":2,"ver":1,"fm":["안건"],"rfm":[]}
 {"id":"w378863","sid":"w378863-s1","tid":"w469538","tsid":"w469538-s1","tp":"near","rv":2,"ver":1,"fm":["의제"],"rfm":[]}
 {"id":"w378863","sid":"w378863-s1","tid":"w134064","tsid":"w134064-s1","tp":"association","rv":5,"ver":1,"fm":["발의"],"rfm":[]}
-{"id":"w378863","sid":"w378863-s1","tid":"w179930","tsid":"w179930-s1","tp":"association","rv":3,"ver":1,"fm":["상정"],"rfm":[]}
 {"id":"w378863","sid":"w378863-s1","tid":"w495328","tsid":"w495328-s1","tp":"association","rv":3,"ver":1,"fm":["토의"],"rfm":[]}
 {"id":"w378863","sid":"w378863-s1","tid":"w356008","tsid":"w356008-s1","tp":"association","rv":4,"ver":1,"fm":["표결"],"rfm":[]}
 {"id":"w378863","sid":"w378863-s1","tid":"w452654","tsid":"w452654-s1","tp":"association","rv":3,"ver":1,"fm":["심의"],"rfm":[]}
@@ -8431,7 +8430,6 @@
 {"id":"w379043","sid":"w379043-s1","tid":"w361809","tsid":"w361809-s1","tp":"near","rv":4,"ver":1,"fm":["피난길"],"rfm":[]}
 {"id":"w379043","sid":"w379043-s1","tt":"도망길","tp":"near","rv":3}
 {"id":"w379043","sid":"w379043-s1","tt":"피난로","tp":"near","rv":4}
-{"id":"w379043","sid":"w379043-s1","tid":"w179685","tsid":"w179685-s2","tp":"scene","rv":7,"ver":1,"fm":["샛길"],"rfm":[]}
 {"id":"w379043","sid":"w379043-s1","tid":"w431587","tsid":"w431587-s2","tp":"association","rv":7,"ver":1,"fm":["배수진"],"rfm":[]}
 {"id":"w379043","sid":"w379043-s1","tid":"w478977","tsid":"w478977-s1","tp":"scene","rv":7,"ver":1,"fm":["전투"],"rfm":[]}
 {"id":"w379044","sid":"w379044-s1","tid":"w34674","tsid":"w34674-s1","tp":"association","rv":3,"ver":1,"fm":["광물"],"rfm":[]}
