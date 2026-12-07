@@ -103,6 +103,9 @@ class RefineSpec:
     extra_prompts: tuple = ()       # templates its chunk prompt also embeds (delivered again by a Maintainer resume)
     partial_note: str | None = None  # the verdict grammar reminder of a partial (open Senses only) resume prompt
     headerless_partial: bool = False  # a resumed partial answer without its `chunk` header is read again
+    # The Stage role whose `assignments` entry runs a model this Stage's own `assignments.<role>` does not name (D2: D1),
+    # so a new Stage needs no operating config change. None: only its own assignment.
+    profile_fallback: str | None = None
 
     def title_for(self, model: str, shard: str) -> str:
         return f"[{self.short}/{model}] {shard}"

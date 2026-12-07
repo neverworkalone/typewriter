@@ -312,6 +312,17 @@ def _assigned(cfg: dict, role: str, producer: str) -> str | None:
     return r.get(producer) if isinstance(r, dict) else None
 
 
+def _stage_profile(cfg: dict, role: str, producer: str) -> tuple[str | None, str]:
+    """(profile ID, assignment role it comes from) `producer` runs `role` with: its own `assignments.<role>`, else the
+    Stage's declared `RefineSpec.profile_fallback`."""
+    from . import refine
+    pid = _assigned(cfg, role, producer)
+    spec = None if pid else refine.spec_for_role(role)
+    if spec is None or spec.profile_fallback is None:
+        return pid, role
+    return _assigned(cfg, spec.profile_fallback, producer), spec.profile_fallback
+
+
 def _assigned_profiles(cfg: dict, producer: str) -> list[str]:
     return [p for p in (_assigned(cfg, r, producer) for r in assignment_roles()) if p]
 
@@ -358,8 +369,9 @@ def recovery_target(cfg: dict) -> tuple[str | None, str | None, str | None]:
 def role_entry(cfg: dict, producer: str, role: str) -> dict:
     """The registry entry of `producer` with the run pins selected for its `role`.
 
-    A refinement Stage uses only its own
-    `assignments.<role>`: never another Stage's profile and never the producer pin. Maintainer: the configured profile
+    A refinement Stage uses its own
+    `assignments.<role>`, or without one that of its declared `profile_fallback` Stage: never any other Stage's profile
+    and never the producer pin. Maintainer: the configured profile
     when `maintainer` names one (it must resolve to this producer), else the producer's own pin. Raises ValueError on a
     mismatch.
     """
@@ -373,9 +385,9 @@ def role_entry(cfg: dict, producer: str, role: str) -> dict:
             raise ValueError(f"{producer}: {role} 프로필 {m!r}는 이 모델 ID로 실행할 수 없습니다 ({problem or target})")
         pid = m
     else:
-        pid = _assigned(cfg, role, producer)
+        pid, _ = _stage_profile(cfg, role, producer)
         if not pid and (role in refine_roles() or _assigned_profiles(cfg, producer)):
-            # another Stage's profile (or the producer pin, for a refinement Stage) is never borrowed
+            # an undeclared Stage's profile (or the producer pin, for a refinement Stage) is never borrowed
             raise ValueError(f"{producer}: {role_label(role)} 프로필이 배정되지 않았습니다 (assignments.{role}).")
         if not pid:
             return p
@@ -662,7 +674,7 @@ def refine_models(cfg: dict) -> list[str]:
 
 def refine_problem(cfg: dict, model: str, role: str | None = None) -> str | None:
     """Why `model` must not run the refinement line (None = it may): a Claude/Codex model and, given a Stage's `role`,
-    a valid `assignments.<role>` pin for it. The Stage is the batch's own spec; no other Stage's profile is consulted."""
+    a valid pin for it (`role_entry`). The Stage is the batch's own spec."""
     reg = registry(cfg)
     if model not in reg:
         return f"등록되지 않은 모델 {model!r}"
@@ -753,7 +765,12 @@ def role_pin_lines(cfg: dict) -> list[str]:
             lines.append(one(f"{role}/{producer}", pid))
     for role in refine_roles():
         for model in refine_models(cfg):
-            if _assigned_profiles(cfg, model) and not _assigned(cfg, role, model):
+            if not _assigned_profiles(cfg, model) or _assigned(cfg, role, model):
+                continue
+            pid, source = _stage_profile(cfg, role, model)
+            if pid:
+                lines.append(one(f"{role}/{model}", pid) + f" ← assignments.{source}")
+            else:
                 lines.append(f"  {role}/{model}: (미배정; assignments.{role}에 프로필 ID를 지정하세요)")
     if cfg.get("maintainer") in profs:
         lines.append(one("maintainer", cfg["maintainer"]))

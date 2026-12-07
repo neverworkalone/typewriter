@@ -283,7 +283,7 @@ D2([#11941](https://github.com/neverworkalone/typewriter/issues/11941))는 D1 �
 - **집계:** 확정 s, `no_relations`, Mechanical D, AI D/N/H, Policy Skip, 범주별 AI D, 삭제한 고유 관계 수. 무변경 완료도 같은 집계를 남긴다.
 - **착수:** Drop 라인의 기존 Start가 첫 미완료 단계를 고른다. D1 최종 완료(`d1_ok_428`, 무변경 완료 포함)는 D2 001에서만 확인하고, 이후는 D2 자체의 최신 생산 PR과 연속 무변경 완료로 001→428 진행한다. S4는 기다리지 않는다.
 - **PR·리뷰:** `[D2/<Model>] SSS`, `Refs #11941`, 자기 `relation-SSS.jsonl` 하나. 리뷰 범위는 D1(§4-F)과 같다(`docs/review/prompts/d2.md`).
-- **운영 설정:** `assignments.d2`를 지정해야 D2가 시작한다(`tools/warroom/README.md`).
+- **운영 설정:** `assignments.d2`가 없으면 `assignments.d1` 설정을 쓴다(`RefineSpec.profile_fallback`). 지정하면 그 값이 우선한다(`tools/warroom/README.md`).
 
 ## 5. Polish — 직접 Relation 편집과 동시 변경 (#8784, #8777)
 

@@ -32,5 +32,6 @@ SPEC = refine.register(refine.RefineSpec(
                          commit_subject="Apply D2 review amendments", amend_header="amend"),
     cross_shard=False, no_change_complete=True, no_change_summary=prbody.d2_sense_summary,
     refusal_records=True, relations_only=True,
+    profile_fallback=stage_d1.SPEC.role,
     method=DROP_METHOD, verify_judgments=True, replay_drops_only=True, body=prbody.d2_body, headerless_partial=True,
     partial_note="D는 `D <Sense 번호> <범주 1-11 또는 A1-A8>` 순서로 Sense마다 한 줄이다. "))

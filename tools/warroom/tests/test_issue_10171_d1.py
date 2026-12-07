@@ -6,8 +6,10 @@ from unittest import mock
 
 from tests.fakes import World, assign_profiles
 from warroom import batches, control, github, prbody, refine, stage4, stage_d1, stage_d2
+from warroom.config import config_problem, refine_problem, role_pin_lines, role_view, run_spec
 from warroom.refine import NoJudgment, RefineError
 from warroom.store import DROP_METHOD, STAGE3_METHOD, LineBusy
+from warroom.views import pin_view
 
 
 def s3_ok(shard: str) -> str:
@@ -29,6 +31,43 @@ def world(test):
     w.cfg["assignments"]["d1"] = {"codex": "sol"}
     w.cfg["assignments"]["d2"] = {"codex": "sol"}
     return w
+
+
+class DropProfileFallbackTests(unittest.TestCase):
+    """D2 without its own `assignments.d2` runs on the D1 profile; an explicit one wins."""
+
+    def setUp(self):
+        self.w = world(self)
+        del self.w.cfg["assignments"]["d2"]
+        self.w.cfg["model_profiles"]["other"] = {"adapter": "codex", "model": "gpt-other", "effort": "low"}
+
+    def test_unset_d2_uses_the_d1_profile(self):
+        cfg = self.w.cfg
+        self.assertIsNone(config_problem(cfg))
+        self.assertEqual(run_spec(cfg, "codex", "d2"), run_spec(cfg, "codex", "d1"))
+        self.assertIsNone(refine_problem(cfg, "codex", "d2"))
+        self.assertEqual(role_view(cfg, "codex", "d2")["model"], "gpt-6.1-sol")
+        stages = dict(pin_view(self.w.store, cfg, "codex", DROP_METHOD)["stages"])
+        self.assertEqual((stages["D2"]["model"], stages["D2"]["effort"]), ("gpt-6.1-sol", "medium"))
+        line = next(line for line in role_pin_lines(cfg) if line.startswith("  d2/codex:"))
+        self.assertIn("sol (model=gpt-6.1-sol", line)
+        self.assertTrue(line.endswith("← assignments.d1"))
+
+    def test_an_explicit_d2_assignment_wins(self):
+        self.w.cfg["assignments"]["d2"] = {"codex": "other"}
+        self.assertEqual(run_spec(self.w.cfg, "codex", "d2").model, "gpt-other")
+        self.assertEqual(run_spec(self.w.cfg, "codex", "d1").model, "gpt-6.1-sol")
+
+    def test_without_d2_and_d1_the_assignment_error_stays(self):
+        del self.w.cfg["assignments"]["d1"]
+        self.assertIn("assignments.d2", refine_problem(self.w.cfg, "codex", "d2"))
+        self.assertIn("assignments.d1", refine_problem(self.w.cfg, "codex", "d1"))
+
+    def test_d1_and_stage4_never_borrow_another_stage(self):
+        self.w.cfg["assignments"]["d2"] = {"codex": "other"}
+        for role in ("d1", "stage4"):
+            del self.w.cfg["assignments"][role]
+            self.assertIn(f"assignments.{role}", refine_problem(self.w.cfg, "codex", role))
 
 
 def pr(number, title, issue, files):
