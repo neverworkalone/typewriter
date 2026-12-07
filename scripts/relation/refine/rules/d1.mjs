@@ -7,7 +7,7 @@
 // read or written.
 //
 // `createDropRule` is the one rule of every Drop Stage: D2 (#11943, `rules/d2.mjs`) only gives it a longer category
-// list and a Mechanical Drop. D1 is its profile at the end of this file.
+// list, a Mechanical Drop and the categories each POS allows. D1 is its profile at the end of this file.
 //
 // The judgments are the PR's own record: the checkpoint and the prepared views it is bound to stay after apply
 // (`keepDecisions`), so report, decisions and amend read the same Sense verdicts. Nothing is committed for them.
@@ -187,9 +187,11 @@ function diffSize(root, args) {
 /**
  * The whole-Drop rule of one Drop Stage. `categories` is the regular expression of a D category and `range` how the
  * grammar names them. `mechanical(record)`, when given, is the Stage's Mechanical Drop: its confirmed `s` Senses are D
- * by rule, kept apart from the model's judgments (`checkpoint.mechanical`) and never shown to it.
+ * by rule, kept apart from the model's judgments (`checkpoint.mechanical`) and never shown to it. `allows(pos,
+ * category)`, when given, is whether a Sense of that POS may be D under that category; save, salvage, apply, amend and
+ * verify all refuse a D it does not allow, and none turns it into N or H.
  */
-export function createDropRule({ label, slug, categories, range, mechanical = null }) {
+export function createDropRule({ label, slug, categories, range, mechanical = null, allows = null }) {
   const category = new RegExp(`^(?:${categories})$`, 'u');
   /** The persisted value of a category token: a number for 1-11, the token itself otherwise; null when unknown. */
   const categoryOf = (raw) => (category.test(raw ?? '') ? (/^\d+$/u.test(raw) ? Number(raw) : raw) : null);
@@ -210,7 +212,7 @@ ${mechanical ? 'Senses of a multi-word lemma are Mechanical Drops recorded by pr
   D <n> <${range}>    whole Drop, with its category number
   N <n> [<n>...]  not in a category
   H <n> [<n>...]  unclear: held; its Relations stay unchanged
-An amend delta is "amend" and then D <sense_id> <${range}> | N <sense_id> | H <sense_id> lines.`;
+${allows ? 'A verb or adjective Sense may be D under 9 or 11 only.\n' : ''}An amend delta is "amend" and then D <sense_id> <${range}> | N <sense_id> | H <sense_id> lines.`;
 
   /**
    * One group per Canonical record with confirmed `s` Senses that a Relation stored in this shard's own file touches
@@ -305,7 +307,9 @@ An amend delta is "amend" and then D <sense_id> <${range}> | N <sense_id> | H <s
       if (verb === 'D') {
         const category = categoryOf(rest[1]);
         if (rest.length !== 2 || category === null) fail(`${label} chunk ${view.chunk} D must be "D <n> <${range}>" (${line})`);
-        assign(number(rest[0], line), 'D', category, line);
+        const sense = number(rest[0], line);
+        if (allows && !allows(sense.pos, category)) fail(`${label} chunk ${view.chunk} D must be 9 or 11 for a verb or adjective Sense (${line})`);
+        assign(sense, 'D', category, line);
       } else if (verb === 'N' || verb === 'H') {
         if (!rest.length) fail(`${label} chunk ${view.chunk} ${verb} names no Sense (${line})`);
         for (const raw of rest) assign(number(raw, line), verb, null, line);
@@ -329,16 +333,22 @@ An amend delta is "amend" and then D <sense_id> <${range}> | N <sense_id> | H <s
 
   // ---- partial recovery (#11365) ---------------------------------------------------------------------------------
 
-  /** Every well-formed verdict of an answer by shown Sense. A malformed line is skipped whole: no token is salvaged. */
+  /**
+   * Every well-formed verdict of an answer by shown Sense. A malformed line, or a D its Sense's POS does not allow, is
+   * skipped whole: no token is salvaged.
+   */
   function verdictLines(text, view) {
     const lines = String(text).split(/\r?\n/u).map((line) => line.trim()).filter(Boolean);
     if (lines[0]?.split(/\s+/u).join(' ') !== `chunk ${view.chunk}`) fail(`decision input must begin with "chunk ${view.chunk}"`);
-    const shown = new Set(view.senses.map((sense) => String(sense.n)));
+    const shown = new Map(view.senses.map((sense) => [String(sense.n), sense]));
     const found = new Map();
     const add = (n, verdict) => { if (shown.has(n)) found.set(Number(n), (found.get(Number(n)) ?? new Set()).add(verdict)); };
     for (const line of lines.slice(1)) {
       const drop = /^D\s+([1-9]\d*)\s+(\S+)$/u.exec(line);
-      if (drop && categoryOf(drop[2]) !== null) add(drop[1], `D ${drop[2]}`);
+      const category = drop ? categoryOf(drop[2]) : null;
+      if (category !== null) {
+        if (!allows || !shown.has(drop[1]) || allows(shown.get(drop[1]).pos, category)) add(drop[1], `D ${drop[2]}`);
+      }
       else if (/^[NH](?:\s+[1-9]\d*)+$/u.test(line)) {
         const [verb, ...numbers] = line.split(/\s+/u);
         for (const n of numbers) add(n, verb);
@@ -405,6 +415,11 @@ An amend delta is "amend" and then D <sense_id> <${range}> | N <sense_id> | H <s
     return { decisions: checkpoint.decisions, senses };
   }
 
+  /** The kept D verdicts the POS of their shown Sense does not allow, named: an older policy's judgments. */
+  const forbidden = (decisions, senses) => (allows ? decisions
+    .filter((decision) => decision.verdict === 'D' && !allows(senses.get(decision.sense).pos, decision.category))
+    .map((decision) => `${decision.sense}: D ${decision.category} is not allowed for POS ${senses.get(decision.sense).pos}`) : []);
+
   /** A decision with its Sense as the prepared view showed it (no Canonical load). */
   const describe = (decision, senses) => {
     const shown = senses.get(decision.sense);
@@ -430,7 +445,9 @@ An amend delta is "amend" and then D <sense_id> <${range}> | N <sense_id> | H <s
     assertCleanSources(root, label);
     const canonical = await loadCanonical(root);
     const skipped = skipSenses(await loadSelection(root, shard, canonical.rowsByShard.get(shard), label));
-    const { decisions } = await boundDecisions(checkpoint, readView, skipped);
+    const { decisions, senses } = await boundDecisions(checkpoint, readView, skipped);
+    const refused = forbidden(decisions, senses);
+    if (refused.length) fail(`${label} apply refused; ${refused.join('; ')}`);
     const ruled = recordedMechanical(checkpoint, ruledSenses(canonical.rowsByShard.get(shard), skipped));
     const ops = await dropOps(root, shard, new Set([...dSenses(decisions), ...ruled]));
     const planned = await planOps({ root, shard, ops, revision: 'HEAD', differing: new Set(dataStatus(root)), canonical,
@@ -493,7 +510,7 @@ An amend delta is "amend" and then D <sense_id> <${range}> | N <sense_id> | H <s
     const skipped = skipSenses(await loadSelection(root, shard, canonical.rowsByShard.get(shard), label));
     const checkpointText = await saved.checkpointText();
     const checkpoint = saved.parseCheckpoint(checkpointText);
-    const { decisions } = await boundDecisions(checkpoint, saved.readView, skipped);
+    const { decisions, senses } = await boundDecisions(checkpoint, saved.readView, skipped);
     const ruled = recordedMechanical(checkpoint, ruledSenses(canonical.rowsByShard.get(shard), skipped));
     const bySense = new Map(decisions.map((decision) => [decision.sense, decision]));
     const changes = new Map();
@@ -507,10 +524,15 @@ An amend delta is "amend" and then D <sense_id> <${range}> | N <sense_id> | H <s
       if (!current) throw new RefineInputError(`${label} amend names ${sense}, which this PR did not judge`);
       if (current.verdict === 'P') throw new RefineInputError(`${label} amend cannot change the Policy Skip of ${sense}`);
       if (changes.has(sense)) throw new RefineInputError(`${label} amend names ${sense} twice`);
+      if (verb === 'D' && allows && !allows(senses.get(sense).pos, category)) {
+        throw new RefineInputError(`${label} amend D must be 9 or 11 for a verb or adjective Sense (${line})`);
+      }
       changes.set(sense, { verdict: verb, category });
     }
     const next = decisions.map((decision) => (changes.has(decision.sense) ? { ...decision, ...changes.get(decision.sense) } : decision))
       .sort((a, b) => a.chunk.localeCompare(b.chunk) || JSON.stringify(decisionIdentity(a)).localeCompare(JSON.stringify(decisionIdentity(b))));
+    const refused = forbidden(next, senses);
+    if (refused.length) throw new RefineInputError(`${label} amend must also correct ${refused.join('; ')}`);
     const state = prState(root, base, head, label);
     // The latest approved keys (a replay's conflicts, keys master added after the work base): never re-drop them.
     const kept = latestKeys(root, shard, { base, prHead: head, heads: [head], baseRows: () => ownEntries(root, shard, base) });
@@ -540,17 +562,18 @@ An amend delta is "amend" and then D <sense_id> <${range}> | N <sense_id> | H <s
    *    its squash merge), or a key the approved master side added after the PR's work base (#10517), with or without a
    *    replay. Such a key must stay exactly at its base value; dropping or changing it is a finding.
    * 2. Nothing else changed: only this shard's Relation file, only drops, and every dropped key touches a `D` Sense.
+   * 3. No kept `D` is one the Sense's POS does not allow.
    * The dictionary-wide structural integrity of Relation files is the build's and Deep CI's job, not re-run per shard.
-   * A failure throws `AdmissionVerifyError` (family `d1-scope`) with every finding.
+   * A failure throws `AdmissionVerifyError` (family `<stage>-scope`) with every finding.
    */
   async function verifyDecisions({ shard, root, base, head, saved, history = null }) {
     const skipped = skipSenses(await loadSelection(root, shard, null, label));
     const checkpoint = await saved.loadCheckpoint();
-    const { decisions } = await boundDecisions(checkpoint, saved.readView, skipped);
+    const { decisions, senses: shown } = await boundDecisions(checkpoint, saved.readView, skipped);
     // The Mechanical condition is recomputed from Canonical, not taken from the record.
     const ruled = ruledSenses(await shardRecords(root, shard), skipped);
     recordedMechanical(checkpoint, ruled);
-    const errors = [];
+    const errors = forbidden(decisions, shown);
     const paths = execFileSync('git', ['diff', '--name-only', '--no-renames', base, head], { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
       .split('\n').filter(Boolean);
     const own = ownRelationFile(shard);
