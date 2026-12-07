@@ -5,7 +5,7 @@ import unittest
 from unittest import mock
 
 from tests.fakes import World, assign_profiles, stage3_done
-from warroom import refine, s3parallel, stage4, stage_d1
+from warroom import refine, s3parallel, stage4, stage_d1, stage_d2
 from warroom.adapters import RunSpec
 from warroom.config import config_problem, role_problem
 from warroom.store import DROP_METHOD, STAGE3_METHOD, LineBusy
@@ -139,7 +139,8 @@ class RefinementStageRegistry(unittest.TestCase):
 
     def test_the_drop_line_skips_a_stage_whose_last_shard_completed_without_changes(self):
         w, final = self.w, FINAL
-        d2 = self.later_stage(stage_d1.SPEC, "d2", stage_d1.SPEC, method=DROP_METHOD)
+        d2 = stage_d2.SPEC   # #11943: the real next Drop Stage
+        w.cfg["assignments"]["d2"] = {"codex": "codex-s5"}
         self.assertTrue(w.store.start_stage3("codex", "continuous", DROP_METHOD)[0])
         w.store.set(stage_d1.SPEC.nochange_key(final), w.git.base_sha)   # its official no-change: no PR
         w.store.set(stage_d1.SPEC.ok_key(final), w.git.base_sha)

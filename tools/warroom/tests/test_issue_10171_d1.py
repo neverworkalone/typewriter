@@ -5,7 +5,7 @@ import unittest
 from unittest import mock
 
 from tests.fakes import World, assign_profiles
-from warroom import batches, control, github, prbody, refine, stage4, stage_d1
+from warroom import batches, control, github, prbody, refine, stage4, stage_d1, stage_d2
 from warroom.refine import NoJudgment, RefineError
 from warroom.store import DROP_METHOD, STAGE3_METHOD, LineBusy
 
@@ -27,6 +27,7 @@ def world(test):
                                       "permission_profile": "worktree"}
     w.cfg["assignments"]["stage4"] = {"codex": "sol"}
     w.cfg["assignments"]["d1"] = {"codex": "sol"}
+    w.cfg["assignments"]["d2"] = {"codex": "sol"}
     return w
 
 
@@ -48,7 +49,7 @@ def view(records):
 
 class DropLineRegistration(unittest.TestCase):
     def test_d1_is_the_drop_line_stage_own_file_only_and_only_its_first_shard_checks_every_stage3(self):
-        self.assertEqual([spec.id for spec in refine.stages(DROP_METHOD)], ["d1"])
+        self.assertEqual([spec.id for spec in refine.stages(DROP_METHOD)], ["d1", "d2"])
         self.assertEqual([spec.id for spec in refine.stages(STAGE3_METHOD)], ["s4"])
         spec = stage_d1.SPEC
         self.assertEqual((spec.method, spec.role, spec.issue, spec.cli), (DROP_METHOD, "d1", 10171, "scripts/relation/d1-cli.mjs"))
@@ -103,6 +104,82 @@ class DropLineRegistration(unittest.TestCase):
                      "- D1 Deletion Verify: PASS", "Refs #10171"):
             self.assertIn(line, body)
         self.assertRegex(stage_d1.SPEC.title_for("Sol", "001"), prbody.D1_TITLE)
+
+
+class D2Stage(unittest.TestCase):
+    """#11943: D2 is the Drop line's next Stage with its own categories, PR identity and first-shard gate."""
+
+    def test_registration_keeps_the_d1_drop_contract_under_its_own_identity(self):
+        d1, d2 = stage_d1.SPEC, stage_d2.SPEC
+        for name in ("method", "cross_shard", "relations_only", "no_change_complete", "refusal_records",
+                     "verify_judgments", "replay_drops_only", "headerless_partial"):
+            self.assertEqual(getattr(d2, name), getattr(d1, name), name)
+        self.assertEqual((d2.id, d2.role, d2.issue, d2.cli, d2.ok_key("001")),
+                         ("d2", "d2", 11941, "scripts/relation/d2-cli.mjs", "d2_ok_001"))
+        self.assertFalse(d2.gate({d1.ok_key("427"): "x"}, "001"))
+        self.assertTrue(d2.gate({d1.ok_key("428"): "x"}, "001"))
+        self.assertTrue(d2.gate({}, "002"), "a successor shard reads no D1 completion")
+
+    def test_answer_rule_accepts_the_added_categories_and_the_d1_corrections(self):
+        rule = stage_d2.RULE
+        context = rule.decision_context(view([("w1", 2), ("w2", 1)]), "001")
+        text = "chunk 001\nD 1 A8\nD 2 11\nH 3\n"
+        self.assertEqual(rule.decision_text(text, "001"), text)
+        for bad in ("D 1 A9", "D 1 12", "D 1 A0"):
+            with self.assertRaises(RefineError):
+                rule.decision_text(f"chunk 001\n{bad}\n", "001")
+        with self.assertRaises(RefineError):
+            stage_d1.decision_text("chunk 001\nD 1 A1\n", "001")
+        self.assertEqual(rule.normalize_decisions("chunk 001\nN 1-3\n", "001", context), ("chunk 001\nN 1 2 3\n", []))
+        self.assertTrue(rule.correctable_rejection("D2 chunk 001 has no verdict for Sense 2", "001"))
+        self.assertFalse(rule.correctable_rejection("D1 chunk 001 has no verdict for Sense 2", "001"))
+
+    def test_the_pr_body_and_prompts_are_d2(self):
+        body = prbody.d2_body("Sol", "001", result={
+            "senses": {"skip_senses": 9, "judged": 5, "no_relations": 1, "mechanical": 3, "dropped": 2, "not_target": 2,
+                       "held": 1, "policy_skipped": 0, "by_category": {"8": 1, "A3": 1}},
+            "removed_relations": 12, "chunks_done": 1, "chunks_total": 1,
+            "changed_files": ["data/relations/relation-001.jsonl"]})
+        for line in ("- Method: D2", "Mechanical D 3, judged 5: D 2, N 2, H 1, Policy Skip 0",
+                     "- AI D by Category: 8: 1, A3: 1", "- Removed Relations: 12", "Refs #11941"):
+            self.assertIn(line, body)
+        self.assertRegex(stage_d2.SPEC.title_for("Sol", "001"), prbody.D2_TITLE)
+        from warroom import prompts
+        b = {"method": DROP_METHOD, "shard": "001", "batch": "d2", "branch": "d2-codex-001"}
+        card = prompts.stage3_chunk(b, "001", "chunk 001/001 senses 1\nW\t말\t-\nS1\tnoun\t뜻.")
+        for text in ("D <n> <1-11|A1-A8>", "A8. 참조 전용·폐기된 전문 명칭", "do not write ranges", "Always include the `chunk` header",
+                     "ascending Sense order"):
+            self.assertIn(text, card)
+        self.assertIn("A1-A8", prompts.stage3_partial("001", "S1", note=stage_d2.SPEC.partial_note))
+
+
+class DropStageOrder(unittest.TestCase):
+    """#11943: the one Drop Start runs the first unfinished Drop Stage."""
+
+    def setUp(self):
+        self.w = world(self)
+        for n in range(1, 429):
+            self.w.store.set(s3_ok(f"{n:03d}"), "x")
+
+    def start(self):
+        w = self.w
+        self.assertTrue(w.store.start_stage3("codex", "continuous", DROP_METHOD)[0])
+        w.sup = w.make_sup()
+        with mock.patch.object(w.sup, "_prepare_existing"):
+            w.sup._prepare_new_stage3(dict(w.store.line("codex", DROP_METHOD)))
+        return w.store.latest_batch("codex", DROP_METHOD)
+
+    def test_an_unfinished_d1_goes_on_before_d2(self):
+        self.w.gh.latest_d1_pr = {"title": "[D1/Sol] 427", "merge_commit_sha": self.w.git.base_sha}
+        b = self.start()
+        self.assertEqual((b["batch"], b["shard"]), ("d1", "428"))
+
+    def test_a_restarted_d2_follows_its_own_sequence(self):
+        self.w.store.set(stage_d1.SPEC.ok_key("428"), "x")
+        self.w.gh.latest_d2_pr = {"title": "[D2/Sol] 004", "merge_commit_sha": self.w.git.base_sha}
+        self.w.store.set(stage_d2.SPEC.nochange_key("005"), "x")
+        b = self.start()
+        self.assertEqual((b["batch"], b["shard"]), ("d2", "006"))
 
 
 class TwoLines(unittest.TestCase):

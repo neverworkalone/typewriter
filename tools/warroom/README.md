@@ -50,7 +50,8 @@ Recovery 카드에서 `Enter`로 case 상세·로그·대기 사유를 확인합
 ## 설정
 
 - 운영 설정: `tools/warroom/.local/config.json` ([설정 예제](config.example.json))
-- 모델 배정: `model_profiles`, `assignments.stage4`, `assignments.d1`, `maintainer`, `recovery`.
+- 모델 배정: `model_profiles`, `assignments.stage4`, `assignments.d1`, `assignments.d2`, `maintainer`, `recovery`.
+- Drop 라인은 하나입니다. 기존 Drop Start가 D1을 마치면 D2로 이어집니다. D2를 시작하기 전에 `assignments.d2`를 지정합니다.
 - 병렬 실행 수: `refine_max_parallel`, `recovery_max_parallel`, `supervisor_workers`.
 - 설정 저장 후 TUI에서 `r`로 리로드합니다. 코드 반영은 `./kwar` 또는 위의 코드 반영 요청을 사용합니다.
 
@@ -75,7 +76,7 @@ sqlite3 -readonly -noheader tools/warroom/.local/warroom.db \
    ORDER BY r.started_at, r.id;" | paste -sd ' ' - | pbcopy
 ```
 
-D1은 `method='drop'`, `batch='d1'`로 바꿉니다. S1–S3 기록은 V2 전환에서 정리됩니다(아래). 터미널에 출력하려면 `| paste -sd ' ' - | pbcopy`를 빼고, 로그는 `less` 또는 `tail -f`로 읽습니다.
+D1·D2는 `method='drop'`, `batch='d1'`·`'d2'`로 바꿉니다. S1–S3 기록은 V2 전환에서 정리됩니다(아래). 터미널에 출력하려면 `| paste -sd ' ' - | pbcopy`를 빼고, 로그는 `less` 또는 `tail -f`로 읽습니다.
 
 미완료 배치·Recovery의 로그, `.exit`, `.exit.pid`, checkpoint는 보존합니다. 운영 DB를 수동 초기화하거나 Supervisor를 직접 종료하지 않습니다.
 

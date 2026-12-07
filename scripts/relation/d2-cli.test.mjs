@@ -1,0 +1,156 @@
+// D2 (#11941, #11943): only what differs from D1 — the Mechanical Drop and the A1-A8 categories. The shared Drop
+// contract (strict save, replay, latest keys) is covered by `d1-cli.test.mjs`.
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import test from 'node:test';
+
+import { run } from './d2-cli.mjs';
+import { parseRelationJsonl, serializeRelationJsonl } from './persisted-jsonl.mjs';
+
+const jsonl = (rows) => rows.map((row) => JSON.stringify(row)).join('\n') + (rows.length ? '\n' : '');
+const quiet = async (callback) => {
+  const write = process.stdout.write;
+  const log = console.log;
+  process.stdout.write = () => true;
+  console.log = () => {};
+  try { return await callback(); } finally { process.stdout.write = write; console.log = log; }
+};
+const git = (root, ...args) => {
+  const result = spawnSync('git', args, { cwd: root, encoding: 'utf8' });
+  assert.equal(result.status, 0, result.stderr || result.stdout);
+  return result.stdout.trim();
+};
+const record = (id, lemma, senses = 1, forms = [lemma]) => ({ id, lemma, search_forms: forms,
+  senses: Array.from({ length: senses }, (_, index) => ({ id: `${id}-s${index + 1}`, pos: 'noun', gloss: `${lemma} 뜻 ${index + 1}.` })) });
+const idRow = (source, target) => ({ source_record_id: source.split('-')[0], source_sense_id: source,
+  target_record_id: target.split('-')[0], target_sense_id: target, type: 'mood', relevance: 4, reverse_type: 'mood',
+  reverse_relevance: 4, polish: true });
+const textRow = (source, text) => ({ source_record_id: source.split('-')[0], source_sense_id: source, text,
+  type: 'association', relevance: 5, polish: true });
+
+// w1 가공 비용: two multi-word Senses (`s` and `p`). w2 가교마: a space in `search_forms` only. w3 가을것: judged.
+// w4 물결: `p`. w5 건축 면적: multi-word `s` without a Relation.
+const OWN = [record('w1', '가공 비용', 2), record('w2', '가교마', 1, ['가교마', '가교 마']), record('w3', '가을것'), record('w4', '물결'),
+  record('w5', '건축 면적')];
+const SKIP = new Set(['w1-s1', 'w2-s1', 'w3-s1', 'w5-s1']);
+const A = idRow('w1-s1', 'w4-s1');       // multi-word source
+const B = idRow('w3-s1', 'w1-s1');       // multi-word ID target; D at both ends when w3 is D
+const C = textRow('w1-s1', '비용');
+const E = idRow('w4-s1', 'w2-s1');
+const F = textRow('w3-s1', '가을');
+const G = idRow('w4-s1', 'w1-s2');       // the `p` Sense of the multi-word record stays
+const OUTSIDE = idRow('w2000-s1', 'w1-s1'); // another shard's own file
+
+async function repository(t, { relations = [A, B, C, E, F, G] } = {}) {
+  const root = await mkdtemp(path.join(tmpdir(), 'typewriter-d2-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const filler = (prefix, count) => Array.from({ length: count }, (_, index) =>
+    record(`w${prefix}${String(index).padStart(4, '0')}`, `표제${prefix}${index}`));
+  const shards = { '001': [...OWN, ...filler(1, 1000 - OWN.length)], '002': [record('w2000', '별빛'), ...filler(2, 499)] };
+  for (const directory of ['data/canonical', 'data/relations', 'data/relation-selection']) await mkdir(path.join(root, directory), { recursive: true });
+  for (const [shard, records] of Object.entries(shards)) {
+    await writeFile(path.join(root, `data/canonical/stdict-0${shard}.jsonl`), jsonl(records));
+    await writeFile(path.join(root, `data/relation-selection/selection-${shard}.jsonl`), jsonl(records.flatMap((item) =>
+      item.senses.map((sense) => ({ id: sense.id, d: SKIP.has(sense.id) ? 's' : 'p' })))));
+  }
+  await writeFile(path.join(root, 'data/relations/relation-001.jsonl'), serializeRelationJsonl(relations));
+  await writeFile(path.join(root, 'data/relations/relation-002.jsonl'), serializeRelationJsonl([OUTSIDE]));
+  git(root, 'init', '-q', '--initial-branch=master');
+  git(root, 'config', 'user.name', 'Typewriter Test');
+  git(root, 'config', 'user.email', 'test@example.invalid');
+  git(root, 'add', 'data');
+  git(root, 'commit', '-qm', 'baseline');
+  return root;
+}
+
+const cli = (root, ...argv) => quiet(() => run(argv, { root }));
+const rows = async (root, shard = '001') => parseRelationJsonl(await readFile(path.join(root, `data/relations/relation-${shard}.jsonl`), 'utf8'))
+  .map((row) => `${row.source_sense_id}>${row.target_sense_id ?? row.text}`).sort();
+const file = async (root, name, lines) => {
+  const target = path.join(root, '.warroom-scratch', name);
+  await mkdir(path.dirname(target), { recursive: true });
+  await writeFile(target, `${lines.join('\n')}\n`);
+  return target;
+};
+const save = async (root, verdicts) => {
+  const view = await cli(root, 'read-chunk', '--shard', '001', '--chunk', '001');
+  const n = (id) => view.senses.find((sense) => sense.sense_id === id).n;
+  const answer = await file(root, 'answer.txt', ['chunk 001', ...verdicts(n)]);
+  return cli(root, 'save-chunk', '--shard', '001', '--chunk', '001', '--in', answer, '--expect-view-sha256', view.view_sha256);
+};
+const commit = (root) => {
+  const base = git(root, 'rev-parse', 'HEAD');
+  git(root, 'switch', '-qc', 'd2-001');
+  git(root, 'add', 'data');
+  git(root, 'commit', '-qm', 'D2 001');
+  return base;
+};
+const verify = (root, base) => cli(root, 'verify', '--shard', '001', '--base', base);
+
+test('D2 drops multi-word Skip Senses by rule, judges the rest and deletes their union once', async (t) => {
+  const root = await repository(t);
+  const prepared = await cli(root, 'prepare', '--shard', '001');
+  assert.deepEqual([prepared.chunk_count, prepared.mechanical_senses], [1, 1]);
+  const view = await cli(root, 'read-chunk', '--shard', '001', '--chunk', '001');
+  assert.deepEqual(view.senses.map((sense) => sense.sense_id), ['w2-s1', 'w3-s1']);
+  await save(root, (n) => [`N ${n('w2-s1')}`, `D ${n('w3-s1')} A4`]);
+  // A restart resumes the saved judgments and the recorded Mechanical Drop.
+  assert.equal((await cli(root, 'prepare', '--shard', '001')).resumed, true);
+
+  const applied = await cli(root, 'apply', '--shard', '001');
+  assert.deepEqual(applied.senses, { skip_senses: 4, judged: 2, no_relations: 1, mechanical: 1, dropped: 1, not_target: 1,
+    held: 0, policy_skipped: 0, by_category: { A4: 1 } });
+  assert.equal(applied.removed_relations, 4);
+  assert.deepEqual(await rows(root), ['w4-s1>w1-s2', 'w4-s1>w2-s1']);
+  assert.deepEqual(await rows(root, '002'), ['w2000-s1>w1-s1']);
+  const base = commit(root);
+  assert.equal((await verify(root, base)).removed_relations, 4);
+  const listed = await cli(root, 'decisions', '--shard', '001', '--base', base);
+  assert.deepEqual(listed.decisions.filter((decision) => decision.verdict === 'M').map((decision) => decision.sense), ['w1-s1']);
+
+  await assert.rejects(cli(root, 'amend', '--shard', '001', '--base', base, '--in', await file(root, 'amend.txt', ['amend', 'N w1-s1'])),
+    /Mechanical Drop/u);
+  await cli(root, 'amend', '--shard', '001', '--base', base, '--in', await file(root, 'amend.txt', ['amend', 'H w3-s1']));
+  assert.deepEqual(await rows(root), ['w3-s1>가을', 'w4-s1>w1-s2', 'w4-s1>w2-s1']);
+  git(root, 'commit', '-qam', 'amend');
+  await verify(root, base);
+
+  // A Mechanical row left in place fails verify, whatever the record says.
+  await writeFile(path.join(root, 'data/relations/relation-001.jsonl'), serializeRelationJsonl([C, E, F, G]));
+  git(root, 'commit', '-qam', 'keep a Mechanical row');
+  await assert.rejects(verify(root, base), (error) => error.family === 'd2-scope' && /not dropped/u.test(error.errors.join()));
+});
+
+test('D2 with only Mechanical Drops prepares no chunk and applies them', async (t) => {
+  const root = await repository(t, { relations: [A, C, G] });
+  assert.equal((await cli(root, 'prepare', '--shard', '001')).chunk_count, 0);
+  const applied = await cli(root, 'apply', '--shard', '001');
+  assert.deepEqual([applied.status, applied.senses.judged, applied.senses.mechanical, applied.removed_relations], ['applied', 0, 1, 2]);
+  assert.deepEqual(await rows(root), ['w4-s1>w1-s2']);
+  await verify(root, commit(root));
+});
+
+test('D2 with an AI-only chunk and no D verdict, or nothing to judge, changes nothing', async (t) => {
+  for (const [relations, chunks] of [[[E, G], 1], [[G], 0]]) {
+    const root = await repository(t, { relations });
+    assert.equal((await cli(root, 'prepare', '--shard', '001')).chunk_count, chunks);
+    if (chunks) await save(root, (n) => [`H ${n('w2-s1')}`]);
+    const applied = await cli(root, 'apply', '--shard', '001');
+    assert.deepEqual([applied.status, applied.senses.mechanical, applied.removed_relations], ['no-change', 0, 0]);
+    assert.equal(git(root, 'status', '--porcelain', '--', 'data'), '');
+  }
+});
+
+test('D2 salvage-chunk and save accept exactly the categories 1-11 and A1-A8', async (t) => {
+  const root = await repository(t);
+  await cli(root, 'prepare', '--shard', '001');
+  const view = await cli(root, 'read-chunk', '--shard', '001', '--chunk', '001');
+  const salvage = async (lines) => cli(root, 'salvage-chunk', '--shard', '001', '--chunk', '001',
+    '--in', await file(root, 'partial.txt', ['chunk 001', ...lines]), '--expect-view-sha256', view.view_sha256);
+  for (const category of ['1', '11', 'A1', 'A8']) assert.equal((await salvage([`D 1 ${category}`])).text, `chunk 001\nD 1 ${category}\n`);
+  for (const category of ['12', 'A0', 'A9', 'a1']) assert.deepEqual((await salvage([`D 1 ${category}`])).unresolved, [1, 2]);
+  await assert.rejects(save(root, () => ['D 1 A9', 'N 2']), /D2 chunk 001 D must be/u);
+});

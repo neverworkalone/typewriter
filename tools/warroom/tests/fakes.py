@@ -610,7 +610,7 @@ class _WorldTmp(tempfile.TemporaryDirectory):
         super().cleanup()
 
 
-def assign_profiles(cfg: dict, roles=("stage4", "d1"), *, suffix: str = "", only=None) -> dict:
+def assign_profiles(cfg: dict, roles=("stage4", "d1", "d2"), *, suffix: str = "", only=None) -> dict:
     """Move each producer's direct model/effort pin into a profile (`<producer><suffix>`) assigned to `roles` (#9934: a
     refinement Stage runs only on its own `assignments.<role>`, never on a producer pin). `only` limits it to those
     producers; the rest keep their pin (e.g. a Maintainer-only model)."""

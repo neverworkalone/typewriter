@@ -155,7 +155,7 @@ D1(#10171)이 S3 이후 어차피 삭제할 관계를 새 생산에서 승인·�
 
 **허용:** (1) 승인 Relation **한 행 전체를 삭제**하는 Drop, (2) 기존 **text-only 관계를 정확한 Canonical target record/sense의 ID 관계로 전환**하는 Link Repair. Repair는 기존 `tp/rv`를 보존한다. ID 행 삭제는 **해당 행이 만든 정·역방향 투영**을 제거한다. 다른 살아 있는 Relation이 같은 meaning-level 관계를 만들면 제품 화면의 링크는 남을 수 있다. 표제어·Sense·후보·새 관계 추가, 대상어 바꿔치기, Type/Tier 재판정, STDICT direct/antonym 편집은 금지한다.
 
-**Refinement Engine (#6555):** 정제 단계(S3 이후) CLI는 공통 코어 `scripts/relation/refine/core.mjs`와 단계 규칙 `scripts/relation/refine/rules/<단계>.mjs`(현재 `s4`, `d1`)로 이루어진다. 코어는 projection 문맥, Sense 그룹 chunk, prepared view와 digest, checkpoint, 원자적 두 파일 apply, 고아 후보 `z` 회계와 기존 검증기를 맡는다. 규칙은 chunk view, 결정 문법, 결정에 따른 행 변환, Git diff에서 결정을 역산하는 방법만 정한다. 다른 샤드 Relation은 **이 샤드 Sense를 출발·대상으로 갖는 행만** 읽는다. 정제 PR의 리뷰 수정은 같은 계산을 다시 쓴다.
+**Refinement Engine (#6555):** 정제 단계(S3 이후) CLI는 공통 코어 `scripts/relation/refine/core.mjs`와 단계 규칙 `scripts/relation/refine/rules/<단계>.mjs`(현재 `s4`, `d1`, `d2`)로 이루어진다. 코어는 projection 문맥, Sense 그룹 chunk, prepared view와 digest, checkpoint, 원자적 두 파일 apply, 고아 후보 `z` 회계와 기존 검증기를 맡는다. 규칙은 chunk view, 결정 문법, 결정에 따른 행 변환, Git diff에서 결정을 역산하는 방법만 정한다. 다른 샤드 Relation은 **이 샤드 Sense를 출발·대상으로 갖는 행만** 읽는다. 정제 PR의 리뷰 수정은 같은 계산을 다시 쓴다.
 
 - `decisions --shard SSS --base <sha>`: PR base..HEAD diff에서 PR의 결정을 복원한다. 별도 원장 없이 PR 자체가 상태다. base 이후 이 단계의 범위 밖 파일을 바꾼 PR은 거부한다.
 - `amend --shard SSS --base <sha> --in <delta>`: 복원한 결정에 delta를 적용하고 apply와 같은 계산으로 base 파일에서 다시 만든다. 같은 입력이면 같은 bytes가 나오므로 중단 뒤에는 같은 요청을 다시 실행한다. 영수증의 `outputs`는 각 파일의 sha256이다.
@@ -271,6 +271,19 @@ D1([#10171](https://github.com/neverworkalone/typewriter/issues/10171))은 확�
 - **PR·리뷰 수정:** PR 제목 `[D1/<Model>] SSS`, 본문 `Refs #10171`. `report`와 `decisions --base`는 Sense별 판정·범주, 집계(검토 Sense, D/N/H/P, 범주별 D, `no_relations`), 지운 고유 관계 수, 변경 파일·diff 줄 수·바이트를 준다. `--senses`는 그 Sense의 자기 파일 base 관계와 이 PR의 drop/keep을 붙인다. `amend`는 `D <sense_id> <1-11>`, `N <sense_id>`, `H <sense_id>`로 보존된 판정을 고친다(`P`는 고치지 않는다). 새 판정은 메모리에서 먼저 계산하고, 그 전체 `D` 집합으로 PR base에서 결과를 다시 만든다. 한 끝의 `D`를 철회해도 다른 끝이 `D`이면 그 관계는 계속 지워지고, 되살아나는 관계는 base 행 그대로 돌아온다. Relation 파일과 checkpoint는 한 번의 설치·복원 단위로 함께 쓰여, 실패하면 둘 다 이전 상태다.
 - **검증 (§4-F의 삭제 verify):** `verify --shard SSS --base <merge-base> [--judgments <worktree>]`는 보존된 판정과 base..HEAD의 관계 키 diff만 비교한다. (1) base 시점 자기 파일에서 `D` Sense에 닿던 승인 Relation이 모두 삭제됐는가, (2) 그 밖의 변경이 없는가(`relation-SSS.jsonl` 하나만, drop만, 삭제된 키는 모두 `D` Sense에 닿음)를 보고, 위반을 한 번에 `d1-scope`로 보고한다. (1)의 예외는 **최신 승인 키**뿐이다: ① 이 PR의 관계 키 replay가 최신 값으로 남긴 키(#10338) — `base..HEAD`(머지 후에는 `--judgments` worktree의 PR HEAD까지) 안의 merge commit 중 자기 파일이 두 부모의 공식 3-way merge(`mergeJsonl`) 결과와 정확히 같은 것의 충돌 키, ② D1 작업 기준 이후 승인된 master 쪽에서만 새로 생긴 키(#10517) — 작업 기준은 PR HEAD의 first-parent 체인 중 `base`에 없는 가장 오래된 커밋의 첫 부모(replay 이전 준비 기준; squash 후에는 `--judgments`의 PR HEAD로 계산)이고, 그 시점 자기 파일에 없고 `base`에 있는 키다. replay 없이 깨끗이 squash merge된 경우에도 같다. 이 키들은 최종 HEAD에 `base` 값 그대로 남아야 하며, D1이 지우거나 바꾸면 실패한다. 원래 작업 기준에 있었고 최신 측 변경도 없는 D 행의 누락, 무관한 삭제, Add/Set, 다른 파일 변경, 판정/view 결속 오류는 그대로 실패한다. Git 조회 실패는 예외를 넓히지 않고 실패한다. `amend`도 같은 키 집합을 다시 지우지 않는다. 별도 기록은 남기지 않는다. 샤드마다 전체 Relation 무결성을 다시 검사하지 않는다. 사전 전체의 구조적 무결성은 빌드와 Deep CI가 맡는다. 판정은 배치 worktree에 있으므로, 깨끗한 검증 checkout에서는 `--judgments`로 그 worktree를 가리킨다. S4와 공통 Relation 검증기는 바꾸지 않는다.
 - **실행:** S3 전체 완료 뒤(최초 001에서만 확인, S4 완료와 무관) War Room의 **Drop 라인**(정제 엔진의 두 번째 라인, Board의 Refinement 아래 `Drop` 칸)이 샤드 001부터 차례로 돌린다. Refinement 라인(S4)과 병행하며, 다른 라인의 Relation 전용 PR은 점유로 보지 않고 키 충돌은 `replay-cli --relations-only --drops-only`가 처리한다(#10338: 같은 관계 키 3-way merge, base→ours가 기존 행 삭제뿐인지 확인하고 자기 파일만 검증하며 다른 샤드 Relation 파일은 읽지 않는다). War Room의 verify(최종화·리뷰 수정·replay·머지 후)는 판정이 남아 있는 배치 worktree를 `--judgments`로 넘기며, 머지 후에는 머지된 변경(`merge_sha^1..merge_sha`)만 검증한다. 완료(`d1_ok_SSS`, 값은 검증한 `merge_sha`)는 그 시점 자기 파일 정제의 완료 사실이며, 후속 S4·Polish의 정상 변경이나 다른 샤드에 남은 관계 때문에 취소·재실행하지 않는다. **독립 실행(#10517):** `p`(S4)와 `s`(D1)는 판정 대상의 구분일 뿐 Relation 쓰기 범위는 겹칠 수 있다. 새로 준비하는 배치는 당시 승인 데이터를 읽으므로, S4가 먼저 만든 관계를 이후 D1이 지울 수도, D1 이후 S4가 관계를 추가할 수도 있다. 실행 순서와 무관한 최종 관계 집합을 보장하지 않으며, 과거 D 판정을 영구 삭제 규칙으로 적용하거나 `s` target을 금지하지 않는다. 동시 PR은 최신 승인 키 우선으로 합친다: 오래된 S4 Set이 최신 D1 삭제와 겹치면 replay가 삭제를 보존하고 나머지 S4 편집을 적용한다(S4 verify는 완화하지 않는다). 운영 설정은 `tools/warroom/README.md`의 *Drop 라인 — D1 운영 설정*이다.
+
+### 4-H. D2 — Skip Sense 추가 전체 Drop (#11941, #11943)
+
+D2([#11941](https://github.com/neverworkalone/typewriter/issues/11941))는 D1 다음의 Drop 라인 단계다. 범주와 판단 경계의 권위는 #11941이고(모델 카드 `tools/warroom/prompts/d2_policy_card.md`), 실행 구조는 §4-G의 D1과 같다. 아래는 D1과 다른 점만 적는다.
+
+- **CLI:** `scripts/relation/d2-cli.mjs`(`pnpm run relation:d2`). D1의 규칙 `rules/d1.mjs`(`createDropRule`)에 D2 프로필 `rules/d2.mjs`를 준 것이다.
+- **Mechanical Drop:** 확정 `s` 중 자기 파일의 Relation이 닿고 Canonical lemma에 띄어쓰기가 있는 Sense는 `prepare`가 D로 정해 checkpoint의 `mechanical`에 AI 판정과 구분해 기록한다. `search_forms`·뜻풀이는 보지 않고, p/e에는 적용하지 않는다. AI 입력에서 제외되며 `amend`로 바꾸지 않는다. `report`·`decisions`에는 판정 `M`으로 보인다.
+- **AI 판정:** 남은 Sense만 보인다. `D <n> <1-11|A1-A8>`, `N <n...>`, `H <n...>`. AI 대상이 0개면 청크가 없고 AI 세션 없이 apply로 간다.
+- **apply·verify:** 삭제 대상은 Mechanical D와 AI D의 합집합이다. `verify`는 Mechanical 조건을 Canonical에서 다시 계산해 AI 판정과 합친 집합과 실제 삭제 diff를 대조한다(`d2-scope`). 최신 승인 키 예외, amend, replay, 머지 후 verify는 D1과 같다.
+- **집계:** 확정 s, `no_relations`, Mechanical D, AI D/N/H, Policy Skip, 범주별 AI D, 삭제한 고유 관계 수. 무변경 완료도 같은 집계를 남긴다.
+- **착수:** Drop 라인의 기존 Start가 첫 미완료 단계를 고른다. D1 최종 완료(`d1_ok_428`, 무변경 완료 포함)는 D2 001에서만 확인하고, 이후는 D2 자체의 최신 생산 PR과 연속 무변경 완료로 001→428 진행한다. S4는 기다리지 않는다.
+- **PR·리뷰:** `[D2/<Model>] SSS`, `Refs #11941`, 자기 `relation-SSS.jsonl` 하나. 리뷰 범위는 D1(§4-F)과 같다(`docs/review/prompts/d2.md`).
+- **운영 설정:** `assignments.d2`를 지정해야 D2가 시작한다(`tools/warroom/README.md`).
 
 ## 5. Polish — 직접 Relation 편집과 동시 변경 (#8784, #8777)
 

@@ -960,7 +960,7 @@ class ParallelStage3:
                 handle = None
                 if resume_sid:
                     try:
-                        resume_prompt = prompts.stage3_partial(chunk, prompt_view, d1=refine.spec_for(b).id == "d1")
+                        resume_prompt = prompts.stage3_partial(chunk, prompt_view, note=refine.spec_for(b).partial_note)
                         if sup.store.get(f"s3_resume_prompt_{b['id']}"):
                             resume_prompt += "\n\n" + prompts.stage3_chunk(b, chunk, prompt_view, resumed=True)
                         handle = ad.resume(resume_sid, resume_prompt, wt, env, run, log, ex, **extra)
@@ -1022,14 +1022,14 @@ class ParallelStage3:
             if not data.get("ack"):
                 continue
             kind = data.get("failure_kind")
-            if (kind == "no_response" and data.get("partial") and refine.spec_for(b).id == "d1"
+            if (kind == "no_response" and data.get("partial") and refine.spec_for(b).headerless_partial
                     and self.store.get(f"s3_resume_prompt_{b['id']}") and row["run_id"] is not None):
                 run = self.store.run(row["run_id"])
                 if (run and run["batch_id"] == b["id"] and run["task"] == row["task"]
                         and run["session_id"] == row["session_id"] and run["ended_at"] is not None
                         and run["exit_status"] == "0" and row["view_sha256"]):
                     answer = self._adapter(b).final_answer(Path(run["log_file"]))
-                    # An isolated D1 partial response can omit only the chunk header; never infer verdicts.
+                    # An isolated partial response can omit only the chunk header; never infer verdicts.
                     lines = answer.strip().splitlines() if isinstance(answer, str) else []
                     rule = refine.spec_for(b).rule
                     if lines and all(any(p.fullmatch(line.strip()) for p in rule._LINE.values()) for line in lines):

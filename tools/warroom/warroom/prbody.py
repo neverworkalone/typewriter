@@ -12,6 +12,9 @@ S4_ISSUE_LINK = re.compile(rf"(?:#{S4_ISSUE}|issues/{S4_ISSUE})(?!\d)")
 D1_ISSUE = 10171   # the D1 standing production Issue: whole Drop of confirmed Skip Senses
 D1_TITLE = re.compile(r"^\[D1/[^\]/\s]+\] (\d{3})$")
 D1_ISSUE_LINK = re.compile(rf"(?:#{D1_ISSUE}|issues/{D1_ISSUE})(?!\d)")
+D2_ISSUE = 11941   # the D2 standing production Issue: the added whole Drop of confirmed Skip Senses
+D2_TITLE = re.compile(r"^\[D2/[^\]/\s]+\] (\d{3})$")
+D2_ISSUE_LINK = re.compile(rf"(?:#{D2_ISSUE}|issues/{D2_ISSUE})(?!\d)")
 
 
 def _count(value) -> int | None:
@@ -104,3 +107,36 @@ def d1_body(model: str, shard: str, *, result: dict, cost: str | None = None) ->
     if cost:
         lines.append(f"- Token Cost / Duration: {cost}")
     return "\n".join(lines + ["", f"Refs #{D1_ISSUE}"]) + "\n"
+
+
+def d2_sense_summary(result: dict) -> str:
+    """The D2 counts of an apply result (#11941 §5): Mechanical Drops are counted apart from the model's verdicts."""
+    senses = result.get("senses") if isinstance(result.get("senses"), dict) else {}
+    return (f"Skip Senses: {_n(_count(senses.get('skip_senses')))} (no Relation {_n(_count(senses.get('no_relations')))}, "
+            f"Mechanical D {_n(_count(senses.get('mechanical')))}, judged {_n(_count(senses.get('judged')))}: "
+            f"D {_n(_count(senses.get('dropped')))}, N {_n(_count(senses.get('not_target')))}, "
+            f"H {_n(_count(senses.get('held')))}, Policy Skip {_n(_count(senses.get('policy_skipped')))})")
+
+
+def d2_body(model: str, shard: str, *, result: dict, cost: str | None = None) -> str:
+    """The D2 PR body from the persisted apply result (#11941 §5); missing members stay unmeasured."""
+    senses = result.get("senses") if isinstance(result.get("senses"), dict) else {}
+    categories = senses.get("by_category") if isinstance(senses.get("by_category"), dict) else None
+    done, total = _count(result.get("chunks_done")), _count(result.get("chunks_total"))
+    files = result.get("changed_files") if isinstance(result.get("changed_files"), list) else None
+    lines = [
+        "- Method: D2",
+        f"- Model: {model}",
+        f"- Shard: {shard}",
+        "- Scope: Confirmed s Senses, Mechanical Drop and the #11941 categories (own Relation file only)",
+        f"- Completed Chunks: {'미측정' if done is None or total is None else f'{done}/{total}'}",
+        f"- {d2_sense_summary(result)}",
+        f"- AI D by Category: {', '.join(f'{k}: {v}' for k, v in categories.items()) if categories else '없음' if categories == {} else '미측정'}",
+        f"- Removed Relations: {_n(_count(result.get('removed_relations')))}",
+        f"- Changed Files: {_n(len(files) if files is not None else None)}",
+        "- Edit Apply: PASS",
+        "- D2 Deletion Verify: PASS",
+    ]
+    if cost:
+        lines.append(f"- Token Cost / Duration: {cost}")
+    return "\n".join(lines + ["", f"Refs #{D2_ISSUE}"]) + "\n"
