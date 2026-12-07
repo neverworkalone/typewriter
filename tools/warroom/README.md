@@ -50,8 +50,8 @@ Recovery 카드에서 `Enter`로 case 상세·로그·대기 사유를 확인합
 ## 설정
 
 - 운영 설정: `tools/warroom/.local/config.json` ([설정 예제](config.example.json))
-- 모델 배정: `model_profiles`, `assignments.stage4`, `assignments.d1`, `assignments.d2`, `maintainer`, `recovery`.
-- Drop 라인은 하나입니다. 기존 Drop Start가 D1을 마치면 D2로 이어집니다. D2를 시작하기 전에 `assignments.d2`를 지정합니다.
+- 모델 배정: `model_profiles`, `assignments.stage4`, `assignments.d1`, `maintainer`, `recovery`.
+- Drop 라인은 하나입니다. 기존 Drop Start가 D1을 마치면 D2로 이어집니다. D2는 `assignments.d1` 설정을 그대로 사용합니다. D2만 다른 프로필로 돌릴 때만 `assignments.d2`를 지정합니다(지정하지 않은 모델 ID는 d1 설정 사용).
 - 병렬 실행 수: `refine_max_parallel`, `recovery_max_parallel`, `supervisor_workers`.
 - 설정 저장 후 TUI에서 `r`로 리로드합니다. 코드 반영은 `./kwar` 또는 위의 코드 반영 요청을 사용합니다.
 
