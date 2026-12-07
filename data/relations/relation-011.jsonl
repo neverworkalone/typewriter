@@ -1719,7 +1719,6 @@
 {"id":"w12012","sid":"w12012-s2","tid":"w312859","tsid":"w312859-s1","tp":"association","rv":6,"ver":1,"fm":["지류"],"rfm":[]}
 {"id":"w12012","sid":"w12012-s2","tid":"w504457","tsid":"w504457-s1","tp":"sensory","rv":7,"ver":1,"fm":["흙탕물"],"rfm":[]}
 {"id":"w12012","sid":"w12012-s2","tid":"w502935","tsid":"w502935-s1","tp":"action","rv":5,"ver":1,"fm":["합류"],"rfm":[]}
-{"id":"w12012","sid":"w12012-s2","tid":"w178060","tsid":"w178060-s1","tp":"association","rv":7,"ver":1,"fm":["샘물"],"rfm":[]}
 {"id":"w12012","sid":"w12012-s2","tt":"유입수","tp":"near","rv":2}
 {"id":"w12012","sid":"w12012-s2","tt":"외수","tp":"near","rv":3}
 {"id":"w12012","sid":"w12012-s2","tt":"외래수","tp":"near","rv":2}
@@ -1750,7 +1749,6 @@
 {"id":"w12012","sid":"w12012-s3","tid":"w468033","tsid":"w468033-s1","tp":"association","rv":5,"ver":1,"fm":["음료"],"rfm":[]}
 {"id":"w12012","sid":"w12012-s3","tid":"w207755","tsid":"w207755-s1","tp":"association","rv":4,"ver":1,"fm":["식수"],"rfm":[]}
 {"id":"w12012","sid":"w12012-s3","tid":"w321718","tsid":"w321718-s2","tp":"association","rv":7,"ver":1,"fm":["찻물"],"rfm":[]}
-{"id":"w12012","sid":"w12012-s3","tid":"w178060","tsid":"w178060-s1","tp":"association","rv":6,"ver":1,"fm":["샘물"],"rfm":[]}
 {"id":"w12012","sid":"w12012-s3","tid":"w485802","tsid":"w485802-s1","tp":"association","rv":5,"ver":1,"fm":["찬물"],"rfm":[]}
 {"id":"w12012","sid":"w12012-s3","tid":"w516165","tsid":"w516165-s1","tp":"association","rv":6,"ver":1,"fm":["물컵"],"rfm":[]}
 {"id":"w12013","sid":"w12013-s2","tid":"w458157","tsid":"w458157-s1","tp":"association","rv":4,"ver":1,"fm":["얌체"],"rfm":[]}
@@ -7431,7 +7429,7 @@
 {"id":"w12702","sid":"w12702-s3","tid":"w441740","tsid":"w441740-s1","tp":"near","rv":3,"ver":1,"fm":["산뜻하다"],"rfm":[]}
 {"id":"w12702","sid":"w12702-s3","tid":"w379709","tsid":"w379709-s1","tp":"association","rv":5,"ver":1,"fm":["활기"],"rfm":[]}
 {"id":"w12702","sid":"w12702-s3","tid":"w402279","tsid":"w402279-s1","tp":"scene","rv":5,"ver":1,"fm":["기지개"],"rfm":[]}
-{"id":"w12702","sid":"w12702-s3","tid":"w178766","tsid":"w178766-s1","tp":"scene","rv":5,"ver":1,"fm":["샤워"],"rfm":[]}
+{"id":"w12702","sid":"w12702-s3","tid":"w178766","tsid":"w178766-s1","tp":"sensory","rv":5,"ver":1,"fm":["샤워"],"rfm":[]}
 {"id":"w12702","sid":"w12702-s3","tt":"산뜻한 아침","tp":"scene","rv":5}
 {"id":"w12702","sid":"w12702-s3","tt":"맑은 공기","tp":"sensory","rv":6}
 {"id":"w12702","sid":"w12702-s4","tid":"w453322","tsid":"w453322-s1","tp":"mood","rv":3,"ver":1,"fm":["안심"],"rfm":[]}
@@ -7462,7 +7460,6 @@
 {"id":"w12703","sid":"w12703-s3","tid":"w402279","tsid":"w402279-s1","tp":"scene","rv":5,"ver":1,"fm":["기지개"],"rfm":[]}
 {"id":"w12703","sid":"w12703-s3","tid":"w2170","tsid":"w2170-s3","tp":"near","rv":1,"ver":1,"fm":["가뿐히"],"rfm":[]}
 {"id":"w12703","sid":"w12703-s3","tid":"w379709","tsid":"w379709-s1","tp":"mood","rv":5,"ver":1,"fm":["활기"],"rfm":[]}
-{"id":"w12703","sid":"w12703-s3","tid":"w178766","tsid":"w178766-s1","tp":"scene","rv":6,"ver":1,"fm":["샤워"],"rfm":[]}
 {"id":"w12703","sid":"w12703-s3","tt":"맑은 아침","tp":"scene","rv":7}
 {"id":"w12703","sid":"w12703-s3","tid":"w179641","tsid":"w179641-s1","tp":"near","rv":3,"ver":1,"fm":["상쾌히"],"rfm":[]}
 {"id":"w12703","sid":"w12703-s4","tid":"w381282","tsid":"w381282-s1","tp":"near","rv":1,"ver":1,"fm":["홀가분히"],"rfm":[]}
@@ -8306,7 +8303,6 @@
 {"id":"w12792","sid":"w12792-s1","tid":"w481712","tsid":"w481712-s1","tp":"association","rv":5,"ver":1,"fm":["조수"],"rfm":[]}
 {"id":"w12792","sid":"w12792-s1","tid":"w130037","tsid":"w130037-s1","tp":"association","rv":5,"ver":1,"fm":["바닷물"],"rfm":[]}
 {"id":"w12792","sid":"w12792-s1","tid":"w203674","tsid":"w203674-s1","tp":"near","rv":5,"ver":1,"fm":["습지"],"rfm":[]}
-{"id":"w12793","sid":"w12793-s1","tid":"w178720","tsid":"w178720-s1","tp":"association","rv":3,"ver":1,"fm":["선박"],"rfm":[]}
 {"id":"w12793","sid":"w12793-s1","tid":"w443558","tsid":"w443558-s2","tp":"association","rv":3,"ver":1,"fm":["설계"],"rfm":[]}
 {"id":"w12793","sid":"w12793-s1","tt":"도크","tp":"scene","rv":5}
 {"id":"w12793","sid":"w12793-s1","tid":"w298684","tsid":"w298684-s1","tp":"scene","rv":3,"ver":1,"fm":["조선소"],"rfm":[]}

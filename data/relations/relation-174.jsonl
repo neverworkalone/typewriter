@@ -5424,7 +5424,6 @@
 {"id":"w229557","sid":"w229557-s1","tt":"물류","tp":"association","rv":4}
 {"id":"w229557","sid":"w229557-s1","tid":"w505008","tsid":"w505008-s1","tp":"association","rv":6,"ver":1,"fm":["화물차"],"rfm":[]}
 {"id":"w229557","sid":"w229557-s1","tid":"w464439","tsid":"w464439-s2","tp":"association","rv":5,"ver":1,"fm":["운송장"],"rfm":[]}
-{"id":"w229557","sid":"w229557-s1","tid":"w178720","tsid":"w178720-s1","tp":"association","rv":6,"ver":1,"fm":["선박"],"rfm":[]}
 {"id":"w229557","sid":"w229557-s1","tid":"w364776","tsid":"w364776-s1","tp":"association","rv":6,"ver":1,"fm":["항공"],"rfm":[]}
 {"id":"w229557","sid":"w229557-s1","tt":"환적","tp":"association","rv":5}
 {"id":"w229557","sid":"w229557-s1","tid":"w464437","tsid":"w464437-s1","tp":"association","rv":4,"ver":1,"fm":["운송업"],"rfm":[]}
@@ -8883,7 +8882,7 @@
 {"id":"w229874","sid":"w229874-s1","tid":"w75534","tsid":"w75534-s1","tp":"association","rv":5,"ver":1,"fm":["단서"],"rfm":[]}
 {"id":"w229874","sid":"w229874-s1","tid":"w67005","tsid":"w67005-s1","tp":"sensory","rv":6,"ver":1,"fm":["노래"],"rfm":[]}
 {"id":"w229874","sid":"w229874-s1","tt":"연쇄 기억","tp":"near","rv":3}
-{"id":"w229874","sid":"w229874-s1","tid":"w178261","tsid":"w178261-s1","tp":"near","rv":4,"ver":1,"fm":["상기"],"rfm":[]}
+{"id":"w229874","sid":"w229874-s1","tid":"w178261","tsid":"w178261-s1","tp":"association","rv":4,"ver":1,"fm":["상기"],"rfm":[]}
 {"id":"w229874","sid":"w229874-s1","tt":"기억의 그물","tp":"association","rv":5}
 {"id":"w229874","sid":"w229874-s1","tt":"옛 노래","tp":"sensory","rv":6}
 {"id":"w229874","sid":"w229874-s1","tid":"w375472","tsid":"w375472-s1","tp":"mood","rv":6,"ver":1,"fm":["향수"],"rfm":[]}
@@ -9141,7 +9140,6 @@
 {"id":"w229898","sid":"w229898-s1","tid":"w479033","tsid":"w479033-s1","tp":"near","rv":3,"ver":1,"fm":["잔여"],"rfm":[]}
 {"id":"w229898","sid":"w229898-s1","tid":"w273406","tsid":"w273406-s2","tp":"association","rv":6,"ver":1,"fm":["잔반"],"rfm":[]}
 {"id":"w229898","sid":"w229898-s1","tid":"w478026","tsid":"w478026-s1","tp":"near","rv":4,"ver":1,"fm":["잔챙이"],"rfm":[]}
-{"id":"w229898","sid":"w229898-s1","tid":"w177719","tsid":"w177719-s1","tp":"association","rv":4,"ver":1,"fm":["선별"],"rfm":[]}
 {"id":"w229898","sid":"w229898-s1","tid":"w499457","tsid":"w499457-s1","tp":"association","rv":5,"ver":1,"fm":["폐품"],"rfm":[]}
 {"id":"w229898","sid":"w229898-s1","tid":"w470610","tsid":"w470610-s2","tp":"association","rv":7,"ver":1,"fm":["이삭"],"rfm":[]}
 {"id":"w229898","sid":"w229898-s1","tid":"w479034","tsid":"w479034-s1","tp":"near","rv":4,"ver":1,"fm":["잔여물"],"rfm":[]}
@@ -9950,7 +9948,6 @@
 {"id":"w229945","sid":"w229945-s1","tid":"w508849","tsid":"w508849-s1","tp":"association","rv":6,"ver":1,"fm":["흉조"],"rfm":[]}
 {"id":"w229946","sid":"w229946-s1","tid":"w454011","tsid":"w454011-s2","tp":"near","rv":2,"ver":1,"fm":["역류"],"rfm":[]}
 {"id":"w229946","sid":"w229946-s1","tid":"w244493","tsid":"w244493-s1","tp":"association","rv":6,"ver":1,"fm":["연어"],"rfm":[]}
-{"id":"w229946","sid":"w229946-s1","tid":"w177941","tsid":"w177941-s1","tp":"scene","rv":5,"ver":1,"fm":["상류"],"rfm":[]}
 {"id":"w229946","sid":"w229946-s1","tid":"w356592","tsid":"w356592-s1","tp":"sensory","rv":7,"ver":1,"fm":["폭포"],"rfm":[]}
 {"id":"w229946","sid":"w229946-s1","tid":"w441370","tsid":"w441370-s1","tp":"near","rv":3,"ver":1,"fm":["소급"],"rfm":[]}
 {"id":"w229946","sid":"w229946-s1","tid":"w506426","tsid":"w506426-s1","tp":"near","rv":5,"ver":1,"fm":["회귀"],"rfm":[]}
@@ -10681,7 +10678,6 @@
 {"id":"w229978","sid":"w229978-s1","tid":"w197781","tsid":"w197781-s2","tp":"near","rv":2,"ver":1,"fm":["숨기다"],"rfm":[]}
 {"id":"w229978","sid":"w229978-s1","tt":"비밀 장소","tp":"scene","rv":5}
 {"id":"w229978","sid":"w229978-s1","tt":"나타나지 않음","tp":"near","rv":5}
-{"id":"w229978","sid":"w229978-s1","tid":"w178462","tsid":"w178462-s1","tp":"sensory","rv":6,"ver":1,"fm":["살금살금"],"rfm":[]}
 {"id":"w229978","sid":"w229978-s1","tt":"어둑한 창고","tp":"scene","rv":6}
 {"id":"w229978","sid":"w229978-s1","tt":"감춰 둔 서류","tp":"association","rv":6}
 {"id":"w229978","sid":"w229978-s1","tid":"w276483","tsid":"w276483-s1","tp":"near","rv":4,"ver":1,"fm":["잠적"],"rfm":[]}
