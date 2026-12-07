@@ -484,7 +484,7 @@ class Supervisor:
                 and s3parallel.is_parallel(self.store, b) and s3parallel.plan_state(self.store, b) == "open"
                 and any(r["state"] in ("PENDING", "FAILED") for r in self.store.task_rows(b["id"]))):
             spec = refine.spec_for(b)
-            return {spec.chunk_prompt, spec.policy_card} | ({"whole_drop_card"} if spec.id == "d1" else set())
+            return {spec.chunk_prompt, spec.policy_card, *spec.extra_prompts}
         return None
 
     def prompt_checkout_clean(self, paths: list[str]) -> bool:

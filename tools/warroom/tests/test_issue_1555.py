@@ -1510,6 +1510,18 @@ class IncidentRecoveryProof(unittest.TestCase):
         self.assertEqual(w.store.defect(d["id"])["state"], "RELEASED")
         self.assertEqual(w.store.get(f"s3_resume_prompt_{b['id']}"), "1")
 
+    def test_a_drop_stage_resume_delivers_every_template_its_prompt_embeds(self):
+        w = self.w
+        for tag, shard, names in (("d1", "004", {"d1_chunk", "d1_policy_card", "whole_drop_card"}),
+                                  ("d2", "005", {"d2_chunk", "d2_policy_card"})):
+            b = make_batch(w, "drop", "claude" if tag == "d1" else "codex", shard, tag, "s3_parallel")
+            w.store.set(refine.mode_key(b["id"]), refine.PARALLEL)
+            w.store.set(refine.plan_key(b["id"]), "open")
+            w.store.add_tasks(b["id"], [("001", "001")])
+            b = {**dict(w.store.batch(b["id"])), "paused_from": "PRODUCING", "pr_number": None}
+            self.assertEqual(w.sup.resume_prompt_names(b), names, tag)
+            w.store.update(b["id"], state="COMPLETE")
+
 
     def test_changed_or_unobserved_state_holds(self):
         for label, arrange in (("head moved", lambda w, b: setattr(w.git, "local_head", "d" * 40)),

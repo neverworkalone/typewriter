@@ -1,0 +1,12 @@
+// D2 rule (#11941): the D1 whole-Drop rule (`rules/d1.mjs`) with the 8 added categories `A1`-`A8` and the Mechanical
+// Drop — a confirmed `s` Sense whose Canonical lemma contains a space is D without the model (`search_forms` and the
+// gloss are never read for it).
+import { createDropRule } from './d1.mjs';
+
+export const { keyed, crossShard, relationsOnly, keepDecisions, inputPaths, chunkBounds, renderChunk, renderPromptView,
+  decisionIdentity, saveSummary, scopedRow, scopedName, label, scratch, usage, senseGroups, mechanicalSenses, recordView,
+  assertDecisionShape, parseDecisionText, salvageDecisions, applyCheckpoint, reportWorktree, listDecisions,
+  amendDecisions, verifyDecisions } = createDropRule({
+  label: 'D2', slug: 'd2', categories: '[1-9]|1[01]|A[1-8]', range: '1-11|A1-A8',
+  mechanical: (record) => /\s/u.test(record.lemma.trim()),
+});

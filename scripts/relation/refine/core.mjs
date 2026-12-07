@@ -290,7 +290,9 @@ export function createRefineCli(rule) {
     // `view_policy` (#10265) names the rule's view policy a formal prepare used; absent = prepared before it.
     const expectedKeys = [...(scope ? ['chunk_total', 'completed_chunks', 'decisions', 'scope', 'shard', 'version']
       : ['chunk_total', 'completed_chunks', 'decisions', 'shard', 'version']),
-    ...(checkpoint?.view_policy === undefined ? [] : ['view_policy'])].sort().join(',');
+    ...(checkpoint?.view_policy === undefined ? [] : ['view_policy']),
+    // A rule with a Mechanical Drop (D2, #11943) records those Senses apart from the judged chunks.
+    ...(rule.mechanicalSenses ? ['mechanical'] : [])].sort().join(',');
     if (!checkpoint || Array.isArray(checkpoint) || typeof checkpoint !== 'object'
         || Object.keys(checkpoint).sort().join(',') !== expectedKeys
         || (checkpoint.view_policy !== undefined && (scope || !rule.viewPolicy || checkpoint.view_policy !== rule.viewPolicy))
@@ -298,7 +300,10 @@ export function createRefineCli(rule) {
         || (scope && (checkpoint.scope?.batch !== scope.batch || checkpoint.scope?.part !== scope.part
           || Object.keys(checkpoint.scope).sort().join(',') !== 'batch,part'))
         || !Number.isSafeInteger(checkpoint.chunk_total) || checkpoint.chunk_total < 0
-        || !Array.isArray(checkpoint.completed_chunks) || !Array.isArray(checkpoint.decisions)) {
+        || !Array.isArray(checkpoint.completed_chunks) || !Array.isArray(checkpoint.decisions)
+        || (rule.mechanicalSenses && (!Array.isArray(checkpoint.mechanical)
+          || checkpoint.mechanical.some((id) => typeof id !== 'string')
+          || new Set(checkpoint.mechanical).size !== checkpoint.mechanical.length))) {
       fail(`${label} checkpoint does not match shard ${shard} or the compact v1 contract`);
     }
     const completed = new Set();
@@ -436,7 +441,8 @@ export function createRefineCli(rule) {
     const extra = viewPolicy !== null && viewPolicy === rule.viewPolicy && rule.viewContext
       ? await rule.viewContext(context, { root, shard }) : null;
     const views = chunks.map((chunkGroups, index) => rule.renderChunk(chunkGroups, context.index, index + 1, chunks.length, extra));
-    return { context, views, scope_record_count: scopeRows.length };
+    const mechanical = rule.mechanicalSenses ? await rule.mechanicalSenses(context, { root, shard }) : null;
+    return { context, views, mechanical, scope_record_count: scopeRows.length };
   }
 
   async function prepare(shard, root, scope = null) {
@@ -449,7 +455,7 @@ export function createRefineCli(rule) {
     }
     // A new formal (unscoped) prepare adopts the rule's current view policy; scoped Link Repair keeps none.
     const viewPolicy = !scope && rule.viewPolicy ? rule.viewPolicy : null;
-    const { views, scope_record_count } = await renderPreparedViews(shard, root, scope, viewPolicy);
+    const { views, mechanical, scope_record_count } = await renderPreparedViews(shard, root, scope, viewPolicy);
     const directory = chunkFiles(shard, root, scope);
     await rm(directory, { recursive: true, force: true });
     await mkdir(directory, { recursive: true });
@@ -458,10 +464,12 @@ export function createRefineCli(rule) {
       await writeFile(path.join(directory, `chunk-${view.chunk}.json`), `${JSON.stringify(view)}\n`, 'utf8');
     }
     const checkpoint = { version: 1, shard, ...(scope ? { scope: { batch: scope.batch, part: scope.part } } : {}),
-      chunk_total: views.length, completed_chunks: [], decisions: [], ...(viewPolicy ? { view_policy: viewPolicy } : {}) };
+      chunk_total: views.length, completed_chunks: [], decisions: [], ...(viewPolicy ? { view_policy: viewPolicy } : {}),
+      ...(mechanical ? { mechanical } : {}) };
     await writeJsonAtomically(checkpointPath, checkpoint);
     return { shard, ...(scope ? { batch: scope.batch, part: scope.part, source_record_count: scope_record_count } : {}),
-      chunk_count: views.length, relation_count: views.reduce((sum, view) => sum + view.relation_count, 0), resumed: false };
+      chunk_count: views.length, relation_count: views.reduce((sum, view) => sum + view.relation_count, 0), resumed: false,
+      ...(mechanical ? { mechanical_senses: mechanical.length } : {}) };
   }
 
   async function readRawPreparedView(shard, chunk, root, scope = null) {
@@ -474,7 +482,7 @@ export function createRefineCli(rule) {
 
   async function refreshPendingChunks(shard, root, scope = null) {
     const checkpoint = await loadCheckpoint(shard, root, scope);
-    const { views } = await renderPreparedViews(shard, root, scope, checkpoint.view_policy ?? null);
+    const { views, mechanical } = await renderPreparedViews(shard, root, scope, checkpoint.view_policy ?? null);
     if (views.length !== checkpoint.chunk_total) {
       fail(`${label} refresh changed shard ${shard} chunk count; completed decisions cannot be rebound safely`);
     }
@@ -491,6 +499,10 @@ export function createRefineCli(rule) {
     const pending = prepared.filter((entry) => !entry.isCompleted);
     for (const entry of pending) {
       if (!entry.same) await writeJsonAtomically(chunkFile(shard, entry.fresh.chunk, root, scope), entry.fresh);
+    }
+    // The Mechanical Drop is recomputed from the same current inputs as the pending views.
+    if (mechanical && JSON.stringify(mechanical) !== JSON.stringify(checkpoint.mechanical)) {
+      await writeJsonAtomically(CHECKPOINT_PATH(shard, root, scope), { ...checkpoint, mechanical });
     }
     const active = pending[0];
     return {

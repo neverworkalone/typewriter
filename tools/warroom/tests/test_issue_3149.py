@@ -10,7 +10,7 @@ from unittest import mock
 from tests.fake_s3 import Result
 from tests.fakes import HEAD1, HEAD2, REFINE_PRODUCERS as PRODUCERS, World, assign_profiles, stage3_done
 from warroom.adapters import classify_codex_failure
-from warroom import control, refine, s3parallel, stage4, stage_d1, taskruns
+from warroom import control, refine, s3parallel, stage4, stage_d1, stage_d2, taskruns
 from warroom.store import STAGE3_METHOD, Store
 
 S3 = STAGE3_METHOD
@@ -451,16 +451,22 @@ class PartialRecovery(Helpers, unittest.TestCase):
         self.assertNotIn("새 AI 세션", launch["prompt"])
 
     def test_released_d1_partial_reuses_bound_headerless_answer(self):
+        self.released_headerless(stage_d1, "N 3 4")
+
+    def test_released_d2_partial_reuses_bound_headerless_answer(self):
+        self.released_headerless(stage_d2, "N 3 4")
+
+    def released_headerless(self, stage, part):
         from dataclasses import replace
         self.first()
-        self.part("N 3 4")
-        self.part("N 3 4")
+        self.part(part)
+        self.part(part)
         self.assertEqual(self.states(self.w)["001"], "FAILED")
         before = len(self.w.adapter.launches)
         b = self.batch(self.w)
         self.w.store.set(f"s3_resume_prompt_{b['id']}", "1")
-        spec = replace(refine.spec_for(b), id="d1")
-        with mock.patch.object(stage4, "_LINE", stage_d1._LINE, create=True), \
+        spec = replace(refine.spec_for(b), headerless_partial=stage.SPEC.headerless_partial)
+        with mock.patch.object(stage4, "_LINE", stage.RULE._LINE, create=True), \
              mock.patch.object(refine, "spec_for", return_value=spec):
             self.w.sup.s3p._reset_acknowledged_failures(b, None)
         self.assertEqual(self.states(self.w)["001"], "RESPONDED")

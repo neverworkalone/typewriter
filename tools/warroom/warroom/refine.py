@@ -25,8 +25,8 @@ from typing import Callable
 
 SHARDS = 428
 # Refinement Stage modules in run order — the single registration entry point. Each Stage names its line
-# (`RefineSpec.method`): the Refinement line runs S4, ...; the Drop line (#10171) runs D1, ...
-STAGE_MODULES = ("stage4", "stage_d1")
+# (`RefineSpec.method`): the Refinement line runs S4, ...; the Drop line (#10171) runs D1, D2 (#11943), ...
+STAGE_MODULES = ("stage4", "stage_d1", "stage_d2")
 RESERVED_ROLES = ("maintainer", "recovery")   # assignment roles that are not refinement Stages
 
 
@@ -99,6 +99,10 @@ class RefineSpec:
     # #10338: a Stage whose PR only removes rows of its own Relation file (D1) replays with `--drops-only`: the same
     # relation-key 3-way merge, limited to that change, with no other shard's Relation file read.
     replay_drops_only: bool = False
+    # Incident fixes of a Stage's chunk runs (#11365, #11380, #11391), declared by the Stage instead of by its name:
+    extra_prompts: tuple = ()       # templates its chunk prompt also embeds (delivered again by a Maintainer resume)
+    partial_note: str | None = None  # the verdict grammar reminder of a partial (open Senses only) resume prompt
+    headerless_partial: bool = False  # a resumed partial answer without its `chunk` header is read again
 
     def title_for(self, model: str, shard: str) -> str:
         return f"[{self.short}/{model}] {shard}"
