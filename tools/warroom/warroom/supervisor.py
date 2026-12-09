@@ -1777,7 +1777,13 @@ class Supervisor:
             applied_key = f"s3_apply_ready_{b['id']}"
             result_key = f"s3_apply_result_{b['id']}"
             pre_key = f"s3_pre_apply_{b['id']}"
-            if checkpoint is not None:
+            # A Stage that keeps its judgments after apply (`verify_judgments`: D1-D3, S5) still has its checkpoint once
+            # the apply result is saved. Its apply is not repeated: over its own data commit a keyed Polish apply (S5)
+            # would edit relations that already changed, and a repeated Drop apply would overwrite the saved counts.
+            # A Maintainer integration replay (`s3_finalize_replay_base_`) still re-applies from the integrated HEAD.
+            applied = (spec.verify_judgments and self.store.get(result_key) is not None
+                       and self.store.get(f"s3_finalize_replay_base_{b['id']}") is None)
+            if checkpoint is not None and not applied:
                 if len(checkpoint["completed_chunks"]) != checkpoint["chunk_total"]:
                     raise refine.RefineError(f"모든 {self._stage(b)} 청크 완료 전에 apply 할 수 없습니다")
                 # The edit CLI removes the local checkpoint after its atomic two-file apply. Persist this in-flight

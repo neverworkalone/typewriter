@@ -228,6 +228,77 @@ class Profiles(unittest.TestCase):
         self.assertEqual(run_spec(self.cfg, "codex", "d1").model, "gpt-6.1-sol")
 
 
+class KeptJudgmentFinalize(unittest.TestCase):
+    """S5 keeps its checkpoint after apply (for verify), like the Drop Stages. A finalize that stops after its data
+    commit (here a failed verify) and is retried must not apply the kept decisions again: over its own commit the keyed
+    Polish apply would edit relations that already changed and stop the line."""
+
+    RELATION = "data/relations/relation-001.jsonl"
+
+    def setUp(self):
+        from pathlib import Path
+        self.w = w = World()
+        self.addCleanup(w.tmp.cleanup)
+        w.cfg["producers"] = {"codex": {"label": "Sol", "adapter": "codex", "model": "gpt-x", "effort": "high"}}
+        assign_profiles(w.cfg)
+        path = w.paths.worktrees / "s5-001"
+        path.mkdir(parents=True)
+        w.git.reg[str(path)] = "s5-codex-001"
+        bid = w.store.create_batch(method=STAGE3_METHOD, producer="codex", shard="001", batch="s5",
+                                   branch="s5-codex-001", worktree=str(path))
+        w.store.update(bid, state="PRODUCING", run_kind="s3_finalize")
+        self.bid = bid
+        self.ops = refine.ops_for(stage5.SPEC)
+        w.gh.issues[prbody.S5_ISSUE] = {"state": "open", "labels": ["batch"], "title": "S5", "body": ""}
+        self.checkpoint = {"version": 1, "shard": "001", "chunk_total": 1, "completed_chunks": ["001"], "decisions": []}
+
+    def run_finalize(self, apply):
+        from unittest import mock
+        with mock.patch.object(self.ops, "checkpoint", return_value=self.checkpoint), \
+                mock.patch.object(self.ops, "apply", side_effect=apply) as applied, \
+                mock.patch.object(self.ops, "report", return_value={"shard": "001"}):
+            self.w.sup._stage3_finalize_do(self.w.store.batch(self.bid))
+        return applied.call_count, self.w.store.batch(self.bid)
+
+    def test_a_retry_after_the_data_commit_submits_it_without_applying_again(self):
+        w = self.w
+
+        def first(*_args, **_kwargs):
+            w.git.dirty_text = f" M {self.RELATION}\n"
+            return {"status": "applied", "selection": {"p": 5, "s": 3, "e": 1},
+                    "senses": {"total": 9, "targets": 2, "no_relations": 1, "value": {"yes": 1, "no": 1},
+                               "policy_skipped": 0},
+                    "decisions": {"add": 1, "drop": 1, "set": 0, "rebind": 0}, "affected_shards": ["001"],
+                    "conflicts": []}
+
+        def again(*_args, **_kwargs):
+            raise RefineError("edits[1]: no approved relation to drop")
+
+        w.git.refine_verify_fail = ("001",)
+        calls, b = self.run_finalize(first)
+        self.assertEqual((calls, b["state"]), (1, "ERROR"))
+        self.assertEqual(w.git.commits, [([self.RELATION], "[S5/Sol] 001")])
+        w.git.refine_verify_fail = ()
+        w.store.update(self.bid, state="PRODUCING", run_kind="s3_finalize", error=None)
+        calls, b = self.run_finalize(again)
+        self.assertEqual((calls, b["state"]), (0, "WAITING_REVIEW"), b["error"])
+        self.assertEqual(len(w.git.commits), 1)
+        self.assertIn("value Y 1, N 1", w.gh.created_prs[0]["body"], "the saved apply result is the PR body's")
+
+    def test_a_maintainer_integration_replay_still_applies_from_the_integrated_head(self):
+        w = self.w
+        w.store.set(f"s3_apply_ready_{self.bid}", "1")
+        w.store.set(f"s3_apply_result_{self.bid}", "{}")
+        w.store.set(f"s3_finalize_replay_base_{self.bid}", "a" * 40)
+
+        def applied(*_args, **kwargs):
+            self.assertEqual(kwargs.get("base"), "a" * 40)
+            w.git.dirty_text = f" M {self.RELATION}\n"
+            return {"status": "applied", "affected_shards": ["001"], "conflicts": []}
+        calls, _ = self.run_finalize(applied)
+        self.assertEqual(calls, 1)
+
+
 class MaintenanceReplayScope(unittest.TestCase):
     """The finalize replay path of a cross-shard Polish Stage is chosen by the spec, not by the S4 name (#12318)."""
 
