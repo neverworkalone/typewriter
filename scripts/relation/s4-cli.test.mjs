@@ -330,7 +330,7 @@ test('#10174 an excluded Sense of another shard is checked against its own shard
       `A ${star.sense} w2001-s1 action 4`,                  // other-shard e: discarded
       `B ${star.relation} w2001-s1 mood 3`,                 // rebind onto other-shard e: discarded
       `A ${star.sense} ${OTHER_S} near 4`,                  // other-shard s: a valid counterpart
-      `A ${star.sense} "고요한 밤" scene 5`,                  // text-only Add needs no selection lookup
+      `A ${star.sense} "밤기운" scene 5`,                     // text-only Add needs no selection lookup
     ];
   });
   assert.deepEqual(saved.discarded.map((line) => line.replace(/^.*: /u, '')), ['target Sense is excluded', 'target Sense is excluded']);
@@ -350,7 +350,7 @@ test('#10174 an excluded Sense of another shard is checked against its own shard
   assert.equal(applied.status, 'applied');
   const own = await relations(root, '001');
   assert.ok(own.some((row) => row.source_sense_id === 'w1-s1' && row.target_sense_id === OTHER_S));
-  assert.ok(own.some((row) => row.source_sense_id === 'w1-s1' && row.text === '고요한 밤'));
+  assert.ok(own.some((row) => row.source_sense_id === 'w1-s1' && row.text === '밤기운'));
   assert.ok(!own.some((row) => row.target_sense_id === 'w2001-s1' && row.source_sense_id === 'w1-s1'));
 
   const base = git(root, 'rev-parse', 'HEAD');
@@ -754,4 +754,43 @@ test('reverse action Set checks the stored target and recovers older saved decis
   assert.equal((await relations(root, '002'))[0].type, 'sensory');
   assert.equal((await relations(root, '001')).find((row) => row.target_sense_id === 'w3-s1').type, 'mood');
   assert.equal((await relations(root, '001')).find((row) => row.target_sense_id === 'w5-s1').relevance, 7);
+});
+
+test('#12401 the CLI drops a spaced text-only Relation of the scope, refuses a spaced Add and keeps a spaced ID Link', async (t) => {
+  const root = await repository(t);
+  const spaced = { source_record_id: 'w1', source_sense_id: 'w1-s1', text: '깊은 밤', type: 'scene', relevance: 4, polish: true };
+  const plain = { source_record_id: 'w1', source_sense_id: 'w1-s1', text: '정적', type: 'mood', relevance: 4, polish: true };
+  await writeFile(path.join(root, 'data/relations/relation-001.jsonl'), serializeRelationJsonl([...RELATIONS_001, spaced, plain]));
+  const base = commitAll(root, 'Spaced text-only Relation');
+  const prepared = await cli(root, 'prepare', '--shard', '001');
+  const saved = await save(root, '001', (view) => [
+    `A ${find(view, 'w1-s1', '').sense} "고요한 밤" scene 5`,      // spaced text: refused
+    `A ${find(view, 'w1-s1', '').sense} w5-s1 near 3`,             // spaced target lemma: refused
+    `C ${find(view, 'w1-s1', '깊은 밤').relation} near 2`,          // the CLI drops it: not retyped
+    `C ${find(view, 'w1-s1', '정적').relation} near 2`,             // an ordinary Set stays
+  ]);
+  assert.deepEqual(saved.discarded.map((line) => line.replace(/^.*: /u, '')),
+    ['no new Add (#12401)', 'no new Add (#12401)', 'the CLI drops this spaced text-only Relation']);
+  assert.match(saved.discarded[0], /the text has a space/u);
+  assert.match(saved.discarded[1], /the target lemma has a space/u);
+  await saveNone(root, 2, prepared.chunk_count);
+  const applied = await cli(root, 'apply', '--shard', '001');
+  assert.equal(applied.forced_text_drops, 1);
+  const own = await relations(root, '001');
+  assert.ok(!own.some((row) => row.text === '깊은 밤'));
+  assert.equal(own.find((row) => row.text === '정적').type, 'near');
+  assert.ok(own.some((row) => row.source_sense_id === 'w4-s1' && row.target_sense_id === 'w5-s1'), 'a spaced ID Link stays');
+  commitAll(root, '[S4/Sol] 001');
+  assert.equal((await cli(root, 'verify', '--shard', '001', '--base', base)).ok, true);
+  // An amend may not keep the forced drop.
+  const keep = path.join(root, '.warroom-scratch', 'keep.txt');
+  await writeFile(keep, 'amend\nK w1-s1 "깊은 밤"\n');
+  await assert.rejects(cli(root, 'amend', '--shard', '001', '--base', base, '--in', keep), /spaced text-only Relation the CLI drops/u);
+  // A change that keeps the spaced text-only Relation, or adds a spaced one, fails verify.
+  git(root, 'switch', '-qc', 'kept', base);
+  await writeFile(path.join(root, 'data/relations/relation-001.jsonl'), serializeRelationJsonl([...RELATIONS_001, spaced, plain,
+    { source_record_id: 'w6', source_sense_id: 'w6-s1', text: '쓸쓸한 밤', type: 'mood', relevance: 3, polish: true }]));
+  commitAll(root, 'kept');
+  await assert.rejects(cli(root, 'verify', '--shard', '001', '--base', base), (error) => error instanceof AdmissionVerifyError
+    && error.family === 's4-spacing' && error.errors.length === 2);
 });

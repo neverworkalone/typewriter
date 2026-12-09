@@ -1,9 +1,11 @@
-"""D3 (#12313, #12318): the third Stage of the Drop line — the whole Drop of confirmed Policy Senses.
+"""D3 (#12313, #12318, #12401): the third Stage of the Drop line — the mechanical Drop of confirmed Policy Senses.
 
-D3 is D2 on the same line and engine; only the target differs. Its CLI (`scripts/relation/d3-cli.mjs`) is the D2 Drop rule
-with the confirmed `p` Senses: a multi-word lemma is a Mechanical Drop, the model judges the rest by the 11 + 8 D2
-categories (verbs and adjectives only 9 and 11). It starts once D2 is done and never waits for S4: only its first shard
-reads D2's final completion, later shards follow D3's own sequence (`RefineOps.choose`).
+D3 calls no model. Its CLI (`scripts/relation/d3-cli.mjs`) prepares a checkpoint with no chunk, so the shared zero-chunk
+path goes straight to apply: the CLI drops, in the shard's own Relation file, every spaced text-only Relation of a `p`
+source and every Relation of a `p` Sense whose category the data proves (11: a reference-only gloss), and its verify
+recomputes the same deletions from the PR base. There is no judgment to amend. It starts once D2 is done and never waits
+for S4: only its first shard reads D2's final completion, later shards follow D3's own sequence (`RefineOps.choose`).
+The chunk/policy prompts and the answer `RULE` stay registered for the shared Stage contract but are never rendered.
 """
 from __future__ import annotations
 

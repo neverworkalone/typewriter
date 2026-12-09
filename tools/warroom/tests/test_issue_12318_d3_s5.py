@@ -90,18 +90,22 @@ class Routing(unittest.TestCase):
         self.assertEqual(refine.spec_for({"id": 1, "batch": "s5"}), stage5.SPEC)
         self.assertEqual(refine.spec_for({"id": 1, "batch": "d3"}), stage_d3.SPEC)
 
-    def test_the_d3_body_counts_the_policy_senses_and_refs_its_issue(self):
-        result = {"senses": {"skip_senses": 9, "judged": 5, "no_relations": 1, "mechanical": 3, "dropped": 2, "not_target": 2,
-                             "held": 1, "policy_skipped": 0, "by_category": {"8": 1, "A3": 1}},
-                  "removed_relations": 12, "chunks_done": 1, "chunks_total": 1,
-                  "changed_files": ["data/relations/relation-001.jsonl"]}
+    def test_the_d3_body_counts_the_mechanical_drops_and_refs_its_issue(self):
+        result = {"senses": {"policy_senses": 9, "touched": 7, "no_relations": 2, "forced_text_drops": 5,
+                             "whole_drop_senses": 1, "by_category": {"11": 1}, "removed_relations": 8, "ai_tokens": 0},
+                  "removed_relations": 8, "changed_files": ["data/relations/relation-001.jsonl"]}
         body = prbody.d3_body("Sol", "001", result=result)
-        for line in ("- Method: D3", "Policy Senses: 9 (no Relation 1, Mechanical D 3, judged 5: D 2, N 2, H 1, Policy Skip 0)",
-                     "- AI D by Category: 8: 1, A3: 1", "- Removed Relations: 12", "- D3 Deletion Verify: PASS", "Refs #12313"):
+        for line in ("- Method: D3 (mechanical, no AI)",
+                     "Policy Senses: 9 (no Relation 2; spaced text-only drops 5, whole Drop Senses 1)",
+                     "- Whole Drop by Category: 11: 1", "- Removed Relations: 8", "- AI Tokens: 0",
+                     "- D3 Deletion Verify: PASS", "Refs #12313"):
             self.assertIn(line, body)
         self.assertNotIn("Closes", body)
+        self.assertNotIn("Mechanical D", body)
         self.assertEqual(stage_d3.SPEC.no_change_summary(result), prbody.d3_sense_summary(result))
-        self.assertIn("Skip Senses: 9", prbody.d2_sense_summary(result), "D2 keeps its own wording")
+        d2 = {"senses": {"skip_senses": 9, "judged": 5, "no_relations": 1, "mechanical": 3, "dropped": 2, "not_target": 2,
+                         "held": 1, "policy_skipped": 0}}
+        self.assertIn("Skip Senses: 9 (no Relation 1, Mechanical D 3", prbody.d2_sense_summary(d2), "D2 keeps its own wording")
 
     def test_the_s5_body_reports_every_count_of_the_issue(self):
         result = {"selection": {"p": 900, "s": 80, "e": 20},
@@ -184,14 +188,12 @@ class Prompts(unittest.TestCase):
         self.assertNotIn("s4-cli", card)
         self.assertNotIn("selected as `p`", card)
 
-    def test_the_d3_card_targets_p_and_keeps_the_d2_categories(self):
+    def test_the_d3_card_states_the_mechanical_rule_and_no_model(self):
         b = {"method": DROP_METHOD, "shard": "001", "batch": "d3", "branch": "d3-codex-001"}
         card = prompts.stage3_chunk(b, "001", "chunk 001/001 senses 1\nW\t말\t-\nS1\tnoun\t뜻.")
-        for text in ("confirmed Policy Senses", "확정 Policy(`d:\"p\"`)", "p는 보존 우선 집단", "A8. 참조 전용·폐기된 전문 명칭",
-                     "D <n> <1-11|A1-A8>", "do not write ranges"):
+        for text in ("no chunk", "calls no model", "never rendered"):
             self.assertIn(text, card)
-        self.assertNotIn("D2", card)
-        self.assertIn("A1-A8", prompts.stage3_partial("001", "S1", note=stage_d3.SPEC.partial_note))
+        self.assertNotIn("A1-A8", card)
 
 
 class Profiles(unittest.TestCase):

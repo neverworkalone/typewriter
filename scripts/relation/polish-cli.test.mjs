@@ -100,7 +100,7 @@ test('#8784 Polish Drop/Add keeps both shards\' Candidate accounting, records an
   const add = { edits: [
     { op: 'add', source_sense_id: 'w1-s1', target_sense_id: 'w2000-s1', type: 'sensory', relevance: 2, reason: '밤의 정적' },
     { op: 'add', source_sense_id: 'w1-s1', target_sense_id: 'w4-s1', type: 'action', relevance: 5, reason: '후보 없음' },
-    { op: 'add', source_sense_id: 'w1-s1', text: '잠든 마을', type: 'scene', relevance: 4, reason: '장면' },
+    { op: 'add', source_sense_id: 'w1-s1', text: '잠든마을', type: 'scene', relevance: 4, reason: '장면' },
   ] };
   const added = await apply(add, { root });
   assert.deepEqual(added.drops_removed.map(({ stored, candidate }) => [stored.replace(/:\d+$/u, ''), candidate]).sort(),
@@ -108,7 +108,7 @@ test('#8784 Polish Drop/Add keeps both shards\' Candidate accounting, records an
   assert.equal(added.edits[0].cleared_exclusions.length, 1);
   assert.equal(await read(root, 'data/relation-drops/drop-001.jsonl'), '');
   assert.equal(await read(root, 'data/relation-drops/drop-002.jsonl'), '');
-  assert.match(await read(root, 'data/relations/relation-001.jsonl'), /"tsid":"w4-s1","tp":"action","rv":5,"by":"p"\}\n\{"id":"w1","sid":"w1-s1","tt":"잠든 마을","tp":"scene","rv":4,"by":"p"\}\n$/u);
+  assert.match(await read(root, 'data/relations/relation-001.jsonl'), /"tsid":"w4-s1","tp":"action","rv":5,"by":"p"\}\n\{"id":"w1","sid":"w1-s1","tt":"잠든마을","tp":"scene","rv":4,"by":"p"\}\n$/u);
   assert.equal((await accounting(root, '001')).missing, 0);
   assert.equal((await accounting(root, '002')).missing, 0);
   assert.equal((await apply(add, { root })).status, 'no-op');
@@ -121,7 +121,7 @@ test('#8784 Polish Drop/Add keeps both shards\' Candidate accounting, records an
 
   const shown = await show({ word: '고요', record: null, sense: null }, root);
   assert.deepEqual(shown.senses[0].relations.map((link) => [link.counterpart?.lemma ?? link.text, link.type, link.by]),
-    [['물결', 'sensory', 'ver:1'], ['별빛', 'sensory', 'p'], ['흐르다', 'action', 'p'], ['잠든 마을', 'scene', 'p']]);
+    [['물결', 'sensory', 'ver:1'], ['별빛', 'sensory', 'p'], ['흐르다', 'action', 'p'], ['잠든마을', 'scene', 'p']]);
 });
 
 // #8784 PR-2: a PR's approved-data delta is replayed onto newer approved data by relation key, never by line or file.
@@ -304,4 +304,35 @@ test('#10171 Relation-only apply builds, checks and stages one file at a time; a
   await assert.rejects(installStaged(root, [first, second], new Map(files.map((relative, index) => [relative, hash(original[index])]))));
   assert.deepEqual(await snapshot(), original);
   assert.deepEqual(await leftovers(), []);
+});
+
+test('#12401 a spaced Add is refused for every Polish caller; a Set keeps a spaced ID Link; the scope drops spaced text-only', async (t) => {
+  const root = await repository(t);
+  await rm(path.join(root, 'data/relation-candidates'), { recursive: true, force: true });
+  const canonical = path.join(root, 'data/canonical/stdict-0001.jsonl');
+  await writeFile(canonical, `${await read(root, 'data/canonical/stdict-0001.jsonl')}${jsonl([
+    { id: 'w5', lemma: '물 흐르듯', search_forms: ['물 흐르듯'], senses: [sense('w5-s1', 'expression')] }])}`);
+  const spacedLink = { id: 'w1', sid: 'w1-s1', tid: 'w5', tsid: 'w5-s1', tp: 'mood', rv: 4, by: 'p' };
+  const spacedText = { id: 'w1', sid: 'w1-s1', tt: '깊은 밤', tp: 'scene', rv: 4, by: 'p' };
+  const plainText = { id: 'w1', sid: 'w1-s1', tt: '정적', tp: 'mood', rv: 4, by: 'p' };
+  await writeFile(path.join(root, 'data/relations/relation-001.jsonl'), jsonl([R_WAVE, R_STAR, spacedLink, spacedText, plainText]));
+  const options = { root, relationsOnly: true, dryRun: true };
+  const add = (edit) => apply({ edits: [{ op: 'add', type: 'near', relevance: 3, reason: 'x', ...edit }] }, options);
+  await assert.rejects(add({ source_sense_id: 'w3-s1', target_sense_id: 'w5-s1' }), /the target lemma "물 흐르듯" has a space/u);
+  await assert.rejects(add({ source_sense_id: 'w5-s1', target_sense_id: 'w3-s1' }), /the source lemma "물 흐르듯" has a space/u);
+  await assert.rejects(add({ source_sense_id: 'w3-s1', text: '잠든 마을' }), /the text "잠든 마을" has a space/u);
+  assert.equal((await add({ source_sense_id: 'w3-s1', text: '잔물결' })).status, 'planned');
+  // The same key's Type/Tier correction of an existing spaced ID Link is no Add.
+  assert.equal((await apply({ edits: [{ op: 'set', source_sense_id: 'w1-s1', target_sense_id: 'w5-s1', type: 'scene', relevance: 2, reason: 'x' }] },
+    options)).status, 'planned');
+
+  // A single-word scope: its spaced text-only Relation is dropped by the CLI, with or without other edits.
+  const scoped = await apply({ edits: [] }, { root, relationsOnly: true, scope: ['w1-s1'] });
+  assert.equal(scoped.forced_text_drops, 1);
+  const rows = parseRelationJsonl(await read(root, 'data/relations/relation-001.jsonl'));
+  assert.ok(!rows.some((row) => row.text === '깊은 밤'));
+  assert.ok(rows.some((row) => row.text === '정적') && rows.some((row) => row.target_sense_id === 'w5-s1'));
+  await writeFile(path.join(root, 'data/relations/relation-001.jsonl'), jsonl([R_WAVE, R_STAR, spacedLink, spacedText, plainText]));
+  await assert.rejects(apply({ edits: [{ op: 'set', source_sense_id: 'w1-s1', text: '깊은 밤', type: 'mood', relevance: 2, reason: 'x' }] },
+    { ...options, scope: ['w1-s1'] }), /spaced text-only Relation; the CLI drops it/u);
 });

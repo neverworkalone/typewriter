@@ -176,7 +176,7 @@ export function latestKeys(root, shard, { base, prHead, heads, baseRows }) {
   return keys;
 }
 
-function diffSize(root, args) {
+export function diffSize(root, args) {
   const numstat = execFileSync('git', ['diff', '--numstat', '--no-renames', ...args, '--', 'data/relations'], { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
     .split('\n').filter(Boolean).map((line) => line.split('\t'));
   const bytes = execFileSync('git', ['diff', '--no-renames', '--no-color', ...args, '--', 'data/relations'], { cwd: root, maxBuffer: 1024 * 1024 * 1024 }).length;

@@ -66,6 +66,30 @@ export class PolishInputError extends Error {}
 /** Direction-free relation key: exact Sense pair for ID links, source Sense + normalized text for text-only. */
 export const relationKey = (row) => exclusionKey(row);
 
+// ---- spacing policy (#12401; #9929, #12314, #12313, #8777) ----------------------------------------------------
+// One deterministic definition for every editing Stage. Only the exact Canonical lemma and the stored `tt` (`text`) are
+// read: `search_forms`, glosses and Candidate strings never are. An existing text-only Relation whose text has an inner
+// space is dropped by the CLI within the edit scope; an existing ID Link is never dropped for a space; a new (or
+// restored) Relation may not be added when its source lemma, its ID target lemma or its text has one. A Set of an
+// existing key is no Add.
+
+/** The value, trimmed, still contains whitespace. */
+export const hasInternalSpace = (value) => /\s/u.test(String(value ?? '').trim());
+
+/** An existing text-only Relation the CLI drops within its edit scope. */
+export const spacedTextOnly = (row) => 'text' in row && hasInternalSpace(row.text);
+
+/** Why a new Relation `row` ({ source_sense_id, target_sense_id | text }) may not be added, or null. */
+export function addSpacingProblem(row, index) {
+  const lemma = (senseId) => index.senses.get(senseId)?.record.lemma;
+  if (hasInternalSpace(lemma(row.source_sense_id))) return `the source lemma ${JSON.stringify(lemma(row.source_sense_id))} has a space`;
+  if ('text' in row) return hasInternalSpace(row.text) ? `the text ${JSON.stringify(row.text)} has a space` : null;
+  return hasInternalSpace(lemma(row.target_sense_id)) ? `the target lemma ${JSON.stringify(lemma(row.target_sense_id))} has a space` : null;
+}
+
+/** The reason recorded on a drop the spacing policy makes. */
+export const SPACED_TEXT_REASON = 'spaced text-only Relation (#12401)';
+
 // ---- repository state ---------------------------------------------------------------------------------------
 
 export async function loadCanonical(root) {
@@ -230,8 +254,8 @@ function renderShow(result) {
 
 // ---- apply --------------------------------------------------------------------------------------------------
 
-function parseEdits(input, index) {
-  if (!isPlainObject(input) || !Array.isArray(input.edits) || input.edits.length === 0 || Object.keys(input).join() !== 'edits') {
+function parseEdits(input, index, { allowEmpty = false } = {}) {
+  if (!isPlainObject(input) || !Array.isArray(input.edits) || (input.edits.length === 0 && !allowEmpty) || Object.keys(input).join() !== 'edits') {
     throw new PolishInputError('input must be {"edits":[...]} with at least one edit');
   }
   const seen = new Set();
@@ -372,13 +396,32 @@ async function writeAll(root, plan, changed) {
  * each changed file's planned text to a dry run, so the caller can write it itself.
  */
 export async function apply(input, { root = REPOSITORY_DIRECTORY, dryRun = false, reader = null, canonical = null,
-  returnTexts = false, relationsOnly = false, stage = false, only = null } = {}) {
+  returnTexts = false, relationsOnly = false, stage = false, only = null, scope = null } = {}) {
   if (stage && !(relationsOnly && dryRun)) throw new Error('Polish apply stages files only in a Relation-only dry run');
   // `only` (#10330): a Relation-only caller that owns one Relation file reads and edits that file alone.
   if (only && !relationsOnly) throw new Error('Polish apply limits its files only in Relation-only mode');
   const read = reader ?? ((relative) => readText(root, relative));
   const { index, shardOfSense, rowsByShard } = canonical ?? await loadCanonical(root);
-  const edits = parseEdits(input, index);
+  const edits = parseEdits(input, index, { allowEmpty: Boolean(scope) });
+  // `scope` (single-word Polish, #8777/#12401): the Senses of the word. Its spaced text-only Relations are dropped by
+  // the CLI, whatever the edit list says; an edit that would keep or retype one is refused.
+  const forcedTextDrops = [];
+  if (scope) {
+    const scopeIds = new Set(scope);
+    const { relations } = await scanTouching(root, scopeIds, new Map(), { reader: read, relationsOnly: true });
+    const byEditKey = new Map(edits.map((edit) => [edit.key, edit]));
+    for (const { row } of relations) {
+      if (!scopeIds.has(row.source_sense_id) || !spacedTextOnly(row)) continue;
+      const key = relationKey(row);
+      const named = byEditKey.get(key);
+      if (named && named.op !== 'drop') throw new PolishInputError(`edits[${named.position}]: ${key.replaceAll('\u0000', '|')} is a spaced text-only Relation; the CLI drops it`);
+      if (named || forcedTextDrops.some((edit) => edit.key === key)) continue;
+      forcedTextDrops.push({ position: edits.length + forcedTextDrops.length, op: 'drop', reason: SPACED_TEXT_REASON, key,
+        row: { source_record_id: row.source_record_id, source_sense_id: row.source_sense_id, text: row.text } });
+    }
+    edits.push(...forcedTextDrops);
+  }
+  if (!edits.length) return { version: 1, ok: true, dry_run: dryRun, status: 'no-op', edits: [], files: [], affected_shards: [], forced_text_drops: 0 };
   const editSenses = new Set(edits.flatMap(({ row }) => [row.source_sense_id, ...('text' in row ? [] : [row.target_sense_id])]));
   // One scan of every row touching a Sense of an affected shard; edited Senses are a subset of it.
   const affectedShards = [...new Set([...editSenses].map((senseId) => shardOfSense.get(senseId)))].sort();
@@ -448,6 +491,8 @@ export async function apply(input, { root = REPOSITORY_DIRECTORY, dryRun = false
     }
     if (edit.op === 'add') {
       if (existing) throw new PolishInputError(`edits[${edit.position}]: relation already exists at ${existing.file}:${existing.line}; use set or drop`);
+      const spacing = addSpacingProblem(edit.row, index);
+      if (spacing) throw new PolishInputError(`edits[${edit.position}]: ${keyText} cannot be added: ${spacing} (#12401)`);
       const shard = shardOfSense.get(edit.row.source_sense_id);
       const row = 'text' in edit.row
         ? { ...edit.row, type: edit.type, relevance: edit.relevance, polish: true }
@@ -489,8 +534,9 @@ export async function apply(input, { root = REPOSITORY_DIRECTORY, dryRun = false
       exclusion: exclusions.length ? `${exclusions[0].file}:${exclusions[0].line}` : dropRelative, reason: edit.reason });
   }
 
-  if (relationsOnly) return settleRelationsOnly({ root, plan, read, index, rowsByShard, before, replacedRows, addedRows,
-    shardOfSense, dryRun, returnTexts, stage, results, affectedShards });
+  const forced = scope ? { forced_text_drops: forcedTextDrops.length } : {};
+  if (relationsOnly) return { ...await settleRelationsOnly({ root, plan, read, index, rowsByShard, before, replacedRows, addedRows,
+    shardOfSense, dryRun, returnTexts, stage, results, affectedShards }), ...forced };
 
   // Every Relation edit is planned. Each affected shard is now settled once, in turn, and its Candidate data released:
   // Drops an Add now covers go, real orphans get `z`, then its changed files pass the shared row validator and its
@@ -574,7 +620,7 @@ export async function apply(input, { root = REPOSITORY_DIRECTORY, dryRun = false
     const introduced = accountingProblems({ ...common, relationRows: ownRows, dropRows: ownDrops, otherRelationRows: others }).filter((problem) => !old.has(problem));
     if (introduced.length) throw new Error(`Polish edit would introduce Candidate accounting problems in shard ${shard}:\n${introduced.slice(0, 20).map((problem) => `- ${problem}`).join('\n')}`);
   }
-  return finish({ root, plan, read, dryRun, returnTexts, results, sideEffects, affectedShards });
+  return { ...await finish({ root, plan, read, dryRun, returnTexts, results, sideEffects, affectedShards }), ...forced };
 }
 
 /**
@@ -684,11 +730,16 @@ export async function run(argv, { root = REPOSITORY_DIRECTORY } = {}) {
       let text = '';
       process.stdin.setEncoding('utf8').on('data', (chunk) => { text += chunk; }).on('end', () => resolve(text));
     }) : await readFile(options.input, 'utf8'));
-    const result = await apply(input, { root, dryRun: options.dryRun });
+    // #12401: a formal single-word Polish names its word, whose spaced text-only Relations the CLI drops.
+    if ([options.word, options.record, options.sense].filter((value) => value !== null).length !== 1) {
+      throw new PolishInputError('apply needs exactly one of --word, --record or --sense (the Polish scope)');
+    }
+    const canonical = await loadCanonical(root);
+    const result = await apply(input, { root, dryRun: options.dryRun, canonical, scope: selectSenses(canonical.index, options) });
     process.stdout.write(`${JSON.stringify(result)}\n`);
     return result;
   }
-  throw new PolishInputError('usage: polish-cli.mjs show (--word <lemma>|--record <id>|--sense <sense id>) [--json] | apply --input <edits.json|-> [--dry-run]');
+  throw new PolishInputError('usage: polish-cli.mjs show (--word <lemma>|--record <id>|--sense <sense id>) [--json] | apply (--word <lemma>|--record <id>|--sense <sense id>) --input <edits.json|-> [--dry-run]');
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

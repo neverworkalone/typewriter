@@ -1,4 +1,4 @@
-// The Drop Stage CLI (D1 #10171, D2 #11943): the Refinement Engine core with a keyed whole-Drop rule, plus `verify`,
+// The Drop Stage CLI (D1 #10171, D2 #11943, D3 #12401): the Refinement Engine core with a keyed whole-Drop rule, plus `verify`,
 // which checks the PR's relation-key diff against the Stage's judgments (no Candidate or Drop file is read).
 import path from 'node:path';
 import process from 'node:process';
