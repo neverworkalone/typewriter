@@ -335,9 +335,10 @@ const RAW_CI_CATEGORIES = Object.freeze({
         ]),
       },
       {
-        ...affectedTestCheck('scripts/relation/d3-cli.test.mjs', 'Test D3 whole Drop of confirmed Policy Senses', [
+        ...affectedTestCheck('scripts/relation/d3-cli.test.mjs', 'Test D3 mechanical Drop of confirmed Policy Senses', [
           'scripts/relation/d3-cli.mjs',
           'scripts/relation/refine/rules/d3.mjs',
+          'scripts/build/gloss-arrow-reference.mjs',
           'scripts/relation/refine/rules/d2.mjs',
           'scripts/relation/refine/drop-cli.mjs',
           'scripts/relation/refine/rules/d1.mjs',
