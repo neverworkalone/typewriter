@@ -19,7 +19,10 @@ import path from 'node:path';
 import { scanApprovedRelationFiles, validateScannedApprovedRelations } from '../../../build/authored-relations.mjs';
 import { ACTION_TARGET_POS, AdmissionVerifyError, normalizeCandidate, sameSpellingTargets, shardSenseIds } from '../../admission.mjs';
 import { ADMISSION_TYPES, exclusionKey, parseRelationJsonl, parseRelationJsonlLinesMatching } from '../../persisted-jsonl.mjs';
-import { apply as polishApply, discardStaged, installStaged, loadCanonical, PolishInputError, scanTouching, stageText } from '../../polish-cli.mjs';
+import {
+  addSpacingProblem, apply as polishApply, discardStaged, hasInternalSpace, installStaged, loadCanonical, PolishInputError, scanTouching,
+  spacedTextOnly, SPACED_TEXT_REASON, stageText,
+} from '../../polish-cli.mjs';
 import { readSelection, SelectionError } from '../../selection-cli.mjs';
 import { deltaKeyText, mergeJsonl } from '../../relation-delta.mjs';
 import { escapeField, fail, gitHead, RefineInputError } from '../core.mjs';
@@ -374,8 +377,14 @@ export async function parseDecisionText(text, view, checkpoint, { explicit = fal
     }
     const key = keyOf({ source_sense_id: source.sense_id, ...counterpart });
     if (keysBySense.get(source.sense_id)?.has(key) || (moveTargets.has(source.sense_id) && moveKeys.has(key))) return 'this relation already exists';
-    return null;
+    // #12401: no new (or rebound) Relation whose source lemma, ID target lemma or text has a space.
+    const spaced = hasInternalSpace(source.lemma) ? 'the source lemma has a space'
+      : 'text' in counterpart ? (hasInternalSpace(counterpart.text) ? 'the text has a space' : null)
+        : hasInternalSpace(index?.senses.get(counterpart.target_sense_id)?.record.lemma) ? 'the target lemma has a space' : null;
+    return spaced ? `${spaced}: no new Add (#12401)` : null;
   };
+  // #12401: the CLI drops a spaced text-only Relation itself; it is not retyped or rebound.
+  const cliDropped = (relation) => relation.dir === 'X' && hasInternalSpace(relation.text);
 
   for (const line of body) {
     const tokens = line.split(/\s+/u);
@@ -414,6 +423,7 @@ export async function parseDecisionText(text, view, checkpoint, { explicit = fal
       const relevance = tier(rest[2]);
       if (rest.length !== 3 || !entry || !TYPES.has(rest[1]) || relevance === null) { drop(line, 'use C <n> <type> <tier>'); continue; }
       const { relation } = entry;
+      if (cliDropped(relation)) { drop(line, 'the CLI drops this spaced text-only Relation'); continue; }
       if (relation.type === rest[1] && relation.tier === relevance) { drop(line, 'Type/Tier unchanged'); continue; }
       if (rest[1] === 'action' && relation.dir !== 'X' && !ACTION_TARGET_POS.includes(relation.dir === 'R' ? entry.sense.pos : relation.pos)) { drop(line, 'action target POS'); continue; }
       proposals.push({ line, sense: entry.sense, decision: { action: 'set',
@@ -439,6 +449,7 @@ export async function parseDecisionText(text, view, checkpoint, { explicit = fal
       const entry = relations.get(Number(rest[0]));
       if (!entry) { drop(line, 'unknown Relation'); continue; }
       const { relation, sense } = entry;
+      if (cliDropped(relation)) { drop(line, 'the CLI drops this spaced text-only Relation'); continue; }
       let source = sense;
       let counterpart;
       let type = relation.type;
@@ -644,6 +655,22 @@ export function writePlanned(root, files, expected, name = label) {
 const counts = (ops) => ({ add: ops.filter((op) => op.op === 'add').length, drop: ops.filter((op) => op.op === 'drop').length,
   set: ops.filter((op) => op.op === 'set').length });
 
+const ownRelationFile = (shard) => `data/relations/relation-${shard}.jsonl`;
+
+/**
+ * #12401: the spaced text-only Relations of the edit scope — every text-only row of this shard's own file (where a
+ * text-only row of a shard Sense is stored) whose source is a target Sense — as the drops the CLI makes itself.
+ */
+export async function spacedTextDrops(root, shard, targets, reader) {
+  if (!targets.size) return [];
+  const { relations } = await scanTouching(root, targets, new Map(), { reader, relationsOnly: true, only: new Set([ownRelationFile(shard)]) });
+  const drops = new Map();
+  for (const { row } of relations) {
+    if (targets.has(row.source_sense_id) && spacedTextOnly(row)) drops.set(keyOf(row), { op: 'drop', source_sense_id: row.source_sense_id, text: row.text, reason: SPACED_TEXT_REASON });
+  }
+  return [...drops.values()];
+}
+
 /** `apply`: every saved chunk decision, resolved, through one Polish plan from HEAD. */
 export async function applyCheckpoint({ shard, root, checkpoint, readView, base = null }, cfg = S4) {
   const label = cfg.label;
@@ -712,9 +739,18 @@ export async function applyCheckpoint({ shard, root, checkpoint, readView, base 
       if (decision.ops.some((op) => op.op === 'add' && existing.has(opKey(op)))) discarded.push(decision);
     }
   }
+  // #12401: the CLI drops the scope's spaced text-only Relations itself. A decision that touches one of them, or that
+  // adds a Relation the spacing policy forbids (an older checkpoint), is discarded whole.
+  const forced = await spacedTextDrops(root, shard, selection.targets,
+    baseReader ?? revisionReader(root, 'HEAD', new Set(dataStatus(root))));
+  const forcedKeys = new Set(forced.map(opKey));
+  for (const decision of checkpoint.decisions) {
+    if (discarded.includes(decision)) continue;
+    if (decision.ops.some((op) => forcedKeys.has(opKey(op)) || (op.op === 'add' && addSpacingProblem(op, canonical.index)))) discarded.push(decision);
+  }
   const rejected = new Set(discarded);
   const { applied, conflicts } = resolveDecisions(checkpoint.decisions.filter((decision) => !rejected.has(decision)));
-  const ops = applied.flatMap((decision) => decision.ops);
+  const ops = [...applied.flatMap((decision) => decision.ops), ...forced];
   assertScope(ops, selection, shard, canonical, [...originals.values()], await decisionLookup(root, selection, canonical, opSenseIds(ops)), label);
   if (values) {
     const errors = addAuthorityErrors(ops, { valueOf: (id) => values.get(id), targets: selection.targets, index: canonical.index });
@@ -780,6 +816,7 @@ export async function applyCheckpoint({ shard, root, checkpoint, readView, base 
     senses,
     decisions: Object.fromEntries(['add', 'drop', 'set', 'rebind'].map((action) => [action, applied.filter((decision) => decision.action === action).length])),
     edits: counts(ops),
+    forced_text_drops: forced.length,
     conflicts,
     replay_conflicts: replayConflicts,
     discarded,
@@ -890,6 +927,9 @@ export async function amendDecisions({ shard, root, base, head, text, saved = nu
   const current = await opsBetween(state.baseRead, state.headRead, state.changed);
   const byKey = new Map(current.map((op) => [opKey(op), op]));
   const seen = new Set();
+  // #12401: the scope's spaced text-only Relations stay dropped; an amend may not keep, retype or re-add one.
+  const forced = await spacedTextDrops(root, shard, selection.targets, state.baseRead);
+  const forcedKeys = new Set(forced.map(opKey));
   for (const line of lines.slice(1)) {
     const quoted = /"([^"]+)"/u.exec(line);
     const tokens = quoted ? [...line.slice(0, quoted.index).trim().split(/\s+/u), quoted[0], ...line.slice(quoted.index + quoted[0].length).trim().split(/\s+/u).filter(Boolean)]
@@ -904,6 +944,7 @@ export async function amendDecisions({ shard, root, base, head, text, saved = nu
     const key = keyOf({ source_sense_id: source, ...targetValue });
     if (seen.has(key)) throw new RefineInputError(`amend names ${keyText(key)} twice`);
     seen.add(key);
+    if (forcedKeys.has(key) && verb !== 'D') throw new RefineInputError(`${keyText(key)} is a spaced text-only Relation the CLI drops (#12401)`);
     const existing = byKey.get(key);
     if (verb === 'K') byKey.delete(key);
     else if (verb === 'D') {
@@ -914,6 +955,7 @@ export async function amendDecisions({ shard, root, base, head, text, saved = nu
       byKey.set(key, { op, source_sense_id: source, ...targetValue, type, relevance: Number(rawTier) });
     }
   }
+  for (const op of forced) byKey.set(opKey(op), op);
   const ops = [...byKey.values()];
   const moved = ops.some((op) => !touches(opRow(op), selection.targets));
   const originals = moved ? (await scanTouching(root, selection.targets, new Map(), { reader: state.baseRead, relationsOnly: true })).relations.map(({ row }) => row) : [];
@@ -1024,9 +1066,22 @@ const relationFileShard = (relative) => /^data\/relations\/relation-(\d{3})\.jso
  * changed file that is not a proven pure deletion, and the owner shards of both ends of every Add/Set. A file that
  * only lost lines is not re-checked; anything else (a repeated line, a changed field, a moved line) is.
  */
-export async function verifyPlan({ shard, root, base, head, canonical }) {
+export async function verifyPlan({ shard, root, base, head, canonical }, cfg = S4) {
   const state = prState(root, base, head);
   const ops = await opsBetween(state.baseRead, state.headRead, state.changed);
+  // #12401: no Add the spacing policy forbids, and every spaced text-only Relation of the scope dropped.
+  const errors = ops.filter((op) => op.op === 'add').flatMap((op) => {
+    const problem = addSpacingProblem(op, canonical.index);
+    return problem ? [`${keyText(opKey(op))}: added, but ${problem}`] : [];
+  });
+  const selection = await loadSelection(root, shard, canonical.rowsByShard.get(shard), cfg.label, cfg.decision);
+  const forced = await spacedTextDrops(root, shard, selection.targets, state.baseRead);
+  if (forced.length) {
+    const kept = await spacedTextDrops(root, shard, new Set(forced.map((op) => op.source_sense_id)), state.headRead);
+    const keys = new Set(forced.map(opKey));
+    for (const op of kept) if (keys.has(opKey(op))) errors.push(`${keyText(opKey(op))}: a spaced text-only Relation of the scope is not dropped`);
+  }
+  if (errors.length) throw new AdmissionVerifyError(`${cfg.slug}-spacing`, errors, `${cfg.label} verify failed: ${errors.length} spacing finding(s)`);
   return { shards: affectedShards(ops, canonical, shard),
     validated: await structuralShards({ ops, changed: state.changed, baseRead: state.baseRead, headRead: state.headRead, canonical }) };
 }
@@ -1172,7 +1227,7 @@ export function createPolishRule(cfg) {
     reportWorktree: (input) => reportWorktree(input, cfg),
     listDecisions: (input) => listDecisions(input, cfg), amendDecisions: (input) => amendDecisions(input, cfg),
     verifyJudgments: (input) => verifyJudgments(input, cfg),
-    lookup, verifyPlan, verifyCorpus, touchingContexts, relationLineCount, CORPUS_VERIFY_MIN_SHARDS,
+    lookup, verifyPlan: (input) => verifyPlan(input, cfg), verifyCorpus, touchingContexts, relationLineCount, CORPUS_VERIFY_MIN_SHARDS,
     scopedRow: null, scopedName: null,
   };
 }

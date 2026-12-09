@@ -51,7 +51,7 @@ Recovery 카드에서 `Enter`로 case 상세·로그·대기 사유를 확인합
 
 - 운영 설정: `tools/warroom/.local/config.json` ([설정 예제](config.example.json))
 - 모델 배정: `model_profiles`, `assignments.stage4`, `assignments.d1`, `maintainer`, `recovery`. `stage5`·`d2`·`d3`는 선택입니다.
-- Drop 라인은 하나입니다. 기존 Drop Start가 D1을 마치면 D2로 이어집니다. D2는 `assignments.d1` 설정을 그대로 사용합니다. D2만 다른 프로필로 돌릴 때만 `assignments.d2`를 지정합니다(지정하지 않은 모델 ID는 d1 설정 사용). D2 뒤에 D3(확정 p 전체 Drop, #12313)가 이어지며 `assignments.d3`가 없으면 마찬가지로 d1 설정을 씁니다.
+- Drop 라인은 하나입니다. 기존 Drop Start가 D1을 마치면 D2로 이어집니다. D2는 `assignments.d1` 설정을 그대로 사용합니다. D2만 다른 프로필로 돌릴 때만 `assignments.d2`를 지정합니다(지정하지 않은 모델 ID는 d1 설정 사용). D2 뒤에 D3(확정 p 기계적 Drop, #12313·#12401, AI 호출 없음)가 이어지며 `assignments.d3`가 없으면 마찬가지로 d1 설정을 씁니다.
 - Refinement 라인은 S4 뒤에 S5(확정 s 가치 판정과 최종 Polish, #12314)가 이어집니다. S5는 S4와 D2가 모두 끝나야 시작하며 `assignments.stage5`가 없으면 stage4 설정을 씁니다. 구체 모델·effort는 오너가 지정합니다.
 - 병렬 실행 수: `refine_max_parallel`, `recovery_max_parallel`, `supervisor_workers`.
 - 설정 저장 후 TUI에서 `r`로 리로드합니다. 코드 반영은 `./kwar` 또는 위의 코드 반영 요청을 사용합니다.

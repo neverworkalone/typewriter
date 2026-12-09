@@ -71,6 +71,7 @@ def stage4_body(model: str, shard: str, *, result: dict, cost: str | None = None
         f"- {stage4_sense_summary(result)}",
         f"- Decisions: Add {_n(_count(decisions.get('add')))}, Drop {_n(_count(decisions.get('drop')))}, "
         f"Set {_n(_count(decisions.get('set')))}, Rebind {_n(_count(decisions.get('rebind')))}",
+        f"- Spaced Text-only Drops (CLI): {_n(_count(result.get('forced_text_drops')))}",
         f"- Key Conflicts Resolved: {_n(len(conflicts) if isinstance(conflicts, list) else None)}",
         f"- Affected Shards: {', '.join(shards) if shards else '미측정'}",
         "- Edit Apply: PASS",
@@ -116,7 +117,7 @@ def d1_body(model: str, shard: str, *, result: dict, cost: str | None = None) ->
 
 
 def _drop_sense_summary(result: dict, noun: str) -> str:
-    """The counts of a whole-Drop apply result with a Mechanical Drop (D2 #11941 §5, D3 #12313 §5): Mechanical Drops are
+    """The counts of a whole-Drop apply result with a Mechanical Drop (D2 #11941 §5): Mechanical Drops are
     counted apart from the model's verdicts. `noun` names the confirmed Senses the Stage judges (the CLI's
     `skip_senses` member holds their count, whichever value the Stage selects)."""
     senses = result.get("senses") if isinstance(result.get("senses"), dict) else {}
@@ -161,13 +162,36 @@ def d2_body(model: str, shard: str, *, result: dict, cost: str | None = None) ->
 
 
 def d3_sense_summary(result: dict) -> str:
-    return _drop_sense_summary(result, "Policy")
+    """The counts of a deterministic D3 apply result (#12313 §5, #12401): confirmed p Senses, those without an own-file
+    Relation, spaced text-only drops and deterministic-category whole Drops, counted apart."""
+    senses = result.get("senses") if isinstance(result.get("senses"), dict) else {}
+    return (f"Policy Senses: {_n(_count(senses.get('policy_senses')))} (no Relation {_n(_count(senses.get('no_relations')))}; "
+            f"spaced text-only drops {_n(_count(senses.get('forced_text_drops')))}, "
+            f"whole Drop Senses {_n(_count(senses.get('whole_drop_senses')))})")
 
 
 def d3_body(model: str, shard: str, *, result: dict, cost: str | None = None) -> str:
-    """The D3 PR body from the persisted apply result (#12313 §5): the confirmed p Senses (`skip_senses` is their count)."""
-    return _drop_body("D3", "Confirmed p Senses, Mechanical Drop and the #11941 categories (own Relation file only)",
-                      d3_sense_summary(result), D3_ISSUE, model, shard, result=result, cost=cost)
+    """The D3 PR body from the persisted apply result (#12313 §5, #12401): every count is deterministic and the model use
+    is none (AI tokens 0); missing members stay unmeasured."""
+    senses = result.get("senses") if isinstance(result.get("senses"), dict) else {}
+    categories = senses.get("by_category") if isinstance(senses.get("by_category"), dict) else None
+    files = result.get("changed_files") if isinstance(result.get("changed_files"), list) else None
+    lines = [
+        "- Method: D3 (mechanical, no AI)",
+        f"- Model: {model}",
+        f"- Shard: {shard}",
+        "- Scope: Confirmed p Senses — spaced text-only Relations and deterministic-category whole Drops (own Relation file only)",
+        f"- {d3_sense_summary(result)}",
+        f"- Whole Drop by Category: {', '.join(f'{k}: {v}' for k, v in categories.items()) if categories else '없음' if categories == {} else '미측정'}",
+        f"- Removed Relations: {_n(_count(result.get('removed_relations')))}",
+        f"- Changed Files: {_n(len(files) if files is not None else None)}",
+        f"- AI Tokens: {_n(_count(senses.get('ai_tokens')))}",
+        "- Edit Apply: PASS",
+        "- D3 Deletion Verify: PASS",
+    ]
+    if cost:
+        lines.append(f"- Duration: {cost}")
+    return "\n".join(lines + ["", f"Refs #{D3_ISSUE}"]) + "\n"
 
 
 def s5_sense_summary(result: dict) -> str:
@@ -198,6 +222,7 @@ def s5_body(model: str, shard: str, *, result: dict, cost: str | None = None) ->
         f"- {s5_sense_summary(result)}",
         f"- Decisions: Add {_n(_count(decisions.get('add')))}, Drop {_n(_count(decisions.get('drop')))}, "
         f"Set {_n(_count(decisions.get('set')))}, Rebind {_n(_count(decisions.get('rebind')))}",
+        f"- Spaced Text-only Drops (CLI): {_n(_count(result.get('forced_text_drops')))}",
         f"- Key Conflicts Resolved: {_n(len(conflicts) if isinstance(conflicts, list) else None)}",
         f"- Affected Shards: {', '.join(shards) if shards else '미측정'}",
         "- Edit Apply: PASS",
