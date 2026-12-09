@@ -3,11 +3,15 @@
 // gloss are never read for it). A verb or adjective Sense may be D under category 9 or 11 only (#11963).
 import { createDropRule } from './d1.mjs';
 
+// The categories and POS limits of the D2 whole Drop, shared by D3 (#12313): one definition, only the target differs.
+export const D2_CATEGORIES = {
+  categories: '[1-9]|1[01]|A[1-8]', range: '1-11|A1-A8',
+  mechanical: (record) => /\s/u.test(record.lemma.trim()),
+  allows: (pos, category) => !(pos === 'verb' || pos === 'adjective') || category === 9 || category === 11,
+};
+
 export const { keyed, crossShard, relationsOnly, keepDecisions, inputPaths, chunkBounds, renderChunk, renderPromptView,
   decisionIdentity, saveSummary, scopedRow, scopedName, label, scratch, usage, senseGroups, mechanicalSenses, recordView,
   assertDecisionShape, parseDecisionText, salvageDecisions, applyCheckpoint, reportWorktree, listDecisions,
   amendDecisions, verifyDecisions } = createDropRule({
-  label: 'D2', slug: 'd2', categories: '[1-9]|1[01]|A[1-8]', range: '1-11|A1-A8',
-  mechanical: (record) => /\s/u.test(record.lemma.trim()),
-  allows: (pos, category) => !(pos === 'verb' || pos === 'adjective') || category === 9 || category === 11,
-});
+  label: 'D2', slug: 'd2', ...D2_CATEGORIES });

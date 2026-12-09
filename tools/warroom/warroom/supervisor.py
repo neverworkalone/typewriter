@@ -2702,7 +2702,7 @@ class Supervisor:
             raise prompts.PromptError(f"{self._stage(b)} 리뷰 수정 PR context(CLI decisions)를 만들지 못했습니다: {e}. "
                                       "PR과 리뷰 이벤트를 보존합니다") from e
         if isinstance(listed.get("senses"), dict) and refine.spec_for(b).verify_judgments:
-            # D1 (#10171): the PR is its kept Sense verdicts. Show those of the named Senses (with their base Relations),
+            # D1 (#10171), D2, D3 (a Drop result carries `senses`; S5 keeps its judgments too but returns the edit diff): the PR is its kept Sense verdicts. Show those of the named Senses (with their base Relations),
             # or only the verdict counts when the review names none; never the whole verdict list or Relation diff.
             verdicts = [row for row in listed["decisions"] if row.get("sense") in set(named)]
             lines = [f"base {base}; PR HEAD {head}; verdicts {json.dumps(listed['senses'], ensure_ascii=False)}; "
@@ -2727,6 +2727,10 @@ class Supervisor:
                    f"this PR drops {counts['drop']} and repairs {counts['repair']} base rows")
         lines = [f"base {base}; PR HEAD {head}; {summary}.",
                  f"Rows below: {scope}{f' (first {S3_FIX_CONTEXT_ROWS} of {len(rows)})' if len(rows) > S3_FIX_CONTEXT_ROWS else ''}."]
+        if isinstance(listed.get("value"), dict):
+            # S5 (#12314): the value judgments the Adds were made under; an Add is allowed only from a Sense judged Y.
+            lines.append(f"Value judgments of this PR {json.dumps(listed['value'])}; a new Add needs its source Sense judged Y"
+                         + (f"; named Senses {json.dumps(listed['values'], ensure_ascii=False)}." if listed.get("values") else "."))
         lines += [json.dumps(row, ensure_ascii=False, separators=(",", ":")) for row in rows[:S3_FIX_CONTEXT_ROWS]]
         return "\n".join(lines)
 

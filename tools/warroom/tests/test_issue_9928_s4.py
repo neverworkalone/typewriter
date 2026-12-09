@@ -55,7 +55,7 @@ class Stage4Registration(unittest.TestCase):
 
     def test_stage4_starts_after_every_kept_stage3_completion_on_its_own_profile_and_continues_over_no_change_shards(self):
         w = self.w
-        self.assertEqual([spec.id for spec in refine.stages(STAGE3_METHOD)], ["s4"])   # the Refinement line (#10357)
+        self.assertEqual([spec.id for spec in refine.stages(STAGE3_METHOD)], ["s4", "s5"])   # the Refinement line (#10357)
         for n in range(1, 428):
             w.store.set(s3_ok(f"{n:03d}"), w.git.base_sha)
         self.start().assert_not_called()   # #10357 §2: shard 001 waits for all 428 kept Stage 3 completions

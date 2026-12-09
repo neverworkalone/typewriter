@@ -13,7 +13,7 @@ class ResetAttempts(unittest.TestCase):
         return deleted
 
     def test_fix_resume_clears_every_stage_counter_of_the_batch(self):
-        self.assertEqual(self.run_reset("fix"), [f"{p}_fix_apply_attempts_7" for p in ("s4", "d1", "d2")])
+        self.assertEqual(self.run_reset("fix"), [f"{p}_fix_apply_attempts_7" for p in ("s4", "s5", "d1", "d2", "d3")])
 
     def test_other_resume_kinds_keep_their_counters(self):
         self.assertEqual(self.run_reset("s3_chunk"), [])

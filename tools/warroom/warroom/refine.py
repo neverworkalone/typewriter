@@ -25,8 +25,8 @@ from typing import Callable
 
 SHARDS = 428
 # Refinement Stage modules in run order — the single registration entry point. Each Stage names its line
-# (`RefineSpec.method`): the Refinement line runs S4, ...; the Drop line (#10171) runs D1, D2 (#11943), ...
-STAGE_MODULES = ("stage4", "stage_d1", "stage_d2")
+# (`RefineSpec.method`): the Refinement line runs S4, S5 (#12318), ...; the Drop line (#10171) runs D1, D2 (#11943), D3 (#12318), ...
+STAGE_MODULES = ("stage4", "stage5", "stage_d1", "stage_d2", "stage_d3")
 RESERVED_ROLES = ("maintainer", "recovery")   # assignment roles that are not refinement Stages
 
 

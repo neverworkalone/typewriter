@@ -286,6 +286,33 @@ D2([#11941](https://github.com/neverworkalone/typewriter/issues/11941))는 D1 �
 - **PR·리뷰:** `[D2/<Model>] SSS`, `Refs #11941`, 자기 `relation-SSS.jsonl` 하나. 리뷰 범위는 D1(§4-F)과 같다(`docs/review/prompts/d2.md`).
 - **운영 설정:** `assignments.d2`가 없으면 `assignments.d1` 설정을 쓴다(`RefineSpec.profile_fallback`). 지정하면 그 값이 우선한다(`tools/warroom/README.md`).
 
+### 4-I. D3 — Policy Sense 전체 Drop (#12313, #12318)
+
+D3([#12313](https://github.com/neverworkalone/typewriter/issues/12313))는 D2 다음의 Drop 라인 단계다. D2와 **같은 판정·검증 코드**를 쓰고 대상 선별값만 확정 `d:"p"`로 바꾼다. 범주·예시·품사별 허용 범주·Mechanical Drop·보호 경계는 §4-H와 #11941 §3 그대로이며, D3만의 삭제 기준이나 별도 엔진은 없다.
+
+- **CLI:** `scripts/relation/d3-cli.mjs`(`pnpm run relation:d3`). `createDropRule`의 `decision: 'p'` 프로필 `rules/d3.mjs`이며, 범주·Mechanical·품사 제한은 `rules/d2.mjs`가 내보내는 정의를 그대로 쓴다. D1/D2의 기본값은 `'s'`다. 보고서의 `skip_senses` 키는 호환을 위해 유지하며 D3에서는 확정 `p` 수를 뜻한다(PR 본문이 "Policy Senses"로 표시한다).
+- **대상:** 확정 `p` 중 자기 Relation 파일의 승인 Relation이 닿는 Sense만이다. 닿는 것이 없으면 `no_relations`, `s/e`는 판정하지도 재선별하지도 않는다. 제공자 Policy Skip은 선별값 `p`와 별개다. `p`는 보존 우선 집단이므로 프롬프트(`tools/warroom/prompts/d3_policy_card.md`)가 범주를 확대 해석하지 않게 하되, 확정 범주에 명백히 해당하면 `p`라는 이유로 예외 보존하지 않는다.
+- **삭제·검증·replay·머지 후 verify·무변경 완료:** D2(§4-G, §4-H)와 같다. 자기 `relation-SSS.jsonl` 하나만, source/ID target이 D인 authored 행만 삭제하고 최신 승인 키는 보존한다. 검증 오류 family는 `d3-scope`다.
+- **착수:** D2 최종 완료(`d2_ok_428`)는 D3 001에서만 확인한다. S4 완료는 기다리지 않는다. 이후는 D3 자체의 최신 생산 PR과 연속 무변경 완료로 001→428 진행한다.
+- **PR·리뷰:** `[D3/<Model>] SSS`, `Refs #12313`(닫지 않는다), 자기 `relation-SSS.jsonl` 하나. 리뷰 범위는 D2와 같다(`docs/review/prompts/d3.md`). 집계는 확정 p 수, `no_relations`, Mechanical D, AI D/N/H, Policy Skip, 범주별 AI D, 삭제한 고유 관계 수다.
+- **운영 설정:** `assignments.d3`가 없으면 `assignments.d1` 설정을 쓴다(`RefineSpec.profile_fallback`). 구체 모델·effort는 오너가 지정한다(`tools/warroom/README.md`).
+
+### 4-J. S5 — 확정 Skip Sense 최종 Polish와 가치 판정 (#12314, #12318)
+
+S5([#12314](https://github.com/neverworkalone/typewriter/issues/12314))는 D1·D2 뒤에 살아남은 확정 `d:"s"` Sense를 S4(§4-E)와 같은 Relation 전용 Polish 경로로 고급 모델이 최종 정제하는 Refinement 라인 단계다. 새 엔진은 없다. S4 규칙 `rules/s4.mjs`를 `createPolishRule({ label, slug, decision, values })`로 일반화했고, S4는 `decision: 'p'`, S5(`rules/s5.mjs`)는 `decision: 's', values: true`다. CLI 진입점은 `scripts/relation/refine/polish-stage-cli.mjs`(`createPolishStageCli`)를 공유하는 `s4-cli.mjs`·`s5-cli.mjs`(`pnpm run relation:s5`)다.
+
+- **대상:** prepare 시점에 확정 `s` 중 현재 정·역방향 authored Relation(자기 파일 정방향·text, 모든 샤드의 역방향)이 하나 이상인 Sense만 청크에 보인다. Relation이 0개인 `s`는 AI 입력·가치 판정·편집 대상이 아니며 `no_relations`로 따로 집계한다(제공자 Policy Skip·AI 가치 없음과 별개). 대상이 0이면 AI 호출 없이 S4와 같은 공식 무변경 완료다. S4와 달리 Relation 0개 Sense를 Add 목적으로 재발굴하지 않으며, 과거 D 판정 원장은 읽지 않는다. apply는 "보인 Sense가 확정 `s`이고 중복이 없는지"만 검사한다(후속 D 라인 머지로 관계 수가 달라져도 prepare 결과가 권위다). `p/e` 독립 편집 금지, `e` 제외, 정확한 결속, 공식 `direct/antonym` 보호, 정·역방향 직접 관계만 편집하는 범위는 S4와 같다.
+- **가치 판정:** 같은 Sense 처리 안에서 (1) 가치 판정 (2) Relation 편집을 연속 수행한다. 별도 AI 작업·영구 가치 분류 원장은 없다. 답변 문법은 S4의 `D/C/A/B/M/none`에 **보인 Sense마다 정확히 한 줄 `V <n> Y|N`**(`Y`: 가치 있음, `N`: 없음·불명확)을 더한다. 누락·중복·모르는 번호·모르는 값은 답 전체를 거부하고(`save-chunk`는 줄 단위 폐기 없이 거부, 채워 넣지 않는다), `P <record_id>`(Policy Skip) record의 Sense에는 `V`가 없어야 한다. `none`은 편집 없음이며 `V`와 함께 쓴다. 판정은 checkpoint의 결정 `action: "value_yes" | "value_no"`(`ops: []`)로 저장되고, apply 뒤에도 checkpoint와 view를 남긴다(`keepDecisions`, D1과 같은 이유: PR만으로는 판정을 복원할 수 없다).
+- **편집 강도:** `Y` — Add 소극적, Drop 적극, Set/재결속 허용. `N` — **Add 금지**, Drop 적극, Set/재결속 허용. `N`은 전체 삭제 명령이 아니다.
+- **Add 권한(결정적 검사 하나):** `addAuthorityErrors`(`rules/s4.mjs`)가 save(`parseDecisionText`: 줄 단위 폐기와 사유), apply(해결된 ops 전체 재검사, 위반은 입력 오류), amend(수정 delta 결과 ops), verify(PR의 관계 키 diff + `--judgments` checkpoint)에서 같은 규칙을 적용한다.
+  - 신규 Add는 source Sense가 이 샤드의 S5 대상이고 `Y`일 때만 허용한다. A 문법은 항상 표시된 Sense에서 출발하므로 source가 실제 판단 주체다. 상대 끝이 `N`이거나 다른 Sense라는 이유로는 막지 않는다(적법한 다른 Sense의 Add 보존).
+  - Set(`C`)과 Drop은 가치와 무관하다. 재결속(`B`/`M` = drop + add)은 Relation을 새로 만들지 않으므로 허용하되, 같은 변경 안의 drop 하나와 짝지어지고 바뀐 끝의 **표면형**(ID는 Canonical 표제어, text는 정규화 text)이 같아야 한다(`samePointing`: 같은 표제어의 다른 Sense로 `M` 이동, 같은 표기의 다른 Sense나 ID↔text 교정 `B`). 다른 표기로 바꾸는 재결속은 Set/재결속을 이용한 신규 Add로 보고 거부한다. 저장 시에는 `Y`가 아닌 Sense의 재결속에만 이 검사를 적용한다. 최신 승인 충돌 키는 base 값으로 유지되어 diff에 나타나지 않으므로 별도 예외 원장은 없다.
+- **verify:** S4 구조 검증(`verifyPlan`·관계 무결성) 뒤 PR diff에 Add가 있으면 `--judgments <worktree>`(없으면 현재 checkout)의 checkpoint 판정으로 위 검사를 한다. 위반은 `s5-judgments`로 보고한다. Add가 없는 PR은 판정을 읽지 않는다.
+- **결과·집계:** apply 결과의 `selection {p,s,e}`, `senses {total, targets(생존 대상), no_relations, policy_skipped, value {yes,no}}`, `decisions {add,drop,set,rebind}`, `edits`, `conflicts`, `replay_conflicts`, `changed_files`, `affected_shards`를 PR 본문·무변경 로그가 그대로 쓴다.
+- **착수:** S4와 D2 최종 완료(`s4_ok_428`, `d2_ok_428`)는 S5 001에서만 확인하고 D3는 기다리지 않는다. 이후는 S5 자체의 최신 생산 PR과 연속 무변경 완료로 001→428 진행한다. S/D 라인은 독립 생산이며 키 충돌은 공용 계약으로 처리한다.
+- **PR·리뷰:** `[S5/<Model>] SSS`, `Refs #12314`(닫지 않는다), S4와 같은 형식·기술 리뷰(`docs/review/prompts/s5.md`; 가치 판정 재심사 금지). 리뷰 수정(FIXING)은 PR 문맥에 판정 집계와 지명 Sense의 `V`를 함께 받으며 가치 판정 자체는 바꾸지 않는다.
+- **운영 설정:** `assignments.stage5`가 없으면 `assignments.stage4` 설정을 쓴다(`RefineSpec.profile_fallback`). 구체 모델·effort는 오너가 지정한다(`tools/warroom/README.md`).
+
 ## 5. Polish — 직접 Relation 편집과 동시 변경 (#8784, #8777)
 
 **Polish**는 오너가 지정한 단어의 현재 승인 Relation을 직접 Add/Drop/Set하는 상시 작업이다([#8777](https://github.com/neverworkalone/typewriter/issues/8777), `#8777 <단어> 진행해`). 새 Candidate를 만들거나 Stage 1/2를 다시 실행하지 않는다. 해당 단어·샤드의 Stage/배치가 미시작이든 진행 중이든 완료든 관계없이 실행한다. 편집 기준은 [relation-editorial-policy.md](relation-editorial-policy.md)와 같다. 공식 `direct/antonym`, Canonical, 생성 SQLite는 수정하지 않는다.

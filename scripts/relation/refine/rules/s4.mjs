@@ -17,32 +17,33 @@ import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 
 import { scanApprovedRelationFiles, validateScannedApprovedRelations } from '../../../build/authored-relations.mjs';
-import { ACTION_TARGET_POS, normalizeCandidate, sameSpellingTargets, shardSenseIds } from '../../admission.mjs';
+import { ACTION_TARGET_POS, AdmissionVerifyError, normalizeCandidate, sameSpellingTargets, shardSenseIds } from '../../admission.mjs';
 import { ADMISSION_TYPES, exclusionKey, parseRelationJsonl, parseRelationJsonlLinesMatching } from '../../persisted-jsonl.mjs';
 import { apply as polishApply, discardStaged, installStaged, loadCanonical, PolishInputError, scanTouching, stageText } from '../../polish-cli.mjs';
 import { readSelection, SelectionError } from '../../selection-cli.mjs';
 import { deltaKeyText, mergeJsonl } from '../../relation-delta.mjs';
 import { escapeField, fail, gitHead, RefineInputError } from '../core.mjs';
 
-export const label = 'Stage 4';
-export const scratch = 'relation-s4';
-export const keyed = true;
-export const crossShard = true;
-export const relationsOnly = true;
+// The Polish Stage profiles that share this rule (`createPolishRule`, bottom of the file). `decision` is the confirmed
+// selection value a Stage edits: S4 the `p` Senses (#9928), S5 the `s` Senses (#12314). `values` (S5): the model first
+// judges each shown Sense's value (`V <n> Y|N`) and only a `Y` Sense may receive a new ADD.
+const S4 = { label: 'Stage 4', slug: 's4', decision: 'p', values: false };
+export const label = S4.label;
 export const inputPaths = ['data/relation-selection'];
 
-export const usage = `Usage:
-  node scripts/relation/s4-cli.mjs prepare --shard SSS
-  node scripts/relation/s4-cli.mjs read-chunk --shard SSS [--chunk NNN [--record <record_id>]] [--out <file>]
-  node scripts/relation/s4-cli.mjs refresh-pending --shard SSS
-  node scripts/relation/s4-cli.mjs lookup --text <form>[,<form>...]        # exact Canonical Senses of a spelling
-  node scripts/relation/s4-cli.mjs save-chunk --shard SSS --in <decisions.txt>
-  node scripts/relation/s4-cli.mjs save-chunk --shard SSS --chunk NNN --in <decisions.txt> --expect-view-sha256 <hash>
-  node scripts/relation/s4-cli.mjs apply --shard SSS
-  node scripts/relation/s4-cli.mjs report --shard SSS [--out <file>]
-  node scripts/relation/s4-cli.mjs decisions --shard SSS --base <sha> [--senses <id,...>] [--out <file>]
-  node scripts/relation/s4-cli.mjs amend --shard SSS --base <sha> --in <delta.txt>
-  node scripts/relation/s4-cli.mjs verify --shard SSS --base <sha>             # admission verify of every affected shard`;
+const stageUsage = ({ slug, values }) => `Usage:
+  node scripts/relation/${slug}-cli.mjs prepare --shard SSS
+  node scripts/relation/${slug}-cli.mjs read-chunk --shard SSS [--chunk NNN [--record <record_id>]] [--out <file>]
+  node scripts/relation/${slug}-cli.mjs refresh-pending --shard SSS
+  node scripts/relation/${slug}-cli.mjs lookup --text <form>[,<form>...]        # exact Canonical Senses of a spelling
+  node scripts/relation/${slug}-cli.mjs save-chunk --shard SSS --in <decisions.txt>
+  node scripts/relation/${slug}-cli.mjs save-chunk --shard SSS --chunk NNN --in <decisions.txt> --expect-view-sha256 <hash>
+  node scripts/relation/${slug}-cli.mjs apply --shard SSS
+  node scripts/relation/${slug}-cli.mjs report --shard SSS [--out <file>]
+  node scripts/relation/${slug}-cli.mjs decisions --shard SSS --base <sha> [--senses <id,...>] [--out <file>]
+  node scripts/relation/${slug}-cli.mjs amend --shard SSS --base <sha> --in <delta.txt>
+  node scripts/relation/${slug}-cli.mjs verify --shard SSS --base <sha>${values ? ' [--judgments <worktree>]' : ''}             # admission verify of every affected shard${values
+    ? '\nEvery shown Sense gets exactly one "V <n> Y|N" line (Y: worth a new Add; N: no value or unclear: no new Add).' : ''}`;
 
 const TYPES = new Set(ADMISSION_TYPES);
 const keyOf = (row) => exclusionKey(row);
@@ -52,7 +53,7 @@ const touches = (row, senseIds) => senseIds.has(row.source_sense_id) || (!('text
 
 // ---- view --------------------------------------------------------------------------------------------------------
 
-export async function loadSelection(root, shard, records = null, name = label) {
+export async function loadSelection(root, shard, records = null, name = label, decision = 'p') {
   let selection;
   try { selection = await readSelection(root, shard, records); }
   catch (error) {
@@ -62,7 +63,7 @@ export async function loadSelection(root, shard, records = null, name = label) {
   if (!selection) throw new RefineInputError(`${name} requires selection-${shard}.jsonl`);
   const { decisions } = selection;
   return { ...selection,
-    polished: new Set([...decisions].filter(([, decision]) => decision === 'p').map(([id]) => id)) };
+    targets: new Set([...decisions].filter(([, value]) => value === decision).map(([id]) => id)) };
 }
 
 /**
@@ -88,10 +89,10 @@ async function decisionLookup(root, own, canonical, ids) {
 
 const opSenseIds = (ops) => ops.flatMap((op) => [op.source_sense_id, op.target_sense_id]).filter(Boolean);
 
-function assertSelectedView(view, selection) {
+function assertSelectedView(view, selection, name = label) {
   for (const sense of view.senses) {
-    if (!selection.polished.has(sense.sense_id)) {
-      throw new RefineInputError(`${label} prepared view contains non-Polish Sense ${sense.sense_id}`);
+    if (!selection.targets.has(sense.sense_id)) {
+      throw new RefineInputError(`${name} prepared view contains non-target Sense ${sense.sense_id}`);
     }
   }
 }
@@ -101,8 +102,8 @@ function assertSelectedView(view, selection) {
  * stored rows (forward / text) and the ID rows stored anywhere whose target is that Sense (reverse). A row between two
  * Senses of this shard appears under both. A Sense without Relations weighs 1, so it is chunked like any other.
  */
-export async function senseGroups(context, { root, shard }) {
-  const selection = await loadSelection(root, shard, context.canonicalRows);
+export async function senseGroups(context, { root, shard }, cfg = S4) {
+  const selection = await loadSelection(root, shard, context.canonicalRows, cfg.label, cfg.decision);
   const forward = new Map();
   const reverse = new Map();
   const push = (map, senseId, entry) => map.set(senseId, [...(map.get(senseId) ?? []), entry]);
@@ -111,9 +112,11 @@ export async function senseGroups(context, { root, shard }) {
     if (!('text' in row) && context.shardSenseIds.has(row.target_sense_id)) push(reverse, row.target_sense_id, row);
   }
   return context.canonicalRows.map((record) => {
-    const senses = record.senses.filter((sense) => selection.polished.has(sense.id)).map((sense) => ({ sense,
+    const senses = record.senses.filter((sense) => selection.targets.has(sense.id)).map((sense) => ({ sense,
       relations: [...(forward.get(sense.id) ?? []).map((row) => ({ row, direction: 'text' in row ? 'X' : 'F' })),
-        ...(reverse.get(sense.id) ?? []).map((row) => ({ row, direction: 'R' }))] }));
+        ...(reverse.get(sense.id) ?? []).map((row) => ({ row, direction: 'R' }))] }))
+      // S5 (#12314): a target without a Relation is not shown (prepare counts it as `no_relations`, no AI input).
+      .filter((entry) => !cfg.values || entry.relations.length);
     const relations = senses.flatMap((entry) => entry.relations);
     return { record, senses, relations, weight: senses.reduce((sum, entry) => sum + Math.max(1, entry.relations.length), 0) };
   }).filter((group) => group.senses.length);
@@ -189,11 +192,14 @@ const OP_KEYS = { add: 'op,relevance,source_sense_id,type', set: 'op,relevance,s
 // `policy` (#10047): a Sense of a record whose own record-scoped run the provider refused — an execution exception,
 // never an editorial Skip; it is written only by the War Room Supervisor as `P <record_id...>`.
 const ACTION_OPS = { policy: [], add: ['add'], drop: ['drop'], set: ['set'], rebind: ['drop', 'add'] };
+// S5 (#12314): the value judgment of a shown Sense, bound to the work decisions of the same checkpoint; it has no edit.
+const VALUE_ACTIONS = { value_yes: [], value_no: [] };
 
-export function assertDecisionShape(decision) {
+export function assertDecisionShape(decision, cfg = S4) {
+  const actions = cfg.values ? { ...ACTION_OPS, ...VALUE_ACTIONS } : ACTION_OPS;
   if (Object.keys(decision).sort().join(',') !== 'action,chunk,ops,sense' || typeof decision.sense !== 'string'
-      || !Object.hasOwn(ACTION_OPS, decision.action) || !Array.isArray(decision.ops)
-      || decision.ops.map((op) => op?.op).join(',') !== ACTION_OPS[decision.action].join(',')) {
+      || !Object.hasOwn(actions, decision.action) || !Array.isArray(decision.ops)
+      || decision.ops.map((op) => op?.op).join(',') !== actions[decision.action].join(',')) {
     fail(`${label} checkpoint has an invalid decision`);
   }
   for (const op of decision.ops) {
@@ -209,10 +215,11 @@ export const decisionIdentity = (decision) => [decision.sense, decision.action, 
 const opRow = (op) => ({ source_sense_id: op.source_sense_id, ...('text' in op ? { text: op.text } : { target_sense_id: op.target_sense_id }) });
 const opKey = (op) => keyOf(opRow(op));
 
-export function saveSummary(decisions, view, parsed) {
+export function saveSummary(decisions, view, parsed, cfg = S4) {
   const count = (action) => decisions.filter((decision) => decision.action === action).length;
   return { senses: view.sense_count, skipped: 0, policy_skipped: count('policy'), added: count('add'), dropped: count('drop'), set: count('set'),
-    rebound: count('rebind'), discarded: parsed?.discarded ?? [] };
+    rebound: count('rebind'), ...(cfg.values ? { value_yes: count('value_yes'), value_no: count('value_no') } : {}),
+    discarded: parsed?.discarded ?? [] };
 }
 
 const TEXT = /^"([^"]+)"$/u;
@@ -230,22 +237,96 @@ function viewIndex(view) {
 const storedRow = (relation) => ({ source_sense_id: relation._source_sense_id,
   ...(relation._text !== undefined ? { text: relation._text } : { target_sense_id: relation._target_sense_id }) });
 
+// ---- S5 ADD authority (#12314) ------------------------------------------------------------------------------------
+// One deterministic function decides, for save, apply, amend and verify alike, which Adds a value judgment permits.
+// A new Add needs a source Sense of this shard's S5 targets judged `Y`. A rebind (B/M: a drop and an add) re-points a
+// Relation that already exists, so it is allowed whatever the value, but only to the same expression: the surface
+// form (Canonical lemma of an ID end, normalized text of a text end) of the changed end stays the same. Pointing a Relation at
+// another expression is a new Add made through a rebind and is refused. Set (C) and Drop are never restricted.
+
+const endsOf = (op) => [{ id: op.source_sense_id }, 'text' in op ? { text: op.text } : { id: op.target_sense_id }];
+const endName = (end) => end.id ?? `"${end.text}"`;
+const surfaceOf = (end, index) => normalizeCandidate(end.id ? (index.senses.get(end.id)?.record.lemma ?? end.id) : end.text);
+
+/** True when `add` is `drop` with one end replaced by a different expression of the same surface form. */
+export function samePointing(drop, add, index) {
+  const [d1, d2] = endsOf(drop);
+  const [a1, a2] = endsOf(add);
+  for (const [stays, moved] of [[d1, d2], [d2, d1]]) {
+    for (const [kept, now] of [[a1, a2], [a2, a1]]) {
+      if (endName(stays) === endName(kept) && endName(moved) !== endName(now) && surfaceOf(moved, index) === surfaceOf(now, index)) return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * The Adds of `ops` that the judgments do not permit, named. `valueOf(senseId)` is `Y`, `N` or undefined; `targets` the
+ * S5 target Senses. Every drop pairs with at most one add.
+ */
+export function addAuthorityErrors(ops, { valueOf, targets, index }) {
+  const drops = ops.filter((op) => op.op === 'drop');
+  const errors = [];
+  for (const add of ops.filter((op) => op.op === 'add')) {
+    if (targets.has(add.source_sense_id) && valueOf(add.source_sense_id) === 'Y') continue;
+    const paired = drops.findIndex((drop) => samePointing(drop, add, index));
+    if (paired >= 0) { drops.splice(paired, 1); continue; }
+    const value = targets.has(add.source_sense_id) ? valueOf(add.source_sense_id) ?? 'unjudged' : 'not an S5 target';
+    errors.push(`${keyText(opKey(add))}: a new Add needs its source Sense judged Y (${add.source_sense_id}: ${value})`);
+  }
+  return errors;
+}
+
+/** The value of each judged Sense (`Y`/`N`) in saved decisions; a Sense judged twice differently is an input error. */
+export function valuesOf(decisions, name = label) {
+  const values = new Map();
+  for (const decision of decisions) {
+    if (decision.action !== 'value_yes' && decision.action !== 'value_no') continue;
+    const value = decision.action === 'value_yes' ? 'Y' : 'N';
+    if (values.has(decision.sense) && values.get(decision.sense) !== value) throw new RefineInputError(`${name} judges the value of ${decision.sense} more than once`);
+    values.set(decision.sense, value);
+  }
+  return values;
+}
+
 /**
  * Parse one chunk answer. Structure (the `chunk` header) fails closed; a line that is valid grammar but cannot be
  * applied (unknown number or Sense, existing key, own record, action POS) is discarded and reported. An answer whose
  * every line was discarded is not a judgment and is refused. Reclassification with `skip` refuses the whole answer.
  * Accepted edits, `none`, or the Supervisor's record-bound Policy Skip complete a chunk.
  */
-export async function parseDecisionText(text, view, checkpoint, { explicit = false, root, canonical = null } = {}) {
+export async function parseDecisionText(text, view, checkpoint, { explicit = false, root, canonical = null } = {}, cfg = S4) {
+  const label = cfg.label;
   if (typeof text !== 'string') fail(`${label} chunk decisions must be text`);
-  const selection = await loadSelection(root, checkpoint.shard);
-  assertSelectedView(view, selection);
+  const selection = await loadSelection(root, checkpoint.shard, null, label, cfg.decision);
+  assertSelectedView(view, selection, label);
   const lines = text.split(/\r?\n/u).map((line) => line.trim()).filter(Boolean);
   const match = /^chunk\s+(\d{3})$/u.exec(lines[0] ?? '');
   if (!match || match[1] !== view.chunk) fail(`decision input must begin with "chunk ${view.chunk}"`);
   if (!explicit && checkpoint.completed_chunks.includes(view.chunk)) fail(`${label} chunk ${view.chunk} is already saved`);
-  const body = lines.slice(1);
-  if (body.length === 1 && body[0] === 'none') return { decisions: [], discarded: [] };
+  // S5: exactly one `V <n> Y|N` line per shown Sense, besides the edit lines (or `none`) — a missing, repeated or
+  // unknown one refuses the whole answer; a value is never filled in.
+  const isValue = (line) => /^V(?:\s|$)/u.test(line);
+  const valueLines = cfg.values ? lines.slice(1).filter(isValue) : [];
+  let body = cfg.values ? lines.slice(1).filter((line) => !isValue(line)) : lines.slice(1);
+  if (cfg.values && !body.length && valueLines.length) body = ['none'];
+  const values = new Map();
+  for (const line of valueLines) {
+    const match = /^V\s+(\d+)\s+([YN])$/u.exec(line);
+    const shown = match && view.senses.find((sense) => sense.n === Number(match[1]));
+    if (!shown) fail(`${label} chunk ${view.chunk} has an invalid value line (${line.slice(0, 60)}); use V <n> Y|N for a shown Sense`);
+    if (values.has(shown.sense_id)) fail(`${label} chunk ${view.chunk} judges the value of Sense ${shown.n} more than once`);
+    values.set(shown.sense_id, match[2]);
+  }
+  const valued = (policySenses) => {
+    for (const sense of view.senses) {
+      if (policySenses.has(sense.sense_id) && values.has(sense.sense_id)) fail(`${label} chunk ${view.chunk} Policy Skip Sense ${sense.n} also has a value line`);
+      if (!policySenses.has(sense.sense_id) && !values.has(sense.sense_id)) fail(`${label} chunk ${view.chunk} has no value judgment for Sense ${sense.n}`);
+    }
+    return { decisions: [...values].map(([sense, value]) => ({ chunk: view.chunk, sense,
+      action: value === 'Y' ? 'value_yes' : 'value_no', ops: [] })) };
+  };
+  if (body.length === 1 && body[0] === 'none') return { decisions: cfg.values ? valued(new Set()).decisions : [], discarded: [] };
   if (body.length === 0) fail(`${label} chunk ${view.chunk} has no judgment; write none when nothing changes`);
   const { senses, relations, keysBySense } = viewIndex(view);
   const discarded = [];
@@ -349,6 +430,7 @@ export async function parseDecisionText(text, view, checkpoint, { explicit = fal
       }
       const problem = newProblem(source, counterpart, rest[2]);
       if (problem) { drop(line, problem); continue; }
+      if (cfg.values && values.get(source.sense_id) !== 'Y') { drop(line, 'a new Add needs a Sense judged Y'); continue; }
       proposals.push({ line, sense: source, decision: { action: 'add',
         ops: [{ op: 'add', source_sense_id: source.sense_id, ...counterpart, type: rest[2], relevance }] } });
       continue;
@@ -385,8 +467,13 @@ export async function parseDecisionText(text, view, checkpoint, { explicit = fal
       }
       const problem = newProblem(source, counterpart, type);
       if (problem) { drop(line, problem); continue; }
-      proposals.push({ line, sense, decision: { action: 'rebind', ops: [{ op: 'drop', ...storedRow(relation) },
-        { op: 'add', source_sense_id: source.sense_id, ...counterpart, type, relevance }] } });
+      const dropOp = { op: 'drop', ...storedRow(relation) };
+      const addOp = { op: 'add', source_sense_id: source.sense_id, ...counterpart, type, relevance };
+      // A rebind of a Sense not judged Y keeps the Relation's expression: it is no new Add in disguise.
+      if (cfg.values && values.get(sense.sense_id) !== 'Y' && !samePointing(dropOp, addOp, index)) {
+        drop(line, 'a rebind of a Sense not judged Y must keep the same expression'); continue;
+      }
+      proposals.push({ line, sense, decision: { action: 'rebind', ops: [dropOp, addOp] } });
       continue;
     }
     drop(line, 'unknown decision; use D, C, A, B, M or none');
@@ -403,6 +490,7 @@ export async function parseDecisionText(text, view, checkpoint, { explicit = fal
     seen.add(identity);
     decisions.push(full);
   }
+  if (cfg.values) decisions.push(...valued(policy).decisions);
   if (!decisions.length) fail(`${label} chunk ${view.chunk} has no valid judgment: ${discarded.slice(0, 10).join('; ')}`);
   return { decisions, discarded };
 }
@@ -451,7 +539,7 @@ export function resolveDecisions(decisions) {
 
 function movesSelectedRelation(op, original, selection, index, decisionOf) {
   if (op.op !== 'add') return false;
-  for (const previous of [original.source_sense_id, original.target_sense_id].filter((id) => selection.polished.has(id))) {
+  for (const previous of [original.source_sense_id, original.target_sense_id].filter((id) => selection.targets.has(id))) {
     let moved;
     if ('text' in original) {
       if ('text' in op && normalizeCandidate(op.text) === normalizeCandidate(original.text)) moved = op.source_sense_id;
@@ -467,17 +555,17 @@ function movesSelectedRelation(op, original, selection, index, decisionOf) {
 }
 
 /** Independent edits touch a selected Sense; a paired rebind may move that original Relation to its sibling Sense. */
-export function assertScope(ops, selection, shard, canonical, originals = [], decisionOf = (id) => selection.decisions.get(id)) {
+export function assertScope(ops, selection, shard, canonical, originals = [], decisionOf = (id) => selection.decisions.get(id), name = label) {
   const originalByKey = new Map(originals.map((row) => [keyOf(row), row]));
-  const movedFrom = ops.filter((op) => op.op === 'drop' && touches(opRow(op), selection.polished))
+  const movedFrom = ops.filter((op) => op.op === 'drop' && touches(opRow(op), selection.targets))
     .map((op) => originalByKey.get(opKey(op))).filter(Boolean);
   for (const op of ops) {
     if (op.op === 'add' && [op.source_sense_id, op.target_sense_id].filter(Boolean).some((id) => decisionOf(id) === 'e')) {
-      throw new RefineInputError(`${label} may not add a Relation to an excluded Sense`);
+      throw new RefineInputError(`${name} may not add a Relation to an excluded Sense`);
     }
-    if (touches(opRow(op), selection.polished)) continue;
+    if (touches(opRow(op), selection.targets)) continue;
     if (movedFrom.some((original) => movesSelectedRelation(op, original, selection, canonical.index, decisionOf))) continue;
-    throw new RefineInputError(`${label} shard ${shard} may not independently edit ${keyText(opKey(op))}: neither end is a selected Polish Sense`);
+    throw new RefineInputError(`${name} shard ${shard} may not independently edit ${keyText(opKey(op))}: neither end is a selected ${name === label ? 'Polish' : 'target'} Sense`);
   }
 }
 
@@ -557,7 +645,8 @@ const counts = (ops) => ({ add: ops.filter((op) => op.op === 'add').length, drop
   set: ops.filter((op) => op.op === 'set').length });
 
 /** `apply`: every saved chunk decision, resolved, through one Polish plan from HEAD. */
-export async function applyCheckpoint({ shard, root, checkpoint, readView, base = null }) {
+export async function applyCheckpoint({ shard, root, checkpoint, readView, base = null }, cfg = S4) {
+  const label = cfg.label;
   const head = gitHead(root);
   assertCleanSources(root);
   let baseReader = null;
@@ -576,12 +665,12 @@ export async function applyCheckpoint({ shard, root, checkpoint, readView, base 
     baseReader = revisionReader(root, base, differing);
   }
   const canonical = await loadCanonical(root);
-  const selection = await loadSelection(root, shard, canonical.rowsByShard.get(shard));
+  const selection = await loadSelection(root, shard, canonical.rowsByShard.get(shard), label, cfg.decision);
   const seen = new Set();
   const originals = new Map();
   for (let number = 1; number <= checkpoint.chunk_total; number += 1) {
     const view = JSON.parse(await readView(String(number).padStart(3, '0')));
-    assertSelectedView(view, selection);
+    assertSelectedView(view, selection, label);
     for (const sense of view.senses) {
       if (seen.has(sense.sense_id)) throw new RefineInputError(`${label} prepared views repeat ${sense.sense_id}`);
       seen.add(sense.sense_id);
@@ -591,9 +680,16 @@ export async function applyCheckpoint({ shard, root, checkpoint, readView, base 
       }
     }
   }
-  if (seen.size !== selection.polished.size) throw new RefineInputError(`${label} prepared views do not cover every selected Polish Sense`);
+  // S4 covers every selected Sense. S5 shows only the targets that still had a Relation at prepare, so it checks that
+  // every shown Sense has its value judgment (or a Policy Skip) instead (#12314).
+  if (!cfg.values && seen.size !== selection.targets.size) throw new RefineInputError(`${label} prepared views do not cover every selected Polish Sense`);
   for (const decision of checkpoint.decisions) {
-    if (!selection.polished.has(decision.sense)) throw new RefineInputError(`${label} decision names non-Polish Sense ${decision.sense}`);
+    if (!selection.targets.has(decision.sense)) throw new RefineInputError(`${label} decision names non-${cfg.values ? 'target' : 'Polish'} Sense ${decision.sense}`);
+  }
+  const values = cfg.values ? valuesOf(checkpoint.decisions, label) : null;
+  if (values) {
+    const skipped = new Set(checkpoint.decisions.filter((decision) => decision.action === 'policy').map((decision) => decision.sense));
+    for (const id of seen) if (!values.has(id) && !skipped.has(id)) throw new RefineInputError(`${label} Sense ${id} has no value judgment`);
   }
   // Older saved reverse Set decisions checked the counterpart's POS instead of the stored target's POS.
   // Discard the same invalid whole decision that save-chunk now rejects, before resolving key conflicts.
@@ -619,7 +715,11 @@ export async function applyCheckpoint({ shard, root, checkpoint, readView, base 
   const rejected = new Set(discarded);
   const { applied, conflicts } = resolveDecisions(checkpoint.decisions.filter((decision) => !rejected.has(decision)));
   const ops = applied.flatMap((decision) => decision.ops);
-  assertScope(ops, selection, shard, canonical, [...originals.values()], await decisionLookup(root, selection, canonical, opSenseIds(ops)));
+  assertScope(ops, selection, shard, canonical, [...originals.values()], await decisionLookup(root, selection, canonical, opSenseIds(ops)), label);
+  if (values) {
+    const errors = addAuthorityErrors(ops, { valueOf: (id) => values.get(id), targets: selection.targets, index: canonical.index });
+    if (errors.length) throw new RefineInputError(`${label} Add without value authority: ${errors.slice(0, 10).join('; ')}`);
+  }
   const differing = new Set(dataStatus(root));
   for (const file of latestChanges) differing.add(file);
   const planned = await planOps({ root, shard, ops, revision: base ?? 'HEAD', differing, canonical });
@@ -669,10 +769,15 @@ export async function applyCheckpoint({ shard, root, checkpoint, readView, base 
   const policySkipped = sensesOf('policy');
   const { p, s, e } = selection.counts;
   const status = planned.files.length ? await writePlanned(root, planned.files, expected) : 'no-change';
+  // S5 (#12314): `targets` are the confirmed `s` Senses shown to the model, `no_relations` the ones prepare excluded.
+  const senses = cfg.values
+    ? { total: p + s + e, targets: seen.size, no_relations: selection.targets.size - seen.size, policy_skipped: policySkipped,
+      value: { yes: [...values.values()].filter((value) => value === 'Y').length, no: [...values.values()].filter((value) => value === 'N').length } }
+    : { total: p + s + e, skipped: s, excluded: e, policy_skipped: policySkipped, polished: p - policySkipped };
   return {
     status,
     selection: selection.counts,
-    senses: { total: p + s + e, skipped: s, excluded: e, policy_skipped: policySkipped, polished: p - policySkipped },
+    senses,
     decisions: Object.fromEntries(['add', 'drop', 'set', 'rebind'].map((action) => [action, applied.filter((decision) => decision.action === action).length])),
     edits: counts(ops),
     conflicts,
@@ -732,7 +837,7 @@ function describeOp(op, index, before = null) {
     ...('target_sense_id' in op ? { target: describe(op.target_sense_id) } : {}), ...(before ? { before } : {}) };
 }
 
-export async function listDecisions({ shard, root, base, head, senses = null }) {
+export async function listDecisions({ shard, root, base, head, senses = null, saved = null }, cfg = S4) {
   const canonical = await loadCanonical(root);
   const state = prState(root, base, head);
   const ops = await opsBetween(state.baseRead, state.headRead, state.changed);
@@ -747,6 +852,13 @@ export async function listDecisions({ shard, root, base, head, senses = null }) 
       return describeOp(op ?? { op: 'keep', source_sense_id: row.source_sense_id, ...rowTarget(row) }, canonical.index,
         { type: row.type, relevance: row.relevance });
     });
+  }
+  if (cfg.values && saved) {
+    // S5: the value judgments the PR's Adds were made under, so a review fix sees them (the named Senses', or the counts).
+    const values = valuesOf((await saved.loadCheckpoint()).decisions, cfg.label);
+    result.value = { yes: [...values.values()].filter((value) => value === 'Y').length,
+      no: [...values.values()].filter((value) => value === 'N').length };
+    if (senses) result.values = Object.fromEntries([...senses].filter((id) => values.has(id)).map((id) => [id, values.get(id)]));
   }
   return result;
 }
@@ -767,12 +879,13 @@ export function affectedShards(ops, canonical, shard) {
  * (drop), `K <source> <target>` (keep the base relation: undo this PR's edit of that key). The PR's edits are
  * recovered from base..HEAD, changed by the delta and planned again from the base through Polish.
  */
-export async function amendDecisions({ shard, root, base, head, text }) {
+export async function amendDecisions({ shard, root, base, head, text, saved = null }, cfg = S4) {
+  const label = cfg.label;
   assertCleanSources(root);
   const lines = text.split(/\r?\n/u).map((line) => line.trim()).filter(Boolean);
   if (lines[0] !== 'amend' || lines.length < 2) throw new RefineInputError(`${label} amend input must be "amend" followed by A, C, D or K rows`);
   const canonical = await loadCanonical(root);
-  const selection = await loadSelection(root, shard, canonical.rowsByShard.get(shard));
+  const selection = await loadSelection(root, shard, canonical.rowsByShard.get(shard), label, cfg.decision);
   const state = prState(root, base, head);
   const current = await opsBetween(state.baseRead, state.headRead, state.changed);
   const byKey = new Map(current.map((op) => [opKey(op), op]));
@@ -802,9 +915,10 @@ export async function amendDecisions({ shard, root, base, head, text }) {
     }
   }
   const ops = [...byKey.values()];
-  const moved = ops.some((op) => !touches(opRow(op), selection.polished));
-  const originals = moved ? (await scanTouching(root, selection.polished, new Map(), { reader: state.baseRead, relationsOnly: true })).relations.map(({ row }) => row) : [];
-  assertScope(ops, selection, shard, canonical, originals, await decisionLookup(root, selection, canonical, opSenseIds(ops)));
+  const moved = ops.some((op) => !touches(opRow(op), selection.targets));
+  const originals = moved ? (await scanTouching(root, selection.targets, new Map(), { reader: state.baseRead, relationsOnly: true })).relations.map(({ row }) => row) : [];
+  assertScope(ops, selection, shard, canonical, originals, await decisionLookup(root, selection, canonical, opSenseIds(ops)), label);
+  if (cfg.values) await assertAddAuthority(ops, { saved, selection, canonical, name: label });
   const planned = await asInput(() => planOps({ root, shard, ops, revision: base, differing: state.differing, canonical }));
   const { files, expected } = await amendTargets(root, state, planned);
   const status = await writePlanned(root, files, expected);
@@ -832,13 +946,49 @@ export async function amendTargets(root, state, planned) {
   }
 }
 
+/** S5: the judgments saved with the PR must permit every Add of `ops` (amend, verify); otherwise an input error. */
+export async function assertAddAuthority(ops, { saved, selection, canonical, name }) {
+  if (!ops.some((op) => op.op === 'add')) return;
+  if (!saved) throw new RefineInputError(`${name} needs its saved value judgments to check the Adds`);
+  const checkpoint = await saved.loadCheckpoint();
+  const values = valuesOf(checkpoint.decisions, name);
+  const errors = addAuthorityErrors(ops, { valueOf: (id) => values.get(id), targets: selection.targets, index: canonical.index });
+  if (errors.length) throw new RefineInputError(`${name} Add without value authority: ${errors.slice(0, 10).join('; ')}`);
+}
+
 /** Working tree against HEAD, by relation key: what `apply` changed. */
-export async function reportWorktree({ shard, root }) {
+export async function reportWorktree({ shard, root, saved = null }, cfg = S4) {
   const canonical = await loadCanonical(root);
   const dirty = dataStatus(root);
   const ops = await opsBetween(revisionReader(root, 'HEAD', new Set(dirty)), revisionReader(root, 'HEAD', new Set()), dirty);
+  const kept = cfg.values && saved ? (await saved.loadCheckpoint()).decisions : null;
+  const values = kept ? valuesOf(kept, cfg.label) : null;
   return { counts: counts(ops), edits: ops.map((op) => describeOp(op, canonical.index)), changed_files: dirty.sort(),
-    affected_shards: affectedShards(ops, canonical, shard) };
+    affected_shards: affectedShards(ops, canonical, shard),
+    ...(values ? { value: { yes: [...values.values()].filter((value) => value === 'Y').length,
+      no: [...values.values()].filter((value) => value === 'N').length },
+    policy_skipped: new Set(kept.filter((decision) => decision.action === 'policy').map((decision) => decision.sense)).size } : {}) };
+}
+
+/**
+ * S5 `verify`: every Add of the PR (relation-key diff base..head) is permitted by the saved value judgments. The
+ * structural verify (`verifyPlan`) is the same as S4's. A PR without an Add needs no judgments.
+ */
+export async function verifyJudgments({ shard, root, base, head, canonical, saved }, cfg) {
+  const selection = await loadSelection(root, shard, canonical.rowsByShard.get(shard), cfg.label, cfg.decision);
+  const state = prState(root, base, head, cfg.label);
+  const ops = await opsBetween(state.baseRead, state.headRead, state.changed);
+  const adds = ops.filter((op) => op.op === 'add');
+  if (!adds.length) return { adds: 0 };
+  let values;
+  try { values = valuesOf((await saved.loadCheckpoint()).decisions, cfg.label); }
+  catch (error) {
+    if (error instanceof RefineInputError) throw new AdmissionVerifyError(`${cfg.slug}-judgments`, [error.message], `${cfg.label} verify failed: the value judgments are unavailable`);
+    throw error;
+  }
+  const errors = addAuthorityErrors(ops, { valueOf: (id) => values.get(id), targets: selection.targets, index: canonical.index });
+  if (errors.length) throw new AdmissionVerifyError(`${cfg.slug}-judgments`, errors, `${cfg.label} verify failed: ${errors.length} Add(s) without value authority`);
+  return { adds: adds.length };
 }
 
 /** The shards a PR's verify must cover: those owning an edited Sense, plus the produced shard. */
@@ -995,3 +1145,34 @@ export async function lookup(forms, root) {
 // A keyed rule has no Stage 2 Part-scoped mode.
 export const scopedRow = null;
 export const scopedName = null;
+
+// ---- the Stage profiles ----------------------------------------------------------------------------------------------
+
+export const keyed = true;
+export const crossShard = true;
+export const relationsOnly = true;
+export const keepDecisions = false;
+export const scratch = 'relation-s4';
+export const usage = stageUsage(S4);
+
+/**
+ * The Polish Stage rule of a profile `{ label, slug, decision, values }`: S4 edits the confirmed `p` Senses (the exports
+ * above), S5 (#12314) the confirmed `s` Senses with a value judgment. Everything else is this one shared rule.
+ */
+export function createPolishRule(cfg) {
+  return {
+    label: cfg.label, scratch: `relation-${cfg.slug}`, keyed, crossShard, relationsOnly, keepDecisions: cfg.values === true,
+    inputPaths, usage: stageUsage(cfg), values: cfg.values === true, slug: cfg.slug,
+    senseGroups: (context, options) => senseGroups(context, options, cfg),
+    renderChunk, renderPromptView, recordView, decisionIdentity,
+    assertDecisionShape: (decision) => assertDecisionShape(decision, cfg),
+    saveSummary: (decisions, view, parsed) => saveSummary(decisions, view, parsed, cfg),
+    parseDecisionText: (text, view, checkpoint, options) => parseDecisionText(text, view, checkpoint, options, cfg),
+    applyCheckpoint: (input) => applyCheckpoint(input, cfg),
+    reportWorktree: (input) => reportWorktree(input, cfg),
+    listDecisions: (input) => listDecisions(input, cfg), amendDecisions: (input) => amendDecisions(input, cfg),
+    verifyJudgments: (input) => verifyJudgments(input, cfg),
+    lookup, verifyPlan, verifyCorpus, touchingContexts, relationLineCount, CORPUS_VERIFY_MIN_SHARDS,
+    scopedRow: null, scopedName: null,
+  };
+}

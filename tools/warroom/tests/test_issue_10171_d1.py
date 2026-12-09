@@ -88,8 +88,8 @@ def view(records):
 
 class DropLineRegistration(unittest.TestCase):
     def test_d1_is_the_drop_line_stage_own_file_only_and_only_its_first_shard_checks_every_stage3(self):
-        self.assertEqual([spec.id for spec in refine.stages(DROP_METHOD)], ["d1", "d2"])
-        self.assertEqual([spec.id for spec in refine.stages(STAGE3_METHOD)], ["s4"])
+        self.assertEqual([spec.id for spec in refine.stages(DROP_METHOD)], ["d1", "d2", "d3"])
+        self.assertEqual([spec.id for spec in refine.stages(STAGE3_METHOD)], ["s4", "s5"])
         spec = stage_d1.SPEC
         self.assertEqual((spec.method, spec.role, spec.issue, spec.cli), (DROP_METHOD, "d1", 10171, "scripts/relation/d1-cli.mjs"))
         self.assertTrue(spec.relations_only and spec.verify_judgments and spec.refusal_records)

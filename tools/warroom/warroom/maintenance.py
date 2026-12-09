@@ -2271,19 +2271,21 @@ class Maintenance:
                 return self._hold_unprovable(d, b, why)
         if kind == "s3_finalize":
             current = self.sup.git.head(wt)
-            replay = refine.spec_for(b).id == "s4" and current != old_first
+            # The cross-shard Polish Stages (S4, S5) replay on latest master; the other Stages finalize in place.
+            spec = refine.spec_for(b)
+            replay = spec.cross_shard and current != old_first
             if replay:
                 if (self._fix_merged_integration_proof(b, d, old_first, current) is None
                         or not self.sup.git.verified_supervisor_integration(wt, b["branch"], self.cfg["base_branch"], old_first, current)):
-                    return self._hold_unprovable(d, b, "기존 S4 HEAD 이동의 Supervisor 통합 소유 증거가 없습니다")
+                    return self._hold_unprovable(d, b, f"기존 {spec.short} HEAD 이동의 Supervisor 통합 소유 증거가 없습니다")
                 if why := self._s3_finalize_boundary(b, old_first, current, replay=True):
                     return self._hold_unprovable(d, b, why)
                 code = self.sup.code_sha
                 if not code or not self.sup.git.is_ancestor(current, code, path=wt):
-                    return self._hold_unprovable(d, b, "로드된 S4 수정이 현재 HEAD의 승인된 후손이 아닙니다")
+                    return self._hold_unprovable(d, b, f"로드된 {spec.short} 수정이 현재 HEAD의 승인된 후손이 아닙니다")
                 changed = self.sup.git.changed_between(old_first, code)
                 if any(p.startswith(("data/canonical/", "data/relation-selection/")) for p in changed):
-                    return self._hold_unprovable(d, b, "S4 Canonical 또는 selection 입력이 변경되었습니다")
+                    return self._hold_unprovable(d, b, f"{spec.short} Canonical 또는 selection 입력이 변경되었습니다")
             elif why := self._s3_finalize_boundary(b, old_first):
                 return self._hold_unprovable(d, b, why)
             # A fast-forward would already replace the worktree's data before the post-integration guard runs.
