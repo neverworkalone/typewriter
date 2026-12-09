@@ -21,20 +21,25 @@ class RefinementStageRegistry(unittest.TestCase):
         assign_profiles(self.w.cfg)
         stage3_done(self.w.store)
         # #9934: the test-only Stage's own profile, distinct from Stage 4's, under its own `assignments.<role>`.
-        self.w.cfg["model_profiles"]["codex-s5"] = {"adapter": "codex", "model": "gpt-s5", "effort": "xhigh"}
-        self.w.cfg["assignments"]["stage-test"] = {"codex": "codex-s5"}
+        self.w.cfg["model_profiles"]["codex-t5"] = {"adapter": "codex", "model": "gpt-t5", "effort": "xhigh"}
+        self.w.cfg["assignments"]["stage-test"] = {"codex": "codex-t5"}
         self.assertTrue(self.w.store.start_stage3("codex", "continuous")[0])
         # The registry mechanics are proven with a test-only Stage right after Stage 4 (#10357: the first registered
         # Stage of the Refinement line): only a spec with its own CLI scratch, PR naming and its gate on Stage 4.
         refine.stages()
-        self.s5 = refine.register(dataclasses.replace(
-            stage4.SPEC, id="s5", tag="s5", label="Stage 5", role="stage-test", short="S5",
-            scratch="relation-s5", title=re.compile(r"^\[S5/[^\]/\s]+\] (\d{3})$"),
-            detail_title=re.compile(r"\[S5/([A-Za-z0-9-]+)\] (\d{3})"), search_phrases=('"S5"',),
+        # The real S5 and D3 (#12318) are registered too; this mechanics test stands in a Stage of its own, so they step
+        # aside for its duration (their own order and gates are proven in `test_issue_12318_d3_s5`).
+        snapshot = list(refine._REGISTRY)
+        refine._REGISTRY[:] = [spec for spec in snapshot if spec.id not in ("s5", "d3")]
+        self.addCleanup(refine._REGISTRY.__setitem__, slice(None), snapshot)
+        self.t5 = refine.register(dataclasses.replace(
+            stage4.SPEC, id="t5", tag="t5", label="Stage 5", role="stage-test", short="T5",
+            scratch="relation-t5", title=re.compile(r"^\[T5/[^\]/\s]+\] (\d{3})$"),
+            detail_title=re.compile(r"\[T5/([A-Za-z0-9-]+)\] (\d{3})"), search_phrases=('"T5"',),
             gate=lambda kv, shard: bool(kv.get(stage4.SPEC.ok_key(shard))), gate_label="Stage 4",
-            fix=dataclasses.replace(stage4.SPEC.fix, prefix="s5", label="Stage 5")))
-        self.addCleanup(refine._REGISTRY.remove, self.s5)
-        self.addCleanup(refine._OPS.pop, "s5", None)
+            fix=dataclasses.replace(stage4.SPEC.fix, prefix="t5", label="Stage 5")))
+        self.addCleanup(refine._REGISTRY.remove, self.t5)
+        self.addCleanup(refine._OPS.pop, "t5", None)
 
     def start(self):
         with mock.patch.object(self.w.sup, "_prepare_existing") as prepare:
@@ -59,19 +64,19 @@ class RefinementStageRegistry(unittest.TestCase):
         w.store.set(stage4.SPEC.ok_key("001"), w.git.base_sha)
         self.start().assert_called_once()
         b = w.store.latest_batch("codex", STAGE3_METHOD)
-        self.assertEqual((b["shard"], b["batch"], b["branch"]), ("001", "s5", "s5-codex-001"))
-        self.assertTrue(b["worktree"].endswith("s5-001"))
+        self.assertEqual((b["shard"], b["batch"], b["branch"]), ("001", "t5", "t5-codex-001"))
+        self.assertTrue(b["worktree"].endswith("t5-001"))
         ops = refine.ops(b)
         self.assertIsInstance(ops, refine.RefineOps)
-        self.assertEqual(str(ops.checkpoint_path("/wt", "001")), "/wt/.warroom-scratch/relation-s5-001.json")
-        self.assertIs(refine.spec_for(b), self.s5)
-        self.assertIs(w.sup._refine_fix(b).spec, self.s5.fix)
+        self.assertEqual(str(ops.checkpoint_path("/wt", "001")), "/wt/.warroom-scratch/relation-t5-001.json")
+        self.assertIs(refine.spec_for(b), self.t5)
+        self.assertIs(w.sup._refine_fix(b).spec, self.t5.fix)
         # its runs resolve to its own Stage profile, and the round's preflight proves exactly the RunSpec it spawns
-        self.assertEqual(w.sup._run(b), RunSpec("gpt-s5", "xhigh"))
-        self.assertEqual(w.sup.batch_run(b), (RunSpec("gpt-s5", "xhigh"), None))
+        self.assertEqual(w.sup._run(b), RunSpec("gpt-t5", "xhigh"))
+        self.assertEqual(w.sup.batch_run(b), (RunSpec("gpt-t5", "xhigh"), None))
         round_ = s3parallel._Round(w.sup.s3p, b)
         self.assertIsNone(round_.preflight())
-        self.assertEqual(round_.run, RunSpec("gpt-s5", "xhigh"))
+        self.assertEqual(round_.run, RunSpec("gpt-t5", "xhigh"))
         self.assertIsNone(config_problem(w.cfg))
 
     def test_a_missing_stage_profile_blocks_only_that_stage_and_never_borrows_another(self):
@@ -89,8 +94,8 @@ class RefinementStageRegistry(unittest.TestCase):
     def test_the_line_ends_normally_after_the_last_registered_stage(self):
         w = self.w
         w.store.set(stage4.SPEC.ok_key(FINAL), w.git.base_sha)
-        w.gh.latest_s5_pr = {"title": "[S5/Codex] 428", "merge_commit_sha": w.git.base_sha}
-        w.store.set(self.s5.ok_key(FINAL), w.git.base_sha)
+        w.gh.latest_t5_pr = {"title": "[T5/Codex] 428", "merge_commit_sha": w.git.base_sha}
+        w.store.set(self.t5.ok_key(FINAL), w.git.base_sha)
         self.start().assert_not_called()
         self.assertEqual(w.store.line("codex", STAGE3_METHOD)["run"], 0)
         self.assertIsNone(w.store.latest_batch("codex", STAGE3_METHOD))
@@ -99,7 +104,7 @@ class RefinementStageRegistry(unittest.TestCase):
     def later_stage(self, base, sid, gate_on, method=STAGE3_METHOD, **extra):
         """#10512: a test-only Stage after `gate_on` on `method`'s line, with its own profile."""
         role = f"{sid}-test"
-        self.w.cfg["assignments"][role] = {"codex": "codex-s5"}
+        self.w.cfg["assignments"][role] = {"codex": "codex-t5"}
         spec = refine.register(dataclasses.replace(
             base, id=sid, tag=sid, label=sid.upper(), role=role, short=sid.upper(), method=method,
             title=re.compile(rf"^\[{sid.upper()}/[^\]/\s]+\] (\d{{3}})$"),
@@ -121,10 +126,10 @@ class RefinementStageRegistry(unittest.TestCase):
 
     def test_a_completed_stage_is_skipped_without_any_pr_lookup_on_every_later_selection(self):
         w, final = self.w, FINAL
-        s6 = self.later_stage(self.s5, "s6", self.s5)
+        s6 = self.later_stage(self.t5, "s6", self.t5)
         w.store.set(stage4.SPEC.ok_key(final), w.git.base_sha)
-        w.store.set(self.s5.ok_key(final), w.git.base_sha)
-        w.store.set(self.s5.ok_key("001"), w.git.base_sha)
+        w.store.set(self.t5.ok_key(final), w.git.base_sha)
+        w.store.set(self.t5.ok_key("001"), w.git.base_sha)
         self.assertEqual(self.start_looked_up(), (True, ["s6"]))
         b = w.store.latest_batch("codex", STAGE3_METHOD)
         self.assertEqual((b["shard"], b["batch"]), ("001", "s6"))
@@ -132,7 +137,7 @@ class RefinementStageRegistry(unittest.TestCase):
         w.store.update(b["id"], state="COMPLETE", merged=1)
         w.store.set(s6.ok_key("001"), w.git.base_sha)
         w.gh.latest_s6_pr = {"title": "[S6/Codex] 001", "merge_commit_sha": w.git.base_sha}
-        w.store.set(self.s5.ok_key("002"), w.git.base_sha)
+        w.store.set(self.t5.ok_key("002"), w.git.base_sha)
         self.assertTrue(w.store.start_stage3("codex", "continuous")[0])
         self.assertEqual(self.start_looked_up(), (True, ["s6"]))
         self.assertEqual(w.store.latest_batch("codex", STAGE3_METHOD)["shard"], "002")
@@ -140,7 +145,7 @@ class RefinementStageRegistry(unittest.TestCase):
     def test_the_drop_line_skips_a_stage_whose_last_shard_completed_without_changes(self):
         w, final = self.w, FINAL
         d2 = stage_d2.SPEC   # #11943: the real next Drop Stage
-        w.cfg["assignments"]["d2"] = {"codex": "codex-s5"}
+        w.cfg["assignments"]["d2"] = {"codex": "codex-t5"}
         self.assertTrue(w.store.start_stage3("codex", "continuous", DROP_METHOD)[0])
         w.store.set(stage_d1.SPEC.nochange_key(final), w.git.base_sha)   # its official no-change: no PR
         w.store.set(stage_d1.SPEC.ok_key(final), w.git.base_sha)
@@ -166,8 +171,8 @@ class RefinementStageRegistry(unittest.TestCase):
     def test_the_no_change_summary_is_the_stages_own(self):
         w = self.w
         with self.assertRaises(ValueError):
-            refine.register(dataclasses.replace(self.s5, id="s9", tag="s9", role="s9-test", no_change_summary=None))
-        s6 = self.later_stage(self.s5, "s6", self.s5, no_change_complete=True,
+            refine.register(dataclasses.replace(self.t5, id="s9", tag="s9", role="s9-test", no_change_summary=None))
+        s6 = self.later_stage(self.t5, "s6", self.t5, no_change_complete=True,
                               no_change_summary=lambda result: f"S6 판정 {result['n']}건")
         wt = w.paths.worktrees / "s6-001"
         bid = w.store.create_batch(method=STAGE3_METHOD, producer="codex", shard="001", batch="s6",
@@ -181,7 +186,7 @@ class RefinementStageRegistry(unittest.TestCase):
     def test_registration_rejects_a_duplicate_or_reserved_role(self):
         for role in ("stage-test", "stage4", "d1", "maintainer", "recovery"):
             with self.subTest(role=role), self.assertRaises(ValueError):
-                refine.register(dataclasses.replace(self.s5, id="s9", tag="s9", role=role))
+                refine.register(dataclasses.replace(self.t5, id="s9", tag="s9", role=role))
 
 
 if __name__ == "__main__":

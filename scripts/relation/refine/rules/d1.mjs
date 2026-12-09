@@ -51,7 +51,7 @@ const describeMechanical = (senses) => [...senses].map((sense) => ({ sense, verd
 const sha256 = (text) => (text === null ? null : createHash('sha256').update(text, 'utf8').digest('hex'));
 const touches = (row, senseIds) => senseIds.has(row.source_sense_id) || (!('text' in row) && senseIds.has(row.target_sense_id));
 const ownRelationFile = (shard) => `data/relations/relation-${shard}.jsonl`;
-const skipSenses = (selection) => new Set([...selection.decisions].filter(([, decision]) => decision === 's').map(([id]) => id));
+const selectedSenses = (selection, value = 's') => new Set([...selection.decisions].filter(([, decision]) => decision === value).map(([id]) => id));
 
 // ---- prepare --------------------------------------------------------------------------------------------------
 
@@ -191,7 +191,8 @@ function diffSize(root, args) {
  * category)`, when given, is whether a Sense of that POS may be D under that category; save, salvage, apply, amend and
  * verify all refuse a D it does not allow, and none turns it into N or H.
  */
-export function createDropRule({ label, slug, categories, range, mechanical = null, allows = null }) {
+export function createDropRule({ label, slug, categories, range, mechanical = null, allows = null, decision = 's' }) {
+  const skipSenses = (selection) => selectedSenses(selection, decision);
   const category = new RegExp(`^(?:${categories})$`, 'u');
   /** The persisted value of a category token: a number for 1-11, the token itself otherwise; null when unknown. */
   const categoryOf = (raw) => (category.test(raw ?? '') ? (/^\d+$/u.test(raw) ? Number(raw) : raw) : null);

@@ -279,6 +279,21 @@ const RAW_CI_CATEGORIES = Object.freeze({
       {
         ...affectedTestCheck('scripts/relation/s4-cli.test.mjs', 'Test Stage 4 selective Polish CLI, key resolution and amend', [
           'scripts/relation/s4-cli.mjs',
+          'scripts/relation/refine/polish-stage-cli.mjs',
+          'scripts/relation/refine/rules/s4.mjs',
+          'scripts/relation/refine/core.mjs',
+          'scripts/relation/polish-cli.mjs',
+          'scripts/relation/verify-cli.mjs',
+          'scripts/relation/admission.mjs',
+          'scripts/relation/persisted-jsonl.mjs',
+          'scripts/relation/selection-cli.mjs',
+        ]),
+      },
+      {
+        ...affectedTestCheck('scripts/relation/s5-cli.test.mjs', 'Test S5 value judgment, Add authority and final Polish', [
+          'scripts/relation/s5-cli.mjs',
+          'scripts/relation/refine/rules/s5.mjs',
+          'scripts/relation/refine/polish-stage-cli.mjs',
           'scripts/relation/refine/rules/s4.mjs',
           'scripts/relation/refine/core.mjs',
           'scripts/relation/polish-cli.mjs',
@@ -307,6 +322,22 @@ const RAW_CI_CATEGORIES = Object.freeze({
       {
         ...affectedTestCheck('scripts/relation/d2-cli.test.mjs', 'Test D2 Mechanical Drop, added categories and deletion verify', [
           'scripts/relation/d2-cli.mjs',
+          'scripts/relation/refine/rules/d2.mjs',
+          'scripts/relation/refine/drop-cli.mjs',
+          'scripts/relation/refine/rules/d1.mjs',
+          'scripts/relation/refine/rules/s4.mjs',
+          'scripts/relation/refine/core.mjs',
+          'scripts/relation/polish-cli.mjs',
+          'scripts/relation/relation-delta.mjs',
+          'scripts/relation/admission.mjs',
+          'scripts/relation/persisted-jsonl.mjs',
+          'scripts/relation/selection-cli.mjs',
+        ]),
+      },
+      {
+        ...affectedTestCheck('scripts/relation/d3-cli.test.mjs', 'Test D3 whole Drop of confirmed Policy Senses', [
+          'scripts/relation/d3-cli.mjs',
+          'scripts/relation/refine/rules/d3.mjs',
           'scripts/relation/refine/rules/d2.mjs',
           'scripts/relation/refine/drop-cli.mjs',
           'scripts/relation/refine/rules/d1.mjs',
