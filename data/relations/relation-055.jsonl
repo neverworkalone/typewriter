@@ -3274,7 +3274,6 @@
 {"id":"w69225","sid":"w69225-s1","tid":"w164950","tsid":"w164950-s1","tp":"association","rv":5,"ver":1,"fm":["비평"],"rfm":[]}
 {"id":"w69225","sid":"w69225-s1","tid":"w483122","tsid":"w483122-s1","tp":"association","rv":5,"ver":1,"fm":["증명"],"rfm":[]}
 {"id":"w69228","sid":"w69228-s1","tid":"w409096","tsid":"w409096-s4","tp":"near","rv":4,"ver":1,"fm":["녹이다"],"rfm":[]}
-{"id":"w69228","sid":"w69228-s1","tid":"w244073","tsid":"w244073-s1","tp":"near","rv":3,"ver":1,"fm":["완화하다"],"rfm":[]}
 {"id":"w69228","sid":"w69228-s1","tid":"w466146","tsid":"w466146-s1","tp":"association","rv":4,"ver":1,"fm":["연화"],"rfm":[]}
 {"id":"w69228","sid":"w69228-s1","tid":"w393834","tsid":"w393834-s1","tp":"association","rv":5,"ver":1,"fm":["고집"],"rfm":[]}
 {"id":"w69228","sid":"w69228-s1","tid":"w497251","tsid":"w497251-s1","tp":"association","rv":5,"ver":1,"fm":["타협"],"rfm":[]}
@@ -5019,7 +5018,7 @@
 {"id":"w69442","sid":"w69442-s1","tid":"w327924","tsid":"w327924-s1","tp":"association","rv":4,"ver":1,"fm":["초경"],"rfm":[]}
 {"id":"w69442","sid":"w69442-s1","tid":"w433169","tsid":"w433169-s1","tp":"association","rv":7,"ver":1,"fm":["볏짚"],"rfm":[]}
 {"id":"w69442","sid":"w69442-s1","tid":"w429829","tsid":"w429829-s1","tp":"association","rv":5,"ver":1,"fm":["밭고랑"],"rfm":[]}
-{"id":"w69443","sid":"w69443-s1","tid":"w244485","tsid":"w244485-s1","tp":"association","rv":5,"ver":1,"fm":["연설가"],"rfm":[]}
+{"id":"w69443","sid":"w69443-s1","tid":"w244485","tsid":"w244485-s1","tp":"near","rv":4,"ver":1,"fm":["연설가"],"rfm":[]}
 {"id":"w69443","sid":"w69443-s1","tid":"w250641","tsid":"w250641-s1","tp":"near","rv":2,"ver":1,"fm":["웅변가"],"rfm":[]}
 {"id":"w69443","sid":"w69443-s1","tid":"w151768","tsid":"w151768-s1","tp":"near","rv":2,"ver":1,"fm":["변설가"],"rfm":[]}
 {"id":"w69443","sid":"w69443-s1","tid":"w462133","tsid":"w462133-s1","tp":"association","rv":3,"ver":1,"fm":["언변"],"rfm":[]}
@@ -5626,7 +5625,6 @@
 {"id":"w69534","sid":"w69534-s1","tid":"w3220","tsid":"w3220-s1","tp":"near","rv":1,"ver":1,"fm":["가축"],"rfm":[]}
 {"id":"w69534","sid":"w69534-s1","tid":"w449392","tsid":"w449392-s1","tp":"association","rv":3,"ver":1,"fm":["소"],"rfm":[]}
 {"id":"w69534","sid":"w69534-s1","tid":"w413678","tsid":"w413678-s1","tp":"association","rv":3,"ver":1,"fm":["닭"],"rfm":[]}
-{"id":"w69534","sid":"w69534-s1","tid":"w243857","tsid":"w243857-s1","tp":"scene","rv":4,"ver":1,"fm":["외양간"],"rfm":[]}
 {"id":"w69534","sid":"w69534-s1","tid":"w332219","tsid":"w332219-s1","tp":"scene","rv":3,"ver":1,"fm":["축사"],"rfm":[]}
 {"id":"w69534","sid":"w69534-s1","tid":"w408999","tsid":"w408999-s1","tp":"scene","rv":4,"ver":1,"fm":["농가"],"rfm":[]}
 {"id":"w69534","sid":"w69534-s1","tid":"w331928","tsid":"w331928-s1","tp":"association","rv":3,"ver":1,"fm":["축산"],"rfm":[]}
@@ -9995,9 +9993,7 @@
 {"id":"w69874","sid":"w69874-s1","tid":"w238287","tsid":"w238287-s1","tp":"near","rv":2,"by":"p"}
 {"id":"w70260","sid":"w70260-s1","tid":"w240068","tsid":"w240068-s1","tp":"scene","rv":4,"by":"p"}
 {"id":"w70260","sid":"w70260-s1","tid":"w243857","tsid":"w243857-s1","tp":"scene","rv":4,"by":"p"}
-{"id":"w69164","sid":"w69164-s2","tid":"w244072","tsid":"w244072-s2","tp":"near","rv":3,"by":"p"}
-{"id":"w69912","sid":"w69912-s2","tid":"w244377","tsid":"w244377-s1","tp":"action","rv":4,"by":"p"}
-{"id":"w68912","sid":"w68912-s1","tid":"w244850","tsid":"w244850-s1","tp":"near","rv":4,"by":"p"}
+{"id":"w69912","sid":"w69912-s2","tid":"w244377","tsid":"w244377-s1","tp":"sensory","rv":4,"by":"p"}
 {"id":"w69256","sid":"w69256-s2","tid":"w245963","tsid":"w245963-s1","tp":"near","rv":2,"by":"p"}
 {"id":"w70260","sid":"w70260-s1","tid":"w24600","tsid":"w24600-s1","tp":"association","rv":5,"by":"p"}
 {"id":"w70250","sid":"w70250-s1","tid":"w246048","tsid":"w246048-s1","tp":"association","rv":6,"by":"p"}
