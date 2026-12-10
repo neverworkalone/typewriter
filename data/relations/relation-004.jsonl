@@ -16,7 +16,7 @@
 {"id":"w2900","sid":"w2900-s1","tid":"w335196","tsid":"w335196-s1","tp":"action","rv":5,"ver":1,"fm":["취사"],"rfm":["가스화"]}
 {"id":"w2900","sid":"w2900-s1","tt":"가스 보일러","tp":"scene","rv":3}
 {"id":"w2900","sid":"w2900-s1","tid":"w235187","tsid":"w235187-s2","tp":"association","rv":5,"ver":1,"fm":["열에너지"],"rfm":["가스화"]}
-{"id":"w2900","sid":"w2900-s1","tid":"w228032","tsid":"w228032-s1","tp":"near","rv":3,"ver":1,"fm":["연료"],"rfm":["가스화"]}
+{"id":"w2900","sid":"w2900-s1","tid":"w228032","tsid":"w228032-s1","tp":"association","rv":4,"ver":1,"fm":["연료"],"rfm":["가스화"]}
 {"id":"w2900","sid":"w2900-s1","tid":"w477417","tsid":"w477417-s1","tp":"near","rv":3,"ver":1,"fm":["전환"],"rfm":["가스화"]}
 {"id":"w2900","sid":"w2900-s1","tid":"w477966","tsid":"w477966-s1","tp":"action","rv":5,"ver":1,"fm":["점화"],"rfm":["가스화"]}
 {"id":"w2900","sid":"w2900-s1","tid":"w376967","tsid":"w376967-s1","tp":"association","rv":7,"ver":1,"fm":["화력"],"rfm":["가스화"]}
@@ -6573,7 +6573,6 @@
 {"id":"w3673","sid":"w3673-s1","tid":"w46933","tsid":"w46933-s1","tp":"association","rv":5,"ver":1,"fm":["극악"],"rfm":[]}
 {"id":"w3673","sid":"w3673-s1","tid":"w460934","tsid":"w460934-s1","tp":"association","rv":4,"ver":1,"fm":["억압"],"rfm":[]}
 {"id":"w3673","sid":"w3673-s1","tt":"참혹함","tp":"mood","rv":4}
-{"id":"w3673","sid":"w3673-s1","tid":"w228197","tsid":"w228197-s1","tp":"association","rv":4,"ver":1,"fm":["엄벌"],"rfm":[]}
 {"id":"w3673","sid":"w3673-s1","tid":"w448009","tsid":"w448009-s1","tp":"association","rv":5,"ver":1,"fm":["수난"],"rfm":[]}
 {"id":"w3673","sid":"w3673-s1","tid":"w485937","tsid":"w485937-s1","tp":"association","rv":5,"ver":1,"fm":["착취"],"rfm":[]}
 {"id":"w3673","sid":"w3673-s1","tid":"w453806","tsid":"w453806-s1","tp":"near","rv":3,"ver":1,"fm":["야박"],"rfm":[]}
@@ -7007,7 +7006,6 @@
 {"id":"w3712","sid":"w3712-s2","tid":"w386417","tsid":"w386417-s1","tp":"near","rv":3,"ver":1,"fm":["힘껏"],"rfm":[]}
 {"id":"w3714","sid":"w3714-s1","tid":"w392839","tsid":"w392839-s1","tp":"near","rv":1,"ver":1,"fm":["걸작"],"rfm":[]}
 {"id":"w3714","sid":"w3714-s1","tid":"w425696","tsid":"w425696-s1","tp":"near","rv":4,"ver":1,"fm":["명품"],"rfm":[]}
-{"id":"w3714","sid":"w3714-s1","tid":"w228704","tsid":"w228704-s1","tp":"near","rv":4,"ver":1,"fm":["역작"],"rfm":[]}
 {"id":"w3714","sid":"w3714-s1","tid":"w288562","tsid":"w288562-s1","tp":"near","rv":5,"ver":1,"fm":["절창"],"rfm":[]}
 {"id":"w3714","sid":"w3714-s1","tid":"w535975","tsid":"w535975-s1","tp":"association","rv":5,"ver":1,"fm":["수상작"],"rfm":[]}
 {"id":"w3714","sid":"w3714-s1","tid":"w425071","tsid":"w425071-s1","tp":"near","rv":5,"ver":1,"fm":["명화"],"rfm":[]}
@@ -9832,7 +9830,6 @@
 {"id":"w3310","sid":"w3310-s1","tid":"w223164","tsid":"w223164-s2","tp":"association","rv":4,"by":"p"}
 {"id":"w4164","sid":"w4164-s1","tid":"w225992","tsid":"w225992-s1","tp":"near","rv":1,"by":"p"}
 {"id":"w3261","sid":"w3261-s1","tid":"w2282","tsid":"w2282-s1","tp":"near","rv":1,"by":"p"}
-{"id":"w3281","sid":"w3281-s2","tid":"w228677","tsid":"w228677-s1","tp":"near","rv":4,"by":"p"}
 {"id":"w3520","sid":"w3520-s1","tid":"w231355","tsid":"w231355-s1","tp":"action","rv":5,"by":"p"}
 {"id":"w3521","sid":"w3521-s1","tid":"w231355","tsid":"w231355-s1","tp":"action","rv":4,"by":"p"}
 {"id":"w4042","sid":"w4042-s1","tid":"w232686","tsid":"w232686-s1","tp":"near","rv":3,"by":"p"}
