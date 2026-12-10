@@ -747,7 +747,6 @@
 {"id":"w32030","sid":"w32030-s1","tid":"w33360","tsid":"w33360-s1","tp":"association","rv":4,"ver":1,"fm":["관청"],"rfm":[]}
 {"id":"w32030","sid":"w32030-s1","tid":"w158986","tsid":"w158986-s1","tp":"association","rv":5,"ver":1,"fm":["부서"],"rfm":[]}
 {"id":"w32030","sid":"w32030-s1","tid":"w32379","tsid":"w32379-s1","tp":"association","rv":4,"ver":1,"fm":["관리"],"rfm":[]}
-{"id":"w32030","sid":"w32030-s1","tid":"w235926","tsid":"w235926-s1","tp":"association","rv":3,"ver":1,"fm":["업무"],"rfm":[]}
 {"id":"w32030","sid":"w32030-s1","tid":"w447186","tsid":"w447186-s1","tp":"near","rv":3,"ver":1,"fm":["소관"],"rfm":[]}
 {"id":"w32030","sid":"w32030-s1","tid":"w506085","tsid":"w506085-s3","tp":"association","rv":3,"ver":1,"fm":["행정"],"rfm":[]}
 {"id":"w32030","sid":"w32030-s1","tid":"w32292","tsid":"w32292-s1","tp":"association","rv":5,"ver":1,"fm":["관료"],"rfm":[]}
@@ -3303,7 +3302,6 @@
 {"id":"w32552","sid":"w32552-s1","tid":"w461537","tsid":"w461537-s1","tp":"sensory","rv":5,"ver":1,"fm":["열기"],"rfm":[]}
 {"id":"w32552","sid":"w32552-s1","tt":"희미함","tp":"sensory","rv":5}
 {"id":"w32552","sid":"w32552-s1","tid":"w401231","tsid":"w401231-s1","tp":"association","rv":6,"ver":1,"fm":["그늘"],"rfm":[]}
-{"id":"w32552","sid":"w32552-s1","tid":"w236213","tsid":"w236213-s1","tp":"sensory","rv":6,"ver":1,"fm":["연기"],"rfm":[]}
 {"id":"w32555","sid":"w32555-s1","tid":"w417183","tsid":"w417183-s1","tp":"near","rv":3,"ver":1,"fm":["드넓다"],"rfm":[]}
 {"id":"w32555","sid":"w32555-s1","tid":"w454803","tsid":"w454803-s1","tp":"near","rv":3,"ver":1,"fm":["아득하다"],"rfm":[]}
 {"id":"w32555","sid":"w32555-s1","tid":"w310609","tsid":"w310609-s1","tp":"scene","rv":5,"ver":1,"fm":["지평선"],"rfm":[]}
@@ -4527,7 +4525,6 @@
 {"id":"w32712","sid":"w32712-s2","tid":"w396028","tsid":"w396028-s1","tp":"sensory","rv":5,"ver":1,"fm":["광휘"],"rfm":[]}
 {"id":"w32712","sid":"w32712-s2","tid":"w427276","tsid":"w427276-s1","tp":"scene","rv":6,"ver":1,"fm":["밤"],"rfm":[]}
 {"id":"w32712","sid":"w32712-s2","tid":"w461537","tsid":"w461537-s1","tp":"sensory","rv":5,"ver":1,"fm":["열기"],"rfm":[]}
-{"id":"w32712","sid":"w32712-s2","tid":"w236213","tsid":"w236213-s1","tp":"sensory","rv":5,"ver":1,"fm":["연기"],"rfm":[]}
 {"id":"w32712","sid":"w32712-s3","tid":"w402512","tsid":"w402512-s1","tp":"near","rv":2,"ver":1,"fm":["기세"],"rfm":[]}
 {"id":"w32712","sid":"w32712-s3","tid":"w354722","tsid":"w354722-s1","tp":"near","rv":5,"ver":1,"fm":["패기"],"rfm":[]}
 {"id":"w32712","sid":"w32712-s3","tid":"w405279","tsid":"w405279-s1","tp":"near","rv":2,"ver":1,"fm":["기염"],"rfm":[]}
@@ -4555,7 +4552,7 @@
 {"id":"w32713","sid":"w32713-s1","tid":"w46821","tsid":"w46821-s1","tp":"near","rv":5,"ver":1,"fm":["금속광택"],"rfm":[]}
 {"id":"w32713","sid":"w32713-s1","tid":"w398404","tsid":"w398404-s1","tp":"near","rv":3,"ver":1,"fm":["광채"],"rfm":[]}
 {"id":"w32713","sid":"w32713-s1","tt":"번들임","tp":"sensory","rv":5}
-{"id":"w32713","sid":"w32713-s1","tid":"w235303","tsid":"w235303-s1","tp":"association","rv":6,"ver":1,"fm":["연마"],"rfm":[]}
+{"id":"w32713","sid":"w32713-s1","tid":"w235303","tsid":"w235303-s1","tp":"sensory","rv":5,"ver":1,"fm":["연마"],"rfm":[]}
 {"id":"w32713","sid":"w32713-s1","tid":"w462204","tsid":"w462204-s2","tp":"association","rv":7,"ver":1,"fm":["옻칠"],"rfm":[]}
 {"id":"w32713","sid":"w32713-s1","tt":"매끄러움","tp":"sensory","rv":5}
 {"id":"w32719","sid":"w32719-s1","tid":"w382165","tsid":"w382165-s1","tp":"association","rv":4,"ver":1,"fm":["활엽수"],"rfm":[]}
@@ -5940,7 +5937,6 @@
 {"id":"w32099","sid":"w32099-s2","tid":"w227777","tsid":"w227777-s1","tp":"association","rv":5,"by":"p"}
 {"id":"w31850","sid":"w31850-s1","tid":"w233605","tsid":"w233605-s1","tp":"sensory","rv":4,"by":"p"}
 {"id":"w32713","sid":"w32713-s1","tid":"w233605","tsid":"w233605-s1","tp":"sensory","rv":3,"by":"p"}
-{"id":"w32879","sid":"w32879-s1","tid":"w236219","tsid":"w236219-s2","tp":"association","rv":4,"by":"p"}
 {"id":"w32643","sid":"w32643-s1","tid":"w236319","tsid":"w236319-s1","tp":"near","rv":2,"by":"p"}
 {"id":"w32643","sid":"w32643-s2","tid":"w236322","tsid":"w236322-s1","tp":"near","rv":3,"by":"p"}
 {"id":"w32460","sid":"w32460-s1","tid":"w237100","tsid":"w237100-s1","tp":"action","rv":5,"by":"p"}
