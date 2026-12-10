@@ -6,7 +6,6 @@
 {"id":"w7944","sid":"w7944-s1","tid":"w489823","tsid":"w489823-s1","tp":"association","rv":6,"ver":1,"fm":["컨테이너"],"rfm":[]}
 {"id":"w7944","sid":"w7944-s1","tid":"w502490","tsid":"w502490-s1","tp":"association","rv":3,"ver":1,"fm":["화물"],"rfm":[]}
 {"id":"w7944","sid":"w7944-s1","tid":"w474705","tsid":"w474705-s1","tp":"action","rv":4,"ver":1,"fm":["적재"],"rfm":[]}
-{"id":"w7944","sid":"w7944-s1","tid":"w254790","tsid":"w254790-s1","tp":"action","rv":5,"ver":1,"fm":["운송"],"rfm":[]}
 {"id":"w7944","sid":"w7944-s1","tid":"w184320","tsid":"w184320-s1","tp":"scene","rv":5,"ver":1,"fm":["선창"],"rfm":[]}
 {"id":"w7944","sid":"w7944-s1","tid":"w391951","tsid":"w391951-s1","tp":"scene","rv":7,"ver":1,"fm":["갑판"],"rfm":[]}
 {"id":"w7944","sid":"w7944-s1","tt":"수송 능력","tp":"near","rv":2}
@@ -975,7 +974,7 @@
 {"id":"w8115","sid":"w8115-s1","tid":"w256399","tsid":"w256399-s1","tp":"association","rv":4,"ver":1,"fm":["은덕"],"rfm":[]}
 {"id":"w8117","sid":"w8117-s1","tid":"w35820","tsid":"w35820-s1","tp":"association","rv":5,"ver":1,"fm":["교통편"],"rfm":[]}
 {"id":"w8117","sid":"w8117-s1","tid":"w7093","tsid":"w7093-s1","tp":"near","rv":3,"ver":1,"fm":["감축"],"rfm":[]}
-{"id":"w8117","sid":"w8117-s1","tid":"w254506","tsid":"w254506-s1","tp":"action","rv":3,"ver":1,"fm":["운행"],"rfm":[]}
+{"id":"w8117","sid":"w8117-s1","tid":"w254506","tsid":"w254506-s1","tp":"association","rv":3,"ver":1,"fm":["운행"],"rfm":[]}
 {"id":"w8117","sid":"w8117-s1","tid":"w234555","tsid":"w234555-s1","tp":"association","rv":4,"ver":1,"fm":["열차"],"rfm":[]}
 {"id":"w8117","sid":"w8117-s1","tid":"w431146","tsid":"w431146-s1","tp":"action","rv":3,"ver":1,"fm":["배차"],"rfm":[]}
 {"id":"w8117","sid":"w8117-s1","tid":"w408624","tsid":"w408624-s1","tp":"scene","rv":4,"ver":1,"fm":["노선"],"rfm":[]}
@@ -3780,7 +3779,6 @@
 {"id":"w8662","sid":"w8662-s1","tid":"w431750","tsid":"w431750-s2","tp":"association","rv":7,"ver":1,"fm":["벌금"],"rfm":[]}
 {"id":"w8662","sid":"w8662-s1","tid":"w387974","tsid":"w387974-s1","tp":"near","rv":5,"ver":1,"fm":["감면"],"rfm":[]}
 {"id":"w8662","sid":"w8662-s1","tid":"w50211","tsid":"w50211-s1","tp":"association","rv":7,"ver":1,"fm":["기소유예"],"rfm":[]}
-{"id":"w8662","sid":"w8662-s1","tid":"w254172","tsid":"w254172-s1","tp":"near","rv":5,"ver":1,"fm":["용서"],"rfm":[]}
 {"id":"w8662","sid":"w8662-s1","tid":"w320513","tsid":"w320513-s1","tp":"association","rv":5,"ver":1,"fm":["처벌"],"rfm":[]}
 {"id":"w8662","sid":"w8662-s1","tid":"w301571","tsid":"w301571-s1","tp":"association","rv":5,"ver":1,"fm":["죄책"],"rfm":[]}
 {"id":"w8662","sid":"w8662-s1","tid":"w255811","tsid":"w255811-s1","tp":"association","rv":6,"ver":1,"fm":["은전"],"rfm":[]}
