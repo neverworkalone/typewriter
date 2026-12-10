@@ -9337,7 +9337,6 @@
 {"id":"w388019","sid":"w388019-s2","tid":"w146851","tsid":"w146851-s1","tp":"scene","rv":6,"ver":1,"fm":["병원"],"rfm":[]}
 {"id":"w388019","sid":"w388019-s2","tid":"w384792","tsid":"w384792-s1","tp":"association","rv":5,"ver":1,"fm":["환자"],"rfm":[]}
 {"id":"w388019","sid":"w388019-s2","tt":"손씻기","tp":"action","rv":6}
-{"id":"w388019","sid":"w388019-s2","tid":"w239481","tsid":"w239481-s1","tp":"sensory","rv":6,"ver":1,"fm":["오한"],"rfm":[]}
 {"id":"w388019","sid":"w388019-s2","tid":"w390959","tsid":"w390959-s1","tp":"association","rv":5,"ver":1,"fm":["감기"],"rfm":[]}
 {"id":"w388019","sid":"w388019-s3","tt":"악성코드","tp":"association","rv":3}
 {"id":"w388019","sid":"w388019-s3","tid":"w365309","tsid":"w365309-s1","tp":"association","rv":5,"ver":1,"fm":["해킹"],"rfm":[]}
@@ -10672,7 +10671,7 @@
 {"id":"w388172","sid":"w388172-s1","tt":"건드림","tp":"action","rv":4}
 {"id":"w388172","sid":"w388172-s1","tid":"w449134","tsid":"w449134-s1","tp":"association","rv":6,"ver":1,"fm":["손끝"],"rfm":[]}
 {"id":"w388172","sid":"w388172-s1","tt":"움츠림","tp":"action","rv":5}
-{"id":"w388172","sid":"w388172-s1","tid":"w239568","tsid":"w239568-s1","tp":"action","rv":3,"ver":1,"fm":["오므라들다"],"rfm":[]}
+{"id":"w388172","sid":"w388172-s1","tid":"w239568","tsid":"w239568-s1","tp":"association","rv":6,"ver":1,"fm":["오므라들다"],"rfm":[]}
 {"id":"w388172","sid":"w388172-s1","tt":"식물 감각","tp":"association","rv":4}
 {"id":"w388177","sid":"w388177-s1","tid":"w54469","tsid":"w54469-s1","tp":"near","rv":2,"ver":1,"fm":["깡충"],"rfm":[]}
 {"id":"w388177","sid":"w388177-s1","tid":"w499504","tsid":"w499504-s2","tp":"near","rv":3,"ver":1,"fm":["폴짝"],"rfm":[]}
