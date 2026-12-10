@@ -1636,7 +1636,7 @@
 {"id":"w21049","sid":"w21049-s2","tid":"w18978","tsid":"w18978-s2","tp":"association","rv":4,"ver":1,"fm":["경로"],"rfm":[]}
 {"id":"w21049","sid":"w21049-s2","tid":"w174889","tsid":"w174889-s1","tp":"association","rv":3,"ver":1,"fm":["서류"],"rfm":[]}
 {"id":"w21049","sid":"w21049-s2","tid":"w536030","tsid":"w536030-s1","tp":"association","rv":3,"ver":1,"fm":["결재선"],"rfm":[]}
-{"id":"w21049","sid":"w21049-s2","tid":"w203971","tsid":"w203971-s1","tp":"action","rv":4,"ver":1,"fm":["승인"],"rfm":[]}
+{"id":"w21049","sid":"w21049-s2","tid":"w203971","tsid":"w203971-s1","tp":"association","rv":4,"ver":1,"fm":["승인"],"rfm":[]}
 {"id":"w21049","sid":"w21049-s2","tid":"w372355","tsid":"w372355-s1","tp":"action","rv":5,"ver":1,"fm":["협조"],"rfm":[]}
 {"id":"w21049","sid":"w21049-s2","tt":"문서 회람","tp":"action","rv":4}
 {"id":"w21049","sid":"w21049-s2","tid":"w395281","tsid":"w395281-s1","tp":"association","rv":4,"ver":1,"fm":["공문"],"rfm":[]}
@@ -7324,7 +7324,6 @@
 {"id":"w21772","sid":"w21772-s1","tid":"w412347","tsid":"w412347-s1","tp":"association","rv":7,"ver":1,"fm":["돛대"],"rfm":[]}
 {"id":"w21772","sid":"w21772-s1","tid":"w424761","tsid":"w424761-s1","tp":"sensory","rv":7,"ver":1,"fm":["물보라"],"rfm":[]}
 {"id":"w21773","sid":"w21773-s1","tid":"w441368","tsid":"w441368-s1","tp":"near","rv":2,"ver":1,"fm":["산들바람"],"rfm":[]}
-{"id":"w21773","sid":"w21773-s1","tid":"w203028","tsid":"w203028-s1","tp":"near","rv":3,"ver":1,"fm":["실바람"],"rfm":[]}
 {"id":"w21773","sid":"w21773-s1","tid":"w436805","tsid":"w436805-s1","tp":"near","rv":4,"ver":1,"fm":["봄바람"],"rfm":[]}
 {"id":"w21773","sid":"w21773-s1","tid":"w428449","tsid":"w428449-s1","tp":"sensory","rv":4,"ver":1,"fm":["바람결"],"rfm":[]}
 {"id":"w21773","sid":"w21773-s1","tid":"w445384","tsid":"w445384-s1","tp":"scene","rv":5,"ver":1,"fm":["솔바람"],"rfm":[]}
