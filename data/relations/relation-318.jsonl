@@ -1258,7 +1258,6 @@
 {"id":"w403916","sid":"w403916-s2","tid":"w484599","tsid":"w484599-s1","tp":"association","rv":6,"ver":1,"fm":["조명"],"rfm":[]}
 {"id":"w403916","sid":"w403916-s2","tid":"w475127","tsid":"w475127-s1","tp":"association","rv":5,"ver":1,"fm":["전등"],"rfm":[]}
 {"id":"w403916","sid":"w403916-s2","tid":"w440349","tsid":"w440349-s2","tp":"sensory","rv":3,"ver":1,"fm":["불빛"],"rfm":[]}
-{"id":"w403916","sid":"w403916-s3","tid":"w253133","tsid":"w253133-s1","tp":"association","rv":4,"ver":1,"fm":["윙크"],"rfm":[]}
 {"id":"w403916","sid":"w403916-s3","tid":"w409998","tsid":"w409998-s1","tp":"association","rv":3,"ver":1,"fm":["눈"],"rfm":[]}
 {"id":"w403916","sid":"w403916-s3","tid":"w478143","tsid":"w478143-s1","tp":"association","rv":5,"ver":1,"fm":["졸음"],"rfm":[]}
 {"id":"w403916","sid":"w403916-s3","tid":"w217800","tsid":"w217800-s1","tp":"association","rv":6,"ver":1,"fm":["안구"],"rfm":[]}
@@ -4195,7 +4194,6 @@
 {"id":"w404186","sid":"w404186-s1","tt":"깜박임","tp":"near","rv":3}
 {"id":"w404186","sid":"w404186-s2","tid":"w478143","tsid":"w478143-s1","tp":"association","rv":4,"ver":1,"fm":["졸음"],"rfm":[]}
 {"id":"w404186","sid":"w404186-s2","tid":"w360633","tsid":"w360633-s1","tp":"association","rv":5,"ver":1,"fm":["하품"],"rfm":[]}
-{"id":"w404186","sid":"w404186-s2","tid":"w253133","tsid":"w253133-s1","tp":"association","rv":5,"ver":1,"fm":["윙크"],"rfm":[]}
 {"id":"w404186","sid":"w404186-s2","tid":"w410341","tsid":"w410341-s1","tp":"association","rv":4,"ver":1,"fm":["눈알"],"rfm":[]}
 {"id":"w404186","sid":"w404186-s2","tt":"깜박임","tp":"near","rv":2}
 {"id":"w404186","sid":"w404186-s2","tid":"w500065","tsid":"w500065-s1","tp":"association","rv":5,"ver":1,"fm":["피로"],"rfm":[]}
@@ -5240,7 +5238,6 @@
 {"id":"w404243","sid":"w404243-s2","tt":"눈 깜빡","tp":"near","rv":2}
 {"id":"w404243","sid":"w404243-s2","tid":"w478143","tsid":"w478143-s1","tp":"association","rv":5,"ver":1,"fm":["졸음"],"rfm":[]}
 {"id":"w404243","sid":"w404243-s2","tt":"아기 눈","tp":"scene","rv":6}
-{"id":"w404243","sid":"w404243-s2","tid":"w253133","tsid":"w253133-s1","tp":"association","rv":5,"ver":1,"fm":["윙크"],"rfm":[]}
 {"id":"w404243","sid":"w404243-s2","tid":"w277411","tsid":"w277411-s1","tp":"scene","rv":6,"ver":1,"fm":["잠결"],"rfm":[]}
 {"id":"w404243","sid":"w404243-s2","tt":"눈을 깜빡이다","tp":"near","rv":2}
 {"id":"w404243","sid":"w404243-s2","tid":"w455020","tsid":"w455020-s1","tp":"association","rv":6,"ver":1,"fm":["아기"],"rfm":[]}
@@ -6724,7 +6721,7 @@
 {"id":"w404416","sid":"w404416-s1","tid":"w56866","tsid":"w56866-s1","tp":"sensory","rv":4,"ver":1,"fm":["꽝"],"rfm":[]}
 {"id":"w404416","sid":"w404416-s1","tid":"w492557","tsid":"w492557-s1","tp":"sensory","rv":4,"ver":1,"fm":["쾅"],"rfm":[]}
 {"id":"w404416","sid":"w404416-s1","tt":"층간소음","tp":"sensory","rv":6}
-{"id":"w404416","sid":"w404416-s1","tid":"w252815","tsid":"w252815-s1","tp":"scene","rv":7,"ver":1,"fm":["윗집"],"rfm":[]}
+{"id":"w404416","sid":"w404416-s1","tid":"w252815","tsid":"w252815-s1","tp":"sensory","rv":6,"ver":1,"fm":["윗집"],"rfm":[]}
 {"id":"w404416","sid":"w404416-s1","tid":"w399159","tsid":"w399159-s1","tp":"scene","rv":6,"ver":1,"fm":["계단"],"rfm":[]}
 {"id":"w404416","sid":"w404416-s1","tid":"w491151","tsid":"w491151-s2","tp":"sensory","rv":3,"ver":1,"fm":["쿵쾅"],"rfm":[]}
 {"id":"w404416","sid":"w404416-s1","tt":"문 닫는 소리","tp":"sensory","rv":6}
@@ -8218,7 +8215,6 @@
 {"id":"w404568","sid":"w404568-s1","tid":"w475127","tsid":"w475127-s1","tp":"association","rv":5,"ver":1,"fm":["전등"],"rfm":[]}
 {"id":"w404568","sid":"w404568-s1","tid":"w53080","tsid":"w53080-s2","tp":"sensory","rv":3,"ver":1,"fm":["깜빡거리다"],"rfm":[]}
 {"id":"w404568","sid":"w404568-s2","tt":"깜박임","tp":"near","rv":3}
-{"id":"w404568","sid":"w404568-s2","tid":"w253133","tsid":"w253133-s1","tp":"association","rv":5,"ver":1,"fm":["윙크"],"rfm":[]}
 {"id":"w404568","sid":"w404568-s2","tid":"w478143","tsid":"w478143-s1","tp":"association","rv":5,"ver":1,"fm":["졸음"],"rfm":[]}
 {"id":"w404568","sid":"w404568-s2","tid":"w409998","tsid":"w409998-s1","tp":"association","rv":4,"ver":1,"fm":["눈"],"rfm":[]}
 {"id":"w404568","sid":"w404568-s2","tt":"나른","tp":"mood","rv":6}
@@ -8235,14 +8231,12 @@
 {"id":"w404569","sid":"w404569-s1","tid":"w70233","tsid":"w70233-s1","tp":"association","rv":5,"ver":1,"fm":["눈망울"],"rfm":[]}
 {"id":"w404569","sid":"w404569-s1","tt":"순한 눈","tp":"sensory","rv":7}
 {"id":"w404569","sid":"w404569-s1","tid":"w449118","tsid":"w449118-s1","tp":"association","rv":7,"ver":1,"fm":["신호"],"rfm":[]}
-{"id":"w404570","sid":"w404570-s1","tid":"w253133","tsid":"w253133-s1","tp":"association","rv":5,"ver":1,"fm":["윙크"],"rfm":[]}
 {"id":"w404570","sid":"w404570-s1","tid":"w478143","tsid":"w478143-s1","tp":"association","rv":4,"ver":1,"fm":["졸음"],"rfm":[]}
 {"id":"w404570","sid":"w404570-s1","tt":"눈깜박임","tp":"near","rv":2}
 {"id":"w404570","sid":"w404570-s1","tt":"무거운 눈꺼풀","tp":"sensory","rv":5}
 {"id":"w404570","sid":"w404570-s1","tid":"w360633","tsid":"w360633-s1","tp":"association","rv":6,"ver":1,"fm":["하품"],"rfm":[]}
 {"id":"w404570","sid":"w404570-s1","tt":"수면 부족","tp":"association","rv":6}
 {"id":"w404570","sid":"w404570-s1","tid":"w500065","tsid":"w500065-s1","tp":"association","rv":5,"ver":1,"fm":["피로"],"rfm":[]}
-{"id":"w404571","sid":"w404571-s1","tid":"w253133","tsid":"w253133-s1","tp":"association","rv":4,"ver":1,"fm":["윙크"],"rfm":[]}
 {"id":"w404571","sid":"w404571-s1","tid":"w449118","tsid":"w449118-s1","tp":"association","rv":6,"ver":1,"fm":["신호"],"rfm":[]}
 {"id":"w404571","sid":"w404571-s1","tid":"w478143","tsid":"w478143-s1","tp":"association","rv":6,"ver":1,"fm":["졸음"],"rfm":[]}
 {"id":"w404571","sid":"w404571-s1","tt":"눈깜박임","tp":"near","rv":2}
@@ -8251,7 +8245,6 @@
 {"id":"w404571","sid":"w404571-s1","tt":"재빠른 눈짓","tp":"association","rv":6}
 {"id":"w404571","sid":"w404571-s1","tid":"w385196","tsid":"w385196-s1","tp":"sensory","rv":6,"ver":1,"fm":["흘낏"],"rfm":[]}
 {"id":"w404571","sid":"w404571-s1","tid":"w451241","tsid":"w451241-s1","tp":"association","rv":6,"ver":1,"fm":["시선"],"rfm":[]}
-{"id":"w404572","sid":"w404572-s1","tid":"w253133","tsid":"w253133-s1","tp":"action","rv":5,"ver":1,"fm":["윙크"],"rfm":[]}
 {"id":"w404572","sid":"w404572-s1","tid":"w478143","tsid":"w478143-s1","tp":"association","rv":4,"ver":1,"fm":["졸음"],"rfm":[]}
 {"id":"w404572","sid":"w404572-s1","tt":"눈깜박임","tp":"near","rv":3}
 {"id":"w404572","sid":"w404572-s1","tt":"눈깜빡임","tp":"near","rv":3}
@@ -10008,7 +10001,6 @@
 {"id":"w404756","sid":"w404756-s1","tid":"w287336","tsid":"w287336-s1","tp":"association","rv":6,"ver":1,"fm":["점등"],"rfm":[]}
 {"id":"w404756","sid":"w404756-s2","tid":"w409998","tsid":"w409998-s1","tp":"association","rv":3,"ver":1,"fm":["눈"],"rfm":[]}
 {"id":"w404756","sid":"w404756-s2","tid":"w405824","tsid":"w405824-s2","tp":"near","rv":2,"ver":1,"fm":["깜빡"],"rfm":[]}
-{"id":"w404756","sid":"w404756-s2","tid":"w253133","tsid":"w253133-s1","tp":"association","rv":5,"ver":1,"fm":["윙크"],"rfm":[]}
 {"id":"w404756","sid":"w404756-s2","tid":"w478143","tsid":"w478143-s1","tp":"association","rv":5,"ver":1,"fm":["졸음"],"rfm":[]}
 {"id":"w404756","sid":"w404756-s2","tid":"w387438","tsid":"w387438-s1","tp":"action","rv":5,"ver":1,"fm":["감다"],"rfm":[]}
 {"id":"w404756","sid":"w404756-s2","tt":"깜박임","tp":"near","rv":2}
