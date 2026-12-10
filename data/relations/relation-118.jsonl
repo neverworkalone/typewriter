@@ -198,7 +198,6 @@
 {"id":"w158562","sid":"w158562-s1","tid":"w476378","tsid":"w476378-s1","tp":"association","rv":5,"ver":1,"fm":["저항"],"rfm":[]}
 {"id":"w158564","sid":"w158564-s1","tid":"w446713","tsid":"w446713-s1","tp":"association","rv":3,"ver":1,"fm":["숯"],"rfm":[]}
 {"id":"w158564","sid":"w158564-s1","tid":"w501576","tsid":"w501576-s1","tp":"scene","rv":3,"ver":1,"fm":["화로"],"rfm":[]}
-{"id":"w158564","sid":"w158564-s1","tid":"w201613","tsid":"w201613-s1","tp":"near","rv":3,"ver":1,"fm":["숯불"],"rfm":[]}
 {"id":"w158564","sid":"w158564-s1","tid":"w281519","tsid":"w281519-s1","tp":"association","rv":6,"ver":1,"fm":["장작"],"rfm":[]}
 {"id":"w158564","sid":"w158564-s1","tid":"w461537","tsid":"w461537-s1","tp":"sensory","rv":4,"ver":1,"fm":["열기"],"rfm":[]}
 {"id":"w158564","sid":"w158564-s1","tid":"w213147","tsid":"w213147-s1","tp":"scene","rv":4,"ver":1,"fm":["아궁이"],"rfm":[]}
@@ -5594,7 +5593,7 @@
 {"id":"w159315","sid":"w159315-s1","tid":"w439353","tsid":"w439353-s1","tp":"action","rv":5,"ver":1,"fm":["부스러지다"],"rfm":[]}
 {"id":"w159315","sid":"w159315-s1","tt":"과자 부스러기","tp":"association","rv":6}
 {"id":"w159315","sid":"w159315-s2","tt":"마른 장작","tp":"association","rv":4}
-{"id":"w159315","sid":"w159315-s2","tid":"w201613","tsid":"w201613-s1","tp":"association","rv":5,"ver":1,"fm":["숯불"],"rfm":[]}
+{"id":"w159315","sid":"w159315-s2","tid":"w201613","tsid":"w201613-s1","tp":"sensory","rv":5,"ver":1,"fm":["숯불"],"rfm":[]}
 {"id":"w159315","sid":"w159315-s2","tid":"w374164","tsid":"w374164-s1","tp":"scene","rv":5,"ver":1,"fm":["화롯불"],"rfm":[]}
 {"id":"w159315","sid":"w159315-s2","tid":"w436785","tsid":"w436785-s1","tp":"association","rv":4,"ver":1,"fm":["불쏘시개"],"rfm":[]}
 {"id":"w159315","sid":"w159315-s2","tid":"w346482","tsid":"w346482-s4","tp":"sensory","rv":2,"ver":1,"fm":["타닥타닥"],"rfm":[]}
@@ -5633,7 +5632,6 @@
 {"id":"w159316","sid":"w159316-s1","tid":"w455084","tsid":"w455084-s1","tp":"action","rv":3,"ver":1,"fm":["씹다"],"rfm":[]}
 {"id":"w159316","sid":"w159316-s1","tt":"마른 김","tp":"association","rv":6}
 {"id":"w159316","sid":"w159316-s2","tt":"마른 장작","tp":"association","rv":3}
-{"id":"w159316","sid":"w159316-s2","tid":"w201613","tsid":"w201613-s1","tp":"association","rv":6,"ver":1,"fm":["숯불"],"rfm":[]}
 {"id":"w159316","sid":"w159316-s2","tid":"w374164","tsid":"w374164-s1","tp":"scene","rv":6,"ver":1,"fm":["화롯불"],"rfm":[]}
 {"id":"w159316","sid":"w159316-s2","tid":"w436785","tsid":"w436785-s1","tp":"association","rv":5,"ver":1,"fm":["불쏘시개"],"rfm":[]}
 {"id":"w159316","sid":"w159316-s2","tid":"w346482","tsid":"w346482-s4","tp":"sensory","rv":2,"ver":1,"fm":["타닥타닥"],"rfm":[]}
@@ -5673,7 +5671,6 @@
 {"id":"w159319","sid":"w159319-s1","tid":"w439353","tsid":"w439353-s1","tp":"action","rv":5,"ver":1,"fm":["부스러지다"],"rfm":[]}
 {"id":"w159319","sid":"w159319-s1","tid":"w455084","tsid":"w455084-s1","tp":"action","rv":3,"ver":1,"fm":["씹다"],"rfm":[]}
 {"id":"w159319","sid":"w159319-s2","tt":"마른 장작","tp":"association","rv":4}
-{"id":"w159319","sid":"w159319-s2","tid":"w201613","tsid":"w201613-s1","tp":"scene","rv":6,"ver":1,"fm":["숯불"],"rfm":[]}
 {"id":"w159319","sid":"w159319-s2","tid":"w374164","tsid":"w374164-s1","tp":"scene","rv":5,"ver":1,"fm":["화롯불"],"rfm":[]}
 {"id":"w159319","sid":"w159319-s2","tid":"w436785","tsid":"w436785-s1","tp":"association","rv":5,"ver":1,"fm":["불쏘시개"],"rfm":[]}
 {"id":"w159319","sid":"w159319-s2","tid":"w346482","tsid":"w346482-s4","tp":"sensory","rv":3,"ver":1,"fm":["타닥타닥"],"rfm":[]}
