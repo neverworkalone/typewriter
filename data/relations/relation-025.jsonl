@@ -1947,7 +1947,6 @@
 {"id":"w29889","sid":"w29889-s1","tt":"공공공간","tp":"scene","rv":5}
 {"id":"w29889","sid":"w29889-s1","tt":"녹지공간","tp":"scene","rv":4}
 {"id":"w29889","sid":"w29889-s1","tid":"w413172","tsid":"w413172-s1","tp":"scene","rv":6,"ver":1,"fm":["도시"],"rfm":[]}
-{"id":"w29889","sid":"w29889-s1","tid":"w274940","tsid":"w274940-s1","tp":"scene","rv":5,"ver":1,"fm":["잔디밭"],"rfm":[]}
 {"id":"w29889","sid":"w29889-s1","tid":"w432611","tsid":"w432611-s1","tp":"association","rv":5,"ver":1,"fm":["분수"],"rfm":[]}
 {"id":"w29889","sid":"w29889-s1","tid":"w408844","tsid":"w408844-s1","tp":"scene","rv":5,"ver":1,"fm":["놀이터"],"rfm":[]}
 {"id":"w29889","sid":"w29889-s1","tt":"도시 숲","tp":"scene","rv":5}
@@ -2210,7 +2209,6 @@
 {"id":"w29938","sid":"w29938-s1","tid":"w370688","tsid":"w370688-s1","tp":"mood","rv":4,"ver":1,"fm":["허영"],"rfm":[]}
 {"id":"w29938","sid":"w29938-s1","tid":"w114966","tsid":"w114966-s1","tp":"near","rv":2,"ver":1,"fm":["명예욕"],"rfm":[]}
 {"id":"w29938","sid":"w29938-s1","tid":"w336303","tsid":"w336303-s1","tp":"near","rv":3,"ver":1,"fm":["출세욕"],"rfm":[]}
-{"id":"w29938","sid":"w29938-s1","tid":"w275734","tsid":"w275734-s1","tp":"association","rv":3,"ver":1,"fm":["입신양명"],"rfm":[]}
 {"id":"w29938","sid":"w29938-s1","tid":"w421972","tsid":"w421972-s1","tp":"association","rv":4,"ver":1,"fm":["명성"],"rfm":[]}
 {"id":"w29938","sid":"w29938-s1","tid":"w534630","tsid":"w534630-s1","tp":"near","rv":4,"ver":1,"fm":["과시욕"],"rfm":[]}
 {"id":"w29938","sid":"w29938-s1","tid":"w397296","tsid":"w397296-s1","tp":"association","rv":5,"ver":1,"fm":["권력욕"],"rfm":[]}
@@ -2604,7 +2602,7 @@
 {"id":"w30033","sid":"w30033-s1","tid":"w146892","tsid":"w146892-s1","tp":"association","rv":4,"ver":1,"fm":["벼슬"],"rfm":[]}
 {"id":"w30033","sid":"w30033-s1","tt":"과거급제","tp":"action","rv":3}
 {"id":"w30033","sid":"w30033-s1","tid":"w96892","tsid":"w96892-s1","tp":"action","rv":3,"ver":1,"fm":["등과"],"rfm":[]}
-{"id":"w30033","sid":"w30033-s1","tid":"w275734","tsid":"w275734-s1","tp":"action","rv":4,"ver":1,"fm":["입신양명"],"rfm":[]}
+{"id":"w30033","sid":"w30033-s1","tid":"w275734","tsid":"w275734-s1","tp":"association","rv":4,"ver":1,"fm":["입신양명"],"rfm":[]}
 {"id":"w30033","sid":"w30033-s1","tid":"w29938","tsid":"w29938-s1","tp":"mood","rv":4,"ver":1,"fm":["공명심"],"rfm":[]}
 {"id":"w30033","sid":"w30033-s1","tt":"과거시험","tp":"association","rv":3}
 {"id":"w30033","sid":"w30033-s1","tid":"w458807","tsid":"w458807-s1","tp":"association","rv":6,"ver":1,"fm":["양반"],"rfm":[]}
@@ -3193,7 +3191,6 @@
 {"id":"w30154","sid":"w30154-s1","tid":"w313630","tsid":"w313630-s1","tp":"sensory","rv":6,"ver":1,"fm":["진동"],"rfm":[]}
 {"id":"w30154","sid":"w30154-s1","tid":"w420666","tsid":"w420666-s1","tp":"scene","rv":5,"ver":1,"fm":["마룻바닥"],"rfm":[]}
 {"id":"w30154","sid":"w30154-s1","tid":"w478072","tsid":"w478072-s1","tp":"mood","rv":4,"ver":1,"fm":["적막"],"rfm":[]}
-{"id":"w30154","sid":"w30154-s1","tid":"w275441","tsid":"w275441-s1","tp":"scene","rv":5,"ver":1,"fm":["자갈길"],"rfm":[]}
 {"id":"w30154","sid":"w30154-s1","tid":"w481961","tsid":"w481961-s1","tp":"near","rv":3,"ver":1,"fm":["족적"],"rfm":[]}
 {"id":"w30154","sid":"w30154-s1","tid":"w425207","tsid":"w425207-s1","tp":"sensory","rv":5,"ver":1,"fm":["메아리"],"rfm":[]}
 {"id":"w30154","sid":"w30154-s1","tid":"w413478","tsid":"w413478-s1","tp":"scene","rv":7,"ver":1,"fm":["동굴"],"rfm":[]}
@@ -6280,7 +6277,7 @@
 {"id":"w30165","sid":"w30165-s1","tid":"w269661","tsid":"w269661-s1","tp":"action","rv":3,"by":"p"}
 {"id":"w29627","sid":"w29627-s1","tid":"w27166","tsid":"w27166-s1","tp":"near","rv":1,"by":"p"}
 {"id":"w30581","sid":"w30581-s1","tid":"w274188","tsid":"w274188-s1","tp":"association","rv":6,"by":"p"}
-{"id":"w30281","sid":"w30281-s1","tid":"w274910","tsid":"w274910-s2","tp":"scene","rv":4,"by":"p"}
+{"id":"w30281","sid":"w30281-s1","tid":"w274910","tsid":"w274910-s2","tp":"association","rv":5,"by":"p"}
 {"id":"w30346","sid":"w30346-s1","tid":"w276492","tsid":"w276492-s1","tp":"near","rv":4,"by":"p"}
 {"id":"w30346","sid":"w30346-s2","tid":"w276492","tsid":"w276492-s2","tp":"near","rv":4,"by":"p"}
 {"id":"w29898","sid":"w29898-s1","tid":"w27803","tsid":"w27803-s1","tp":"near","rv":2,"by":"p"}
