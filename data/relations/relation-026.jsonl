@@ -845,7 +845,6 @@
 {"id":"w30860","sid":"w30860-s1","tid":"w465329","tsid":"w465329-s1","tp":"association","rv":4,"ver":1,"fm":["운용"],"rfm":[]}
 {"id":"w30860","sid":"w30860-s1","tid":"w504162","tsid":"w504162-s3","tp":"association","rv":5,"ver":1,"fm":["회계"],"rfm":[]}
 {"id":"w30860","sid":"w30860-s1","tid":"w484248","tsid":"w484248-s1","tp":"association","rv":5,"ver":1,"fm":["집사"],"rfm":[]}
-{"id":"w30860","sid":"w30860-s1","tid":"w281580","tsid":"w281580-s1","tp":"association","rv":5,"ver":1,"fm":["재테크"],"rfm":[]}
 {"id":"w30860","sid":"w30860-s1","tid":"w489566","tsid":"w489566-s1","tp":"association","rv":5,"ver":1,"fm":["청지기"],"rfm":[]}
 {"id":"w30860","sid":"w30860-s1","tid":"w496839","tsid":"w496839-s1","tp":"scene","rv":6,"ver":1,"fm":["통장"],"rfm":[]}
 {"id":"w30860","sid":"w30860-s1","tid":"w464427","tsid":"w464427-s1","tp":"scene","rv":6,"ver":1,"fm":["열쇠"],"rfm":[]}
@@ -1935,13 +1934,12 @@
 {"id":"w31121","sid":"w31121-s1","tid":"w474495","tsid":"w474495-s2","tp":"scene","rv":4,"ver":1,"fm":["재시험"],"rfm":[]}
 {"id":"w31121","sid":"w31121-s1","tid":"w500614","tsid":"w500614-s2","tp":"association","rv":5,"ver":1,"fm":["학점"],"rfm":[]}
 {"id":"w31121","sid":"w31121-s1","tid":"w447152","tsid":"w447152-s1","tp":"association","rv":5,"ver":1,"fm":["성적표"],"rfm":[]}
-{"id":"w31121","sid":"w31121-s1","tid":"w281168","tsid":"w281168-s1","tp":"action","rv":4,"ver":1,"fm":["재수강"],"rfm":[]}
+{"id":"w31121","sid":"w31121-s1","tid":"w281168","tsid":"w281168-s1","tp":"association","rv":4,"ver":1,"fm":["재수강"],"rfm":[]}
 {"id":"w31121","sid":"w31121-s1","tid":"w409356","tsid":"w409356-s2","tp":"near","rv":4,"ver":1,"fm":["낙방"],"rfm":[]}
 {"id":"w31121","sid":"w31121-s1","tid":"w144324","tsid":"w144324-s1","tp":"action","rv":5,"ver":1,"fm":["보충수업"],"rfm":[]}
 {"id":"w31121","sid":"w31121-s1","tid":"w251328","tsid":"w251328-s1","tp":"scene","rv":4,"ver":1,"fm":["유급"],"rfm":[]}
 {"id":"w31121","sid":"w31121-s1","tid":"w447360","tsid":"w447360-s2","tp":"association","rv":4,"ver":1,"fm":["성적"],"rfm":[]}
 {"id":"w31121","sid":"w31121-s1","tid":"w447124","tsid":"w447124-s1","tp":"association","rv":5,"ver":1,"fm":["시험"],"rfm":[]}
-{"id":"w31121","sid":"w31121-s1","tid":"w281166","tsid":"w281166-s1","tp":"association","rv":6,"ver":1,"fm":["재수"],"rfm":[]}
 {"id":"w31121","sid":"w31121-s1","tid":"w29790","tsid":"w29790-s1","tp":"near","rv":1,"ver":1,"fm":["과락"],"rfm":[]}
 {"id":"w31121","sid":"w31121-s1","tid":"w203919","tsid":"w203919-s1","tp":"association","rv":7,"ver":1,"fm":["시험지"],"rfm":[]}
 {"id":"w31121","sid":"w31121-s1","tid":"w302770","tsid":"w302770-s1","tp":"mood","rv":5,"ver":1,"fm":["좌절"],"rfm":[]}
@@ -3504,7 +3502,6 @@
 {"id":"w31474","sid":"w31474-s1","tid":"w46754","tsid":"w46754-s1","tp":"near","rv":4,"ver":1,"fm":["극소"],"rfm":[]}
 {"id":"w31474","sid":"w31474-s1","tid":"w476004","tsid":"w476004-s3","tp":"near","rv":4,"ver":1,"fm":["작다"],"rfm":[]}
 {"id":"w31475","sid":"w31475-s1","tid":"w425901","tsid":"w425901-s1","tp":"near","rv":4,"ver":1,"fm":["모자라다"],"rfm":[]}
-{"id":"w31475","sid":"w31475-s1","tid":"w281571","tsid":"w281571-s1","tp":"near","rv":3,"ver":1,"fm":["적다"],"rfm":[]}
 {"id":"w31475","sid":"w31475-s1","tid":"w127931","tsid":"w127931-s1","tp":"near","rv":4,"ver":1,"fm":["미미하다"],"rfm":[]}
 {"id":"w31475","sid":"w31475-s1","tid":"w425499","tsid":"w425499-s1","tp":"near","rv":4,"ver":1,"fm":["미달하다"],"rfm":[]}
 {"id":"w31475","sid":"w31475-s1","tid":"w410752","tsid":"w410752-s2","tp":"near","rv":5,"ver":1,"fm":["낮다"],"rfm":[]}
@@ -3539,7 +3536,6 @@
 {"id":"w31491","sid":"w31491-s1","tid":"w1333","tsid":"w1333-s1","tp":"association","rv":4,"ver":1,"fm":["가감"],"rfm":[]}
 {"id":"w31491","sid":"w31491-s1","tid":"w495421","tsid":"w495421-s2","tp":"near","rv":4,"ver":1,"fm":["편차"],"rfm":[]}
 {"id":"w31491","sid":"w31491-s1","tid":"w425498","tsid":"w425498-s1","tp":"near","rv":3,"ver":1,"fm":["미달"],"rfm":[]}
-{"id":"w31491","sid":"w31491-s1","tid":"w280930","tsid":"w280930-s1","tp":"near","rv":4,"ver":1,"fm":["잉여"],"rfm":[]}
 {"id":"w31491","sid":"w31491-s1","tt":"적정량","tp":"association","rv":4}
 {"id":"w31491","sid":"w31491-s1","tt":"수량조정","tp":"action","rv":5}
 {"id":"w31491","sid":"w31491-s1","tid":"w43438","tsid":"w43438-s1","tp":"association","rv":5,"ver":1,"fm":["균형"],"rfm":[]}
