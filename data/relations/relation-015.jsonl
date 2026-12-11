@@ -656,7 +656,6 @@
 {"id":"w17417","sid":"w17417-s2","tid":"w425283","tsid":"w425283-s2","tp":"association","rv":4,"ver":1,"fm":["면역"],"rfm":[]}
 {"id":"w17417","sid":"w17417-s2","tid":"w7615","tsid":"w7615-s2","tp":"association","rv":3,"ver":1,"fm":["감염"],"rfm":[]}
 {"id":"w17417","sid":"w17417-s2","tid":"w17253","tsid":"w17253-s1","tp":"scene","rv":3,"ver":1,"fm":["격리병동"],"rfm":[]}
-{"id":"w17417","sid":"w17417-s2","tid":"w283933","tsid":"w283933-s1","tp":"association","rv":3,"ver":1,"fm":["전염병"],"rfm":[]}
 {"id":"w17417","sid":"w17417-s2","tid":"w477652","tsid":"w477652-s1","tp":"association","rv":5,"ver":1,"fm":["접촉자"],"rfm":[]}
 {"id":"w17417","sid":"w17417-s2","tt":"음압병실","tp":"scene","rv":4}
 {"id":"w17417","sid":"w17417-s2","tid":"w318301","tsid":"w318301-s2","tp":"action","rv":4,"ver":1,"fm":["차단"],"rfm":[]}
@@ -3873,7 +3872,6 @@
 {"id":"w17979","sid":"w17979-s1","tid":"w467717","tsid":"w467717-s1","tp":"association","rv":6,"ver":1,"fm":["의장"],"rfm":[]}
 {"id":"w17979","sid":"w17979-s1","tid":"w353771","tsid":"w353771-s1","tp":"near","rv":4,"ver":1,"fm":["판정하다"],"rfm":[]}
 {"id":"w17979","sid":"w17979-s1","tid":"w488474","tsid":"w488474-s1","tp":"association","rv":4,"ver":1,"fm":["찬반"],"rfm":[]}
-{"id":"w17979","sid":"w17979-s1","tid":"w283844","tsid":"w283844-s1","tp":"association","rv":5,"ver":1,"fm":["쟁점"],"rfm":[]}
 {"id":"w17979","sid":"w17979-s1","tid":"w409099","tsid":"w409099-s1","tp":"association","rv":5,"ver":1,"fm":["논쟁"],"rfm":[]}
 {"id":"w17979","sid":"w17979-s1","tid":"w461321","tsid":"w461321-s2","tp":"association","rv":5,"ver":1,"fm":["양보"],"rfm":[]}
 {"id":"w17980","sid":"w17980-s1","tid":"w439593","tsid":"w439593-s1","tp":"association","rv":3,"ver":1,"fm":["서론"],"rfm":[]}
@@ -7468,7 +7466,7 @@
 {"id":"w18118","sid":"w18118-s1","tid":"w18116","tsid":"w18116-s1","tp":"near","rv":2,"by":"p"}
 {"id":"w18116","sid":"w18116-s1","tid":"w472983","tsid":"w472983-s1","tp":"sensory","rv":6,"by":"p"}
 {"id":"w18118","sid":"w18118-s1","tid":"w265990","tsid":"w265990-s2","tp":"near","rv":2,"by":"p"}
-{"id":"w18119","sid":"w18119-s1","tid":"w283842","tsid":"w283842-s1","tp":"sensory","rv":4,"by":"p"}
+{"id":"w18119","sid":"w18119-s1","tid":"w283842","tsid":"w283842-s1","tp":"association","rv":5,"by":"p"}
 {"id":"w18119","sid":"w18119-s1","tid":"w321726","tsid":"w321726-s4","tp":"association","rv":4,"by":"p"}
 {"id":"w18121","sid":"w18121-s1","tid":"w286089","tsid":"w286089-s1","tp":"near","rv":3,"by":"p"}
 {"id":"w18121","sid":"w18121-s1","tid":"w375780","tsid":"w375780-s3","tp":"near","rv":2,"by":"p"}
