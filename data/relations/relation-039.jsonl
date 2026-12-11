@@ -3117,7 +3117,7 @@
 {"id":"w46714","sid":"w46714-s1","tid":"w46725","tsid":"w46725-s1","tp":"association","rv":4,"ver":1,"fm":["급환"],"rfm":[]}
 {"id":"w46714","sid":"w46714-s1","tid":"w264283","tsid":"w264283-s1","tp":"scene","rv":4,"ver":1,"fm":["응급실"],"rfm":[]}
 {"id":"w46714","sid":"w46714-s1","tid":"w47669","tsid":"w47669-s1","tp":"association","rv":5,"ver":1,"fm":["급성질환"],"rfm":[]}
-{"id":"w46714","sid":"w46714-s1","tid":"w317574","tsid":"w317574-s1","tp":"association","rv":4,"ver":1,"fm":["진료"],"rfm":[]}
+{"id":"w46714","sid":"w46714-s1","tid":"w317574","tsid":"w317574-s1","tp":"near","rv":3,"ver":1,"fm":["진료"],"rfm":[]}
 {"id":"w46714","sid":"w46714-s1","tid":"w424559","tsid":"w424559-s1","tp":"association","rv":5,"ver":1,"fm":["문진"],"rfm":[]}
 {"id":"w46714","sid":"w46714-s1","tid":"w466391","tsid":"w466391-s1","tp":"mood","rv":5,"ver":1,"fm":["위독"],"rfm":[]}
 {"id":"w46714","sid":"w46714-s1","tid":"w260520","tsid":"w260520-s1","tp":"association","rv":6,"ver":1,"fm":["의료"],"rfm":[]}
@@ -4838,7 +4838,6 @@
 {"id":"w46922","sid":"w46922-s1","tid":"w475354","tsid":"w475354-s1","tp":"association","rv":5,"ver":1,"fm":["작가"],"rfm":[]}
 {"id":"w46922","sid":"w46922-s1","tt":"집필자","tp":"near","rv":3}
 {"id":"w46922","sid":"w46922-s1","tid":"w500018","tsid":"w500018-s1","tp":"near","rv":3,"ver":1,"fm":["필자"],"rfm":[]}
-{"id":"w46922","sid":"w46922-s1","tid":"w317510","tsid":"w317510-s1","tp":"association","rv":4,"ver":1,"fm":["집필"],"rfm":[]}
 {"id":"w46922","sid":"w46922-s1","tid":"w399563","tsid":"w399563-s2","tp":"association","rv":6,"ver":1,"fm":["구성"],"rfm":[]}
 {"id":"w46922","sid":"w46922-s1","tid":"w495283","tsid":"w495283-s1","tp":"association","rv":5,"ver":1,"fm":["퇴고"],"rfm":[]}
 {"id":"w46922","sid":"w46922-s1","tid":"w466042","tsid":"w466042-s1","tp":"association","rv":6,"ver":1,"fm":["원고지"],"rfm":[]}
@@ -8070,7 +8069,6 @@
 {"id":"w47448","sid":"w47448-s1","tid":"w337788","tsid":"w337788-s1","tp":"action","rv":4,"ver":1,"fm":["추적하다"],"rfm":[]}
 {"id":"w47448","sid":"w47448-s1","tid":"w415082","tsid":"w415082-s3","tp":"action","rv":5,"ver":1,"fm":["덮치다"],"rfm":[]}
 {"id":"w47448","sid":"w47448-s1","tid":"w355843","tsid":"w355843-s1","tp":"action","rv":6,"ver":1,"fm":["포위하다"],"rfm":[]}
-{"id":"w47448","sid":"w47448-s1","tid":"w317009","tsid":"w317009-s1","tp":"action","rv":3,"ver":1,"fm":["쫓다"],"rfm":[]}
 {"id":"w47448","sid":"w47448-s1","tid":"w165880","tsid":"w165880-s1","tp":"action","rv":6,"ver":1,"fm":["사냥하다"],"rfm":[]}
 {"id":"w47448","sid":"w47448-s1","tid":"w476621","tsid":"w476621-s1","tp":"scene","rv":6,"ver":1,"fm":["잠복"],"rfm":[]}
 {"id":"w47448","sid":"w47448-s1","tid":"w334847","tsid":"w334847-s1","tp":"scene","rv":5,"ver":1,"fm":["추격전"],"rfm":[]}
