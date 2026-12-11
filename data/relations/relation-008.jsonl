@@ -4418,7 +4418,7 @@
 {"id":"w8775","sid":"w8775-s1","tid":"w427983","tsid":"w427983-s1","tp":"association","rv":5,"ver":1,"fm":["맷집"],"rfm":[]}
 {"id":"w8775","sid":"w8775-s1","tt":"강렬함","tp":"near","rv":4}
 {"id":"w8775","sid":"w8775-s1","tid":"w402512","tsid":"w402512-s1","tp":"association","rv":5,"ver":1,"fm":["기세"],"rfm":[]}
-{"id":"w8775","sid":"w8775-s2","tid":"w277179","tsid":"w277179-s1","tp":"mood","rv":3,"ver":1,"fm":["자신감"],"rfm":[]}
+{"id":"w8775","sid":"w8775-s2","tid":"w277179","tsid":"w277179-s1","tp":"association","rv":6,"ver":1,"fm":["자신감"],"rfm":[]}
 {"id":"w8775","sid":"w8775-s2","tid":"w58369","tsid":"w58369-s1","tp":"mood","rv":4,"ver":1,"fm":["낙관"],"rfm":[]}
 {"id":"w8775","sid":"w8775-s2","tid":"w349989","tsid":"w349989-s1","tp":"mood","rv":3,"ver":1,"fm":["투쟁심"],"rfm":[]}
 {"id":"w8775","sid":"w8775-s2","tid":"w505745","tsid":"w505745-s1","tp":"near","rv":4,"ver":1,"fm":["호전적"],"rfm":[]}
@@ -4728,7 +4728,7 @@
 {"id":"w8814","sid":"w8814-s1","tt":"목욕일","tp":"association","rv":4}
 {"id":"w8814","sid":"w8814-s1","tid":"w117882","tsid":"w117882-s1","tp":"scene","rv":3,"ver":1,"fm":["목간"],"rfm":[]}
 {"id":"w8814","sid":"w8814-s1","tid":"w494564","tsid":"w494564-s1","tp":"scene","rv":4,"ver":1,"fm":["탕"],"rfm":[]}
-{"id":"w8814","sid":"w8814-s1","tid":"w277293","tsid":"w277293-s1","tp":"action","rv":3,"ver":1,"fm":["입욕"],"rfm":[]}
+{"id":"w8814","sid":"w8814-s1","tid":"w277293","tsid":"w277293-s1","tp":"association","rv":4,"ver":1,"fm":["입욕"],"rfm":[]}
 {"id":"w8814","sid":"w8814-s1","tid":"w464632","tsid":"w464632-s1","tp":"scene","rv":6,"ver":1,"fm":["온천"],"rfm":[]}
 {"id":"w8814","sid":"w8814-s1","tid":"w10477","tsid":"w10477-s1","tp":"association","rv":5,"ver":1,"fm":["개방"],"rfm":[]}
 {"id":"w8814","sid":"w8814-s1","tid":"w333436","tsid":"w333436-s1","tp":"association","rv":5,"ver":1,"fm":["청결"],"rfm":[]}
@@ -4750,11 +4750,10 @@
 {"id":"w8815","sid":"w8815-s1","tid":"w426247","tsid":"w426247-s1","tp":"scene","rv":3,"ver":1,"fm":["목욕실"],"rfm":[]}
 {"id":"w8815","sid":"w8815-s1","tid":"w246397","tsid":"w246397-s1","tp":"association","rv":6,"ver":1,"fm":["욕조"],"rfm":[]}
 {"id":"w8815","sid":"w8815-s1","tid":"w501165","tsid":"w501165-s1","tp":"action","rv":4,"ver":1,"fm":["허락"],"rfm":[]}
-{"id":"w8815","sid":"w8815-s1","tid":"w277294","tsid":"w277294-s1","tp":"action","rv":4,"ver":1,"fm":["입욕하다"],"rfm":[]}
+{"id":"w8815","sid":"w8815-s1","tid":"w277294","tsid":"w277294-s1","tp":"association","rv":4,"ver":1,"fm":["입욕하다"],"rfm":[]}
 {"id":"w8815","sid":"w8815-s1","tid":"w455247","tsid":"w455247-s1","tp":"action","rv":4,"ver":1,"fm":["씻다"],"rfm":[]}
 {"id":"w8815","sid":"w8815-s1","tid":"w368818","tsid":"w368818-s1","tp":"action","rv":4,"ver":1,"fm":["허락하다"],"rfm":[]}
 {"id":"w8815","sid":"w8815-s1","tid":"w388656","tsid":"w388656-s1","tp":"action","rv":3,"ver":1,"fm":["개방하다"],"rfm":[]}
-{"id":"w8815","sid":"w8815-s1","tid":"w277293","tsid":"w277293-s1","tp":"action","rv":4,"ver":1,"fm":["입욕"],"rfm":[]}
 {"id":"w8815","sid":"w8815-s1","tid":"w494564","tsid":"w494564-s1","tp":"scene","rv":5,"ver":1,"fm":["탕"],"rfm":[]}
 {"id":"w8815","sid":"w8815-s1","tt":"목욕일","tp":"scene","rv":6}
 {"id":"w8815","sid":"w8815-s1","tt":"목욕시간","tp":"scene","rv":6}
@@ -5820,7 +5819,6 @@
 {"id":"w9006","sid":"w9006-s1","tid":"w324398","tsid":"w324398-s1","tp":"scene","rv":7,"ver":1,"fm":["처마"],"rfm":[]}
 {"id":"w9006","sid":"w9006-s1","tid":"w477110","tsid":"w477110-s1","tp":"sensory","rv":4,"ver":1,"fm":["젖다"],"rfm":[]}
 {"id":"w9007","sid":"w9007-s1","tid":"w359315","tsid":"w359315-s1","tp":"near","rv":1,"ver":1,"fm":["폭우"],"rfm":[]}
-{"id":"w9007","sid":"w9007-s1","tid":"w278087","tsid":"w278087-s1","tp":"scene","rv":5,"ver":1,"fm":["장맛비"],"rfm":[]}
 {"id":"w9007","sid":"w9007-s1","tid":"w443981","tsid":"w443981-s1","tp":"near","rv":3,"ver":1,"fm":["소나기"],"rfm":[]}
 {"id":"w9007","sid":"w9007-s1","tid":"w437382","tsid":"w437382-s1","tp":"sensory","rv":4,"ver":1,"fm":["빗소리"],"rfm":[]}
 {"id":"w9007","sid":"w9007-s1","tid":"w504675","tsid":"w504675-s1","tp":"near","rv":2,"ver":1,"fm":["호우"],"rfm":[]}
@@ -5856,7 +5854,6 @@
 {"id":"w9008","sid":"w9008-s1","tid":"w462966","tsid":"w462966-s1","tp":"association","rv":5,"ver":1,"fm":["영공"],"rfm":[]}
 {"id":"w9008","sid":"w9008-s1","tid":"w312108","tsid":"w312108-s1","tp":"association","rv":5,"ver":1,"fm":["지도"],"rfm":[]}
 {"id":"w9009","sid":"w9009-s1","tid":"w250846","tsid":"w250846-s1","tp":"near","rv":1,"ver":1,"fm":["우기"],"rfm":[]}
-{"id":"w9009","sid":"w9009-s1","tid":"w278087","tsid":"w278087-s1","tp":"association","rv":4,"ver":1,"fm":["장맛비"],"rfm":[]}
 {"id":"w9009","sid":"w9009-s1","tid":"w377674","tsid":"w377674-s1","tp":"scene","rv":5,"ver":1,"fm":["홍수"],"rfm":[]}
 {"id":"w9009","sid":"w9009-s1","tid":"w281742","tsid":"w281742-s1","tp":"near","rv":2,"ver":1,"fm":["장마철"],"rfm":[]}
 {"id":"w9009","sid":"w9009-s1","tt":"우수기","tp":"near","rv":2}
@@ -5875,7 +5872,6 @@
 {"id":"w9009","sid":"w9009-s1","tid":"w388526","tsid":"w388526-s1","tp":"association","rv":5,"ver":1,"fm":["강수량"],"rfm":[]}
 {"id":"w9009","sid":"w9009-s1","tid":"w441208","tsid":"w441208-s1","tp":"sensory","rv":5,"ver":1,"fm":["빗줄기"],"rfm":[]}
 {"id":"w9009","sid":"w9009-s1","tid":"w450921","tsid":"w450921-s1","tp":"sensory","rv":5,"ver":1,"fm":["습기"],"rfm":[]}
-{"id":"w9011","sid":"w9011-s1","tid":"w278087","tsid":"w278087-s1","tp":"sensory","rv":3,"ver":1,"fm":["장맛비"],"rfm":[]}
 {"id":"w9011","sid":"w9011-s1","tid":"w377674","tsid":"w377674-s1","tp":"scene","rv":5,"ver":1,"fm":["홍수"],"rfm":[]}
 {"id":"w9011","sid":"w9011-s1","tid":"w281742","tsid":"w281742-s1","tp":"near","rv":3,"ver":1,"fm":["장마철"],"rfm":[]}
 {"id":"w9011","sid":"w9011-s1","tt":"우수기","tp":"near","rv":2}
