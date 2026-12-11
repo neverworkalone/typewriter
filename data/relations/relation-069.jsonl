@@ -715,7 +715,6 @@
 {"id":"w87814","sid":"w87814-s1","tid":"w479146","tsid":"w479146-s1","tp":"action","rv":5,"ver":1,"fm":["점검하다"],"rfm":[]}
 {"id":"w87814","sid":"w87814-s1","tid":"w347408","tsid":"w347408-s1","tp":"action","rv":5,"ver":1,"fm":["통제하다"],"rfm":[]}
 {"id":"w87814","sid":"w87814-s1","tid":"w427492","tsid":"w427492-s1","tp":"action","rv":5,"ver":1,"fm":["미행하다"],"rfm":[]}
-{"id":"w87814","sid":"w87814-s1","tid":"w279157","tsid":"w279157-s1","tp":"action","rv":6,"ver":1,"fm":["잠복하다"],"rfm":[]}
 {"id":"w87814","sid":"w87814-s1","tid":"w279968","tsid":"w279968-s1","tp":"action","rv":5,"ver":1,"fm":["적발하다"],"rfm":[]}
 {"id":"w87814","sid":"w87814-s1","tid":"w481210","tsid":"w481210-s1","tp":"action","rv":6,"ver":1,"fm":["제지하다"],"rfm":[]}
 {"id":"w87814","sid":"w87814-s1","tt":"CCTV","tp":"association","rv":5}
@@ -908,7 +907,6 @@
 {"id":"w87824","sid":"w87824-s1","tid":"w515979","tsid":"w515979-s1","tp":"scene","rv":6,"ver":1,"fm":["소개팅"],"rfm":[]}
 {"id":"w87824","sid":"w87824-s1","tid":"w464264","tsid":"w464264-s1","tp":"association","rv":5,"ver":1,"fm":["연애"],"rfm":[]}
 {"id":"w87824","sid":"w87824-s1","tid":"w422549","tsid":"w422549-s1","tp":"scene","rv":6,"ver":1,"fm":["명절"],"rfm":[]}
-{"id":"w87824","sid":"w87824-s1","tid":"w278723","tsid":"w278723-s2","tp":"association","rv":6,"ver":1,"fm":["잔소리"],"rfm":[]}
 {"id":"w87824","sid":"w87824-s1","tid":"w499921","tsid":"w499921-s1","tp":"association","rv":5,"ver":1,"fm":["편견"],"rfm":[]}
 {"id":"w87824","sid":"w87824-s1","tid":"w451241","tsid":"w451241-s2","tp":"association","rv":6,"ver":1,"fm":["시선"],"rfm":[]}
 {"id":"w87824","sid":"w87824-s1","tid":"w316281","tsid":"w316281-s1","tp":"association","rv":6,"ver":1,"fm":["집안일"],"rfm":[]}
@@ -1554,7 +1552,6 @@
 {"id":"w87884","sid":"w87884-s1","tt":"혼술","tp":"scene","rv":7}
 {"id":"w87884","sid":"w87884-s1","tid":"w108137","tsid":"w108137-s1","tp":"association","rv":7,"ver":1,"fm":["만혼"],"rfm":[]}
 {"id":"w87884","sid":"w87884-s1","tid":"w455096","tsid":"w455096-s2","tp":"mood","rv":7,"ver":1,"fm":["압박"],"rfm":[]}
-{"id":"w87884","sid":"w87884-s1","tid":"w278723","tsid":"w278723-s2","tp":"association","rv":7,"ver":1,"fm":["잔소리"],"rfm":[]}
 {"id":"w87884","sid":"w87884-s1","tid":"w270454","tsid":"w270454-s1","tp":"association","rv":6,"ver":1,"fm":["일부일처제"],"rfm":[]}
 {"id":"w87885","sid":"w87885-s1","tt":"1인실","tp":"near","rv":1}
 {"id":"w87885","sid":"w87885-s1","tt":"개인실","tp":"near","rv":2}
@@ -6108,7 +6105,7 @@
 {"id":"w88608","sid":"w88608-s1","tt":"돌비탈","tp":"near","rv":2}
 {"id":"w88608","sid":"w88608-s1","tt":"너덜길","tp":"scene","rv":4}
 {"id":"w88608","sid":"w88608-s1","tid":"w430604","tsid":"w430604-s1","tp":"association","rv":4,"ver":1,"fm":["바위"],"rfm":[]}
-{"id":"w88608","sid":"w88608-s1","tid":"w279119","tsid":"w279119-s1","tp":"association","rv":5,"ver":1,"fm":["잔돌"],"rfm":[]}
+{"id":"w88608","sid":"w88608-s1","tid":"w279119","tsid":"w279119-s1","tp":"scene","rv":5,"ver":1,"fm":["잔돌"],"rfm":[]}
 {"id":"w88608","sid":"w88608-s1","tid":"w25467","tsid":"w25467-s1","tp":"scene","rv":6,"ver":1,"fm":["고산"],"rfm":[]}
 {"id":"w88608","sid":"w88608-s1","tid":"w425344","tsid":"w425344-s1","tp":"action","rv":6,"ver":1,"fm":["미끄러지다"],"rfm":[]}
 {"id":"w88608","sid":"w88608-s1","tid":"w421508","tsid":"w421508-s1","tp":"sensory","rv":7,"ver":1,"fm":["메마르다"],"rfm":[]}
@@ -6130,7 +6127,7 @@
 {"id":"w88609","sid":"w88609-s1","tid":"w464158","tsid":"w464158-s1","tp":"scene","rv":6,"ver":1,"fm":["오솔길"],"rfm":[]}
 {"id":"w88609","sid":"w88609-s1","tt":"계곡길","tp":"scene","rv":6}
 {"id":"w88609","sid":"w88609-s1","tid":"w404099","tsid":"w404099-s1","tp":"scene","rv":5,"ver":1,"fm":["내리막"],"rfm":[]}
-{"id":"w88609","sid":"w88609-s1","tid":"w279119","tsid":"w279119-s1","tp":"association","rv":5,"ver":1,"fm":["잔돌"],"rfm":[]}
+{"id":"w88609","sid":"w88609-s1","tid":"w279119","tsid":"w279119-s1","tp":"scene","rv":5,"ver":1,"fm":["잔돌"],"rfm":[]}
 {"id":"w88609","sid":"w88609-s1","tid":"w95921","tsid":"w95921-s1","tp":"association","rv":6,"ver":1,"fm":["등산화"],"rfm":[]}
 {"id":"w88609","sid":"w88609-s1","tid":"w482285","tsid":"w482285-s1","tp":"association","rv":6,"ver":1,"fm":["지팡이"],"rfm":[]}
 {"id":"w88609","sid":"w88609-s1","tid":"w97676","tsid":"w97676-s1","tp":"sensory","rv":6,"ver":1,"fm":["땀"],"rfm":[]}
