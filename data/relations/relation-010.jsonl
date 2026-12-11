@@ -4709,7 +4709,7 @@
 {"id":"w11041","sid":"w11041-s1","tt":"도면검토","tp":"action","rv":6}
 {"id":"w11041","sid":"w11041-s1","tt":"수정계획","tp":"near","rv":4}
 {"id":"w11042","sid":"w11042-s1","tid":"w304050","tsid":"w304050-s1","tp":"association","rv":3,"ver":1,"fm":["조항"],"rfm":[]}
-{"id":"w11042","sid":"w11042-s1","tid":"w305218","tsid":"w305218-s1","tp":"action","rv":3,"ver":1,"fm":["준수"],"rfm":[]}
+{"id":"w11042","sid":"w11042-s1","tid":"w305218","tsid":"w305218-s1","tp":"association","rv":3,"ver":1,"fm":["준수"],"rfm":[]}
 {"id":"w11042","sid":"w11042-s1","tid":"w400354","tsid":"w400354-s1","tp":"association","rv":4,"ver":1,"fm":["규정"],"rfm":[]}
 {"id":"w11042","sid":"w11042-s1","tid":"w140998","tsid":"w140998-s1","tp":"association","rv":5,"ver":1,"fm":["법령"],"rfm":[]}
 {"id":"w11042","sid":"w11042-s1","tid":"w450155","tsid":"w450155-s1","tp":"action","rv":6,"ver":1,"fm":["순종"],"rfm":[]}
@@ -4742,7 +4742,6 @@
 {"id":"w11042","sid":"w11042-s1","tt":"규정준수","tp":"action","rv":4}
 {"id":"w11042","sid":"w11042-s1","tt":"계약조항","tp":"association","rv":5}
 {"id":"w11042","sid":"w11042-s1","tid":"w503615","tsid":"w503615-s2","tp":"near","rv":4,"ver":1,"fm":["하나하나"],"rfm":[]}
-{"id":"w11042","sid":"w11042-s2","tid":"w305218","tsid":"w305218-s1","tp":"action","rv":3,"ver":1,"fm":["준수"],"rfm":[]}
 {"id":"w11042","sid":"w11042-s2","tid":"w400355","tsid":"w400355-s1","tp":"association","rv":4,"ver":1,"fm":["규정"],"rfm":[]}
 {"id":"w11042","sid":"w11042-s2","tid":"w140432","tsid":"w140432-s1","tp":"association","rv":4,"ver":1,"fm":["법조문"],"rfm":[]}
 {"id":"w11042","sid":"w11042-s2","tt":"조항별","tp":"near","rv":2}
