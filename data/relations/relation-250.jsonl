@@ -3682,7 +3682,6 @@
 {"id":"w321585","sid":"w321585-s2","tt":"기일 초과","tp":"association","rv":4}
 {"id":"w321585","sid":"w321585-s2","tid":"w366164","tsid":"w366164-s1","tp":"scene","rv":3,"ver":1,"fm":["항구"],"rfm":[]}
 {"id":"w321585","sid":"w321585-s2","tid":"w135845","tsid":"w135845-s1","tp":"association","rv":3,"ver":1,"fm":["배"],"rfm":[]}
-{"id":"w321585","sid":"w321585-s2","tid":"w307562","tsid":"w307562-s1","tp":"association","rv":3,"ver":1,"fm":["지연"],"rfm":[]}
 {"id":"w321585","sid":"w321585-s2","tt":"출항 지연","tp":"association","rv":4}
 {"id":"w321585","sid":"w321585-s2","tid":"w357969","tsid":"w357969-s1","tp":"association","rv":6,"ver":1,"fm":["폭풍"],"rfm":[]}
 {"id":"w321585","sid":"w321585-s2","tid":"w500071","tsid":"w500071-s1","tp":"association","rv":6,"ver":1,"fm":["풍랑"],"rfm":[]}
@@ -5867,7 +5866,7 @@
 {"id":"w321864","sid":"w321864-s2","tt":"물류","tp":"association","rv":5}
 {"id":"w321864","sid":"w321864-s2","tid":"w300258","tsid":"w300258-s1","tp":"near","rv":4,"ver":1,"fm":["정체"],"rfm":[]}
 {"id":"w321864","sid":"w321864-s2","tid":"w502490","tsid":"w502490-s1","tp":"association","rv":3,"ver":1,"fm":["화물"],"rfm":[]}
-{"id":"w321864","sid":"w321864-s2","tid":"w307562","tsid":"w307562-s1","tp":"near","rv":4,"ver":1,"fm":["지연"],"rfm":[]}
+{"id":"w321864","sid":"w321864-s2","tid":"w307562","tsid":"w307562-s1","tp":"association","rv":4,"ver":1,"fm":["지연"],"rfm":[]}
 {"id":"w321864","sid":"w321864-s2","tid":"w254790","tsid":"w254790-s1","tp":"association","rv":4,"ver":1,"fm":["운송"],"rfm":[]}
 {"id":"w321864","sid":"w321864-s2","tid":"w489243","tsid":"w489243-s2","tp":"near","rv":5,"ver":1,"fm":["체증"],"rfm":[]}
 {"id":"w321864","sid":"w321864-s2","tid":"w446683","tsid":"w446683-s1","tp":"association","rv":4,"ver":1,"fm":["수송"],"rfm":[]}
@@ -5888,7 +5887,6 @@
 {"id":"w321865","sid":"w321865-s1","tid":"w255436","tsid":"w255436-s2","tp":"association","rv":5,"ver":1,"fm":["유통"],"rfm":[]}
 {"id":"w321865","sid":"w321865-s1","tt":"현금흐름","tp":"association","rv":6}
 {"id":"w321865","sid":"w321865-s1","tt":"처분","tp":"action","rv":5}
-{"id":"w321865","sid":"w321865-s2","tid":"w307562","tsid":"w307562-s1","tp":"association","rv":4,"ver":1,"fm":["지연"],"rfm":[]}
 {"id":"w321865","sid":"w321865-s2","tid":"w534071","tsid":"w534071-s1","tp":"association","rv":4,"ver":1,"fm":["물류"],"rfm":[]}
 {"id":"w321865","sid":"w321865-s2","tid":"w502490","tsid":"w502490-s1","tp":"association","rv":3,"ver":1,"fm":["화물"],"rfm":[]}
 {"id":"w321865","sid":"w321865-s2","tid":"w473795","tsid":"w473795-s1","tp":"near","rv":2,"ver":1,"fm":["적체되다"],"rfm":[]}
@@ -5909,7 +5907,6 @@
 {"id":"w321866","sid":"w321866-s1","tid":"w424978","tsid":"w424978-s1","tp":"association","rv":6,"ver":1,"fm":["물량"],"rfm":[]}
 {"id":"w321866","sid":"w321866-s1","tid":"w487589","tsid":"w487589-s1","tp":"association","rv":6,"ver":1,"fm":["처분"],"rfm":[]}
 {"id":"w321866","sid":"w321866-s2","tid":"w502490","tsid":"w502490-s1","tp":"association","rv":4,"ver":1,"fm":["화물"],"rfm":[]}
-{"id":"w321866","sid":"w321866-s2","tid":"w307562","tsid":"w307562-s1","tp":"association","rv":4,"ver":1,"fm":["지연"],"rfm":[]}
 {"id":"w321866","sid":"w321866-s2","tid":"w432601","tsid":"w432601-s1","tp":"scene","rv":5,"ver":1,"fm":["부두"],"rfm":[]}
 {"id":"w321866","sid":"w321866-s2","tid":"w366164","tsid":"w366164-s1","tp":"scene","rv":5,"ver":1,"fm":["항구"],"rfm":[]}
 {"id":"w321866","sid":"w321866-s2","tid":"w320115","tsid":"w320115-s1","tp":"scene","rv":5,"ver":1,"fm":["창고"],"rfm":[]}
@@ -6412,7 +6409,6 @@
 {"id":"w321936","sid":"w321936-s1","tid":"w439491","tsid":"w439491-s2","tp":"association","rv":7,"ver":1,"fm":["브로커"],"rfm":[]}
 {"id":"w321936","sid":"w321936-s1","tid":"w458728","tsid":"w458728-s1","tp":"association","rv":5,"ver":1,"fm":["연결"],"rfm":[]}
 {"id":"w321936","sid":"w321936-s1","tid":"w476773","tsid":"w476773-s2","tp":"association","rv":6,"ver":1,"fm":["접촉"],"rfm":[]}
-{"id":"w321936","sid":"w321936-s1","tid":"w307474","tsid":"w307474-s1","tp":"near","rv":6,"ver":1,"fm":["중재하다"],"rfm":[]}
 {"id":"w321939","sid":"w321939-s1","tid":"w401067","tsid":"w401067-s1","tp":"near","rv":3,"ver":1,"fm":["귀양"],"rfm":[]}
 {"id":"w321939","sid":"w321939-s1","tid":"w499296","tsid":"w499296-s1","tp":"near","rv":3,"ver":1,"fm":["파직"],"rfm":[]}
 {"id":"w321939","sid":"w321939-s1","tid":"w473429","tsid":"w473429-s1","tp":"near","rv":3,"ver":1,"fm":["유배"],"rfm":[]}
