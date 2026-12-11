@@ -181,7 +181,7 @@
 {"id":"w267725","sid":"w267725-s1","tid":"w495694","tsid":"w495694-s2","tp":"scene","rv":5,"ver":1,"fm":["테이프"],"rfm":[]}
 {"id":"w267725","sid":"w267725-s1","tid":"w151737","tsid":"w151737-s2","tp":"association","rv":5,"ver":1,"fm":["부동산"],"rfm":[]}
 {"id":"w267725","sid":"w267725-s1","tid":"w21138","tsid":"w21138-s1","tp":"association","rv":5,"ver":1,"fm":["계약서"],"rfm":[]}
-{"id":"w267725","sid":"w267725-s1","tid":"w275337","tsid":"w275337-s1","tp":"association","rv":3,"ver":1,"fm":["입주"],"rfm":[]}
+{"id":"w267725","sid":"w267725-s1","tid":"w275337","tsid":"w275337-s1","tp":"near","rv":3,"ver":1,"fm":["입주"],"rfm":[]}
 {"id":"w267725","sid":"w267725-s1","tid":"w475312","tsid":"w475312-s1","tp":"association","rv":5,"ver":1,"fm":["작별"],"rfm":[]}
 {"id":"w267725","sid":"w267725-s1","tid":"w299271","tsid":"w299271-s1","tp":"association","rv":4,"ver":1,"fm":["주소"],"rfm":[]}
 {"id":"w267725","sid":"w267725-s1","tid":"w446036","tsid":"w446036-s1","tp":"scene","rv":4,"ver":1,"fm":["상자"],"rfm":[]}
@@ -2173,7 +2173,6 @@
 {"id":"w267996","sid":"w267996-s3","tid":"w469819","tsid":"w469819-s1","tp":"association","rv":7,"ver":1,"fm":["이불"],"rfm":[]}
 {"id":"w267996","sid":"w267996-s3","tid":"w434832","tsid":"w434832-s1","tp":"sensory","rv":7,"ver":1,"fm":["뽀드득"],"rfm":[]}
 {"id":"w268000","sid":"w268000-s1","tid":"w472152","tsid":"w472152-s1","tp":"near","rv":2,"ver":1,"fm":["이기주의"],"rfm":[]}
-{"id":"w268000","sid":"w268000-s1","tid":"w275171","tsid":"w275171-s1","tp":"near","rv":3,"ver":1,"fm":["자기중심"],"rfm":[]}
 {"id":"w268000","sid":"w268000-s1","tid":"w495574","tsid":"w495574-s1","tp":"mood","rv":4,"ver":1,"fm":["탐욕"],"rfm":[]}
 {"id":"w268000","sid":"w268000-s1","tid":"w456138","tsid":"w456138-s1","tp":"near","rv":5,"ver":1,"fm":["아집"],"rfm":[]}
 {"id":"w268000","sid":"w268000-s1","tid":"w4599","tsid":"w4599-s1","tp":"association","rv":6,"ver":1,"fm":["각자도생"],"rfm":[]}
@@ -3555,13 +3554,11 @@
 {"id":"w268193","sid":"w268193-s1","tid":"w408811","tsid":"w408811-s1","tp":"association","rv":6,"ver":1,"fm":["논문"],"rfm":[]}
 {"id":"w268193","sid":"w268193-s1","tid":"w66837","tsid":"w66837-s1","tp":"association","rv":4,"ver":1,"fm":["논리"],"rfm":[]}
 {"id":"w268193","sid":"w268193-s1","tid":"w304461","tsid":"w304461-s1","tp":"association","rv":4,"ver":1,"fm":["주장"],"rfm":[]}
-{"id":"w268193","sid":"w268193-s1","tid":"w275364","tsid":"w275364-s1","tp":"association","rv":5,"ver":1,"fm":["입증"],"rfm":[]}
 {"id":"w268193","sid":"w268193-s1","tt":"참고문헌","tp":"association","rv":5}
 {"id":"w268193","sid":"w268193-s1","tid":"w499598","tsid":"w499598-s1","tp":"association","rv":7,"ver":1,"fm":["판례"],"rfm":[]}
 {"id":"w268193","sid":"w268193-s1","tid":"w347852","tsid":"w347852-s1","tp":"association","rv":7,"ver":1,"fm":["토론"],"rfm":[]}
 {"id":"w268193","sid":"w268193-s1","tid":"w409099","tsid":"w409099-s1","tp":"association","rv":7,"ver":1,"fm":["논쟁"],"rfm":[]}
 {"id":"w268193","sid":"w268193-s1","tid":"w392442","tsid":"w392442-s2","tp":"association","rv":6,"ver":1,"fm":["공리"],"rfm":[]}
-{"id":"w268193","sid":"w268193-s1","tid":"w275206","tsid":"w275206-s1","tp":"association","rv":5,"ver":1,"fm":["자료"],"rfm":[]}
 {"id":"w268193","sid":"w268193-s1","tid":"w471607","tsid":"w471607-s1","tp":"association","rv":4,"ver":1,"fm":["이론"],"rfm":[]}
 {"id":"w268193","sid":"w268193-s1","tid":"w406042","tsid":"w406042-s2","tp":"association","rv":4,"ver":1,"fm":["논설"],"rfm":[]}
 {"id":"w268193","sid":"w268193-s1","tid":"w426203","tsid":"w426203-s2","tp":"near","rv":3,"ver":1,"fm":["바탕"],"rfm":[]}
@@ -7346,7 +7343,6 @@
 {"id":"w267945","sid":"w267945-s1","tid":"w275009","tsid":"w275009-s1","tp":"sensory","rv":5,"by":"p"}
 {"id":"w267945","sid":"w267945-s1","tid":"w436040","tsid":"w436040-s1","tp":"sensory","rv":3,"by":"p"}
 {"id":"w267945","sid":"w267945-s1","tid":"w462720","tsid":"w462720-s1","tp":"near","rv":4,"by":"p"}
-{"id":"w267945","sid":"w267945-s2","tid":"w275009","tsid":"w275009-s1","tp":"sensory","rv":5,"by":"p"}
 {"id":"w267945","sid":"w267945-s2","tid":"w427444","tsid":"w427444-s1","tp":"sensory","rv":3,"by":"p"}
 {"id":"w267945","sid":"w267945-s2","tid":"w64113","tsid":"w64113-s1","tp":"action","rv":4,"by":"p"}
 {"id":"w267948","sid":"w267948-s1","tid":"w426591","tsid":"w426591-s2","tp":"near","rv":3,"by":"p"}
