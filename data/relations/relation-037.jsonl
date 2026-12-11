@@ -2558,7 +2558,6 @@
 {"id":"w44083","sid":"w44083-s1","tid":"w32438","tsid":"w32438-s1","tp":"scene","rv":4,"ver":1,"fm":["관아"],"rfm":[]}
 {"id":"w44083","sid":"w44083-s1","tid":"w168629","tsid":"w168629-s1","tp":"association","rv":5,"ver":1,"fm":["사무"],"rfm":[]}
 {"id":"w44083","sid":"w44083-s1","tid":"w491512","tsid":"w491512-s1","tp":"association","rv":4,"ver":1,"fm":["책무"],"rfm":[]}
-{"id":"w44083","sid":"w44083-s2","tid":"w314240","tsid":"w314240-s1","tp":"scene","rv":3,"ver":1,"fm":["직장"],"rfm":[]}
 {"id":"w44083","sid":"w44083-s2","tid":"w493945","tsid":"w493945-s1","tp":"association","rv":4,"ver":1,"fm":["출근"],"rfm":[]}
 {"id":"w44083","sid":"w44083-s2","tid":"w284034","tsid":"w284034-s1","tp":"near","rv":2,"ver":1,"fm":["재직"],"rfm":[]}
 {"id":"w44083","sid":"w44083-s2","tid":"w401445","tsid":"w401445-s1","tp":"near","rv":1,"ver":1,"fm":["근무"],"rfm":[]}
@@ -4135,7 +4134,6 @@
 {"id":"w44286","sid":"w44286-s1","tid":"w264283","tsid":"w264283-s1","tp":"scene","rv":7,"ver":1,"fm":["응급실"],"rfm":[]}
 {"id":"w44286","sid":"w44286-s1","tid":"w486102","tsid":"w486102-s1","tp":"association","rv":3,"ver":1,"fm":["죽음"],"rfm":[]}
 {"id":"w44286","sid":"w44286-s1","tid":"w221922","tsid":"w221922-s1","tp":"association","rv":8,"ver":1,"fm":["약병"],"rfm":[]}
-{"id":"w44289","sid":"w44289-s1","tid":"w313630","tsid":"w313630-s1","tp":"near","rv":4,"ver":1,"fm":["진동"],"rfm":[]}
 {"id":"w44289","sid":"w44289-s1","tid":"w427334","tsid":"w427334-s1","tp":"near","rv":5,"ver":1,"fm":["발작"],"rfm":[]}
 {"id":"w44289","sid":"w44289-s1","tid":"w448098","tsid":"w448098-s2","tp":"association","rv":6,"ver":1,"fm":["소용돌이"],"rfm":[]}
 {"id":"w44289","sid":"w44289-s1","tid":"w398067","tsid":"w398067-s1","tp":"near","rv":4,"ver":1,"fm":["과격"],"rfm":[]}
@@ -4974,7 +4972,7 @@
 {"id":"w44370","sid":"w44370-s1","tt":"그 후","tp":"near","rv":2}
 {"id":"w44370","sid":"w44370-s1","tt":"다음달","tp":"association","rv":5}
 {"id":"w44370","sid":"w44370-s1","tt":"그날 저녁","tp":"scene","rv":6}
-{"id":"w44374","sid":"w44374-s1","tid":"w313160","tsid":"w313160-s1","tp":"near","rv":5,"ver":1,"fm":["지난달"],"rfm":[]}
+{"id":"w44374","sid":"w44374-s1","tid":"w313160","tsid":"w313160-s1","tp":"association","rv":5,"ver":1,"fm":["지난달"],"rfm":[]}
 {"id":"w44374","sid":"w44374-s1","tt":"그 무렵","tp":"near","rv":4}
 {"id":"w44374","sid":"w44374-s1","tid":"w78257","tsid":"w78257-s1","tp":"near","rv":4,"ver":1,"fm":["당월"],"rfm":[]}
 {"id":"w44374","sid":"w44374-s1","tid":"w44559","tsid":"w44559-s1","tp":"near","rv":3,"ver":1,"fm":["그때"],"rfm":[]}
@@ -5202,7 +5200,6 @@
 {"id":"w44402","sid":"w44402-s1","tid":"w302842","tsid":"w302842-s2","tp":"association","rv":6,"ver":1,"fm":["존칭"],"rfm":[]}
 {"id":"w44402","sid":"w44402-s1","tid":"w244811","tsid":"w244811-s1","tp":"association","rv":5,"ver":1,"fm":["예절"],"rfm":[]}
 {"id":"w44404","sid":"w44404-s1","tid":"w493945","tsid":"w493945-s1","tp":"association","rv":4,"ver":1,"fm":["출근"],"rfm":[]}
-{"id":"w44404","sid":"w44404-s1","tid":"w314240","tsid":"w314240-s1","tp":"scene","rv":3,"ver":1,"fm":["직장"],"rfm":[]}
 {"id":"w44404","sid":"w44404-s1","tid":"w315441","tsid":"w315441-s1","tp":"association","rv":3,"ver":1,"fm":["직무"],"rfm":[]}
 {"id":"w44404","sid":"w44404-s1","tid":"w173539","tsid":"w173539-s1","tp":"scene","rv":5,"ver":1,"fm":["사무실"],"rfm":[]}
 {"id":"w44404","sid":"w44404-s1","tid":"w466407","tsid":"w466407-s1","tp":"association","rv":5,"ver":1,"fm":["월급"],"rfm":[]}
@@ -8438,7 +8435,6 @@
 {"id":"w44889","sid":"w44889-s2","tid":"w468268","tsid":"w468268-s1","tp":"mood","rv":7,"ver":1,"fm":["웃음"],"rfm":[]}
 {"id":"w44889","sid":"w44889-s2","tid":"w403955","tsid":"w403955-s2","tp":"association","rv":7,"ver":1,"fm":["낙서"],"rfm":[]}
 {"id":"w44889","sid":"w44889-s2","tid":"w412338","tsid":"w412338-s1","tp":"action","rv":5,"ver":1,"fm":["뒤적거리다"],"rfm":[]}
-{"id":"w44889","sid":"w44889-s2","tid":"w313752","tsid":"w313752-s1","tp":"mood","rv":6,"ver":1,"fm":["즐거움"],"rfm":[]}
 {"id":"w44889","sid":"w44889-s2","tt":"따뜻함","tp":"mood","rv":6}
 {"id":"w44889","sid":"w44889-s4","tid":"w505708","tsid":"w505708-s1","tp":"near","rv":1,"ver":1,"fm":["화투"],"rfm":[]}
 {"id":"w44889","sid":"w44889-s4","tid":"w25574","tsid":"w25574-s1","tp":"association","rv":4,"ver":1,"fm":["고스톱"],"rfm":[]}
