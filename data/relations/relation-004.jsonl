@@ -1266,7 +1266,6 @@
 {"id":"w3119","sid":"w3119-s1","tid":"w518810","tsid":"w518810-s7","tp":"near","rv":2,"ver":1,"fm":["거두다"],"rfm":["각수렴"]}
 {"id":"w3119","sid":"w3119-s1","tid":"w196341","tsid":"w196341-s1","tp":"association","rv":4,"ver":1,"fm":["수합"],"rfm":["각수렴"]}
 {"id":"w3120","sid":"w3120-s1","tid":"w506741","tsid":"w506741-s1","tp":"association","rv":5,"ver":1,"fm":["회비"],"rfm":["각수렴하다"]}
-{"id":"w3120","sid":"w3120-s1","tid":"w267546","tsid":"w267546-s1","tp":"association","rv":5,"ver":1,"fm":["의연금"],"rfm":["각수렴하다"]}
 {"id":"w3120","sid":"w3120-s1","tid":"w50230","tsid":"w50230-s1","tp":"association","rv":4,"ver":1,"fm":["기부금"],"rfm":["각수렴하다"]}
 {"id":"w3120","sid":"w3120-s1","tid":"w505887","tsid":"w505887-s1","tp":"association","rv":4,"ver":1,"fm":["후원금"],"rfm":["각수렴하다"]}
 {"id":"w3120","sid":"w3120-s1","tid":"w483370","tsid":"w483370-s1","tp":"association","rv":4,"ver":1,"fm":["찬조금"],"rfm":["각수렴하다"]}
@@ -1816,7 +1815,6 @@
 {"id":"w3218","sid":"w3218-s1","tid":"w387260","tsid":"w387260-s2","tp":"near","rv":2,"ver":1,"fm":["각출"],"rfm":["가추렴하다"]}
 {"id":"w3218","sid":"w3218-s1","tid":"w422440","tsid":"w422440-s1","tp":"near","rv":3,"ver":1,"fm":["모금"],"rfm":["가추렴하다"]}
 {"id":"w3218","sid":"w3218-s1","tid":"w506741","tsid":"w506741-s1","tp":"association","rv":3,"ver":1,"fm":["회비"],"rfm":["가추렴하다"]}
-{"id":"w3218","sid":"w3218-s1","tid":"w267546","tsid":"w267546-s1","tp":"association","rv":4,"ver":1,"fm":["의연금"],"rfm":["가추렴하다"]}
 {"id":"w3218","sid":"w3218-s1","tid":"w438713","tsid":"w438713-s1","tp":"association","rv":4,"ver":1,"fm":["분담금"],"rfm":["가추렴하다"]}
 {"id":"w3218","sid":"w3218-s1","tid":"w438712","tsid":"w438712-s1","tp":"association","rv":4,"ver":1,"fm":["분담"],"rfm":["가추렴하다"]}
 {"id":"w3218","sid":"w3218-s1","tid":"w449603","tsid":"w449603-s1","tp":"near","rv":2,"ver":1,"fm":["수금"],"rfm":["가추렴하다"]}
@@ -5300,7 +5298,7 @@
 {"id":"w3520","sid":"w3520-s2","tid":"w198533","tsid":"w198533-s1","tp":"association","rv":5,"ver":1,"fm":["수사법"],"rfm":["가탁"]}
 {"id":"w3520","sid":"w3520-s2","tid":"w463445","tsid":"w463445-s1","tp":"association","rv":5,"ver":1,"fm":["우화 소설"],"rfm":["가탁"]}
 {"id":"w3520","sid":"w3520-s2","tid":"w392983","tsid":"w392983-s1","tp":"association","rv":5,"ver":1,"fm":["가전체"],"rfm":["가탁"]}
-{"id":"w3520","sid":"w3520-s2","tid":"w267660","tsid":"w267660-s1","tp":"near","rv":4,"ver":1,"fm":["의인화"],"rfm":["가탁"]}
+{"id":"w3520","sid":"w3520-s2","tid":"w267660","tsid":"w267660-s1","tp":"association","rv":4,"ver":1,"fm":["의인화"],"rfm":["가탁"]}
 {"id":"w3520","sid":"w3520-s2","tid":"w447861","tsid":"w447861-s1","tp":"mood","rv":5,"ver":1,"fm":["시정"],"rfm":["가탁"]}
 {"id":"w3520","sid":"w3520-s2","tid":"w499228","tsid":"w499228-s2","tp":"near","rv":2,"ver":1,"fm":["표상"],"rfm":["가탁"]}
 {"id":"w3520","sid":"w3520-s2","tid":"w407430","tsid":"w407430-s1","tp":"association","rv":5,"ver":1,"fm":["기호"],"rfm":["가탁"]}
@@ -5365,7 +5363,7 @@
 {"id":"w3521","sid":"w3521-s2","tid":"w164425","tsid":"w164425-s1","tp":"near","rv":2,"ver":1,"fm":["비유하다"],"rfm":["가탁하다"]}
 {"id":"w3521","sid":"w3521-s2","tid":"w67005","tsid":"w67005-s2","tp":"association","rv":5,"ver":1,"fm":["노래"],"rfm":["가탁하다"]}
 {"id":"w3521","sid":"w3521-s2","tt":"이미지화하다","tp":"action","rv":4}
-{"id":"w3521","sid":"w3521-s2","tid":"w267662","tsid":"w267662-s1","tp":"near","rv":3,"ver":1,"fm":["의인화하다"],"rfm":["가탁하다"]}
+{"id":"w3521","sid":"w3521-s2","tid":"w267662","tsid":"w267662-s1","tp":"association","rv":4,"ver":1,"fm":["의인화하다"],"rfm":["가탁하다"]}
 {"id":"w3521","sid":"w3521-s3","tt":"갖다 붙이기","tp":"near","rv":1}
 {"id":"w3521","sid":"w3521-s3","tt":"끌어다 붙이기","tp":"near","rv":2}
 {"id":"w3521","sid":"w3521-s3","tt":"엮다","tp":"action","rv":5}
@@ -9675,7 +9673,6 @@
 {"id":"w3877","sid":"w3877-s2","tid":"w265952","tsid":"w265952-s1","tp":"near","rv":2,"by":"p"}
 {"id":"w3041","sid":"w3041-s1","tid":"w2663","tsid":"w2663-s1","tp":"near","rv":1,"by":"p"}
 {"id":"w4086","sid":"w4086-s1","tid":"w266987","tsid":"w266987-s1","tp":"near","rv":2,"by":"p"}
-{"id":"w4166","sid":"w4166-s1","tid":"w267047","tsid":"w267047-s1","tp":"action","rv":3,"by":"p"}
 {"id":"w3598","sid":"w3598-s1","tid":"w268219","tsid":"w268219-s1","tp":"near","rv":3,"by":"p"}
 {"id":"w3877","sid":"w3877-s3","tid":"w27227","tsid":"w27227-s2","tp":"association","rv":4,"by":"p"}
 {"id":"w4042","sid":"w4042-s1","tid":"w272696","tsid":"w272696-s1","tp":"near","rv":4,"by":"p"}
