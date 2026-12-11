@@ -495,7 +495,6 @@
 {"id":"w173","sid":"w173-s1","tid":"w303755","tsid":"w303755-s1","tp":"association","rv":3,"ver":1,"fm":["조작"],"rfm":["가동"]}
 {"id":"w173","sid":"w173-s1","tt":"이동식","tp":"association","rv":2}
 {"id":"w173","sid":"w173-s1","tid":"w426591","tsid":"w426591-s1","tp":"association","rv":3,"ver":1,"fm":["바퀴"],"rfm":["가동"]}
-{"id":"w173","sid":"w173-s1","tid":"w258369","tsid":"w258369-s1","tp":"association","rv":4,"ver":1,"fm":["유연성"],"rfm":["가동"]}
 {"id":"w174","sid":"w174-s1","tid":"w270196","tsid":"w270196-s1","tp":"association","rv":3,"ver":1,"fm":["이동"],"rfm":["가동적"]}
 {"id":"w174","sid":"w174-s1","tid":"w465129","tsid":"w465129-s1","tp":"action","rv":3,"ver":1,"fm":["움직이다"],"rfm":["가동적"]}
 {"id":"w174","sid":"w174-s1","tid":"w462208","tsid":"w462208-s1","tp":"action","rv":2,"ver":1,"fm":["옮기다"],"rfm":["가동적"]}
@@ -932,7 +931,6 @@
 {"id":"w263","sid":"w263-s1","tid":"w390929","tsid":"w390929-s3","tp":"association","rv":4,"ver":1,"fm":["계약"],"rfm":["가납"]}
 {"id":"w263","sid":"w263-s1","tid":"w276484","tsid":"w276484-s1","tp":"association","rv":4,"ver":1,"fm":["잠정"],"rfm":["가납"]}
 {"id":"w263","sid":"w263-s1","tid":"w463718","tsid":"w463718-s1","tp":"near","rv":3,"ver":1,"fm":["예치금"],"rfm":["가납"]}
-{"id":"w263","sid":"w263-s1","tid":"w258585","tsid":"w258585-s1","tp":"near","rv":3,"ver":1,"fm":["유치"],"rfm":["가납"]}
 {"id":"w263","sid":"w263-s1","tid":"w131066","tsid":"w131066-s1","tp":"association","rv":4,"ver":1,"fm":["반환"],"rfm":["가납"]}
 {"id":"w264","sid":"w264-s1","tid":"w481216","tsid":"w481216-s1","tp":"association","rv":5,"ver":1,"fm":["조건"],"rfm":["가납하다"]}
 {"id":"w264","sid":"w264-s1","tid":"w3453","tsid":"w3453-s1","tp":"near","rv":2,"ver":1,"fm":["가지급"],"rfm":["가납하다"]}
@@ -3632,7 +3630,7 @@
 {"id":"w707","sid":"w707-s21","tid":"w281247","tsid":"w281247-s1","tp":"near","rv":1,"ver":1,"fm":["작동하다"],"rfm":["가다"]}
 {"id":"w707","sid":"w707-s21","tid":"w406896","tsid":"w406896-s1","tp":"association","rv":4,"ver":1,"fm":["기계"],"rfm":[]}
 {"id":"w707","sid":"w707-s21","tid":"w465129","tsid":"w465129-s5","tp":"near","rv":2,"ver":1,"fm":["움직이다"],"rfm":[]}
-{"id":"w707","sid":"w707-s21","tid":"w259331","tsid":"w259331-s2","tp":"near","rv":3,"ver":1,"fm":["원활"],"rfm":["가다"]}
+{"id":"w707","sid":"w707-s21","tid":"w259331","tsid":"w259331-s2","tp":"association","rv":5,"ver":1,"fm":["원활"],"rfm":["가다"]}
 {"id":"w707","sid":"w707-s21","tid":"w26493","tsid":"w26493-s1","tp":"association","rv":3,"ver":1,"fm":["고장"],"rfm":[]}
 {"id":"w707","sid":"w707-s21","tid":"w448359","tsid":"w448359-s1","tp":"association","rv":3,"ver":1,"fm":["성능"],"rfm":["가다"]}
 {"id":"w707","sid":"w707-s21","tid":"w458597","tsid":"w458597-s1","tp":"association","rv":4,"ver":1,"fm":["엔진"],"rfm":[]}
