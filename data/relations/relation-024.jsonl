@@ -154,7 +154,6 @@
 {"id":"w28277","sid":"w28277-s1","tid":"w346562","tsid":"w346562-s1","tp":"association","rv":5,"ver":1,"fm":["탐정"],"rfm":[]}
 {"id":"w28277","sid":"w28277-s1","tid":"w437536","tsid":"w437536-s2","tp":"association","rv":5,"ver":1,"fm":["비밀"],"rfm":[]}
 {"id":"w28277","sid":"w28277-s1","tid":"w453019","tsid":"w453019-s1","tp":"association","rv":4,"ver":1,"fm":["심문"],"rfm":[]}
-{"id":"w28277","sid":"w28277-s1","tid":"w309055","tsid":"w309055-s1","tp":"association","rv":6,"ver":1,"fm":["증언"],"rfm":[]}
 {"id":"w28277","sid":"w28277-s1","tid":"w441804","tsid":"w441804-s1","tp":"association","rv":5,"ver":1,"fm":["샅샅이"],"rfm":[]}
 {"id":"w28279","sid":"w28279-s1","tid":"w374568","tsid":"w374568-s1","tp":"near","rv":3,"ver":1,"fm":["협력"],"rfm":[]}
 {"id":"w28279","sid":"w28279-s1","tid":"w459225","tsid":"w459225-s1","tp":"near","rv":3,"ver":1,"fm":["연대"],"rfm":[]}
@@ -598,7 +597,6 @@
 {"id":"w28371","sid":"w28371-s2","tid":"w202295","tsid":"w202295-s1","tp":"association","rv":4,"ver":1,"fm":["시멘트"],"rfm":[]}
 {"id":"w28371","sid":"w28371-s2","tid":"w321058","tsid":"w321058-s1","tp":"association","rv":4,"ver":1,"fm":["철근"],"rfm":[]}
 {"id":"w28371","sid":"w28371-s2","tid":"w390929","tsid":"w390929-s1","tp":"action","rv":6,"ver":1,"fm":["계약"],"rfm":[]}
-{"id":"w28371","sid":"w28371-s2","tid":"w308685","tsid":"w308685-s1","tp":"action","rv":4,"ver":1,"fm":["준공"],"rfm":[]}
 {"id":"w28371","sid":"w28371-s2","tid":"w508771","tsid":"w508771-s1","tp":"association","rv":5,"ver":1,"fm":["흙"],"rfm":[]}
 {"id":"w28371","sid":"w28371-s2","tid":"w443442","tsid":"w443442-s1","tp":"association","rv":5,"ver":1,"fm":["삽"],"rfm":[]}
 {"id":"w28371","sid":"w28371-s2","tid":"w475356","tsid":"w475356-s1","tp":"association","rv":6,"ver":1,"fm":["작업복"],"rfm":[]}
@@ -2839,7 +2837,6 @@
 {"id":"w28680","sid":"w28680-s1","tid":"w314274","tsid":"w314274-s1","tp":"near","rv":3,"ver":1,"fm":["진상"],"rfm":[]}
 {"id":"w28680","sid":"w28680-s1","tid":"w33360","tsid":"w33360-s1","tp":"scene","rv":5,"ver":1,"fm":["관청"],"rfm":[]}
 {"id":"w28680","sid":"w28680-s1","tid":"w472824","tsid":"w472824-s1","tp":"association","rv":5,"ver":1,"fm":["임금"],"rfm":[]}
-{"id":"w28680","sid":"w28680-s1","tid":"w309092","tsid":"w309092-s1","tp":"association","rv":7,"ver":1,"fm":["짐꾼"],"rfm":[]}
 {"id":"w28680","sid":"w28680-s1","tid":"w125881","tsid":"w125881-s1","tp":"association","rv":5,"ver":1,"fm":["물품"],"rfm":[]}
 {"id":"w28680","sid":"w28680-s1","tid":"w397133","tsid":"w397133-s1","tp":"association","rv":6,"ver":1,"fm":["곡물"],"rfm":[]}
 {"id":"w28680","sid":"w28680-s1","tid":"w402903","tsid":"w402903-s1","tp":"association","rv":6,"ver":1,"fm":["나라"],"rfm":[]}
@@ -4351,7 +4348,6 @@
 {"id":"w28947","sid":"w28947-s1","tid":"w350058","tsid":"w350058-s1","tp":"near","rv":3,"ver":1,"fm":["토목공사","토목 공사"],"rfm":[]}
 {"id":"w28947","sid":"w28947-s1","tid":"w443558","tsid":"w443558-s2","tp":"action","rv":4,"ver":1,"fm":["설계"],"rfm":[]}
 {"id":"w28947","sid":"w28947-s1","tt":"사회 기반 시설","tp":"association","rv":5}
-{"id":"w28947","sid":"w28947-s1","tid":"w308685","tsid":"w308685-s1","tp":"action","rv":5,"ver":1,"fm":["준공"],"rfm":[]}
 {"id":"w28947","sid":"w28947-s1","tid":"w29976","tsid":"w29976-s1","tp":"scene","rv":3,"ver":1,"fm":["공사장"],"rfm":[]}
 {"id":"w28947","sid":"w28947-s1","tid":"w399872","tsid":"w399872-s1","tp":"association","rv":5,"ver":1,"fm":["기중기"],"rfm":[]}
 {"id":"w28947","sid":"w28947-s1","tid":"w186070","tsid":"w186070-s1","tp":"association","rv":5,"ver":1,"fm":["설계도"],"rfm":[]}
@@ -5092,7 +5088,7 @@
 {"id":"w29167","sid":"w29167-s1","tid":"w456264","tsid":"w456264-s1","tp":"scene","rv":7,"ver":1,"fm":["아침잠"],"rfm":[]}
 {"id":"w29169","sid":"w29169-s1","tt":"공사 기한","tp":"association","rv":3}
 {"id":"w29169","sid":"w29169-s1","tid":"w323347","tsid":"w323347-s1","tp":"action","rv":3,"ver":1,"fm":["착공"],"rfm":[]}
-{"id":"w29169","sid":"w29169-s1","tid":"w308685","tsid":"w308685-s1","tp":"action","rv":3,"ver":1,"fm":["준공"],"rfm":[]}
+{"id":"w29169","sid":"w29169-s1","tid":"w308685","tsid":"w308685-s1","tp":"association","rv":3,"ver":1,"fm":["준공"],"rfm":[]}
 {"id":"w29169","sid":"w29169-s1","tid":"w31247","tsid":"w31247-s1","tp":"association","rv":3,"ver":1,"fm":["공정"],"rfm":[]}
 {"id":"w29169","sid":"w29169-s1","tid":"w264670","tsid":"w264670-s1","tp":"association","rv":3,"ver":1,"fm":["일정"],"rfm":[]}
 {"id":"w29169","sid":"w29169-s1","tt":"건설 현장","tp":"scene","rv":5}
