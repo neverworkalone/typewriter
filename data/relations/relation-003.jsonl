@@ -886,7 +886,6 @@
 {"id":"w1663","sid":"w1663-s1","tid":"w457614","tsid":"w457614-s1","tp":"association","rv":5,"ver":1,"fm":["약품"],"rfm":["가류하다"]}
 {"id":"w1663","sid":"w1663-s1","tid":"w504837","tsid":"w504837-s1","tp":"association","rv":6,"ver":1,"fm":["화학"],"rfm":["가류하다"]}
 {"id":"w1663","sid":"w1663-s1","tid":"w392942","tsid":"w392942-s1","tp":"action","rv":4,"ver":1,"fm":["가열"],"rfm":["가류하다"]}
-{"id":"w1663","sid":"w1663-s1","tid":"w342902","tsid":"w342902-s1","tp":"association","rv":6,"ver":1,"fm":["타이어"],"rfm":["가류하다"]}
 {"id":"w1663","sid":"w1663-s1","tid":"w346220","tsid":"w346220-s3","tp":"association","rv":5,"ver":1,"fm":["탄력"],"rfm":["가류하다"]}
 {"id":"w1663","sid":"w1663-s1","tid":"w398338","tsid":"w398338-s1","tp":"association","rv":7,"ver":1,"fm":["공업"],"rfm":["가류하다"]}
 {"id":"w1663","sid":"w1663-s1","tid":"w23478","tsid":"w23478-s1","tp":"association","rv":7,"ver":1,"fm":["고무나무"],"rfm":["가류하다"]}
@@ -1161,7 +1160,6 @@
 {"id":"w1733","sid":"w1733-s1","tid":"w469960","tsid":"w469960-s2","tp":"association","rv":5,"ver":1,"fm":["유황"],"rfm":["가류"]}
 {"id":"w1733","sid":"w1733-s1","tid":"w23246","tsid":"w23246-s1","tp":"association","rv":6,"ver":1,"fm":["고무공업"],"rfm":["가류"]}
 {"id":"w1733","sid":"w1733-s1","tt":"고무경화","tp":"near","rv":3}
-{"id":"w1733","sid":"w1733-s1","tid":"w342902","tsid":"w342902-s1","tp":"association","rv":6,"ver":1,"fm":["타이어"],"rfm":["가류"]}
 {"id":"w1733","sid":"w1733-s1","tid":"w427379","tsid":"w427379-s4","tp":"association","rv":6,"ver":1,"fm":["반응"],"rfm":["가류"]}
 {"id":"w1733","sid":"w1733-s1","tid":"w497151","tsid":"w497151-s1","tp":"association","rv":5,"ver":1,"fm":["탄성체"],"rfm":["가류"]}
 {"id":"w1733","sid":"w1733-s1","tid":"w63806","tsid":"w63806-s1","tp":"association","rv":7,"ver":1,"fm":["내열성"],"rfm":["가류"]}
@@ -4554,7 +4552,7 @@
 {"id":"w2588","sid":"w2588-s2","tt":"연료통","tp":"association","rv":4}
 {"id":"w2588","sid":"w2588-s2","tid":"w428957","tsid":"w428957-s1","tp":"scene","rv":5,"ver":1,"fm":["벽난로"],"rfm":["가스"]}
 {"id":"w2588","sid":"w2588-s4","tid":"w432527","tsid":"w432527-s1","tp":"near","rv":2,"ver":1,"fm":["방귀"],"rfm":["가스"]}
-{"id":"w2588","sid":"w2588-s4","tid":"w343548","tsid":"w343548-s1","tp":"near","rv":3,"ver":1,"fm":["트림"],"rfm":["가스"]}
+{"id":"w2588","sid":"w2588-s4","tid":"w343548","tsid":"w343548-s1","tp":"association","rv":3,"ver":1,"fm":["트림"],"rfm":["가스"]}
 {"id":"w2588","sid":"w2588-s4","tid":"w149157","tsid":"w149157-s1","tp":"sensory","rv":3,"ver":1,"fm":["복부 팽만"],"rfm":["가스"]}
 {"id":"w2588","sid":"w2588-s4","tid":"w371381","tsid":"w371381-s1","tp":"association","rv":3,"ver":1,"fm":["헛배"],"rfm":["가스"]}
 {"id":"w2588","sid":"w2588-s4","tt":"부글거림","tp":"sensory","rv":4}
