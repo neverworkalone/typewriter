@@ -2268,7 +2268,7 @@
 {"id":"w203226","sid":"w203226-s2","tid":"w158986","tsid":"w158986-s1","tp":"association","rv":6,"ver":1,"fm":["부서"],"rfm":[]}
 {"id":"w203226","sid":"w203226-s2","tid":"w459225","tsid":"w459225-s1","tp":"association","rv":5,"ver":1,"fm":["연대"],"rfm":[]}
 {"id":"w203226","sid":"w203226-s2","tid":"w390810","tsid":"w390810-s2","tp":"association","rv":5,"ver":1,"fm":["결속"],"rfm":[]}
-{"id":"w203226","sid":"w203226-s2","tid":"w338072","tsid":"w338072-s1","tp":"mood","rv":5,"ver":1,"fm":["친밀"],"rfm":[]}
+{"id":"w203226","sid":"w203226-s2","tid":"w338072","tsid":"w338072-s1","tp":"association","rv":5,"ver":1,"fm":["친밀"],"rfm":[]}
 {"id":"w203226","sid":"w203226-s2","tid":"w504476","tsid":"w504476-s2","tp":"association","rv":5,"ver":1,"fm":["호흡"],"rfm":[]}
 {"id":"w203226","sid":"w203226-s2","tid":"w502448","tsid":"w502448-s1","tp":"association","rv":5,"ver":1,"fm":["합심"],"rfm":[]}
 {"id":"w203226","sid":"w203226-s2","tid":"w466267","tsid":"w466267-s1","tp":"association","rv":5,"ver":1,"fm":["유대"],"rfm":[]}
@@ -3815,7 +3815,7 @@
 {"id":"w203447","sid":"w203447-s1","tid":"w468919","tsid":"w468919-s1","tp":"association","rv":5,"ver":1,"fm":["응시하다"],"rfm":[]}
 {"id":"w203453","sid":"w203453-s1","tid":"w406094","tsid":"w406094-s1","tp":"association","rv":4,"ver":1,"fm":["너스레"],"rfm":[]}
 {"id":"w203453","sid":"w203453-s1","tid":"w486852","tsid":"w486852-s1","tp":"near","rv":4,"ver":1,"fm":["지껄이다"],"rfm":[]}
-{"id":"w203453","sid":"w203453-s1","tid":"w338492","tsid":"w338492-s1","tp":"sensory","rv":5,"ver":1,"fm":["키득"],"rfm":[]}
+{"id":"w203453","sid":"w203453-s1","tid":"w338492","tsid":"w338492-s1","tp":"association","rv":6,"ver":1,"fm":["키득"],"rfm":[]}
 {"id":"w203453","sid":"w203453-s1","tid":"w284647","tsid":"w284647-s1","tp":"action","rv":5,"ver":1,"fm":["재잘대다"],"rfm":[]}
 {"id":"w203453","sid":"w203453-s1","tid":"w369917","tsid":"w369917-s1","tp":"action","rv":6,"ver":1,"fm":["해죽거리다"],"rfm":[]}
 {"id":"w203453","sid":"w203453-s1","tid":"w408358","tsid":"w408358-s1","tp":"near","rv":3,"ver":1,"fm":["노닥거리다"],"rfm":[]}
@@ -3828,7 +3828,6 @@
 {"id":"w203453","sid":"w203453-s1","tid":"w451383","tsid":"w451383-s1","tp":"near","rv":2,"ver":1,"fm":["시시덕"],"rfm":[]}
 {"id":"w203454","sid":"w203454-s1","tid":"w406094","tsid":"w406094-s1","tp":"association","rv":5,"ver":1,"fm":["너스레"],"rfm":[]}
 {"id":"w203454","sid":"w203454-s1","tid":"w486852","tsid":"w486852-s1","tp":"near","rv":3,"ver":1,"fm":["지껄이다"],"rfm":[]}
-{"id":"w203454","sid":"w203454-s1","tid":"w338492","tsid":"w338492-s1","tp":"sensory","rv":5,"ver":1,"fm":["키득"],"rfm":[]}
 {"id":"w203454","sid":"w203454-s1","tid":"w408358","tsid":"w408358-s1","tp":"near","rv":3,"ver":1,"fm":["노닥거리다"],"rfm":[]}
 {"id":"w203454","sid":"w203454-s1","tid":"w477075","tsid":"w477075-s1","tp":"sensory","rv":6,"ver":1,"fm":["주절주절"],"rfm":[]}
 {"id":"w203454","sid":"w203454-s1","tid":"w385497","tsid":"w385497-s1","tp":"sensory","rv":6,"ver":1,"fm":["히죽"],"rfm":[]}
@@ -4171,7 +4170,6 @@
 {"id":"w203547","sid":"w203547-s1","tid":"w479600","tsid":"w479600-s1","tp":"association","rv":4,"ver":1,"fm":["정직"],"rfm":[]}
 {"id":"w203547","sid":"w203547-s1","tid":"w299665","tsid":"w299665-s1","tp":"association","rv":4,"ver":1,"fm":["정학"],"rfm":[]}
 {"id":"w203547","sid":"w203547-s1","tid":"w492980","tsid":"w492980-s1","tp":"association","rv":5,"ver":1,"fm":["침묵"],"rfm":[]}
-{"id":"w203547","sid":"w203547-s1","tid":"w338604","tsid":"w338604-s1","tp":"association","rv":5,"ver":1,"fm":["칩거"],"rfm":[]}
 {"id":"w203547","sid":"w203547-s1","tid":"w129736","tsid":"w129736-s1","tp":"association","rv":5,"ver":1,"fm":["반성문"],"rfm":[]}
 {"id":"w203547","sid":"w203547-s1","tid":"w398632","tsid":"w398632-s1","tp":"scene","rv":7,"ver":1,"fm":["교무실"],"rfm":[]}
 {"id":"w203547","sid":"w203547-s1","tid":"w383887","tsid":"w383887-s1","tp":"association","rv":5,"ver":1,"fm":["훈계"],"rfm":[]}
@@ -5107,7 +5105,6 @@
 {"id":"w203779","sid":"w203779-s1","tid":"w453240","tsid":"w453240-s1","tp":"near","rv":5,"ver":1,"fm":["암살하다"],"rfm":[]}
 {"id":"w203779","sid":"w203779-s1","tid":"w502811","tsid":"w502811-s3","tp":"near","rv":5,"ver":1,"fm":["해치다"],"rfm":[]}
 {"id":"w203779","sid":"w203779-s1","tid":"w459840","tsid":"w459840-s1","tp":"association","rv":6,"ver":1,"fm":["역모"],"rfm":[]}
-{"id":"w203779","sid":"w203779-s1","tid":"w338800","tsid":"w338800-s1","tp":"association","rv":7,"ver":1,"fm":["쿠데타"],"rfm":[]}
 {"id":"w203779","sid":"w203779-s1","tt":"군주살해하다","tp":"near","rv":3}
 {"id":"w203779","sid":"w203779-s1","tt":"존속살해하다","tp":"near","rv":3}
 {"id":"w203779","sid":"w203779-s1","tid":"w482460","tsid":"w482460-s1","tp":"near","rv":4,"ver":1,"fm":["죽이다"],"rfm":[]}
