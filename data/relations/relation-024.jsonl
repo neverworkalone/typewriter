@@ -966,7 +966,7 @@
 {"id":"w28446","sid":"w28446-s2","tid":"w176874","tsid":"w176874-s1","tp":"association","rv":4,"ver":1,"fm":["생산자"],"rfm":[]}
 {"id":"w28446","sid":"w28446-s2","tid":"w202887","tsid":"w202887-s1","tp":"association","rv":3,"ver":1,"fm":["시장균형","시장 균형"],"rfm":[]}
 {"id":"w28446","sid":"w28446-s2","tid":"w175694","tsid":"w175694-s2","tp":"association","rv":3,"ver":1,"fm":["상품"],"rfm":[]}
-{"id":"w28446","sid":"w28446-s2","tid":"w346579","tsid":"w346579-s1","tp":"action","rv":3,"ver":1,"fm":["판매"],"rfm":[]}
+{"id":"w28446","sid":"w28446-s2","tid":"w346579","tsid":"w346579-s1","tp":"association","rv":3,"ver":1,"fm":["판매"],"rfm":[]}
 {"id":"w28446","sid":"w28446-s2","tid":"w443169","tsid":"w443169-s1","tp":"action","rv":4,"ver":1,"fm":["생산"],"rfm":[]}
 {"id":"w28446","sid":"w28446-s2","tid":"w357136","tsid":"w357136-s1","tp":"association","rv":5,"ver":1,"fm":["품귀"],"rfm":[]}
 {"id":"w28446","sid":"w28446-s2","tid":"w392398","tsid":"w392398-s1","tp":"association","rv":4,"ver":1,"fm":["경제"],"rfm":[]}
@@ -1010,7 +1010,7 @@
 {"id":"w28447","sid":"w28447-s2","tid":"w467342","tsid":"w467342-s3","tp":"action","rv":4,"ver":1,"fm":["유통하다"],"rfm":[]}
 {"id":"w28447","sid":"w28447-s2","tid":"w329021","tsid":"w329021-s2","tp":"action","rv":4,"ver":1,"fm":["출하하다"],"rfm":[]}
 {"id":"w28447","sid":"w28447-s2","tid":"w62052","tsid":"w62052-s1","tp":"action","rv":5,"ver":1,"fm":["납품하다"],"rfm":[]}
-{"id":"w28447","sid":"w28447-s2","tid":"w346581","tsid":"w346581-s1","tp":"near","rv":3,"ver":1,"fm":["판매하다"],"rfm":[]}
+{"id":"w28447","sid":"w28447-s2","tid":"w346581","tsid":"w346581-s1","tp":"action","rv":4,"ver":1,"fm":["판매하다"],"rfm":[]}
 {"id":"w28447","sid":"w28447-s2","tid":"w176359","tsid":"w176359-s1","tp":"action","rv":5,"ver":1,"fm":["생산하다"],"rfm":[]}
 {"id":"w28447","sid":"w28447-s2","tid":"w282561","tsid":"w282561-s1","tp":"association","rv":3,"ver":1,"fm":["재화"],"rfm":[]}
 {"id":"w28447","sid":"w28447-s2","tid":"w247981","tsid":"w247981-s1","tp":"association","rv":3,"ver":1,"fm":["용역"],"rfm":[]}
@@ -4381,7 +4381,6 @@
 {"id":"w28969","sid":"w28969-s1","tid":"w355530","tsid":"w355530-s1","tp":"action","rv":4,"ver":1,"fm":["포위되다"],"rfm":[]}
 {"id":"w28969","sid":"w28969-s1","tid":"w368549","tsid":"w368549-s1","tp":"near","rv":2,"ver":1,"fm":["함락되다"],"rfm":[]}
 {"id":"w28969","sid":"w28969-s1","tid":"w474725","tsid":"w474725-s1","tp":"scene","rv":5,"ver":1,"fm":["전선"],"rfm":[]}
-{"id":"w28969","sid":"w28969-s1","tid":"w347430","tsid":"w347430-s1","tp":"association","rv":4,"ver":1,"fm":["패전"],"rfm":[]}
 {"id":"w28969","sid":"w28969-s1","tid":"w436171","tsid":"w436171-s1","tp":"near","rv":4,"ver":1,"fm":["빼앗기다"],"rfm":[]}
 {"id":"w28969","sid":"w28969-s1","tid":"w287372","tsid":"w287372-s2","tp":"near","rv":2,"ver":1,"fm":["점령되다"],"rfm":[]}
 {"id":"w28969","sid":"w28969-s1","tid":"w423398","tsid":"w423398-s7","tp":"near","rv":5,"ver":1,"fm":["무너지다"],"rfm":[]}
@@ -7131,7 +7130,6 @@
 {"id":"w29219","sid":"w29219-s2","tid":"w303757","tsid":"w303757-s2","tp":"action","rv":4,"by":"p"}
 {"id":"w29219","sid":"w29219-s2","tid":"w437890","tsid":"w437890-s3","tp":"association","rv":4,"by":"p"}
 {"id":"w29243","sid":"w29243-s1","tid":"w334610","tsid":"w334610-s1","tp":"association","rv":5,"by":"p"}
-{"id":"w29243","sid":"w29243-s1","tid":"w347346","tsid":"w347346-s1","tp":"action","rv":5,"by":"p"}
 {"id":"w29243","sid":"w29243-s1","tid":"w47337","tsid":"w47337-s2","tp":"near","rv":2,"by":"p"}
 {"id":"w29243","sid":"w29243-s1","tid":"w503318","tsid":"w503318-s1","tp":"near","rv":3,"by":"p"}
 {"id":"w29245","sid":"w29245-s1","tid":"w489957","tsid":"w489957-s1","tp":"near","rv":3,"by":"p"}
