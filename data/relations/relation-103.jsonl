@@ -2693,7 +2693,6 @@
 {"id":"w140310","sid":"w140310-s1","tid":"w197341","tsid":"w197341-s1","tp":"action","rv":4,"ver":1,"fm":["송전하다"],"rfm":[]}
 {"id":"w140310","sid":"w140310-s1","tid":"w193196","tsid":"w193196-s1","tp":"association","rv":6,"ver":1,"fm":["송전탑"],"rfm":[]}
 {"id":"w140310","sid":"w140310-s1","tid":"w444959","tsid":"w444959-s2","tp":"association","rv":4,"ver":1,"fm":["수력"],"rfm":[]}
-{"id":"w140310","sid":"w140310-s1","tid":"w376967","tsid":"w376967-s1","tp":"association","rv":5,"ver":1,"fm":["화력"],"rfm":[]}
 {"id":"w140310","sid":"w140310-s1","tid":"w432237","tsid":"w432237-s1","tp":"association","rv":7,"ver":1,"fm":["변압기"],"rfm":[]}
 {"id":"w140310","sid":"w140310-s1","tid":"w474713","tsid":"w474713-s1","tp":"association","rv":6,"ver":1,"fm":["전선"],"rfm":[]}
 {"id":"w140310","sid":"w140310-s1","tid":"w471897","tsid":"w471897-s2","tp":"association","rv":5,"ver":1,"fm":["자석"],"rfm":[]}
@@ -4346,7 +4345,6 @@
 {"id":"w140620","sid":"w140620-s1","tid":"w398879","tsid":"w398879-s1","tp":"association","rv":6,"ver":1,"fm":["교활"],"rfm":[]}
 {"id":"w140620","sid":"w140620-s1","tid":"w25608","tsid":"w25608-s2","tp":"association","rv":4,"ver":1,"fm":["고발"],"rfm":[]}
 {"id":"w140620","sid":"w140620-s1","tid":"w430393","tsid":"w430393-s1","tp":"association","rv":2,"ver":1,"fm":["범죄"],"rfm":[]}
-{"id":"w140622","sid":"w140622-s1","tid":"w377674","tsid":"w377674-s1","tp":"near","rv":3,"ver":1,"fm":["홍수"],"rfm":[]}
 {"id":"w140622","sid":"w140622-s1","tid":"w434586","tsid":"w434586-s1","tp":"near","rv":1,"ver":1,"fm":["범람"],"rfm":[]}
 {"id":"w140622","sid":"w140622-s1","tid":"w479726","tsid":"w479726-s1","tp":"association","rv":5,"ver":1,"fm":["제방"],"rfm":[]}
 {"id":"w140622","sid":"w140622-s1","tid":"w392159","tsid":"w392159-s1","tp":"association","rv":5,"ver":1,"fm":["강둑"],"rfm":[]}
@@ -4358,7 +4356,6 @@
 {"id":"w140623","sid":"w140623-s1","tid":"w405549","tsid":"w405549-s1","tp":"near","rv":2,"ver":1,"fm":["넘치다"],"rfm":[]}
 {"id":"w140623","sid":"w140623-s1","tid":"w437249","tsid":"w437249-s1","tp":"action","rv":4,"ver":1,"fm":["불어나다"],"rfm":[]}
 {"id":"w140623","sid":"w140623-s1","tt":"월류","tp":"near","rv":3}
-{"id":"w140623","sid":"w140623-s1","tid":"w377674","tsid":"w377674-s1","tp":"association","rv":3,"ver":1,"fm":["홍수"],"rfm":[]}
 {"id":"w140623","sid":"w140623-s1","tid":"w385702","tsid":"w385702-s1","tp":"near","rv":2,"ver":1,"fm":["흘러넘치다"],"rfm":[]}
 {"id":"w140623","sid":"w140623-s1","tid":"w507975","tsid":"w507975-s1","tp":"action","rv":5,"ver":1,"fm":["휩쓸다"],"rfm":[]}
 {"id":"w140623","sid":"w140623-s1","tid":"w423398","tsid":"w423398-s1","tp":"action","rv":7,"ver":1,"fm":["무너지다"],"rfm":[]}
@@ -7112,7 +7109,6 @@
 {"id":"w141119","sid":"w141119-s8","tid":"w373654","tsid":"w373654-s1","tp":"association","rv":5,"ver":1,"fm":["호전"],"rfm":[]}
 {"id":"w141119","sid":"w141119-s8","tid":"w200943","tsid":"w200943-s2","tp":"association","rv":5,"ver":1,"fm":["순풍"],"rfm":[]}
 {"id":"w141119","sid":"w141119-s8","tid":"w450842","tsid":"w450842-s1","tp":"near","rv":5,"ver":1,"fm":["순조롭다"],"rfm":[]}
-{"id":"w141119","sid":"w141119-s8","tid":"w377143","tsid":"w377143-s1","tp":"association","rv":6,"ver":1,"fm":["호황"],"rfm":[]}
 {"id":"w141119","sid":"w141119-s8","tid":"w383071","tsid":"w383071-s1","tp":"near","rv":2,"ver":1,"fm":["희망차다"],"rfm":[]}
 {"id":"w141119","sid":"w141119-s9","tid":"w487758","tsid":"w487758-s1","tp":"association","rv":5,"ver":1,"fm":["척척박사"],"rfm":[]}
 {"id":"w141119","sid":"w141119-s9","tid":"w407380","tsid":"w407380-s1","tp":"near","rv":3,"ver":1,"fm":["능통하다"],"rfm":[]}
@@ -7879,7 +7875,7 @@
 {"id":"w141152","sid":"w141152-s1","tid":"w141151","tsid":"w141151-s1","tp":"scene","rv":2,"by":"p"}
 {"id":"w141151","sid":"w141151-s1","tid":"w141153","tsid":"w141153-s1","tp":"near","rv":1,"by":"p"}
 {"id":"w141151","sid":"w141151-s1","tid":"w22349","tsid":"w22349-s1","tp":"near","rv":3,"by":"p"}
-{"id":"w141152","sid":"w141152-s1","tid":"w377117","tsid":"w377117-s1","tp":"mood","rv":4,"by":"p"}
+{"id":"w141152","sid":"w141152-s1","tid":"w377117","tsid":"w377117-s1","tp":"scene","rv":6,"by":"p"}
 {"id":"w139950","sid":"w139950-s1","tt":"기름막","tp":"sensory","rv":4,"by":"p"}
 {"id":"w140041","sid":"w140041-s1","tt":"발차기","tp":"association","rv":4,"by":"p"}
 {"id":"w140046","sid":"w140046-s2","tt":"급전개","tp":"near","rv":3,"by":"p"}
