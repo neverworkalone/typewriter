@@ -2,7 +2,6 @@
 {"id":"w101192","sid":"w101192-s1","tt":"설벽","tp":"scene","rv":7}
 {"id":"w101192","sid":"w101192-s1","tt":"위험 구간","tp":"near","rv":3}
 {"id":"w101192","sid":"w101192-s1","tt":"눈더미","tp":"association","rv":6}
-{"id":"w101192","sid":"w101192-s1","tid":"w438796","tsid":"w438796-s1","tp":"association","rv":5,"ver":1,"fm":["빙설"],"rfm":[]}
 {"id":"w101192","sid":"w101192-s1","tid":"w400057","tsid":"w400057-s2","tp":"near","rv":4,"ver":1,"fm":["길목"],"rfm":[]}
 {"id":"w101192","sid":"w101192-s1","tid":"w469237","tsid":"w469237-s1","tp":"mood","rv":5,"ver":1,"fm":["위험"],"rfm":[]}
 {"id":"w101192","sid":"w101192-s1","tid":"w449386","tsid":"w449386-s1","tp":"association","rv":3,"ver":1,"fm":["설붕"],"rfm":[]}
@@ -16,9 +15,7 @@
 {"id":"w101193","sid":"w101193-s1","tt":"설벽","tp":"scene","rv":6}
 {"id":"w101193","sid":"w101193-s1","tt":"위험 구간","tp":"near","rv":4}
 {"id":"w101193","sid":"w101193-s1","tt":"눈더미","tp":"association","rv":5}
-{"id":"w101193","sid":"w101193-s1","tid":"w438796","tsid":"w438796-s1","tp":"association","rv":5,"ver":1,"fm":["빙설"],"rfm":[]}
 {"id":"w101193","sid":"w101193-s1","tid":"w469237","tsid":"w469237-s1","tp":"association","rv":4,"ver":1,"fm":["위험"],"rfm":[]}
-{"id":"w101193","sid":"w101193-s1","tid":"w438146","tsid":"w438146-s2","tp":"scene","rv":6,"ver":1,"fm":["빙벽"],"rfm":[]}
 {"id":"w101193","sid":"w101193-s1","tt":"설사면","tp":"scene","rv":4}
 {"id":"w101193","sid":"w101193-s1","tt":"산악 가이드","tp":"association","rv":7}
 {"id":"w101193","sid":"w101193-s1","tid":"w501398","tsid":"w501398-s1","tp":"scene","rv":7,"ver":1,"fm":["협곡"],"rfm":[]}
@@ -502,7 +499,7 @@
 {"id":"w102549","sid":"w102549-s1","tid":"w421488","tsid":"w421488-s1","tp":"sensory","rv":4,"ver":1,"fm":["멀미"],"rfm":[]}
 {"id":"w102549","sid":"w102549-s1","tid":"w357471","tsid":"w357471-s1","tp":"association","rv":6,"ver":1,"fm":["편주"],"rfm":[]}
 {"id":"w102549","sid":"w102549-s1","tid":"w135845","tsid":"w135845-s1","tp":"association","rv":4,"ver":1,"fm":["배"],"rfm":[]}
-{"id":"w102549","sid":"w102549-s1","tid":"w438085","tsid":"w438085-s1","tp":"association","rv":4,"ver":1,"fm":["비행기"],"rfm":[]}
+{"id":"w102549","sid":"w102549-s1","tid":"w438085","tsid":"w438085-s1","tp":"sensory","rv":4,"ver":1,"fm":["비행기"],"rfm":[]}
 {"id":"w102549","sid":"w102549-s1","tid":"w43438","tsid":"w43438-s1","tp":"association","rv":5,"ver":1,"fm":["균형"],"rfm":[]}
 {"id":"w102549","sid":"w102549-s1","tid":"w50800","tsid":"w50800-s3","tp":"association","rv":5,"ver":1,"fm":["기울기"],"rfm":[]}
 {"id":"w102549","sid":"w102549-s1","tid":"w444615","tsid":"w444615-s1","tp":"association","rv":5,"ver":1,"fm":["선체"],"rfm":[]}
@@ -565,7 +562,7 @@
 {"id":"w103104","sid":"w103104-s1","tid":"w456806","tsid":"w456806-s2","tp":"association","rv":8,"ver":1,"fm":["양복"],"rfm":[]}
 {"id":"w103104","sid":"w103104-s1","tt":"카키빛","tp":"sensory","rv":7}
 {"id":"w103104","sid":"w103104-s1","tid":"w61377","tsid":"w61377-s3","tp":"sensory","rv":7,"ver":1,"fm":["남색"],"rfm":[]}
-{"id":"w103104","sid":"w103104-s1","tid":"w438071","tsid":"w438071-s1","tp":"sensory","rv":5,"ver":1,"fm":["빗발"],"rfm":[]}
+{"id":"w103104","sid":"w103104-s1","tid":"w438071","tsid":"w438071-s1","tp":"scene","rv":6,"ver":1,"fm":["빗발"],"rfm":[]}
 {"id":"w103104","sid":"w103104-s1","tid":"w482770","tsid":"w482770-s3","tp":"sensory","rv":7,"ver":1,"fm":["주름"],"rfm":[]}
 {"id":"w103104","sid":"w103104-s1","tid":"w480232","tsid":"w480232-s1","tp":"scene","rv":8,"ver":1,"fm":["정류장"],"rfm":[]}
 {"id":"w103104","sid":"w103104-s1","tid":"w450921","tsid":"w450921-s1","tp":"sensory","rv":6,"ver":1,"fm":["습기"],"rfm":[]}
