@@ -1970,7 +1970,6 @@
 {"id":"w288218","sid":"w288218-s1","tid":"w315298","tsid":"w315298-s1","tp":"association","rv":4,"ver":1,"fm":["지정석"],"rfm":[]}
 {"id":"w288220","sid":"w288220-s1","tid":"w473863","tsid":"w473863-s1","tp":"near","rv":1,"ver":1,"fm":["재정"],"rfm":[]}
 {"id":"w288220","sid":"w288220-s1","tid":"w413299","tsid":"w413299-s1","tp":"association","rv":3,"ver":1,"fm":["돈"],"rfm":[]}
-{"id":"w288220","sid":"w288220-s1","tid":"w009","tsid":"w009-s1","tp":"association","rv":5,"ver":1,"fm":["가계"],"rfm":[]}
 {"id":"w288220","sid":"w288220-s1","tid":"w476625","tsid":"w476625-s1","tp":"near","rv":2,"ver":1,"fm":["재무"],"rfm":[]}
 {"id":"w288220","sid":"w288220-s1","tid":"w445055","tsid":"w445055-s1","tp":"association","rv":5,"ver":1,"fm":["세무"],"rfm":[]}
 {"id":"w288220","sid":"w288220-s1","tid":"w447560","tsid":"w447560-s1","tp":"association","rv":5,"ver":1,"fm":["세금"],"rfm":[]}
@@ -2518,7 +2517,6 @@
 {"id":"w288396","sid":"w288396-s1","tid":"w456624","tsid":"w456624-s1","tp":"association","rv":6,"ver":1,"fm":["여객선"],"rfm":[]}
 {"id":"w288396","sid":"w288396-s1","tid":"w444428","tsid":"w444428-s1","tp":"scene","rv":6,"ver":1,"fm":["선착장"],"rfm":[]}
 {"id":"w288397","sid":"w288397-s1","tid":"w378483","tsid":"w378483-s1","tp":"scene","rv":3,"ver":1,"fm":["환승역"],"rfm":[]}
-{"id":"w288397","sid":"w288397-s1","tid":"w536167","tsid":"w536167-s1","tp":"association","rv":6,"ver":1,"fm":["교통카드"],"rfm":[]}
 {"id":"w288397","sid":"w288397-s1","tt":"연결편","tp":"association","rv":4}
 {"id":"w288397","sid":"w288397-s1","tid":"w408624","tsid":"w408624-s1","tp":"association","rv":4,"ver":1,"fm":["노선"],"rfm":[]}
 {"id":"w288397","sid":"w288397-s1","tid":"w444428","tsid":"w444428-s1","tp":"scene","rv":6,"ver":1,"fm":["선착장"],"rfm":[]}
@@ -3315,7 +3313,6 @@
 {"id":"w288702","sid":"w288702-s1","tid":"w464725","tsid":"w464725-s1","tp":"near","rv":3,"ver":1,"fm":["용어"],"rfm":[]}
 {"id":"w288702","sid":"w288702-s1","tid":"w471624","tsid":"w471624-s1","tp":"association","rv":5,"ver":1,"fm":["은어"],"rfm":[]}
 {"id":"w288702","sid":"w288702-s1","tid":"w360844","tsid":"w360844-s1","tp":"near","rv":2,"ver":1,"fm":["학술어"],"rfm":[]}
-{"id":"w288702","sid":"w288702-s1","tid":"w226607","tsid":"w226607-s2","tp":"association","rv":6,"ver":1,"fm":["약어"],"rfm":[]}
 {"id":"w288702","sid":"w288702-s1","tid":"w517553","tsid":"w517553-s1","tp":"near","rv":1,"ver":1,"fm":["전문용어"],"rfm":[]}
 {"id":"w288702","sid":"w288702-s1","tid":"w456025","tsid":"w456025-s1","tp":"association","rv":4,"ver":1,"fm":["어휘"],"rfm":[]}
 {"id":"w288702","sid":"w288702-s1","tid":"w224753","tsid":"w224753-s1","tp":"association","rv":6,"ver":1,"fm":["언어"],"rfm":[]}
@@ -4149,7 +4146,6 @@
 {"id":"w289008","sid":"w289008-s1","tt":"에너지 비용","tp":"near","rv":5}
 {"id":"w289008","sid":"w289008-s1","tid":"w489971","tsid":"w489971-s1","tp":"association","rv":4,"ver":1,"fm":["청구서"],"rfm":[]}
 {"id":"w289008","sid":"w289008-s1","tid":"w280242","tsid":"w280242-s1","tp":"near","rv":2,"ver":1,"fm":["전기세"],"rfm":[]}
-{"id":"w289008","sid":"w289008-s1","tid":"w016","tsid":"w016-s1","tp":"association","rv":6,"ver":1,"fm":["가계부"],"rfm":[]}
 {"id":"w289008","sid":"w289008-s1","tid":"w398020","tsid":"w398020-s1","tp":"association","rv":6,"ver":1,"fm":["관리비"],"rfm":[]}
 {"id":"w289008","sid":"w289008-s1","tid":"w478726","tsid":"w478726-s1","tp":"association","rv":5,"ver":1,"fm":["절약"],"rfm":[]}
 {"id":"w289008","sid":"w289008-s1","tid":"w27609","tsid":"w27609-s1","tp":"association","rv":4,"ver":1,"fm":["공과금"],"rfm":[]}
@@ -4281,7 +4277,7 @@
 {"id":"w288124","sid":"w288124-s1","tid":"w165771","tsid":"w165771-s1","tp":"near","rv":4,"by":"p"}
 {"id":"w288858","sid":"w288858-s1","tid":"w167649","tsid":"w167649-s2","tp":"near","rv":2,"by":"p"}
 {"id":"w288460","sid":"w288460-s1","tid":"w167819","tsid":"w167819-s1","tp":"near","rv":2,"by":"p"}
-{"id":"w288974","sid":"w288974-s4","tid":"w168805","tsid":"w168805-s1","tp":"near","rv":3,"by":"p"}
+{"id":"w288974","sid":"w288974-s4","tid":"w168805","tsid":"w168805-s1","tp":"association","rv":5,"by":"p"}
 {"id":"w288460","sid":"w288460-s1","tid":"w17041","tsid":"w17041-s1","tp":"near","rv":2,"by":"p"}
 {"id":"w288974","sid":"w288974-s3","tid":"w174200","tsid":"w174200-s1","tp":"near","rv":4,"by":"p"}
 {"id":"w288861","sid":"w288861-s1","tid":"w174855","tsid":"w174855-s1","tp":"sensory","rv":2,"by":"p"}
