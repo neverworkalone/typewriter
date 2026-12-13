@@ -1071,7 +1071,7 @@
 {"id":"w220193","sid":"w220193-s1","tid":"w323887","tsid":"w323887-s1","tp":"association","rv":4,"ver":1,"fm":["차간거리"],"rfm":[]}
 {"id":"w220193","sid":"w220193-s1","tt":"신호대기","tp":"scene","rv":5}
 {"id":"w220193","sid":"w220193-s1","tid":"w451702","tsid":"w451702-s1","tp":"scene","rv":6,"ver":1,"fm":["신호등"],"rfm":[]}
-{"id":"w220193","sid":"w220193-s1","tid":"w518887","tsid":"w518887-s1","tp":"action","rv":5,"ver":1,"fm":["앞서가다"],"rfm":[]}
+{"id":"w220193","sid":"w220193-s1","tid":"w518887","tsid":"w518887-s1","tp":"scene","rv":5,"ver":1,"fm":["앞서가다"],"rfm":[]}
 {"id":"w220193","sid":"w220193-s1","tt":"후미등","tp":"scene","rv":5}
 {"id":"w220193","sid":"w220193-s1","tid":"w19543","tsid":"w19543-s1","tp":"scene","rv":5,"ver":1,"fm":["경적"],"rfm":[]}
 {"id":"w220193","sid":"w220193-s1","tid":"w318303","tsid":"w318303-s1","tp":"scene","rv":6,"ver":1,"fm":["차선"],"rfm":[]}
@@ -1264,7 +1264,6 @@
 {"id":"w220257","sid":"w220257-s1","tid":"w397017","tsid":"w397017-s2","tp":"near","rv":3,"ver":1,"fm":["구미"],"rfm":[]}
 {"id":"w220257","sid":"w220257-s1","tid":"w502841","tsid":"w502841-s2","tp":"association","rv":5,"ver":1,"fm":["해외"],"rfm":[]}
 {"id":"w220257","sid":"w220257-s1","tid":"w460932","tsid":"w460932-s1","tp":"association","rv":5,"ver":1,"fm":["양인"],"rfm":[]}
-{"id":"w220262","sid":"w220262-s1","tid":"w518781","tsid":"w518781-s1","tp":"association","rv":5,"ver":1,"fm":["매점매석"],"rfm":[]}
 {"id":"w220262","sid":"w220262-s1","tid":"w219944","tsid":"w219944-s1","tp":"mood","rv":5,"ver":1,"fm":["암암리"],"rfm":[]}
 {"id":"w220262","sid":"w220262-s1","tid":"w394135","tsid":"w394135-s1","tp":"association","rv":5,"ver":1,"fm":["검은돈"],"rfm":[]}
 {"id":"w220262","sid":"w220262-s1","tid":"w137838","tsid":"w137838-s1","tp":"association","rv":6,"ver":1,"fm":["배급표"],"rfm":[]}
@@ -1336,7 +1335,6 @@
 {"id":"w220298","sid":"w220298-s1","tid":"w265771","tsid":"w265771-s1","tp":"association","rv":4,"ver":1,"fm":["인플레이션"],"rfm":[]}
 {"id":"w220298","sid":"w220298-s1","tid":"w447662","tsid":"w447662-s2","tp":"association","rv":5,"ver":1,"fm":["시세"],"rfm":[]}
 {"id":"w220298","sid":"w220298-s1","tid":"w24851","tsid":"w24851-s1","tp":"association","rv":4,"ver":1,"fm":["고물가"],"rfm":[]}
-{"id":"w220298","sid":"w220298-s1","tid":"w518781","tsid":"w518781-s1","tp":"association","rv":6,"ver":1,"fm":["매점매석"],"rfm":[]}
 {"id":"w220299","sid":"w220299-s1","tt":"비싸지다","tp":"near","rv":4}
 {"id":"w220299","sid":"w220299-s1","tid":"w472972","tsid":"w472972-s2","tp":"near","rv":4,"ver":1,"fm":["인상되다"],"rfm":[]}
 {"id":"w220299","sid":"w220299-s1","tt":"물가불안","tp":"association","rv":6}
@@ -3831,7 +3829,6 @@
 {"id":"w220872","sid":"w220872-s1","tid":"w479816","tsid":"w479816-s1","tp":"association","rv":6,"ver":1,"fm":["주판"],"rfm":[]}
 {"id":"w220872","sid":"w220872-s1","tid":"w411694","tsid":"w411694-s4","tp":"association","rv":6,"ver":1,"fm":["대략"],"rfm":[]}
 {"id":"w220879","sid":"w220879-s1","tid":"w398364","tsid":"w398364-s1","tp":"association","rv":5,"ver":1,"fm":["공정가격"],"rfm":[]}
-{"id":"w220879","sid":"w220879-s1","tid":"w518781","tsid":"w518781-s1","tp":"association","rv":5,"ver":1,"fm":["매점매석"],"rfm":[]}
 {"id":"w220879","sid":"w220879-s1","tt":"단속","tp":"action","rv":4}
 {"id":"w220879","sid":"w220879-s1","tid":"w428696","tsid":"w428696-s1","tp":"association","rv":5,"ver":1,"fm":["밀수품"],"rfm":[]}
 {"id":"w220879","sid":"w220879-s1","tid":"w238","tsid":"w238-s1","tp":"association","rv":4,"ver":1,"fm":["가격 통제"],"rfm":[]}
