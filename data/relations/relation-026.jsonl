@@ -960,7 +960,6 @@
 {"id":"w30973","sid":"w30973-s2","tid":"w271738","tsid":"w271738-s4","tp":"association","rv":5,"ver":1,"fm":["인연"],"rfm":[]}
 {"id":"w30973","sid":"w30973-s2","tid":"w459316","tsid":"w459316-s3","tp":"association","rv":6,"ver":1,"fm":["업"],"rfm":[]}
 {"id":"w30977","sid":"w30977-s1","tid":"w488466","tsid":"w488466-s1","tp":"association","rv":4,"ver":1,"fm":["징역"],"rfm":[]}
-{"id":"w30977","sid":"w30977-s1","tid":"w27398","tsid":"w27398-s1","tp":"association","rv":5,"ver":1,"fm":["곤장"],"rfm":[]}
 {"id":"w30977","sid":"w30977-s1","tid":"w444061","tsid":"w444061-s2","tp":"action","rv":4,"ver":1,"fm":["선고"],"rfm":[]}
 {"id":"w30977","sid":"w30977-s1","tid":"w485858","tsid":"w485858-s2","tp":"association","rv":5,"ver":1,"fm":["죄"],"rfm":[]}
 {"id":"w30977","sid":"w30977-s1","tid":"w369727","tsid":"w369727-s1","tp":"association","rv":3,"ver":1,"fm":["형벌"],"rfm":[]}
@@ -3105,7 +3104,7 @@
 {"id":"w31605","sid":"w31605-s1","tid":"w11359","tsid":"w11359-s1","tp":"near","rv":4,"ver":1,"fm":["개설"],"rfm":[]}
 {"id":"w31605","sid":"w31605-s1","tid":"w405410","tsid":"w405410-s1","tp":"near","rv":4,"ver":1,"fm":["국영"],"rfm":[]}
 {"id":"w31605","sid":"w31605-s1","tid":"w38059","tsid":"w38059-s1","tp":"association","rv":3,"ver":1,"fm":["국가기관"],"rfm":[]}
-{"id":"w31605","sid":"w31605-s1","tid":"w26970","tsid":"w26970-s1","tp":"near","rv":4,"ver":1,"fm":["공립"],"rfm":[]}
+{"id":"w31605","sid":"w31605-s1","tid":"w26970","tsid":"w26970-s1","tp":"association","rv":4,"ver":1,"fm":["공립"],"rfm":[]}
 {"id":"w31605","sid":"w31605-s1","tid":"w444421","tsid":"w444421-s1","tp":"association","rv":3,"ver":1,"fm":["설립"],"rfm":[]}
 {"id":"w31605","sid":"w31605-s1","tid":"w183454","tsid":"w183454-s1","tp":"near","rv":3,"ver":1,"fm":["설치"],"rfm":[]}
 {"id":"w31605","sid":"w31605-s1","tid":"w394712","tsid":"w394712-s1","tp":"association","rv":5,"ver":1,"fm":["공기업"],"rfm":[]}
@@ -3118,7 +3117,6 @@
 {"id":"w31605","sid":"w31605-s1","tid":"w534846","tsid":"w534846-s1","tp":"association","rv":4,"ver":1,"fm":["공공기관"],"rfm":[]}
 {"id":"w31605","sid":"w31605-s1","tid":"w38499","tsid":"w38499-s1","tp":"association","rv":5,"ver":1,"fm":["국유"],"rfm":[]}
 {"id":"w31605","sid":"w31605-s1","tid":"w450331","tsid":"w450331-s1","tp":"association","rv":3,"ver":1,"fm":["시설"],"rfm":[]}
-{"id":"w31605","sid":"w31605-s1","tid":"w27735","tsid":"w27735-s1","tp":"association","rv":6,"ver":1,"fm":["공립학교"],"rfm":[]}
 {"id":"w31605","sid":"w31605-s1","tid":"w29307","tsid":"w29307-s1","tp":"association","rv":5,"ver":1,"fm":["공공"],"rfm":[]}
 {"id":"w31605","sid":"w31605-s1","tid":"w461769","tsid":"w461769-s3","tp":"association","rv":6,"ver":1,"fm":["예산"],"rfm":[]}
 {"id":"w31606","sid":"w31606-s1","tid":"w183437","tsid":"w183437-s1","tp":"near","rv":3,"ver":1,"fm":["설립하다"],"rfm":[]}
@@ -3128,10 +3126,7 @@
 {"id":"w31606","sid":"w31606-s1","tid":"w478202","tsid":"w478202-s2","tp":"association","rv":5,"ver":1,"fm":["정부"],"rfm":[]}
 {"id":"w31606","sid":"w31606-s1","tid":"w398196","tsid":"w398196-s1","tp":"association","rv":5,"ver":1,"fm":["관공서"],"rfm":[]}
 {"id":"w31606","sid":"w31606-s1","tid":"w38059","tsid":"w38059-s1","tp":"association","rv":4,"ver":1,"fm":["국가기관"],"rfm":[]}
-{"id":"w31606","sid":"w31606-s1","tid":"w27359","tsid":"w27359-s1","tp":"association","rv":5,"ver":1,"fm":["공공시설"],"rfm":[]}
-{"id":"w31606","sid":"w31606-s1","tid":"w26970","tsid":"w26970-s1","tp":"association","rv":5,"ver":1,"fm":["공립"],"rfm":[]}
 {"id":"w31606","sid":"w31606-s1","tid":"w394712","tsid":"w394712-s1","tp":"association","rv":6,"ver":1,"fm":["공기업"],"rfm":[]}
-{"id":"w31606","sid":"w31606-s1","tid":"w27356","tsid":"w27356-s1","tp":"association","rv":7,"ver":1,"fm":["공공서비스"],"rfm":[]}
 {"id":"w31606","sid":"w31606-s1","tid":"w488028","tsid":"w488028-s1","tp":"near","rv":4,"ver":1,"fm":["창설"],"rfm":[]}
 {"id":"w31606","sid":"w31606-s1","tid":"w391105","tsid":"w391105-s2","tp":"near","rv":5,"ver":1,"fm":["건립"],"rfm":[]}
 {"id":"w31606","sid":"w31606-s1","tid":"w405410","tsid":"w405410-s1","tp":"association","rv":5,"ver":1,"fm":["국영"],"rfm":[]}
@@ -3261,7 +3256,6 @@
 {"id":"w31627","sid":"w31627-s1","tt":"지역특산품","tp":"association","rv":5}
 {"id":"w31627","sid":"w31627-s1","tid":"w33360","tsid":"w33360-s1","tp":"scene","rv":6,"ver":1,"fm":["관청"],"rfm":[]}
 {"id":"w31628","sid":"w31628-s1","tid":"w302059","tsid":"w302059-s1","tp":"near","rv":4,"ver":1,"fm":["조공하다"],"rfm":[]}
-{"id":"w31628","sid":"w31628-s1","tid":"w27144","tsid":"w27144-s1","tp":"near","rv":4,"ver":1,"fm":["공납하다"],"rfm":[]}
 {"id":"w31628","sid":"w31628-s1","tid":"w29705","tsid":"w29705-s1","tp":"association","rv":3,"ver":1,"fm":["공물"],"rfm":[]}
 {"id":"w31628","sid":"w31628-s1","tid":"w292715","tsid":"w292715-s1","tp":"association","rv":5,"ver":1,"fm":["조세"],"rfm":[]}
 {"id":"w31628","sid":"w31628-s1","tid":"w314279","tsid":"w314279-s1","tp":"association","rv":4,"ver":1,"fm":["진상품"],"rfm":[]}
