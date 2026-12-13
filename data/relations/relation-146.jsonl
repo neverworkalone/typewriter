@@ -2271,11 +2271,9 @@
 {"id":"w193660","sid":"w193660-s1","tid":"w442173","tsid":"w442173-s1","tp":"association","rv":4,"ver":1,"fm":["삽질"],"rfm":[]}
 {"id":"w193660","sid":"w193660-s1","tid":"w150550","tsid":"w150550-s1","tp":"association","rv":4,"ver":1,"fm":["봇도랑"],"rfm":[]}
 {"id":"w193660","sid":"w193660-s1","tid":"w141749","tsid":"w141749-s1","tp":"association","rv":4,"ver":1,"fm":["배수로"],"rfm":[]}
-{"id":"w193660","sid":"w193660-s1","tid":"w31642","tsid":"w31642-s1","tp":"association","rv":5,"ver":1,"fm":["관개"],"rfm":[]}
 {"id":"w193660","sid":"w193660-s1","tid":"w10229","tsid":"w10229-s1","tp":"association","rv":5,"ver":1,"fm":["개수로"],"rfm":[]}
 {"id":"w193661","sid":"w193661-s1","tt":"물길이 트이다","tp":"near","rv":2}
 {"id":"w193661","sid":"w193661-s1","tt":"疏通","tp":"near","rv":4}
-{"id":"w193661","sid":"w193661-s1","tid":"w31642","tsid":"w31642-s1","tp":"association","rv":6,"ver":1,"fm":["관개"],"rfm":[]}
 {"id":"w193661","sid":"w193661-s1","tid":"w67336","tsid":"w67336-s1","tp":"association","rv":7,"ver":1,"fm":["농부"],"rfm":[]}
 {"id":"w193661","sid":"w193661-s1","tid":"w96876","tsid":"w96876-s2","tp":"near","rv":4,"ver":1,"fm":["뚫리다"],"rfm":[]}
 {"id":"w193661","sid":"w193661-s1","tid":"w67417","tsid":"w67417-s1","tp":"scene","rv":7,"ver":1,"fm":["논밭"],"rfm":[]}
@@ -3815,7 +3813,6 @@
 {"id":"w194048","sid":"w194048-s1","tid":"w429816","tsid":"w429816-s1","tp":"scene","rv":4,"ver":1,"fm":["밭"],"rfm":[]}
 {"id":"w194048","sid":"w194048-s1","tid":"w474305","tsid":"w474305-s1","tp":"association","rv":6,"ver":1,"fm":["쟁기"],"rfm":[]}
 {"id":"w194048","sid":"w194048-s1","tid":"w450686","tsid":"w450686-s1","tp":"association","rv":5,"ver":1,"fm":["씨앗"],"rfm":[]}
-{"id":"w194048","sid":"w194048-s1","tid":"w31642","tsid":"w31642-s1","tp":"association","rv":6,"ver":1,"fm":["관개"],"rfm":[]}
 {"id":"w194048","sid":"w194048-s1","tid":"w136890","tsid":"w136890-s1","tp":"association","rv":5,"ver":1,"fm":["밭갈이"],"rfm":[]}
 {"id":"w194053","sid":"w194053-s1","tid":"w146398","tsid":"w146398-s1","tp":"near","rv":2,"ver":1,"fm":["벌레"],"rfm":[]}
 {"id":"w194053","sid":"w194053-s1","tid":"w488622","tsid":"w488622-s1","tp":"association","rv":5,"ver":1,"fm":["진드기"],"rfm":[]}
@@ -3911,7 +3908,7 @@
 {"id":"w194092","sid":"w194092-s1","tid":"w137335","tsid":"w137335-s1","tp":"association","rv":4,"ver":1,"fm":["변호인"],"rfm":[]}
 {"id":"w194092","sid":"w194092-s1","tid":"w411395","tsid":"w411395-s2","tp":"association","rv":4,"ver":1,"fm":["대리인"],"rfm":[]}
 {"id":"w194092","sid":"w194092-s1","tid":"w330591","tsid":"w330591-s1","tp":"near","rv":2,"ver":1,"fm":["출석 명령"],"rfm":[]}
-{"id":"w194092","sid":"w194092-s1","tid":"w31089","tsid":"w31089-s1","tp":"scene","rv":4,"ver":1,"fm":["공판 기일"],"rfm":[]}
+{"id":"w194092","sid":"w194092-s1","tid":"w31089","tsid":"w31089-s1","tp":"association","rv":3,"ver":1,"fm":["공판 기일"],"rfm":[]}
 {"id":"w194092","sid":"w194092-s1","tt":"법원 서기","tp":"association","rv":7}
 {"id":"w194092","sid":"w194092-s1","tt":"법정출두","tp":"scene","rv":4}
 {"id":"w194092","sid":"w194092-s1","tid":"w282685","tsid":"w282685-s1","tp":"association","rv":5,"ver":1,"fm":["재판부"],"rfm":[]}
