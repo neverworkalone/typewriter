@@ -781,7 +781,6 @@
 {"id":"w29697","sid":"w29697-s1","tid":"w451114","tsid":"w451114-s1","tp":"association","rv":3,"ver":1,"fm":["소유권"],"rfm":[]}
 {"id":"w29697","sid":"w29697-s1","tt":"공동명의","tp":"association","rv":4}
 {"id":"w29697","sid":"w29697-s1","tid":"w475057","tsid":"w475057-s1","tp":"association","rv":4,"ver":1,"fm":["재산"],"rfm":[]}
-{"id":"w29697","sid":"w29697-s1","tid":"w28463","tsid":"w28463-s1","tp":"action","rv":5,"ver":1,"fm":["공동투자"],"rfm":[]}
 {"id":"w29697","sid":"w29697-s1","tid":"w290572","tsid":"w290572-s1","tp":"association","rv":4,"ver":1,"fm":["재산권"],"rfm":[]}
 {"id":"w29697","sid":"w29697-s1","tid":"w417093","tsid":"w417093-s2","tp":"association","rv":5,"ver":1,"fm":["동업"],"rfm":[]}
 {"id":"w29697","sid":"w29697-s1","tid":"w303745","tsid":"w303745-s2","tp":"association","rv":5,"ver":1,"fm":["조합"],"rfm":[]}
@@ -1341,9 +1340,7 @@
 {"id":"w29867","sid":"w29867-s1","tt":"호환성","tp":"association","rv":5}
 {"id":"w29867","sid":"w29867-s1","tt":"공용시설","tp":"scene","rv":5}
 {"id":"w29867","sid":"w29867-s1","tt":"공유경제","tp":"association","rv":5}
-{"id":"w29867","sid":"w29867-s1","tid":"w28649","tsid":"w28649-s1","tp":"association","rv":5,"ver":1,"fm":["공공재"],"rfm":[]}
 {"id":"w29867","sid":"w29867-s1","tid":"w10477","tsid":"w10477-s1","tp":"association","rv":5,"ver":1,"fm":["개방"],"rfm":[]}
-{"id":"w29868","sid":"w29868-s1","tid":"w28649","tsid":"w28649-s1","tp":"association","rv":5,"ver":1,"fm":["공공재"],"rfm":[]}
 {"id":"w29868","sid":"w29868-s1","tid":"w27359","tsid":"w27359-s1","tp":"association","rv":5,"ver":1,"fm":["공공시설"],"rfm":[]}
 {"id":"w29868","sid":"w29868-s1","tid":"w518394","tsid":"w518394-s1","tp":"scene","rv":6,"ver":1,"fm":["공중화장실"],"rfm":[]}
 {"id":"w29868","sid":"w29868-s1","tt":"공유경제","tp":"association","rv":6}
@@ -1358,7 +1355,6 @@
 {"id":"w29876","sid":"w29876-s2","tid":"w503008","tsid":"w503008-s1","tp":"association","rv":4,"ver":1,"fm":["해탈"],"rfm":[]}
 {"id":"w29876","sid":"w29876-s2","tid":"w191084","tsid":"w191084-s1","tp":"action","rv":4,"ver":1,"fm":["성불"],"rfm":[]}
 {"id":"w29876","sid":"w29876-s2","tid":"w143849","tsid":"w143849-s1","tp":"scene","rv":6,"ver":1,"fm":["보리수"],"rfm":[]}
-{"id":"w29876","sid":"w29876-s2","tid":"w28778","tsid":"w28778-s2","tp":"association","rv":5,"ver":1,"fm":["공덕"],"rfm":[]}
 {"id":"w29876","sid":"w29876-s2","tid":"w317935","tsid":"w317935-s1","tp":"action","rv":4,"ver":1,"fm":["참선"],"rfm":[]}
 {"id":"w29876","sid":"w29876-s2","tid":"w488595","tsid":"w488595-s2","tp":"association","rv":4,"ver":1,"fm":["지혜"],"rfm":[]}
 {"id":"w29876","sid":"w29876-s2","tid":"w200249","tsid":"w200249-s1","tp":"association","rv":4,"ver":1,"fm":["승려"],"rfm":[]}
@@ -1370,14 +1366,12 @@
 {"id":"w29877","sid":"w29877-s1","tid":"w320513","tsid":"w320513-s1","tp":"association","rv":4,"ver":1,"fm":["처벌"],"rfm":[]}
 {"id":"w29877","sid":"w29877-s1","tid":"w496355","tsid":"w496355-s2","tp":"association","rv":5,"ver":1,"fm":["판결"],"rfm":[]}
 {"id":"w29877","sid":"w29877-s1","tid":"w429003","tsid":"w429003-s1","tp":"scene","rv":5,"ver":1,"fm":["법정"],"rfm":[]}
-{"id":"w29882","sid":"w29882-s1","tid":"w29145","tsid":"w29145-s1","tp":"near","rv":1,"ver":1,"fm":["공급원"],"rfm":[]}
 {"id":"w29882","sid":"w29882-s1","tid":"w44258","tsid":"w44258-s2","tp":"near","rv":4,"ver":1,"fm":["근원"],"rfm":[]}
 {"id":"w29882","sid":"w29882-s1","tt":"공급기반","tp":"near","rv":3}
 {"id":"w29882","sid":"w29882-s1","tid":"w536128","tsid":"w536128-s1","tp":"near","rv":3,"ver":1,"fm":["공급처"],"rfm":[]}
 {"id":"w29882","sid":"w29882-s1","tt":"공급망","tp":"association","rv":5}
 {"id":"w29882","sid":"w29882-s1","tid":"w196959","tsid":"w196959-s1","tp":"association","rv":6,"ver":1,"fm":["수급"],"rfm":[]}
 {"id":"w29882","sid":"w29882-s1","tt":"생산기반","tp":"association","rv":6}
-{"id":"w29882","sid":"w29882-s1","tid":"w29020","tsid":"w29020-s1","tp":"association","rv":6,"ver":1,"fm":["공급량"],"rfm":[]}
 {"id":"w29882","sid":"w29882-s1","tid":"w255436","tsid":"w255436-s3","tp":"association","rv":6,"ver":1,"fm":["유통"],"rfm":[]}
 {"id":"w29882","sid":"w29882-s1","tid":"w480728","tsid":"w480728-s1","tp":"association","rv":7,"ver":1,"fm":["저수지"],"rfm":[]}
 {"id":"w29882","sid":"w29882-s1","tt":"물류","tp":"association","rv":6}
@@ -1584,7 +1578,6 @@
 {"id":"w29941","sid":"w29941-s1","tid":"w32603","tsid":"w32603-s1","tp":"association","rv":4,"ver":1,"fm":["관등"],"rfm":[]}
 {"id":"w29941","sid":"w29941-s1","tid":"w212803","tsid":"w212803-s1","tp":"association","rv":4,"ver":1,"fm":["신분"],"rfm":[]}
 {"id":"w29941","sid":"w29941-s1","tid":"w398055","tsid":"w398055-s1","tp":"association","rv":3,"ver":1,"fm":["관작"],"rfm":[]}
-{"id":"w29941","sid":"w29941-s1","tid":"w29395","tsid":"w29395-s1","tp":"association","rv":4,"ver":1,"fm":["공신"],"rfm":[]}
 {"id":"w29941","sid":"w29941-s1","tid":"w147274","tsid":"w147274-s1","tp":"association","rv":6,"ver":1,"fm":["봉록"],"rfm":[]}
 {"id":"w29941","sid":"w29941-s1","tid":"w445323","tsid":"w445323-s1","tp":"association","rv":5,"ver":1,"fm":["서훈"],"rfm":[]}
 {"id":"w29941","sid":"w29941-s1","tid":"w394633","tsid":"w394633-s1","tp":"association","rv":3,"ver":1,"fm":["공적"],"rfm":[]}
@@ -1821,7 +1814,6 @@
 {"id":"w30023","sid":"w30023-s1","tid":"w194342","tsid":"w194342-s1","tp":"association","rv":6,"ver":1,"fm":["세습"],"rfm":[]}
 {"id":"w30023","sid":"w30023-s1","tid":"w427578","tsid":"w427578-s1","tp":"association","rv":4,"ver":1,"fm":["문벌"],"rfm":[]}
 {"id":"w30023","sid":"w30023-s1","tid":"w434493","tsid":"w434493-s1","tp":"association","rv":6,"ver":1,"fm":["부귀"],"rfm":[]}
-{"id":"w30024","sid":"w30024-s1","tid":"w29395","tsid":"w29395-s1","tp":"near","rv":3,"ver":1,"fm":["공신"],"rfm":[]}
 {"id":"w30024","sid":"w30024-s1","tid":"w378626","tsid":"w378626-s1","tp":"association","rv":5,"ver":1,"fm":["훈장"],"rfm":[]}
 {"id":"w30024","sid":"w30024-s1","tid":"w405475","tsid":"w405475-s1","tp":"association","rv":6,"ver":1,"fm":["기념비"],"rfm":[]}
 {"id":"w30024","sid":"w30024-s1","tid":"w27599","tsid":"w27599-s1","tp":"near","rv":1,"ver":1,"fm":["공로자"],"rfm":[]}
@@ -1936,7 +1928,6 @@
 {"id":"w30073","sid":"w30073-s1","tid":"w480260","tsid":"w480260-s6","tp":"association","rv":4,"ver":1,"fm":["좌익"],"rfm":[]}
 {"id":"w30073","sid":"w30073-s1","tid":"w393400","tsid":"w393400-s1","tp":"association","rv":2,"ver":1,"fm":["공산주의자"],"rfm":[]}
 {"id":"w30073","sid":"w30073-s1","tt":"공산당원","tp":"association","rv":3}
-{"id":"w30073","sid":"w30073-s1","tid":"w28500","tsid":"w28500-s1","tp":"association","rv":2,"ver":1,"fm":["공산주의"],"rfm":[]}
 {"id":"w30073","sid":"w30073-s1","tid":"w480840","tsid":"w480840-s1","tp":"association","rv":5,"ver":1,"fm":["좌파"],"rfm":[]}
 {"id":"w30073","sid":"w30073-s1","tid":"w354457","tsid":"w354457-s1","tp":"near","rv":3,"ver":1,"fm":["패거리"],"rfm":[]}
 {"id":"w30075","sid":"w30075-s1","tid":"w77317","tsid":"w77317-s1","tp":"sensory","rv":3,"ver":1,"fm":["달빛"],"rfm":[]}
@@ -2210,7 +2201,7 @@
 {"id":"w30137","sid":"w30137-s1","tid":"w473807","tsid":"w473807-s1","tp":"association","rv":4,"ver":1,"fm":["장신구"],"rfm":[]}
 {"id":"w30137","sid":"w30137-s1","tid":"w370688","tsid":"w370688-s1","tp":"scene","rv":6,"ver":1,"fm":["허영"],"rfm":[]}
 {"id":"w30137","sid":"w30137-s1","tid":"w373680","tsid":"w373680-s1","tp":"scene","rv":7,"ver":1,"fm":["화장대"],"rfm":[]}
-{"id":"w30141","sid":"w30141-s1","tid":"w28965","tsid":"w28965-s1","tp":"near","rv":2,"ver":1,"fm":["공동소유","공동 소유"],"rfm":[]}
+{"id":"w30141","sid":"w30141-s1","tid":"w28965","tsid":"w28965-s1","tp":"association","rv":3,"ver":1,"fm":["공동소유","공동 소유"],"rfm":[]}
 {"id":"w30141","sid":"w30141-s1","tid":"w397793","tsid":"w397793-s1","tp":"association","rv":5,"ver":1,"fm":["공동체"],"rfm":[]}
 {"id":"w30141","sid":"w30141-s1","tid":"w160814","tsid":"w160814-s3","tp":"association","rv":5,"ver":1,"fm":["사회화"],"rfm":[]}
 {"id":"w30141","sid":"w30141-s1","tid":"w40596","tsid":"w40596-s1","tp":"association","rv":5,"ver":1,"fm":["국유화"],"rfm":[]}
@@ -2220,16 +2211,12 @@
 {"id":"w30141","sid":"w30141-s1","tid":"w495682","tsid":"w495682-s1","tp":"association","rv":7,"ver":1,"fm":["토지개혁"],"rfm":[]}
 {"id":"w30141","sid":"w30141-s1","tid":"w166436","tsid":"w166436-s1","tp":"association","rv":5,"ver":1,"fm":["사유화"],"rfm":[]}
 {"id":"w30141","sid":"w30141-s1","tid":"w397359","tsid":"w397359-s1","tp":"association","rv":6,"ver":1,"fm":["공공성"],"rfm":[]}
-{"id":"w30142","sid":"w30142-s1","tid":"w28965","tsid":"w28965-s1","tp":"near","rv":3,"ver":1,"fm":["공동 소유","공동소유"],"rfm":[]}
-{"id":"w30142","sid":"w30142-s1","tid":"w29140","tsid":"w29140-s1","tp":"association","rv":3,"ver":1,"fm":["공동재산"],"rfm":[]}
 {"id":"w30142","sid":"w30142-s1","tid":"w483659","tsid":"w483659-s1","tp":"association","rv":4,"ver":1,"fm":["지분"],"rfm":[]}
 {"id":"w30142","sid":"w30142-s1","tid":"w501583","tsid":"w501583-s1","tp":"association","rv":7,"ver":1,"fm":["협동조합"],"rfm":[]}
 {"id":"w30142","sid":"w30142-s1","tid":"w290572","tsid":"w290572-s1","tp":"association","rv":5,"ver":1,"fm":["재산권"],"rfm":[]}
 {"id":"w30142","sid":"w30142-s1","tid":"w40597","tsid":"w40597-s1","tp":"association","rv":5,"ver":1,"fm":["국유화되다"],"rfm":[]}
 {"id":"w30142","sid":"w30142-s1","tid":"w160828","tsid":"w160828-s2","tp":"near","rv":4,"ver":1,"fm":["사회화되다"],"rfm":[]}
 {"id":"w30142","sid":"w30142-s1","tid":"w168314","tsid":"w168314-s1","tp":"association","rv":5,"ver":1,"fm":["사유재산"],"rfm":[]}
-{"id":"w30143","sid":"w30143-s1","tid":"w28965","tsid":"w28965-s1","tp":"near","rv":3,"ver":1,"fm":["공동 소유"],"rfm":[]}
-{"id":"w30143","sid":"w30143-s1","tid":"w29140","tsid":"w29140-s1","tp":"association","rv":4,"ver":1,"fm":["공동재산"],"rfm":[]}
 {"id":"w30143","sid":"w30143-s1","tid":"w501583","tsid":"w501583-s1","tp":"association","rv":6,"ver":1,"fm":["협동조합"],"rfm":[]}
 {"id":"w30143","sid":"w30143-s1","tid":"w495682","tsid":"w495682-s1","tp":"association","rv":7,"ver":1,"fm":["토지개혁"],"rfm":[]}
 {"id":"w30143","sid":"w30143-s1","tid":"w290572","tsid":"w290572-s1","tp":"association","rv":5,"ver":1,"fm":["재산권"],"rfm":[]}
@@ -3286,7 +3273,6 @@
 {"id":"w30427","sid":"w30427-s1","tid":"w394633","tsid":"w394633-s1","tp":"association","rv":5,"ver":1,"fm":["공적"],"rfm":[]}
 {"id":"w30428","sid":"w30428-s1","tid":"w273380","tsid":"w273380-s1","tp":"association","rv":5,"ver":1,"fm":["자격증"],"rfm":[]}
 {"id":"w30428","sid":"w30428-s1","tid":"w370902","tsid":"w370902-s1","tp":"association","rv":4,"ver":1,"fm":["허가"],"rfm":[]}
-{"id":"w30428","sid":"w30428-s1","tid":"w29460","tsid":"w29460-s1","tp":"association","rv":4,"ver":1,"fm":["공증"],"rfm":[]}
 {"id":"w30428","sid":"w30428-s1","tid":"w300606","tsid":"w300606-s1","tp":"association","rv":6,"ver":1,"fm":["제도화"],"rfm":[]}
 {"id":"w30428","sid":"w30428-s1","tid":"w272048","tsid":"w272048-s1","tp":"association","rv":4,"ver":1,"fm":["인증서"],"rfm":[]}
 {"id":"w30428","sid":"w30428-s1","tid":"w394850","tsid":"w394850-s1","tp":"association","rv":4,"ver":1,"fm":["공신력"],"rfm":[]}
@@ -3387,7 +3373,6 @@
 {"id":"w30442","sid":"w30442-s1","tt":"입주율","tp":"association","rv":3}
 {"id":"w30442","sid":"w30442-s1","tt":"부동산 경기","tp":"association","rv":5}
 {"id":"w30442","sid":"w30442-s1","tid":"w173539","tsid":"w173539-s1","tp":"scene","rv":3,"ver":1,"fm":["사무실"],"rfm":[]}
-{"id":"w30442","sid":"w30442-s1","tid":"w28451","tsid":"w28451-s1","tp":"association","rv":5,"ver":1,"fm":["공급과잉"],"rfm":[]}
 {"id":"w30442","sid":"w30442-s1","tt":"임대수익","tp":"association","rv":5}
 {"id":"w30442","sid":"w30442-s1","tid":"w157692","tsid":"w157692-s1","tp":"association","rv":5,"ver":1,"fm":["비율"],"rfm":[]}
 {"id":"w30442","sid":"w30442-s1","tid":"w168779","tsid":"w168779-s1","tp":"association","rv":6,"ver":1,"fm":["빌딩"],"rfm":[]}
@@ -4604,7 +4589,7 @@
 {"id":"w29962","sid":"w29962-s1","tid":"w290440","tsid":"w290440-s1","tp":"near","rv":3,"by":"p"}
 {"id":"w30616","sid":"w30616-s1","tid":"w290926","tsid":"w290926-s1","tp":"near","rv":4,"by":"p"}
 {"id":"w29817","sid":"w29817-s1","tid":"w29424","tsid":"w29424-s1","tp":"near","rv":1,"by":"p"}
-{"id":"w30539","sid":"w30539-s1","tid":"w29460","tsid":"w29460-s1","tp":"near","rv":4,"by":"p"}
+{"id":"w30539","sid":"w30539-s1","tid":"w29460","tsid":"w29460-s1","tp":"association","rv":4,"by":"p"}
 {"id":"w29513","sid":"w29513-s1","tid":"w30266","tsid":"w30266-s1","tp":"mood","rv":6,"by":"p"}
 {"id":"w29513","sid":"w29513-s1","tid":"w395131","tsid":"w395131-s3","tp":"near","rv":2,"by":"p"}
 {"id":"w29517","sid":"w29517-s1","tid":"w338142","tsid":"w338142-s1","tp":"association","rv":5,"by":"p"}
