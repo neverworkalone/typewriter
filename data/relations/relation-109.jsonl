@@ -911,7 +911,6 @@
 {"id":"w147580","sid":"w147580-s1","tid":"w484100","tsid":"w484100-s2","tp":"near","rv":3,"ver":1,"fm":["지붕"],"rfm":[]}
 {"id":"w147580","sid":"w147580-s1","tid":"w315961","tsid":"w315961-s1","tp":"association","rv":4,"ver":1,"fm":["차폐"],"rfm":[]}
 {"id":"w147580","sid":"w147580-s1","tid":"w415279","tsid":"w415279-s1","tp":"association","rv":4,"ver":1,"fm":["덮다"],"rfm":[]}
-{"id":"w147580","sid":"w147580-s1","tid":"w2566","tsid":"w2566-s3","tp":"near","rv":3,"ver":1,"fm":["가리개"],"rfm":[]}
 {"id":"w147580","sid":"w147580-s1","tid":"w420449","tsid":"w420449-s1","tp":"association","rv":4,"ver":1,"fm":["막"],"rfm":[]}
 {"id":"w147581","sid":"w147581-s1","tt":"레트로","tp":"near","rv":3}
 {"id":"w147581","sid":"w147581-s1","tt":"빈티지","tp":"association","rv":5}
@@ -5071,7 +5070,7 @@
 {"id":"w148430","sid":"w148430-s1","tt":"엔진음","tp":"sensory","rv":2}
 {"id":"w148430","sid":"w148430-s1","tid":"w490511","tsid":"w490511-s1","tp":"sensory","rv":4,"ver":1,"fm":["출발"],"rfm":[]}
 {"id":"w148430","sid":"w148430-s1","tid":"w482464","tsid":"w482464-s1","tp":"scene","rv":7,"ver":1,"fm":["주차장"],"rfm":[]}
-{"id":"w148430","sid":"w148430-s1","tid":"w2686","tsid":"w2686-s1","tp":"association","rv":6,"ver":1,"fm":["가속 페달"],"rfm":[]}
+{"id":"w148430","sid":"w148430-s1","tid":"w2686","tsid":"w2686-s1","tp":"sensory","rv":4,"ver":1,"fm":["가속 페달"],"rfm":[]}
 {"id":"w148431","sid":"w148431-s1","tid":"w458597","tsid":"w458597-s1","tp":"association","rv":3,"ver":1,"fm":["엔진"],"rfm":[]}
 {"id":"w148431","sid":"w148431-s1","tid":"w205169","tsid":"w205169-s2","tp":"association","rv":3,"ver":1,"fm":["시동"],"rfm":[]}
 {"id":"w148431","sid":"w148431-s1","tt":"배기음","tp":"sensory","rv":4}
