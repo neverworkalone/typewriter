@@ -173,7 +173,6 @@
 {"id":"w201745","sid":"w201745-s1","tid":"w134562","tsid":"w134562-s2","tp":"association","rv":5,"ver":1,"fm":["배급"],"rfm":[]}
 {"id":"w201745","sid":"w201745-s1","tid":"w210589","tsid":"w210589-s1","tp":"association","rv":3,"ver":1,"fm":["식량"],"rfm":[]}
 {"id":"w201745","sid":"w201745-s1","tid":"w225774","tsid":"w225774-s1","tp":"association","rv":3,"ver":1,"fm":["양식"],"rfm":[]}
-{"id":"w201745","sid":"w201745-s1","tid":"w478726","tsid":"w478726-s1","tp":"association","rv":5,"ver":1,"fm":["절약"],"rfm":[]}
 {"id":"w201745","sid":"w201745-s1","tid":"w40671","tsid":"w40671-s1","tp":"association","rv":7,"ver":1,"fm":["군량"],"rfm":[]}
 {"id":"w201745","sid":"w201745-s1","tid":"w454006","tsid":"w454006-s1","tp":"association","rv":5,"ver":1,"fm":["식사량"],"rfm":[]}
 {"id":"w201745","sid":"w201745-s1","tid":"w481438","tsid":"w481438-s1","tp":"near","rv":3,"ver":1,"fm":["조절"],"rfm":[]}
@@ -182,7 +181,6 @@
 {"id":"w201745","sid":"w201745-s1","tid":"w136674","tsid":"w136674-s1","tp":"association","rv":6,"ver":1,"fm":["배식"],"rfm":[]}
 {"id":"w201745","sid":"w201745-s1","tt":"한 끼","tp":"association","rv":7}
 {"id":"w201745","sid":"w201745-s1","tid":"w454370","tsid":"w454370-s1","tp":"association","rv":5,"ver":1,"fm":["양곡"],"rfm":[]}
-{"id":"w201746","sid":"w201746-s1","tid":"w478726","tsid":"w478726-s1","tp":"association","rv":5,"ver":1,"fm":["절약"],"rfm":[]}
 {"id":"w201746","sid":"w201746-s1","tid":"w137562","tsid":"w137562-s2","tp":"action","rv":5,"ver":1,"fm":["배급하다"],"rfm":[]}
 {"id":"w201746","sid":"w201746-s1","tid":"w480605","tsid":"w480605-s1","tp":"action","rv":6,"ver":1,"fm":["절미하다"],"rfm":[]}
 {"id":"w201746","sid":"w201746-s1","tt":"식량관리","tp":"association","rv":4}
@@ -658,7 +656,6 @@
 {"id":"w201881","sid":"w201881-s1","tid":"w508375","tsid":"w508375-s1","tp":"association","rv":6,"ver":1,"fm":["활성탄"],"rfm":[]}
 {"id":"w201881","sid":"w201881-s1","tid":"w500934","tsid":"w500934-s1","tp":"association","rv":5,"ver":1,"fm":["필터"],"rfm":[]}
 {"id":"w201881","sid":"w201881-s2","tid":"w5202","tsid":"w5202-s1","tp":"near","rv":2,"ver":1,"fm":["간소화하다"],"rfm":[]}
-{"id":"w201881","sid":"w201881-s2","tid":"w479507","tsid":"w479507-s1","tp":"near","rv":5,"ver":1,"fm":["정돈하다"],"rfm":[]}
 {"id":"w201881","sid":"w201881-s2","tid":"w296740","tsid":"w296740-s3","tp":"near","rv":5,"ver":1,"fm":["정리하다"],"rfm":[]}
 {"id":"w201881","sid":"w201881-s2","tt":"미니멀","tp":"near","rv":6}
 {"id":"w201881","sid":"w201881-s2","tid":"w498674","tsid":"w498674-s1","tp":"association","rv":6,"ver":1,"fm":["핵심"],"rfm":[]}
@@ -1149,7 +1146,6 @@
 {"id":"w202050","sid":"w202050-s1","tid":"w433323","tsid":"w433323-s1","tp":"association","rv":4,"ver":1,"fm":["보존"],"rfm":[]}
 {"id":"w202053","sid":"w202053-s1","tid":"w297152","tsid":"w297152-s1","tp":"scene","rv":5,"ver":1,"fm":["준령"],"rfm":[]}
 {"id":"w202053","sid":"w202053-s1","tid":"w24535","tsid":"w24535-s1","tp":"association","rv":3,"ver":1,"fm":["고봉"],"rfm":[]}
-{"id":"w202053","sid":"w202053-s1","tid":"w479287","tsid":"w479287-s1","tp":"mood","rv":5,"ver":1,"fm":["장엄"],"rfm":[]}
 {"id":"w202053","sid":"w202053-s1","tid":"w441426","tsid":"w441426-s1","tp":"scene","rv":5,"ver":1,"fm":["산맥"],"rfm":[]}
 {"id":"w202053","sid":"w202053-s1","tid":"w477895","tsid":"w477895-s1","tp":"scene","rv":6,"ver":1,"fm":["절벽"],"rfm":[]}
 {"id":"w202053","sid":"w202053-s1","tid":"w443428","tsid":"w443428-s1","tp":"association","rv":4,"ver":1,"fm":["산세"],"rfm":[]}
@@ -1910,7 +1906,7 @@
 {"id":"w202182","sid":"w202182-s1","tt":"손을 포개다","tp":"scene","rv":7}
 {"id":"w202182","sid":"w202182-s1","tt":"눈을 보다","tp":"scene","rv":7}
 {"id":"w202182","sid":"w202182-s1","tt":"결혼 서약","tp":"scene","rv":5}
-{"id":"w202184","sid":"w202184-s1","tid":"w478762","tsid":"w478762-s1","tp":"near","rv":3,"ver":1,"fm":["전환점"],"rfm":[]}
+{"id":"w202184","sid":"w202184-s1","tid":"w478762","tsid":"w478762-s1","tp":"association","rv":3,"ver":1,"fm":["전환점"],"rfm":[]}
 {"id":"w202184","sid":"w202184-s1","tid":"w430997","tsid":"w430997-s3","tp":"association","rv":4,"ver":1,"fm":["반전"],"rfm":[]}
 {"id":"w202184","sid":"w202184-s1","tid":"w89833","tsid":"w89833-s2","tp":"association","rv":5,"ver":1,"fm":["돌파구"],"rfm":[]}
 {"id":"w202184","sid":"w202184-s1","tid":"w475083","tsid":"w475083-s1","tp":"association","rv":4,"ver":1,"fm":["전기"],"rfm":[]}
@@ -2170,7 +2166,6 @@
 {"id":"w202244","sid":"w202244-s1","tid":"w429476","tsid":"w429476-s1","tp":"near","rv":2,"ver":1,"fm":["배알하다"],"rfm":[]}
 {"id":"w202244","sid":"w202244-s1","tid":"w429086","tsid":"w429086-s1","tp":"near","rv":2,"ver":1,"fm":["뵙다"],"rfm":[]}
 {"id":"w202244","sid":"w202244-s1","tid":"w481065","tsid":"w481065-s1","tp":"mood","rv":5,"ver":1,"fm":["존경"],"rfm":[]}
-{"id":"w202244","sid":"w202244-s1","tid":"w478732","tsid":"w478732-s1","tp":"association","rv":5,"ver":1,"fm":["접견"],"rfm":[]}
 {"id":"w202244","sid":"w202244-s1","tid":"w468267","tsid":"w468267-s1","tp":"association","rv":4,"ver":1,"fm":["웃어른"],"rfm":[]}
 {"id":"w202244","sid":"w202244-s1","tt":"허리 굽히다","tp":"action","rv":5}
 {"id":"w202244","sid":"w202244-s1","tid":"w497385","tsid":"w497385-s2","tp":"association","rv":5,"ver":1,"fm":["큰절"],"rfm":[]}
@@ -2759,7 +2754,6 @@
 {"id":"w202396","sid":"w202396-s1","tid":"w209034","tsid":"w209034-s2","tp":"association","rv":4,"ver":1,"fm":["신앙"],"rfm":[]}
 {"id":"w202396","sid":"w202396-s1","tt":"식전 기도","tp":"near","rv":4}
 {"id":"w202396","sid":"w202396-s1","tid":"w485151","tsid":"w485151-s3","tp":"association","rv":5,"ver":1,"fm":["주문"],"rfm":[]}
-{"id":"w202399","sid":"w202399-s1","tid":"w478731","tsid":"w478731-s2","tp":"scene","rv":5,"ver":1,"fm":["점심"],"rfm":[]}
 {"id":"w202399","sid":"w202399-s1","tid":"w515449","tsid":"w515449-s1","tp":"association","rv":5,"ver":1,"fm":["춘곤증"],"rfm":[]}
 {"id":"w202399","sid":"w202399-s1","tid":"w465976","tsid":"w465976-s1","tp":"association","rv":5,"ver":1,"fm":["오침"],"rfm":[]}
 {"id":"w202399","sid":"w202399-s1","tid":"w502020","tsid":"w502020-s1","tp":"sensory","rv":5,"ver":1,"fm":["포만감"],"rfm":[]}
