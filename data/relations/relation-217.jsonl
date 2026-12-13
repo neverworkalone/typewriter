@@ -1505,13 +1505,11 @@
 {"id":"w281114","sid":"w281114-s1","tid":"w393145","tsid":"w393145-s2","tp":"association","rv":4,"ver":1,"fm":["가치"],"rfm":[]}
 {"id":"w281114","sid":"w281114-s1","tt":"재산정","tp":"association","rv":5}
 {"id":"w281114","sid":"w281114-s1","tid":"w400870","tsid":"w400870-s1","tp":"association","rv":5,"ver":1,"fm":["관점"],"rfm":[]}
-{"id":"w281114","sid":"w281114-s2","tid":"w7245","tsid":"w7245-s1","tp":"association","rv":3,"ver":1,"fm":["감정평가"],"rfm":[]}
 {"id":"w281114","sid":"w281114-s2","tid":"w450191","tsid":"w450191-s1","tp":"association","rv":2,"ver":1,"fm":["시가"],"rfm":[]}
 {"id":"w281114","sid":"w281114-s2","tid":"w283569","tsid":"w283569-s1","tp":"association","rv":3,"ver":1,"fm":["장부가액"],"rfm":[]}
 {"id":"w281114","sid":"w281114-s2","tid":"w265771","tsid":"w265771-s1","tp":"association","rv":4,"ver":1,"fm":["인플레이션"],"rfm":[]}
 {"id":"w281114","sid":"w281114-s2","tid":"w26160","tsid":"w26160-s1","tp":"association","rv":2,"ver":1,"fm":["고정자산"],"rfm":[]}
 {"id":"w281114","sid":"w281114-s2","tid":"w504162","tsid":"w504162-s3","tp":"association","rv":4,"ver":1,"fm":["회계"],"rfm":[]}
-{"id":"w281114","sid":"w281114-s2","tid":"w6935","tsid":"w6935-s1","tp":"association","rv":4,"ver":1,"fm":["감가상각"],"rfm":[]}
 {"id":"w281114","sid":"w281114-s2","tid":"w447662","tsid":"w447662-s2","tp":"association","rv":3,"ver":1,"fm":["시세"],"rfm":[]}
 {"id":"w281114","sid":"w281114-s2","tid":"w280104","tsid":"w280104-s1","tp":"association","rv":3,"ver":1,"fm":["자산"],"rfm":[]}
 {"id":"w281114","sid":"w281114-s2","tt":"장부가","tp":"association","rv":3}
@@ -1964,7 +1962,7 @@
 {"id":"w281213","sid":"w281213-s1","tid":"w60281","tsid":"w60281-s1","tp":"near","rv":4,"ver":1,"fm":["낙찰가"],"rfm":[]}
 {"id":"w281213","sid":"w281213-s1","tid":"w19377","tsid":"w19377-s2","tp":"near","rv":4,"ver":1,"fm":["경쟁 가격"],"rfm":[]}
 {"id":"w281213","sid":"w281213-s1","tid":"w18394","tsid":"w18394-s1","tp":"association","rv":6,"ver":1,"fm":["견적서"],"rfm":[]}
-{"id":"w281213","sid":"w281213-s1","tid":"w7862","tsid":"w7862-s1","tp":"near","rv":6,"ver":1,"fm":["감정가"],"rfm":[]}
+{"id":"w281213","sid":"w281213-s1","tid":"w7862","tsid":"w7862-s1","tp":"association","rv":6,"ver":1,"fm":["감정가"],"rfm":[]}
 {"id":"w281214","sid":"w281214-s1","tt":"응찰자","tp":"near","rv":1}
 {"id":"w281214","sid":"w281214-s1","tid":"w534574","tsid":"w534574-s1","tp":"association","rv":5,"ver":1,"fm":["건설사"],"rfm":[]}
 {"id":"w281214","sid":"w281214-s1","tid":"w281215","tsid":"w281215-s1","tp":"near","rv":1,"ver":1,"fm":["입찰자"],"rfm":["입찰인"]}

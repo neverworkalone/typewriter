@@ -1239,7 +1239,6 @@
 {"id":"w14822","sid":"w14822-s1","tid":"w279967","tsid":"w279967-s1","tp":"association","rv":5,"ver":1,"fm":["적발"],"rfm":[]}
 {"id":"w14822","sid":"w14822-s1","tid":"w351932","tsid":"w351932-s1","tp":"association","rv":6,"ver":1,"fm":["품질관리"],"rfm":[]}
 {"id":"w14822","sid":"w14822-s1","tt":"검사표","tp":"association","rv":5}
-{"id":"w14822","sid":"w14822-s1","tid":"w6773","tsid":"w6773-s2","tp":"association","rv":7,"ver":1,"fm":["감정서"],"rfm":[]}
 {"id":"w14822","sid":"w14822-s1","tt":"시험성적서","tp":"association","rv":6}
 {"id":"w14822","sid":"w14822-s1","tid":"w369609","tsid":"w369609-s1","tp":"association","rv":7,"ver":1,"fm":["현미경"],"rfm":[]}
 {"id":"w14822","sid":"w14822-s1","tt":"분석실","tp":"scene","rv":7}
@@ -3164,7 +3163,7 @@
 {"id":"w15352","sid":"w15352-s2","tid":"w391238","tsid":"w391238-s2","tp":"action","rv":4,"ver":1,"fm":["감식"],"rfm":[]}
 {"id":"w15352","sid":"w15352-s2","tid":"w429003","tsid":"w429003-s1","tp":"scene","rv":5,"ver":1,"fm":["법정"],"rfm":[]}
 {"id":"w15352","sid":"w15352-s2","tid":"w373979","tsid":"w373979-s1","tp":"action","rv":3,"ver":1,"fm":["현장 검증"],"rfm":[]}
-{"id":"w15352","sid":"w15352-s2","tid":"w7804","tsid":"w7804-s2","tp":"near","rv":4,"ver":1,"fm":["감식하다"],"rfm":[]}
+{"id":"w15352","sid":"w15352-s2","tid":"w7804","tsid":"w7804-s2","tp":"association","rv":4,"ver":1,"fm":["감식하다"],"rfm":[]}
 {"id":"w15352","sid":"w15352-s2","tid":"w308770","tsid":"w308770-s1","tp":"action","rv":4,"ver":1,"fm":["증거 조사"],"rfm":[]}
 {"id":"w15352","sid":"w15352-s2","tid":"w449763","tsid":"w449763-s2","tp":"action","rv":5,"ver":1,"fm":["수사"],"rfm":[]}
 {"id":"w15352","sid":"w15352-s2","tid":"w141327","tsid":"w141327-s1","tp":"association","rv":4,"ver":1,"fm":["법관"],"rfm":[]}
