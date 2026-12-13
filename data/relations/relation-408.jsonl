@@ -169,7 +169,6 @@
 {"id":"w512360","sid":"w512360-s1","tid":"w13603","tsid":"w13603-s1","tp":"association","rv":4,"ver":1,"fm":["거울상"],"rfm":[]}
 {"id":"w512360","sid":"w512360-s1","tt":"겹침","tp":"association","rv":6}
 {"id":"w512360","sid":"w512360-s1","tid":"w427207","tsid":"w427207-s1","tp":"association","rv":6,"ver":1,"fm":["반사"],"rfm":[]}
-{"id":"w512360","sid":"w512360-s1","tid":"w483207","tsid":"w483207-s1","tp":"association","rv":5,"ver":1,"fm":["짝"],"rfm":[]}
 {"id":"w512360","sid":"w512360-s1","tt":"마주 보기","tp":"scene","rv":7}
 {"id":"w512362","sid":"w512362-s1","tid":"w470429","tsid":"w470429-s1","tp":"association","rv":4,"ver":1,"fm":["이설"],"rfm":[]}
 {"id":"w512362","sid":"w512362-s1","tid":"w409099","tsid":"w409099-s1","tp":"association","rv":4,"ver":1,"fm":["논쟁"],"rfm":[]}
@@ -283,7 +282,6 @@
 {"id":"w512502","sid":"w512502-s1","tid":"w22440","tsid":"w22440-s1","tp":"association","rv":6,"ver":1,"fm":["고모"],"rfm":[]}
 {"id":"w512513","sid":"w512513-s1","tid":"w494794","tsid":"w494794-s1","tp":"association","rv":3,"ver":1,"fm":["친척"],"rfm":[]}
 {"id":"w512513","sid":"w512513-s1","tt":"집안 어른","tp":"near","rv":3}
-{"id":"w512513","sid":"w512513-s1","tid":"w484011","tsid":"w484011-s2","tp":"association","rv":5,"ver":1,"fm":["족보"],"rfm":[]}
 {"id":"w512513","sid":"w512513-s1","tid":"w366595","tsid":"w366595-s3","tp":"association","rv":6,"ver":1,"fm":["할머니"],"rfm":[]}
 {"id":"w512513","sid":"w512513-s1","tid":"w458650","tsid":"w458650-s2","tp":"near","rv":4,"ver":1,"fm":["어른"],"rfm":[]}
 {"id":"w512513","sid":"w512513-s1","tid":"w493117","tsid":"w493117-s2","tp":"association","rv":6,"ver":1,"fm":["큰어머니"],"rfm":[]}
@@ -320,16 +318,13 @@
 {"id":"w512535","sid":"w512535-s1","tid":"w489436","tsid":"w489436-s1","tp":"association","rv":6,"ver":1,"fm":["청춘"],"rfm":[]}
 {"id":"w512535","sid":"w512535-s1","tid":"w506467","tsid":"w506467-s2","tp":"near","rv":3,"ver":1,"fm":["학생"],"rfm":[]}
 {"id":"w512535","sid":"w512535-s1","tid":"w361333","tsid":"w361333-s1","tp":"scene","rv":4,"ver":1,"fm":["학교"],"rfm":[]}
-{"id":"w512535","sid":"w512535-s1","tid":"w483676","tsid":"w483676-s1","tp":"scene","rv":6,"ver":1,"fm":["책상"],"rfm":[]}
 {"id":"w512535","sid":"w512535-s1","tid":"w344134","tsid":"w344134-s1","tp":"association","rv":6,"ver":1,"fm":["통학"],"rfm":[]}
 {"id":"w512535","sid":"w512535-s1","tt":"법학생","tp":"association","rv":6}
 {"id":"w512539","sid":"w512539-s1","tid":"w288115","tsid":"w288115-s1","tp":"association","rv":3,"ver":1,"fm":["전승"],"rfm":[]}
-{"id":"w512539","sid":"w512539-s1","tid":"w484011","tsid":"w484011-s2","tp":"association","rv":6,"ver":1,"fm":["족보"],"rfm":[]}
 {"id":"w512539","sid":"w512539-s2","tid":"w287510","tsid":"w287510-s2","tp":"near","rv":2,"ver":1,"fm":["전통적"],"rfm":[]}
 {"id":"w512539","sid":"w512539-s2","tid":"w194628","tsid":"w194628-s2","tp":"near","rv":4,"ver":1,"fm":["세습적"],"rfm":[]}
 {"id":"w512539","sid":"w512539-s2","tt":"누대의","tp":"near","rv":2}
 {"id":"w512539","sid":"w512539-s2","tt":"장구한","tp":"near","rv":5}
-{"id":"w512539","sid":"w512539-s2","tid":"w484011","tsid":"w484011-s2","tp":"association","rv":6,"ver":1,"fm":["족보"],"rfm":[]}
 {"id":"w512539","sid":"w512539-s2","tt":"이어져","tp":"near","rv":4}
 {"id":"w512539","sid":"w512539-s2","tid":"w458484","tsid":"w458484-s2","tp":"association","rv":5,"ver":1,"fm":["역사"],"rfm":[]}
 {"id":"w512544","sid":"w512544-s1","tid":"w395915","tsid":"w395915-s2","tp":"association","rv":5,"ver":1,"fm":["고대 국가"],"rfm":[]}
@@ -698,7 +693,6 @@
 {"id":"w512860","sid":"w512860-s1","tid":"w468267","tsid":"w468267-s1","tp":"near","rv":4,"ver":1,"fm":["웃어른"],"rfm":[]}
 {"id":"w512860","sid":"w512860-s1","tid":"w504167","tsid":"w504167-s1","tp":"association","rv":4,"ver":1,"fm":["혈족"],"rfm":[]}
 {"id":"w512860","sid":"w512860-s1","tid":"w456483","tsid":"w456483-s2","tp":"near","rv":5,"ver":1,"fm":["어르신"],"rfm":[]}
-{"id":"w512860","sid":"w512860-s1","tid":"w484011","tsid":"w484011-s2","tp":"association","rv":5,"ver":1,"fm":["족보"],"rfm":[]}
 {"id":"w512860","sid":"w512860-s1","tid":"w494881","tsid":"w494881-s1","tp":"association","rv":4,"ver":1,"fm":["친족"],"rfm":[]}
 {"id":"w512860","sid":"w512860-s1","tid":"w465272","tsid":"w465272-s1","tp":"association","rv":5,"ver":1,"fm":["윗사람"],"rfm":[]}
 {"id":"w512872","sid":"w512872-s1","tid":"w60659","tsid":"w60659-s1","tp":"near","rv":3,"ver":1,"fm":["납득"],"rfm":[]}
