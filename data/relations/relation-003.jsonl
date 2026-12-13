@@ -1469,7 +1469,6 @@
 {"id":"w1898","sid":"w1898-s1","tid":"w21471","tsid":"w21471-s1","tp":"scene","rv":6,"ver":1,"fm":["경찰서"],"rfm":["가방면되다"]}
 {"id":"w1898","sid":"w1898-s1","tid":"w14821","tsid":"w14821-s1","tp":"association","rv":5,"ver":1,"fm":["검사"],"rfm":["가방면되다"]}
 {"id":"w1898","sid":"w1898-s1","tid":"w399688","tsid":"w399688-s1","tp":"association","rv":5,"ver":1,"fm":["구속영장"],"rfm":["가방면되다"]}
-{"id":"w1899","sid":"w1899-s1","tid":"w440815","tsid":"w440815-s1","tp":"near","rv":2,"ver":1,"fm":["석방"],"rfm":["가방면하다"]}
 {"id":"w1899","sid":"w1899-s1","tt":"풀어주다","tp":"near","rv":2}
 {"id":"w1899","sid":"w1899-s1","tid":"w501180","tsid":"w501180-s1","tp":"association","rv":4,"ver":1,"fm":["혐의자"],"rfm":["가방면하다"]}
 {"id":"w1899","sid":"w1899-s1","tt":"증거 불충분","tp":"association","rv":3}
@@ -1503,7 +1502,6 @@
 {"id":"w1910","sid":"w1910-s1","tid":"w387093","tsid":"w387093-s1","tp":"near","rv":3,"ver":1,"fm":["가세"],"rfm":["가벌"]}
 {"id":"w1910","sid":"w1910-s1","tid":"w424587","tsid":"w424587-s1","tp":"association","rv":6,"ver":1,"fm":["문중"],"rfm":["가벌"]}
 {"id":"w1910","sid":"w1910-s1","tid":"w458807","tsid":"w458807-s1","tp":"association","rv":4,"ver":1,"fm":["양반"],"rfm":["가벌"]}
-{"id":"w1910","sid":"w1910-s1","tid":"w441068","tsid":"w441068-s1","tp":"association","rv":6,"ver":1,"fm":["세도"],"rfm":["가벌"]}
 {"id":"w1910","sid":"w1910-s1","tid":"w484011","tsid":"w484011-s2","tp":"association","rv":5,"ver":1,"fm":["족보"],"rfm":["가벌"]}
 {"id":"w1910","sid":"w1910-s1","tid":"w418517","tsid":"w418517-s1","tp":"association","rv":3,"ver":1,"fm":["명문"],"rfm":["가벌"]}
 {"id":"w1910","sid":"w1910-s1","tid":"w484966","tsid":"w484966-s2","tp":"near","rv":3,"ver":1,"fm":["족벌"],"rfm":["가벌"]}
@@ -2988,7 +2986,6 @@
 {"id":"w2346","sid":"w2346-s1","tt":"가문 교육","tp":"scene","rv":5}
 {"id":"w2346","sid":"w2346-s1","tid":"w258538","tsid":"w258538-s1","tp":"association","rv":7,"ver":1,"fm":["유교"],"rfm":["가전학"]}
 {"id":"w2346","sid":"w2346-s1","tid":"w495991","tsid":"w495991-s1","tp":"near","rv":2,"ver":1,"fm":["학업"],"rfm":["가전학"]}
-{"id":"w2346","sid":"w2346-s1","tid":"w440857","tsid":"w440857-s1","tp":"scene","rv":4,"ver":1,"fm":["서재"],"rfm":["가전학"]}
 {"id":"w2346","sid":"w2346-s1","tt":"선대의 책","tp":"association","rv":7}
 {"id":"w2346","sid":"w2346-s1","tid":"w476164","tsid":"w476164-s1","tp":"near","rv":3,"ver":1,"fm":["유학"],"rfm":["가전학"]}
 {"id":"w2346","sid":"w2346-s1","tid":"w484011","tsid":"w484011-s1","tp":"association","rv":7,"ver":1,"fm":["족보"],"rfm":["가전학"]}
@@ -3725,7 +3722,7 @@
 {"id":"w2504","sid":"w2504-s2","tid":"w116965","tsid":"w116965-s1","tp":"sensory","rv":3,"ver":1,"fm":["명멸"],"rfm":["가무러지다"]}
 {"id":"w2504","sid":"w2504-s2","tid":"w95515","tsid":"w95515-s1","tp":"scene","rv":2,"ver":1,"fm":["등잔"],"rfm":["가무러지다"]}
 {"id":"w2504","sid":"w2504-s2","tid":"w404039","tsid":"w404039-s1","tp":"near","rv":3,"ver":1,"fm":["꺼지다"],"rfm":["가무러지다"]}
-{"id":"w2504","sid":"w2504-s2","tid":"w440349","tsid":"w440349-s2","tp":"association","rv":2,"ver":1,"fm":["불빛"],"rfm":["가무러지다"]}
+{"id":"w2504","sid":"w2504-s2","tid":"w440349","tsid":"w440349-s2","tp":"sensory","rv":3,"ver":1,"fm":["불빛"],"rfm":["가무러지다"]}
 {"id":"w2504","sid":"w2504-s2","tid":"w406217","tsid":"w406217-s1","tp":"association","rv":5,"ver":1,"fm":["기름"],"rfm":["가무러지다"]}
 {"id":"w2504","sid":"w2504-s2","tid":"w426114","tsid":"w426114-s1","tp":"association","rv":6,"ver":1,"fm":["바람"],"rfm":["가무러지다"]}
 {"id":"w2504","sid":"w2504-s2","tid":"w99863","tsid":"w99863-s1","tp":"scene","rv":3,"ver":1,"fm":["랜턴"],"rfm":["가무러지다"]}
@@ -3981,7 +3978,7 @@
 {"id":"w2574","sid":"w2574-s1","tid":"w481165","tsid":"w481165-s1","tp":"near","rv":2,"ver":1,"fm":["조악"],"rfm":["가재기"]}
 {"id":"w2574","sid":"w2574-s1","tt":"허접품","tp":"near","rv":3}
 {"id":"w2576","sid":"w2576-s1","tid":"w446870","tsid":"w446870-s1","tp":"near","rv":1,"ver":1,"fm":["세간"],"rfm":["가재기물"]}
-{"id":"w2576","sid":"w2576-s1","tid":"w440972","tsid":"w440972-s2","tp":"near","rv":1,"ver":1,"fm":["살림살이"],"rfm":["가재기물"]}
+{"id":"w2576","sid":"w2576-s1","tid":"w440972","tsid":"w440972-s2","tp":"near","rv":3,"ver":1,"fm":["살림살이"],"rfm":["가재기물"]}
 {"id":"w2576","sid":"w2576-s1","tid":"w695","tsid":"w695-s1","tp":"association","rv":3,"ver":1,"fm":["가구"],"rfm":["가재기물"]}
 {"id":"w2576","sid":"w2576-s1","tid":"w447639","tsid":"w447639-s1","tp":"association","rv":5,"ver":1,"fm":["솥"],"rfm":["가재기물"]}
 {"id":"w2576","sid":"w2576-s1","tid":"w491650","tsid":"w491650-s1","tp":"near","rv":2,"ver":1,"fm":["집기"],"rfm":["가재기물"]}
@@ -5871,7 +5868,7 @@
 {"id":"w2569","sid":"w2569-s1","tid":"w977","tsid":"w977-s3","tp":"near","rv":2,"by":"p"}
 {"id":"w2574","sid":"w2574-s1","tid":"w439900","tsid":"w439900-s3","tp":"association","rv":5,"by":"p"}
 {"id":"w2580","sid":"w2580-s1","tid":"w439549","tsid":"w439549-s1","tp":"association","rv":3,"by":"p"}
-{"id":"w2580","sid":"w2580-s1","tid":"w440210","tsid":"w440210-s1","tp":"action","rv":3,"by":"p"}
+{"id":"w2580","sid":"w2580-s1","tid":"w440210","tsid":"w440210-s1","tp":"association","rv":4,"by":"p"}
 {"id":"w2580","sid":"w2580-s1","tid":"w87428","tsid":"w87428-s1","tp":"association","rv":6,"by":"p"}
 {"id":"w2588","sid":"w2588-s1","tid":"w399907","tsid":"w399907-s1","tp":"association","rv":5,"by":"p"}
 {"id":"w2588","sid":"w2588-s1","tid":"w402481","tsid":"w402481-s1","tp":"association","rv":3,"by":"p"}
