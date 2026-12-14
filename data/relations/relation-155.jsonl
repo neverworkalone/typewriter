@@ -785,7 +785,7 @@
 {"id":"w204190","sid":"w204190-s1","tid":"w392050","tsid":"w392050-s2","tp":"association","rv":5,"ver":1,"fm":["경운기"],"rfm":[]}
 {"id":"w204190","sid":"w204190-s1","tid":"w515771","tsid":"w515771-s1","tp":"sensory","rv":3,"ver":1,"fm":["기계음"],"rfm":[]}
 {"id":"w204190","sid":"w204190-s1","tt":"떨림","tp":"sensory","rv":5}
-{"id":"w204190","sid":"w204190-s1","tid":"w137820","tsid":"w137820-s1","tp":"association","rv":3,"ver":1,"fm":["발동기"],"rfm":[]}
+{"id":"w204190","sid":"w204190-s1","tid":"w137820","tsid":"w137820-s1","tp":"sensory","rv":3,"ver":1,"fm":["발동기"],"rfm":[]}
 {"id":"w204190","sid":"w204190-s1","tid":"w82546","tsid":"w82546-s1","tp":"sensory","rv":5,"ver":1,"fm":["덜컹덜컹"],"rfm":[]}
 {"id":"w204190","sid":"w204190-s1","tid":"w292947","tsid":"w292947-s1","tp":"scene","rv":7,"ver":1,"fm":["정비소"],"rfm":[]}
 {"id":"w204190","sid":"w204190-s1","tid":"w492246","tsid":"w492246-s1","tp":"association","rv":6,"ver":1,"fm":["트랙터"],"rfm":[]}
@@ -2282,7 +2282,6 @@
 {"id":"w204568","sid":"w204568-s1","tid":"w344110","tsid":"w344110-s1","tp":"association","rv":3,"ver":1,"fm":["패전국"],"rfm":[]}
 {"id":"w204568","sid":"w204568-s1","tid":"w199054","tsid":"w199054-s1","tp":"association","rv":4,"ver":1,"fm":["승리"],"rfm":[]}
 {"id":"w204568","sid":"w204568-s1","tid":"w282850","tsid":"w282850-s1","tp":"association","rv":4,"ver":1,"fm":["전리품"],"rfm":[]}
-{"id":"w204568","sid":"w204568-s1","tid":"w138295","tsid":"w138295-s1","tp":"association","rv":4,"ver":1,"fm":["배상금"],"rfm":[]}
 {"id":"w204568","sid":"w204568-s1","tid":"w388190","tsid":"w388190-s1","tp":"association","rv":6,"ver":1,"fm":["강대국"],"rfm":[]}
 {"id":"w204568","sid":"w204568-s1","tid":"w476896","tsid":"w476896-s1","tp":"association","rv":3,"ver":1,"fm":["전승"],"rfm":[]}
 {"id":"w204568","sid":"w204568-s1","tid":"w483348","tsid":"w483348-s2","tp":"association","rv":5,"ver":1,"fm":["조약"],"rfm":[]}
@@ -4107,7 +4106,6 @@
 {"id":"w205075","sid":"w205075-s1","tid":"w29011","tsid":"w29011-s1","tp":"scene","rv":5,"ver":1,"fm":["공연"],"rfm":[]}
 {"id":"w205075","sid":"w205075-s1","tid":"w149826","tsid":"w149826-s1","tp":"association","rv":4,"ver":1,"fm":["보면대"],"rfm":[]}
 {"id":"w205075","sid":"w205075-s1","tid":"w395445","tsid":"w395445-s1","tp":"association","rv":5,"ver":1,"fm":["계이름"],"rfm":[]}
-{"id":"w205075","sid":"w205075-s1","tid":"w138094","tsid":"w138094-s1","tp":"association","rv":5,"ver":1,"fm":["반주"],"rfm":[]}
 {"id":"w205075","sid":"w205075-s1","tid":"w202330","tsid":"w202330-s1","tp":"association","rv":4,"ver":1,"fm":["시창"],"rfm":[]}
 {"id":"w205075","sid":"w205075-s1","tt":"페이지터너","tp":"association","rv":6}
 {"id":"w205075","sid":"w205075-s1","tid":"w314895","tsid":"w314895-s2","tp":"association","rv":6,"ver":1,"fm":["지휘자"],"rfm":[]}
@@ -4378,13 +4376,11 @@
 {"id":"w205170","sid":"w205170-s2","tid":"w411305","tsid":"w411305-s2","tp":"near","rv":4,"ver":1,"fm":["돌리다"],"rfm":[]}
 {"id":"w205170","sid":"w205170-s2","tid":"w340756","tsid":"w340756-s2","tp":"near","rv":3,"ver":1,"fm":["켜다"],"rfm":[]}
 {"id":"w205170","sid":"w205170-s2","tt":"기름 냄새","tp":"sensory","rv":7}
-{"id":"w205170","sid":"w205170-s2","tid":"w137819","tsid":"w137819-s2","tp":"near","rv":3,"ver":1,"fm":["발동"],"rfm":[]}
 {"id":"w205170","sid":"w205170-s2","tid":"w427948","tsid":"w427948-s2","tp":"near","rv":2,"ver":1,"fm":["발동하다"],"rfm":[]}
 {"id":"w205170","sid":"w205170-s2","tt":"크랭킹하다","tp":"action","rv":3}
 {"id":"w205170","sid":"w205170-s2","tid":"w458597","tsid":"w458597-s1","tp":"association","rv":3,"ver":1,"fm":["엔진"],"rfm":[]}
 {"id":"w205170","sid":"w205170-s2","tid":"w401693","tsid":"w401693-s1","tp":"association","rv":3,"ver":1,"fm":["기관"],"rfm":[]}
 {"id":"w205170","sid":"w205170-s2","tid":"w668","tsid":"w668-s1","tp":"near","rv":3,"ver":1,"fm":["가동하다"],"rfm":[]}
-{"id":"w205170","sid":"w205170-s2","tid":"w137843","tsid":"w137843-s1","tp":"sensory","rv":7,"ver":1,"fm":["배기가스"],"rfm":[]}
 {"id":"w205170","sid":"w205170-s2","tid":"w464427","tsid":"w464427-s1","tp":"association","rv":7,"ver":1,"fm":["열쇠"],"rfm":[]}
 {"id":"w205170","sid":"w205170-s2","tid":"w477966","tsid":"w477966-s3","tp":"association","rv":5,"ver":1,"fm":["점화"],"rfm":[]}
 {"id":"w205170","sid":"w205170-s2","tid":"w141549","tsid":"w141549-s2","tp":"association","rv":5,"ver":1,"fm":["배터리"],"rfm":[]}
@@ -4394,7 +4390,6 @@
 {"id":"w205170","sid":"w205170-s2","tid":"w287695","tsid":"w287695-s3","tp":"action","rv":5,"ver":1,"fm":["점화되다"],"rfm":[]}
 {"id":"w205170","sid":"w205170-s2","tid":"w516036","tsid":"w516036-s1","tp":"near","rv":3,"ver":1,"fm":["가동되다"],"rfm":[]}
 {"id":"w205170","sid":"w205170-s2","tid":"w313632","tsid":"w313632-s1","tp":"scene","rv":5,"ver":1,"fm":["진동하다"],"rfm":[]}
-{"id":"w205170","sid":"w205170-s2","tid":"w138147","tsid":"w138147-s1","tp":"association","rv":5,"ver":1,"fm":["발전기"],"rfm":[]}
 {"id":"w205170","sid":"w205170-s2","tid":"w427997","tsid":"w427997-s2","tp":"association","rv":5,"ver":1,"fm":["모터"],"rfm":[]}
 {"id":"w205174","sid":"w205174-s1","tid":"w413189","tsid":"w413189-s2","tp":"near","rv":2,"ver":1,"fm":["도련님"],"rfm":[]}
 {"id":"w205174","sid":"w205174-s1","tid":"w222073","tsid":"w222073-s1","tp":"association","rv":4,"ver":1,"fm":["아주버니"],"rfm":[]}
