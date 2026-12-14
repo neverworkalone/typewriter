@@ -374,7 +374,6 @@
 {"id":"w190800","sid":"w190800-s1","tid":"w208601","tsid":"w208601-s1","tp":"association","rv":6,"ver":1,"fm":["신원"],"rfm":[]}
 {"id":"w190800","sid":"w190800-s1","tid":"w399191","tsid":"w399191-s1","tp":"association","rv":5,"ver":1,"fm":["관원"],"rfm":[]}
 {"id":"w190800","sid":"w190800-s1","tid":"w380115","tsid":"w380115-s1","tp":"association","rv":5,"ver":1,"fm":["호소문"],"rfm":[]}
-{"id":"w190800","sid":"w190800-s1","tid":"w188909","tsid":"w188909-s2","tp":"association","rv":5,"ver":1,"fm":["송사"],"rfm":[]}
 {"id":"w190800","sid":"w190800-s1","tid":"w131560","tsid":"w131560-s1","tp":"association","rv":6,"ver":1,"fm":["민원"],"rfm":[]}
 {"id":"w190800","sid":"w190800-s1","tid":"w450314","tsid":"w450314-s1","tp":"association","rv":5,"ver":1,"fm":["애원"],"rfm":[]}
 {"id":"w190801","sid":"w190801-s1","tid":"w499146","tsid":"w499146-s1","tp":"association","rv":5,"ver":1,"fm":["항의"],"rfm":[]}
@@ -1197,7 +1196,7 @@
 {"id":"w190997","sid":"w190997-s1","tid":"w435869","tsid":"w435869-s1","tp":"association","rv":5,"ver":1,"fm":["보"],"rfm":[]}
 {"id":"w190997","sid":"w190997-s1","tid":"w461769","tsid":"w461769-s1","tp":"association","rv":3,"ver":1,"fm":["예산"],"rfm":[]}
 {"id":"w190997","sid":"w190997-s1","tid":"w292653","tsid":"w292653-s3","tp":"association","rv":6,"ver":1,"fm":["정비"],"rfm":[]}
-{"id":"w190997","sid":"w190997-s1","tid":"w189288","tsid":"w189288-s1","tp":"near","rv":6,"ver":1,"fm":["수리비"],"rfm":[]}
+{"id":"w190997","sid":"w190997-s1","tid":"w189288","tsid":"w189288-s1","tp":"association","rv":5,"ver":1,"fm":["수리비"],"rfm":[]}
 {"id":"w190997","sid":"w190997-s1","tid":"w433706","tsid":"w433706-s1","tp":"association","rv":6,"ver":1,"fm":["보수 공사"],"rfm":[]}
 {"id":"w190997","sid":"w190997-s1","tid":"w411884","tsid":"w411884-s1","tp":"association","rv":5,"ver":1,"fm":["댐"],"rfm":[]}
 {"id":"w190997","sid":"w190997-s1","tid":"w471658","tsid":"w471658-s1","tp":"association","rv":7,"ver":1,"fm":["입찰"],"rfm":[]}
@@ -2391,12 +2390,10 @@
 {"id":"w191235","sid":"w191235-s1","tid":"w376780","tsid":"w376780-s1","tp":"association","rv":6,"ver":1,"fm":["화형"],"rfm":[]}
 {"id":"w191236","sid":"w191236-s1","tid":"w474659","tsid":"w474659-s1","tp":"scene","rv":4,"ver":1,"fm":["잿더미"],"rfm":[]}
 {"id":"w191236","sid":"w191236-s1","tid":"w338760","tsid":"w338760-s1","tp":"sensory","rv":5,"ver":1,"fm":["탄내"],"rfm":[]}
-{"id":"w191236","sid":"w191236-s1","tid":"w188998","tsid":"w188998-s1","tp":"scene","rv":6,"ver":1,"fm":["소각장"],"rfm":[]}
 {"id":"w191236","sid":"w191236-s1","tid":"w342707","tsid":"w342707-s1","tp":"association","rv":6,"ver":1,"fm":["탄화"],"rfm":[]}
 {"id":"w191236","sid":"w191236-s1","tt":"까맣게","tp":"sensory","rv":6}
 {"id":"w191237","sid":"w191237-s1","tid":"w474659","tsid":"w474659-s1","tp":"scene","rv":4,"ver":1,"fm":["잿더미"],"rfm":[]}
 {"id":"w191237","sid":"w191237-s1","tid":"w150518","tsid":"w150518-s1","tp":"sensory","rv":5,"ver":1,"fm":["불꽃"],"rfm":[]}
-{"id":"w191237","sid":"w191237-s1","tid":"w188998","tsid":"w188998-s1","tp":"scene","rv":6,"ver":1,"fm":["소각장"],"rfm":[]}
 {"id":"w191237","sid":"w191237-s1","tt":"까맣게","tp":"sensory","rv":6}
 {"id":"w191240","sid":"w191240-s1","tid":"w495198","tsid":"w495198-s2","tp":"association","rv":4,"ver":1,"fm":["통신망"],"rfm":[]}
 {"id":"w191240","sid":"w191240-s1","tt":"라우팅","tp":"association","rv":7}
@@ -2489,7 +2486,6 @@
 {"id":"w191257","sid":"w191257-s1","tid":"w447560","tsid":"w447560-s1","tp":"association","rv":4,"ver":1,"fm":["세금"],"rfm":[]}
 {"id":"w191257","sid":"w191257-s1","tid":"w496839","tsid":"w496839-s1","tp":"association","rv":6,"ver":1,"fm":["통장"],"rfm":[]}
 {"id":"w191257","sid":"w191257-s1","tid":"w283563","tsid":"w283563-s1","tp":"association","rv":5,"ver":1,"fm":["장부"],"rfm":[]}
-{"id":"w191257","sid":"w191257-s1","tid":"w188861","tsid":"w188861-s1","tp":"association","rv":4,"ver":1,"fm":["세수"],"rfm":[]}
 {"id":"w191258","sid":"w191258-s1","tid":"w447560","tsid":"w447560-s1","tp":"association","rv":4,"ver":1,"fm":["세금"],"rfm":[]}
 {"id":"w191258","sid":"w191258-s1","tid":"w496839","tsid":"w496839-s1","tp":"association","rv":7,"ver":1,"fm":["통장"],"rfm":[]}
 {"id":"w191258","sid":"w191258-s1","tid":"w518810","tsid":"w518810-s7","tp":"near","rv":4,"ver":1,"fm":["거두다"],"rfm":[]}
