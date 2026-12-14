@@ -390,7 +390,6 @@
 {"id":"w32021","sid":"w32021-s1","tid":"w189596","tsid":"w189596-s1","tp":"association","rv":4,"ver":1,"fm":["세율"],"rfm":[]}
 {"id":"w32021","sid":"w32021-s1","tid":"w445055","tsid":"w445055-s1","tp":"association","rv":4,"ver":1,"fm":["세무"],"rfm":[]}
 {"id":"w32021","sid":"w32021-s1","tid":"w397825","tsid":"w397825-s1","tp":"association","rv":5,"ver":1,"fm":["과세표준"],"rfm":[]}
-{"id":"w32021","sid":"w32021-s1","tid":"w185048","tsid":"w185048-s1","tp":"scene","rv":5,"ver":1,"fm":["세무서"],"rfm":[]}
 {"id":"w32021","sid":"w32021-s1","tid":"w283319","tsid":"w283319-s1","tp":"association","rv":6,"ver":1,"fm":["전세"],"rfm":[]}
 {"id":"w32021","sid":"w32021-s1","tid":"w405521","tsid":"w405521-s2","tp":"association","rv":4,"ver":1,"fm":["납세자"],"rfm":[]}
 {"id":"w32021","sid":"w32021-s1","tid":"w283563","tsid":"w283563-s1","tp":"association","rv":7,"ver":1,"fm":["장부"],"rfm":[]}
@@ -401,7 +400,6 @@
 {"id":"w32022","sid":"w32022-s1","tid":"w404793","tsid":"w404793-s1","tp":"association","rv":4,"ver":1,"fm":["납세"],"rfm":[]}
 {"id":"w32022","sid":"w32022-s1","tid":"w189596","tsid":"w189596-s1","tp":"association","rv":4,"ver":1,"fm":["세율"],"rfm":[]}
 {"id":"w32022","sid":"w32022-s1","tid":"w391641","tsid":"w391641-s1","tp":"near","rv":1,"ver":1,"fm":["과세하다"],"rfm":[]}
-{"id":"w32022","sid":"w32022-s1","tid":"w185048","tsid":"w185048-s1","tp":"scene","rv":6,"ver":1,"fm":["세무서"],"rfm":[]}
 {"id":"w32022","sid":"w32022-s1","tid":"w416217","tsid":"w416217-s2","tp":"association","rv":6,"ver":1,"fm":["독촉"],"rfm":[]}
 {"id":"w32025","sid":"w32025-s1","tid":"w313854","tsid":"w313854-s1","tp":"near","rv":2,"ver":1,"fm":["지름"],"rfm":[]}
 {"id":"w32025","sid":"w32025-s1","tid":"w499363","tsid":"w499363-s1","tp":"association","rv":3,"ver":1,"fm":["파이프"],"rfm":[]}
@@ -414,7 +412,6 @@
 {"id":"w32025","sid":"w32025-s1","tid":"w517323","tsid":"w517323-s1","tp":"association","rv":4,"ver":1,"fm":["관로"],"rfm":[]}
 {"id":"w32025","sid":"w32025-s1","tid":"w335413","tsid":"w335413-s1","tp":"association","rv":4,"ver":1,"fm":["치수"],"rfm":[]}
 {"id":"w32025","sid":"w32025-s1","tid":"w393498","tsid":"w393498-s1","tp":"near","rv":2,"ver":1,"fm":["구경"],"rfm":[]}
-{"id":"w32026","sid":"w32026-s1","tid":"w185496","tsid":"w185496-s1","tp":"scene","rv":5,"ver":1,"fm":["선방"],"rfm":[]}
 {"id":"w32026","sid":"w32026-s1","tid":"w424690","tsid":"w424690-s1","tp":"association","rv":5,"ver":1,"fm":["명상"],"rfm":[]}
 {"id":"w32026","sid":"w32026-s1","tid":"w432204","tsid":"w432204-s1","tp":"association","rv":2,"ver":1,"fm":["불경"],"rfm":[]}
 {"id":"w32026","sid":"w32026-s1","tid":"w449981","tsid":"w449981-s2","tp":"association","rv":4,"ver":1,"fm":["수행"],"rfm":[]}
@@ -476,9 +473,7 @@
 {"id":"w32037","sid":"w32037-s1","tid":"w480351","tsid":"w480351-s1","tp":"association","rv":5,"ver":1,"fm":["정혜"],"rfm":[]}
 {"id":"w32037","sid":"w32037-s1","tid":"w453975","tsid":"w453975-s2","tp":"association","rv":4,"ver":1,"fm":["심성"],"rfm":[]}
 {"id":"w32037","sid":"w32037-s1","tid":"w390650","tsid":"w390650-s1","tp":"association","rv":7,"ver":1,"fm":["거울"],"rfm":[]}
-{"id":"w32037","sid":"w32037-s1","tid":"w185743","tsid":"w185743-s2","tp":"association","rv":6,"ver":1,"fm":["선승"],"rfm":[]}
 {"id":"w32037","sid":"w32037-s1","tt":"마음챙김","tp":"association","rv":5}
-{"id":"w32037","sid":"w32037-s1","tid":"w185496","tsid":"w185496-s1","tp":"scene","rv":6,"ver":1,"fm":["선방"],"rfm":[]}
 {"id":"w32038","sid":"w32038-s1","tid":"w489116","tsid":"w489116-s1","tp":"near","rv":4,"ver":1,"fm":["초점"],"rfm":[]}
 {"id":"w32038","sid":"w32038-s1","tid":"w71293","tsid":"w71293-s2","tp":"association","rv":4,"ver":1,"fm":["눈길"],"rfm":[]}
 {"id":"w32038","sid":"w32038-s1","tid":"w305272","tsid":"w305272-s1","tp":"association","rv":4,"ver":1,"fm":["주목"],"rfm":[]}
@@ -670,7 +665,7 @@
 {"id":"w32075","sid":"w32075-s1","tid":"w446472","tsid":"w446472-s1","tp":"association","rv":4,"ver":1,"fm":["세리"],"rfm":[]}
 {"id":"w32075","sid":"w32075-s1","tt":"과다징수","tp":"near","rv":2}
 {"id":"w32075","sid":"w32075-s1","tid":"w405521","tsid":"w405521-s2","tp":"association","rv":5,"ver":1,"fm":["납세자"],"rfm":[]}
-{"id":"w32075","sid":"w32075-s1","tid":"w185048","tsid":"w185048-s1","tp":"scene","rv":7,"ver":1,"fm":["세무서"],"rfm":[]}
+{"id":"w32075","sid":"w32075-s1","tid":"w185048","tsid":"w185048-s1","tp":"association","rv":5,"ver":1,"fm":["세무서"],"rfm":[]}
 {"id":"w32075","sid":"w32075-s1","tid":"w434316","tsid":"w434316-s2","tp":"association","rv":5,"ver":1,"fm":["부담"],"rfm":[]}
 {"id":"w32077","sid":"w32077-s1","tid":"w21049","tsid":"w21049-s1","tp":"association","rv":4,"ver":1,"fm":["경유"],"rfm":[]}
 {"id":"w32077","sid":"w32077-s1","tid":"w408079","tsid":"w408079-s2","tp":"near","rv":3,"ver":1,"fm":["노정"],"rfm":[]}
@@ -973,7 +968,6 @@
 {"id":"w32258","sid":"w32258-s1","tid":"w394044","tsid":"w394044-s1","tp":"association","rv":6,"ver":1,"fm":["고행"],"rfm":[]}
 {"id":"w32258","sid":"w32258-s1","tid":"w185743","tsid":"w185743-s2","tp":"association","rv":5,"ver":1,"fm":["선승"],"rfm":[]}
 {"id":"w32258","sid":"w32258-s1","tt":"수행승","tp":"near","rv":3}
-{"id":"w32258","sid":"w32258-s1","tid":"w185496","tsid":"w185496-s1","tp":"scene","rv":6,"ver":1,"fm":["선방"],"rfm":[]}
 {"id":"w32258","sid":"w32258-s1","tid":"w300811","tsid":"w300811-s1","tp":"scene","rv":5,"ver":1,"fm":["좌선"],"rfm":[]}
 {"id":"w32258","sid":"w32258-s1","tid":"w210353","tsid":"w210353-s1","tp":"association","rv":7,"ver":1,"fm":["승복"],"rfm":[]}
 {"id":"w32258","sid":"w32258-s1","tid":"w395471","tsid":"w395471-s1","tp":"association","rv":6,"ver":1,"fm":["계율"],"rfm":[]}
@@ -1489,7 +1483,6 @@
 {"id":"w32403","sid":"w32403-s1","tid":"w29813","tsid":"w29813-s1","tp":"near","rv":1,"ver":1,"fm":["과위"],"rfm":[]}
 {"id":"w32403","sid":"w32403-s1","tid":"w433333","tsid":"w433333-s2","tp":"association","rv":5,"ver":1,"fm":["보살"],"rfm":[]}
 {"id":"w32403","sid":"w32403-s1","tid":"w432260","tsid":"w432260-s2","tp":"association","rv":4,"ver":1,"fm":["부처"],"rfm":[]}
-{"id":"w32403","sid":"w32403-s1","tid":"w185496","tsid":"w185496-s1","tp":"scene","rv":7,"ver":1,"fm":["선방"],"rfm":[]}
 {"id":"w32403","sid":"w32403-s1","tid":"w293347","tsid":"w293347-s4","tp":"association","rv":4,"ver":1,"fm":["정진"],"rfm":[]}
 {"id":"w32403","sid":"w32403-s1","tid":"w415272","tsid":"w415272-s1","tp":"scene","rv":6,"ver":1,"fm":["도량"],"rfm":[]}
 {"id":"w32421","sid":"w32421-s1","tid":"w155735","tsid":"w155735-s1","tp":"near","rv":3,"ver":1,"fm":["부귀영화"],"rfm":[]}
