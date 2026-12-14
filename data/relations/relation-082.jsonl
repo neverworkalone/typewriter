@@ -326,7 +326,6 @@
 {"id":"w111940","sid":"w111940-s1","tid":"w285832","tsid":"w285832-s2","tp":"association","rv":5,"ver":1,"fm":["재고"],"rfm":[]}
 {"id":"w111940","sid":"w111940-s1","tid":"w385713","tsid":"w385713-s2","tp":"association","rv":5,"ver":1,"fm":["흑자"],"rfm":[]}
 {"id":"w111940","sid":"w111940-s1","tid":"w210823","tsid":"w210823-s1","tp":"association","rv":5,"ver":1,"fm":["실적"],"rfm":[]}
-{"id":"w111940","sid":"w111940-s1","tid":"w255436","tsid":"w255436-s3","tp":"association","rv":4,"ver":1,"fm":["유통"],"rfm":[]}
 {"id":"w111940","sid":"w111940-s1","tid":"w175694","tsid":"w175694-s2","tp":"association","rv":3,"ver":1,"fm":["상품"],"rfm":[]}
 {"id":"w111940","sid":"w111940-s1","tid":"w499371","tsid":"w499371-s1","tp":"association","rv":4,"ver":1,"fm":["판로"],"rfm":[]}
 {"id":"w111940","sid":"w111940-s1","tid":"w390591","tsid":"w390591-s1","tp":"association","rv":3,"ver":1,"fm":["거래"],"rfm":[]}
@@ -4851,7 +4850,6 @@
 {"id":"w113073","sid":"w113073-s1","tid":"w471658","tsid":"w471658-s1","tp":"association","rv":6,"ver":1,"fm":["입찰"],"rfm":[]}
 {"id":"w113073","sid":"w113073-s1","tid":"w390929","tsid":"w390929-s3","tp":"association","rv":5,"ver":1,"fm":["계약"],"rfm":[]}
 {"id":"w113073","sid":"w113073-s1","tid":"w393560","tsid":"w393560-s2","tp":"association","rv":4,"ver":1,"fm":["결제"],"rfm":[]}
-{"id":"w113073","sid":"w113073-s1","tid":"w255436","tsid":"w255436-s3","tp":"association","rv":5,"ver":1,"fm":["유통"],"rfm":[]}
 {"id":"w113073","sid":"w113073-s1","tid":"w447662","tsid":"w447662-s2","tp":"association","rv":6,"ver":1,"fm":["시세"],"rfm":[]}
 {"id":"w113073","sid":"w113073-s1","tid":"w285832","tsid":"w285832-s3","tp":"association","rv":6,"ver":1,"fm":["재고"],"rfm":[]}
 {"id":"w113073","sid":"w113073-s1","tid":"w498913","tsid":"w498913-s1","tp":"near","rv":2,"ver":1,"fm":["팔리다"],"rfm":[]}
@@ -4906,7 +4904,6 @@
 {"id":"w113078","sid":"w113078-s1","tt":"사들여지다","tp":"near","rv":1}
 {"id":"w113078","sid":"w113078-s1","tid":"w113073","tsid":"w113073-s1","tp":"near","rv":3,"ver":1,"fm":["매매되다"],"rfm":[]}
 {"id":"w113078","sid":"w113078-s1","tid":"w19161","tsid":"w19161-s2","tp":"association","rv":5,"ver":1,"fm":["결제되다"],"rfm":[]}
-{"id":"w113078","sid":"w113078-s1","tid":"w255437","tsid":"w255437-s3","tp":"association","rv":6,"ver":1,"fm":["유통되다"],"rfm":[]}
 {"id":"w113078","sid":"w113078-s1","tid":"w285832","tsid":"w285832-s3","tp":"association","rv":6,"ver":1,"fm":["재고"],"rfm":[]}
 {"id":"w113078","sid":"w113078-s1","tid":"w447662","tsid":"w447662-s2","tp":"association","rv":6,"ver":1,"fm":["시세"],"rfm":[]}
 {"id":"w113078","sid":"w113078-s2","tid":"w409460","tsid":"w409460-s1","tp":"association","rv":3,"ver":1,"fm":["뇌물"],"rfm":[]}
@@ -4974,7 +4971,6 @@
 {"id":"w113080","sid":"w113080-s1","tid":"w471658","tsid":"w471658-s1","tp":"association","rv":6,"ver":1,"fm":["입찰"],"rfm":[]}
 {"id":"w113080","sid":"w113080-s1","tid":"w390929","tsid":"w390929-s3","tp":"association","rv":5,"ver":1,"fm":["계약"],"rfm":[]}
 {"id":"w113080","sid":"w113080-s1","tid":"w393560","tsid":"w393560-s2","tp":"association","rv":4,"ver":1,"fm":["결제"],"rfm":[]}
-{"id":"w113080","sid":"w113080-s1","tid":"w255436","tsid":"w255436-s3","tp":"association","rv":5,"ver":1,"fm":["유통"],"rfm":[]}
 {"id":"w113080","sid":"w113080-s1","tid":"w285832","tsid":"w285832-s3","tp":"association","rv":6,"ver":1,"fm":["재고"],"rfm":[]}
 {"id":"w113080","sid":"w113080-s1","tid":"w447662","tsid":"w447662-s2","tp":"association","rv":5,"ver":1,"fm":["시세"],"rfm":[]}
 {"id":"w113080","sid":"w113080-s1","tid":"w263072","tsid":"w263072-s2","tp":"association","rv":5,"ver":1,"fm":["이익"],"rfm":[]}
@@ -4985,7 +4981,7 @@
 {"id":"w113081","sid":"w113081-s1","tid":"w14173","tsid":"w14173-s1","tp":"near","rv":2,"ver":1,"fm":["거래되다"],"rfm":[]}
 {"id":"w113081","sid":"w113081-s1","tt":"구매되다","tp":"near","rv":3}
 {"id":"w113081","sid":"w113081-s1","tid":"w113073","tsid":"w113073-s1","tp":"near","rv":1,"ver":1,"fm":["매매되다"],"rfm":[]}
-{"id":"w113081","sid":"w113081-s1","tid":"w255437","tsid":"w255437-s3","tp":"action","rv":5,"ver":1,"fm":["유통되다"],"rfm":[]}
+{"id":"w113081","sid":"w113081-s1","tid":"w255437","tsid":"w255437-s3","tp":"association","rv":5,"ver":1,"fm":["유통되다"],"rfm":[]}
 {"id":"w113081","sid":"w113081-s1","tid":"w447662","tsid":"w447662-s2","tp":"association","rv":6,"ver":1,"fm":["시세"],"rfm":[]}
 {"id":"w113081","sid":"w113081-s1","tt":"매수자","tp":"association","rv":4}
 {"id":"w113081","sid":"w113081-s1","tid":"w285832","tsid":"w285832-s3","tp":"association","rv":6,"ver":1,"fm":["재고"],"rfm":[]}
