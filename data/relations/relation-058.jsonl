@@ -1248,10 +1248,8 @@
 {"id":"w73783","sid":"w73783-s1","tid":"w536181","tsid":"w536181-s1","tp":"association","rv":6,"ver":1,"fm":["관계망"],"rfm":[]}
 {"id":"w73783","sid":"w73783-s1","tid":"w415140","tsid":"w415140-s1","tp":"association","rv":7,"ver":1,"fm":["데이터베이스"],"rfm":[]}
 {"id":"w73783","sid":"w73783-s1","tt":"매핑","tp":"association","rv":6}
-{"id":"w73783","sid":"w73783-s1","tid":"w67121","tsid":"w67121-s1","tp":"association","rv":7,"ver":1,"fm":["다자주의"],"rfm":[]}
 {"id":"w73783","sid":"w73783-s1","tid":"w516604","tsid":"w516604-s1","tp":"association","rv":6,"ver":1,"fm":["쌍방향"],"rfm":[]}
 {"id":"w73783","sid":"w73783-s1","tt":"관계도","tp":"association","rv":7}
-{"id":"w73783","sid":"w73783-s1","tid":"w66563","tsid":"w66563-s1","tp":"association","rv":7,"ver":1,"fm":["노드"],"rfm":[]}
 {"id":"w73783","sid":"w73783-s1","tt":"릴레이션","tp":"association","rv":7}
 {"id":"w73783","sid":"w73783-s1","tt":"조직 대 조직","tp":"scene","rv":6}
 {"id":"w73783","sid":"w73783-s1","tid":"w445982","tsid":"w445982-s1","tp":"association","rv":5,"ver":1,"fm":["상대"],"rfm":[]}
@@ -1428,7 +1426,7 @@
 {"id":"w73817","sid":"w73817-s1","tid":"w75221","tsid":"w75221-s1","tp":"scene","rv":4,"ver":1,"fm":["다회"],"rfm":[]}
 {"id":"w73817","sid":"w73817-s1","tid":"w479985","tsid":"w479985-s1","tp":"near","rv":4,"ver":1,"fm":["정담"],"rfm":[]}
 {"id":"w73817","sid":"w73817-s1","tid":"w111410","tsid":"w111410-s1","tp":"association","rv":4,"ver":1,"fm":["말벗"],"rfm":[]}
-{"id":"w73817","sid":"w73817-s1","tid":"w66918","tsid":"w66918-s1","tp":"sensory","rv":5,"ver":1,"fm":["녹차"],"rfm":[]}
+{"id":"w73817","sid":"w73817-s1","tid":"w66918","tsid":"w66918-s1","tp":"scene","rv":5,"ver":1,"fm":["녹차"],"rfm":[]}
 {"id":"w73817","sid":"w73817-s1","tid":"w317120","tsid":"w317120-s1","tp":"scene","rv":5,"ver":1,"fm":["차향"],"rfm":[]}
 {"id":"w73817","sid":"w73817-s1","tid":"w351964","tsid":"w351964-s1","tp":"scene","rv":4,"ver":1,"fm":["티타임"],"rfm":[]}
 {"id":"w73817","sid":"w73817-s1","tid":"w323926","tsid":"w323926-s1","tp":"scene","rv":4,"ver":1,"fm":["차"],"rfm":[]}
@@ -2132,7 +2130,6 @@
 {"id":"w73984","sid":"w73984-s1","tid":"w410711","tsid":"w410711-s1","tp":"scene","rv":6,"ver":1,"fm":["다례"],"rfm":[]}
 {"id":"w73984","sid":"w73984-s1","tid":"w374353","tsid":"w374353-s1","tp":"near","rv":3,"ver":1,"fm":["환담"],"rfm":[]}
 {"id":"w73984","sid":"w73984-s1","tid":"w411304","tsid":"w411304-s1","tp":"near","rv":5,"ver":1,"fm":["담화"],"rfm":[]}
-{"id":"w73984","sid":"w73984-s1","tid":"w66918","tsid":"w66918-s1","tp":"association","rv":5,"ver":1,"fm":["녹차"],"rfm":[]}
 {"id":"w73984","sid":"w73984-s1","tid":"w71017","tsid":"w71017-s1","tp":"association","rv":5,"ver":1,"fm":["다기"],"rfm":[]}
 {"id":"w73984","sid":"w73984-s1","tid":"w322348","tsid":"w322348-s1","tp":"scene","rv":5,"ver":1,"fm":["찻상"],"rfm":[]}
 {"id":"w73984","sid":"w73984-s1","tid":"w484294","tsid":"w484294-s1","tp":"association","rv":7,"ver":1,"fm":["찻잎"],"rfm":[]}
@@ -3871,7 +3868,6 @@
 {"id":"w74429","sid":"w74429-s1","tid":"w160743","tsid":"w160743-s1","tp":"sensory","rv":4,"ver":1,"fm":["삐삐"],"rfm":[]}
 {"id":"w74429","sid":"w74429-s1","tid":"w19543","tsid":"w19543-s1","tp":"sensory","rv":6,"ver":1,"fm":["경적"],"rfm":[]}
 {"id":"w74429","sid":"w74429-s1","tid":"w320172","tsid":"w320172-s1","tp":"sensory","rv":6,"ver":1,"fm":["초인종"],"rfm":[]}
-{"id":"w74434","sid":"w74434-s1","tid":"w66595","tsid":"w66595-s1","tp":"association","rv":4,"ver":1,"fm":["노래기"],"rfm":[]}
 {"id":"w74434","sid":"w74434-s1","tid":"w287637","tsid":"w287637-s1","tp":"association","rv":3,"ver":1,"fm":["절지동물"],"rfm":[]}
 {"id":"w74434","sid":"w74434-s1","tid":"w418821","tsid":"w418821-s5","tp":"association","rv":4,"ver":1,"fm":["마디"],"rfm":[]}
 {"id":"w74434","sid":"w74434-s1","tt":"꿈틀거림","tp":"sensory","rv":6}
