@@ -489,7 +489,7 @@
 {"id":"w80040","sid":"w80040-s1","tid":"w379255","tsid":"w379255-s1","tp":"association","rv":5,"ver":1,"fm":["화"],"rfm":[]}
 {"id":"w80040","sid":"w80040-s1","tt":"목숨값","tp":"association","rv":6}
 {"id":"w80041","sid":"w80041-s1","tid":"w206364","tsid":"w206364-s1","tp":"near","rv":4,"ver":1,"fm":["시가"],"rfm":[]}
-{"id":"w80041","sid":"w80041-s1","tid":"w45801","tsid":"w45801-s1","tp":"near","rv":3,"ver":1,"fm":["금액"],"rfm":[]}
+{"id":"w80041","sid":"w80041-s1","tid":"w45801","tsid":"w45801-s1","tp":"association","rv":4,"ver":1,"fm":["금액"],"rfm":[]}
 {"id":"w80041","sid":"w80041-s1","tid":"w505931","tsid":"w505931-s1","tp":"association","rv":5,"ver":1,"fm":["환산"],"rfm":[]}
 {"id":"w80041","sid":"w80041-s1","tid":"w143709","tsid":"w143709-s2","tp":"association","rv":6,"ver":1,"fm":["보상"],"rfm":[]}
 {"id":"w80041","sid":"w80041-s1","tid":"w21586","tsid":"w21586-s1","tp":"association","rv":5,"ver":1,"fm":["계산"],"rfm":[]}
@@ -4165,7 +4165,7 @@
 {"id":"w80752","sid":"w80752-s1","tid":"w401603","tsid":"w401603-s2","tp":"association","rv":4,"ver":1,"fm":["극락"],"rfm":[]}
 {"id":"w80752","sid":"w80752-s1","tid":"w471775","tsid":"w471775-s1","tp":"near","rv":3,"ver":1,"fm":["임종"],"rfm":[]}
 {"id":"w80752","sid":"w80752-s1","tid":"w461080","tsid":"w461080-s1","tp":"association","rv":5,"ver":1,"fm":["염불"],"rfm":[]}
-{"id":"w80752","sid":"w80752-s1","tid":"w45285","tsid":"w45285-s1","tp":"near","rv":2,"ver":1,"fm":["극락왕생"],"rfm":[]}
+{"id":"w80752","sid":"w80752-s1","tid":"w45285","tsid":"w45285-s1","tp":"association","rv":4,"ver":1,"fm":["극락왕생"],"rfm":[]}
 {"id":"w80752","sid":"w80752-s1","tid":"w503008","tsid":"w503008-s1","tp":"association","rv":5,"ver":1,"fm":["해탈"],"rfm":[]}
 {"id":"w80752","sid":"w80752-s1","tid":"w468169","tsid":"w468169-s2","tp":"association","rv":6,"ver":1,"fm":["윤회"],"rfm":[]}
 {"id":"w80752","sid":"w80752-s1","tt":"사후세계","tp":"scene","rv":6}
