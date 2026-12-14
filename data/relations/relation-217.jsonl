@@ -98,7 +98,6 @@
 {"id":"w280834","sid":"w280834-s1","tt":"행정 창구","tp":"scene","rv":4}
 {"id":"w280834","sid":"w280834-s1","tid":"w415878","tsid":"w415878-s1","tp":"association","rv":6,"ver":1,"fm":["도장"],"rfm":[]}
 {"id":"w280834","sid":"w280834-s1","tt":"발급 대기","tp":"scene","rv":5}
-{"id":"w280834","sid":"w280834-s1","tid":"w129669","tsid":"w129669-s1","tp":"scene","rv":4,"ver":1,"fm":["민원실"],"rfm":[]}
 {"id":"w280834","sid":"w280834-s1","tid":"w195835","tsid":"w195835-s2","tp":"association","rv":5,"ver":1,"fm":["수수료"],"rfm":[]}
 {"id":"w280834","sid":"w280834-s1","tid":"w145562","tsid":"w145562-s1","tp":"association","rv":6,"ver":1,"fm":["번호표"],"rfm":[]}
 {"id":"w280834","sid":"w280834-s1","tid":"w441855","tsid":"w441855-s2","tp":"association","rv":6,"ver":1,"fm":["사본"],"rfm":[]}
@@ -106,7 +105,7 @@
 {"id":"w280834","sid":"w280834-s1","tid":"w399012","tsid":"w399012-s1","tp":"association","rv":6,"ver":1,"fm":["관인"],"rfm":[]}
 {"id":"w280835","sid":"w280835-s1","tid":"w534985","tsid":"w534985-s1","tp":"near","rv":1,"ver":1,"fm":["재발급하다"],"rfm":[]}
 {"id":"w280835","sid":"w280835-s1","tid":"w438505","tsid":"w438505-s1","tp":"association","rv":5,"ver":1,"fm":["분실 신고"],"rfm":[]}
-{"id":"w280835","sid":"w280835-s1","tid":"w129669","tsid":"w129669-s1","tp":"scene","rv":5,"ver":1,"fm":["민원실"],"rfm":[]}
+{"id":"w280835","sid":"w280835-s1","tid":"w129669","tsid":"w129669-s1","tp":"association","rv":5,"ver":1,"fm":["민원실"],"rfm":[]}
 {"id":"w280835","sid":"w280835-s1","tid":"w115841","tsid":"w115841-s1","tp":"association","rv":5,"ver":1,"fm":["면허증"],"rfm":[]}
 {"id":"w280835","sid":"w280835-s1","tid":"w230652","tsid":"w230652-s1","tp":"association","rv":5,"ver":1,"fm":["여권"],"rfm":[]}
 {"id":"w280835","sid":"w280835-s1","tid":"w131560","tsid":"w131560-s1","tp":"association","rv":5,"ver":1,"fm":["민원"],"rfm":[]}
@@ -116,7 +115,6 @@
 {"id":"w280835","sid":"w280835-s1","tid":"w314073","tsid":"w314073-s1","tp":"association","rv":3,"ver":1,"fm":["증명서"],"rfm":[]}
 {"id":"w280835","sid":"w280835-s1","tt":"민원 창구","tp":"scene","rv":4}
 {"id":"w280835","sid":"w280835-s1","tid":"w488436","tsid":"w488436-s1","tp":"association","rv":6,"ver":1,"fm":["직인"],"rfm":[]}
-{"id":"w280835","sid":"w280835-s1","tid":"w129670","tsid":"w129670-s1","tp":"association","rv":5,"ver":1,"fm":["민원인"],"rfm":[]}
 {"id":"w280835","sid":"w280835-s1","tid":"w480986","tsid":"w480986-s1","tp":"association","rv":6,"ver":1,"fm":["접수증"],"rfm":[]}
 {"id":"w280835","sid":"w280835-s1","tt":"주민센터","tp":"scene","rv":5}
 {"id":"w280835","sid":"w280835-s1","tid":"w204693","tsid":"w204693-s1","tp":"association","rv":5,"ver":1,"fm":["신분증"],"rfm":[]}
@@ -780,7 +778,6 @@
 {"id":"w280988","sid":"w280988-s3","tt":"반찬통","tp":"association","rv":7}
 {"id":"w280990","sid":"w280990-s1","tid":"w133442","tsid":"w133442-s1","tp":"near","rv":1,"ver":1,"fm":["반성"],"rfm":[]}
 {"id":"w280990","sid":"w280990-s1","tt":"되돌아봄","tp":"near","rv":3}
-{"id":"w280990","sid":"w280990-s1","tid":"w129736","tsid":"w129736-s1","tp":"association","rv":5,"ver":1,"fm":["반성문"],"rfm":[]}
 {"id":"w280990","sid":"w280990-s1","tid":"w64460","tsid":"w64460-s1","tp":"near","rv":2,"ver":1,"fm":["내성"],"rfm":[]}
 {"id":"w280991","sid":"w280991-s1","tid":"w185075","tsid":"w185075-s1","tp":"near","rv":2,"ver":1,"fm":["성찰하다"],"rfm":[]}
 {"id":"w280991","sid":"w280991-s1","tid":"w133444","tsid":"w133444-s1","tp":"near","rv":1,"ver":1,"fm":["반성하다"],"rfm":[]}
