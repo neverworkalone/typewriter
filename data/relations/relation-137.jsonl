@@ -631,7 +631,6 @@
 {"id":"w182534","sid":"w182534-s1","tt":"광부를 모으다","tp":"action","rv":7}
 {"id":"w182534","sid":"w182534-s1","tt":"갱도를 파다","tp":"action","rv":6}
 {"id":"w182534","sid":"w182534-s1","tt":"광산을 열다","tp":"near","rv":3}
-{"id":"w182534","sid":"w182534-s1","tid":"w45436","tsid":"w45436-s1","tp":"association","rv":4,"ver":1,"fm":["금광"],"rfm":[]}
 {"id":"w182534","sid":"w182534-s1","tid":"w260982","tsid":"w260982-s1","tp":"association","rv":4,"ver":1,"fm":["은광"],"rfm":[]}
 {"id":"w182534","sid":"w182534-s1","tid":"w398508","tsid":"w398508-s1","tp":"association","rv":6,"ver":1,"fm":["광부"],"rfm":[]}
 {"id":"w182534","sid":"w182534-s1","tid":"w402602","tsid":"w402602-s1","tp":"association","rv":7,"ver":1,"fm":["구리"],"rfm":[]}
@@ -802,7 +801,6 @@
 {"id":"w182553","sid":"w182553-s2","tt":"효력 발생","tp":"near","rv":4}
 {"id":"w182553","sid":"w182553-s2","tt":"민법","tp":"association","rv":6}
 {"id":"w182553","sid":"w182553-s2","tid":"w320135","tsid":"w320135-s1","tp":"association","rv":5,"ver":1,"fm":["채권"],"rfm":[]}
-{"id":"w182553","sid":"w182553-s2","tid":"w45734","tsid":"w45734-s1","tp":"association","rv":5,"ver":1,"fm":["근저당"],"rfm":[]}
 {"id":"w182553","sid":"w182553-s2","tid":"w418177","tsid":"w418177-s1","tp":"association","rv":6,"ver":1,"fm":["등기부"],"rfm":[]}
 {"id":"w182553","sid":"w182553-s2","tid":"w476405","tsid":"w476405-s3","tp":"association","rv":4,"ver":1,"fm":["저당"],"rfm":[]}
 {"id":"w182553","sid":"w182553-s2","tt":"영구 소작권","tp":"association","rv":6}
@@ -1404,7 +1402,6 @@
 {"id":"w182687","sid":"w182687-s1","tid":"w149856","tsid":"w149856-s1","tp":"association","rv":4,"ver":1,"fm":["부도 수표"],"rfm":[]}
 {"id":"w182687","sid":"w182687-s1","tid":"w192599","tsid":"w192599-s1","tp":"association","rv":4,"ver":1,"fm":["소구권"],"rfm":[]}
 {"id":"w182687","sid":"w182687-s1","tid":"w488307","tsid":"w488307-s2","tp":"association","rv":5,"ver":1,"fm":["청구"],"rfm":[]}
-{"id":"w182687","sid":"w182687-s1","tid":"w45801","tsid":"w45801-s1","tp":"near","rv":4,"ver":1,"fm":["금액"],"rfm":[]}
 {"id":"w182687","sid":"w182687-s1","tid":"w461378","tsid":"w461378-s1","tp":"association","rv":4,"ver":1,"fm":["어음"],"rfm":[]}
 {"id":"w182687","sid":"w182687-s1","tid":"w433685","tsid":"w433685-s1","tp":"association","rv":4,"ver":1,"fm":["부도"],"rfm":[]}
 {"id":"w182687","sid":"w182687-s1","tid":"w46661","tsid":"w46661-s1","tp":"association","rv":6,"ver":1,"fm":["금융"],"rfm":[]}
@@ -2255,7 +2252,7 @@
 {"id":"w182980","sid":"w182980-s1","tid":"w235804","tsid":"w235804-s1","tp":"association","rv":4,"ver":1,"fm":["영가"],"rfm":[]}
 {"id":"w182980","sid":"w182980-s1","tid":"w423099","tsid":"w423099-s1","tp":"association","rv":4,"ver":1,"fm":["망자"],"rfm":[]}
 {"id":"w182980","sid":"w182980-s1","tid":"w160297","tsid":"w160297-s1","tp":"scene","rv":4,"ver":1,"fm":["불공"],"rfm":[]}
-{"id":"w182980","sid":"w182980-s1","tid":"w45285","tsid":"w45285-s1","tp":"mood","rv":4,"ver":1,"fm":["극락왕생"],"rfm":[]}
+{"id":"w182980","sid":"w182980-s1","tid":"w45285","tsid":"w45285-s1","tp":"association","rv":5,"ver":1,"fm":["극락왕생"],"rfm":[]}
 {"id":"w182980","sid":"w182980-s1","tid":"w170994","tsid":"w170994-s1","tp":"near","rv":3,"ver":1,"fm":["사십구재"],"rfm":[]}
 {"id":"w182980","sid":"w182980-s1","tid":"w296299","tsid":"w296299-s1","tp":"association","rv":4,"ver":1,"fm":["제례"],"rfm":[]}
 {"id":"w182980","sid":"w182980-s1","tid":"w337356","tsid":"w337356-s1","tp":"scene","rv":6,"ver":1,"fm":["추모"],"rfm":[]}
