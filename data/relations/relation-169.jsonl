@@ -1406,7 +1406,7 @@
 {"id":"w222790","sid":"w222790-s1","tid":"w506837","tsid":"w506837-s1","tp":"association","rv":4,"ver":1,"fm":["혈통"],"rfm":[]}
 {"id":"w222790","sid":"w222790-s1","tid":"w401634","tsid":"w401634-s3","tp":"association","rv":6,"ver":1,"fm":["근본"],"rfm":[]}
 {"id":"w222790","sid":"w222790-s1","tid":"w427578","tsid":"w427578-s1","tp":"association","rv":6,"ver":1,"fm":["문벌"],"rfm":[]}
-{"id":"w222790","sid":"w222790-s1","tid":"w143860","tsid":"w143860-s2","tp":"near","rv":3,"ver":1,"fm":["본향"],"rfm":[]}
+{"id":"w222790","sid":"w222790-s1","tid":"w143860","tsid":"w143860-s2","tp":"association","rv":4,"ver":1,"fm":["본향"],"rfm":[]}
 {"id":"w222790","sid":"w222790-s1","tid":"w190662","tsid":"w190662-s1","tp":"association","rv":5,"ver":1,"fm":["성씨"],"rfm":[]}
 {"id":"w222790","sid":"w222790-s1","tid":"w494794","tsid":"w494794-s1","tp":"association","rv":6,"ver":1,"fm":["친척"],"rfm":[]}
 {"id":"w222790","sid":"w222790-s1","tid":"w484814","tsid":"w484814-s1","tp":"association","rv":5,"ver":1,"fm":["조상"],"rfm":[]}
@@ -1813,7 +1813,7 @@
 {"id":"w222896","sid":"w222896-s1","tid":"w214543","tsid":"w214543-s1","tp":"sensory","rv":5,"ver":1,"fm":["쓴맛"],"rfm":[]}
 {"id":"w222896","sid":"w222896-s1","tid":"w341136","tsid":"w341136-s1","tp":"association","rv":3,"ver":1,"fm":["탕약"],"rfm":[]}
 {"id":"w222896","sid":"w222896-s1","tt":"쌉싸름","tp":"sensory","rv":5}
-{"id":"w222896","sid":"w222896-s1","tid":"w143618","tsid":"w143618-s1","tp":"scene","rv":7,"ver":1,"fm":["병실"],"rfm":[]}
+{"id":"w222896","sid":"w222896-s1","tid":"w143618","tsid":"w143618-s1","tp":"sensory","rv":4,"ver":1,"fm":["병실"],"rfm":[]}
 {"id":"w222896","sid":"w222896-s1","tid":"w183913","tsid":"w183913-s1","tp":"association","rv":5,"ver":1,"fm":["소독약"],"rfm":[]}
 {"id":"w222896","sid":"w222896-s1","tid":"w426787","tsid":"w426787-s1","tp":"sensory","rv":7,"ver":1,"fm":["박하"],"rfm":[]}
 {"id":"w222896","sid":"w222896-s1","tt":"약냄새","tp":"near","rv":1}
@@ -2266,9 +2266,7 @@
 {"id":"w223003","sid":"w223003-s1","tid":"w455781","tsid":"w455781-s2","tp":"near","rv":2,"ver":1,"fm":["안정"],"rfm":[]}
 {"id":"w223003","sid":"w223003-s1","tt":"심리치료","tp":"association","rv":5}
 {"id":"w223003","sid":"w223003-s1","tid":"w221654","tsid":"w221654-s1","tp":"association","rv":6,"ver":1,"fm":["약물요법"],"rfm":[]}
-{"id":"w223003","sid":"w223003-s1","tid":"w143618","tsid":"w143618-s1","tp":"scene","rv":7,"ver":1,"fm":["병실"],"rfm":[]}
 {"id":"w223003","sid":"w223003-s1","tid":"w469307","tsid":"w469307-s1","tp":"association","rv":5,"ver":1,"fm":["이완"],"rfm":[]}
-{"id":"w223004","sid":"w223004-s1","tid":"w143618","tsid":"w143618-s1","tp":"scene","rv":7,"ver":1,"fm":["병실"],"rfm":[]}
 {"id":"w223004","sid":"w223004-s1","tt":"진정시키다","tp":"near","rv":3}
 {"id":"w223004","sid":"w223004-s1","tid":"w76847","tsid":"w76847-s2","tp":"near","rv":4,"ver":1,"fm":["달래다"],"rfm":[]}
 {"id":"w223004","sid":"w223004-s1","tid":"w212606","tsid":"w212606-s1","tp":"near","rv":2,"ver":1,"fm":["안정하다"],"rfm":[]}
@@ -2880,7 +2878,6 @@
 {"id":"w223162","sid":"w223162-s1","tid":"w361566","tsid":"w361566-s1","tp":"scene","rv":5,"ver":1,"fm":["한약방"],"rfm":[]}
 {"id":"w223162","sid":"w223162-s1","tid":"w453435","tsid":"w453435-s1","tp":"association","rv":5,"ver":1,"fm":["약재상"],"rfm":[]}
 {"id":"w223162","sid":"w223162-s1","tid":"w454715","tsid":"w454715-s1","tp":"association","rv":6,"ver":1,"fm":["약봉지"],"rfm":[]}
-{"id":"w223162","sid":"w223162-s1","tid":"w144375","tsid":"w144375-s1","tp":"association","rv":7,"ver":1,"fm":["보부상"],"rfm":[]}
 {"id":"w223162","sid":"w223162-s1","tid":"w221391","tsid":"w221391-s1","tp":"association","rv":6,"ver":1,"fm":["약초"],"rfm":[]}
 {"id":"w223162","sid":"w223162-s1","tid":"w408077","tsid":"w408077-s1","tp":"scene","rv":5,"ver":1,"fm":["노점"],"rfm":[]}
 {"id":"w223162","sid":"w223162-s1","tid":"w221140","tsid":"w221140-s1","tp":"association","rv":7,"ver":1,"fm":["약상자"],"rfm":[]}
@@ -3046,7 +3043,6 @@
 {"id":"w223221","sid":"w223221-s1","tid":"w475696","tsid":"w475696-s1","tp":"near","rv":3,"ver":1,"fm":["장물아비"],"rfm":[]}
 {"id":"w223221","sid":"w223221-s1","tid":"w439491","tsid":"w439491-s2","tp":"association","rv":5,"ver":1,"fm":["브로커"],"rfm":[]}
 {"id":"w223221","sid":"w223221-s1","tid":"w125792","tsid":"w125792-s1","tp":"association","rv":4,"ver":1,"fm":["밀수"],"rfm":[]}
-{"id":"w223221","sid":"w223221-s1","tid":"w144108","tsid":"w144108-s1","tp":"association","rv":6,"ver":1,"fm":["보따리장수"],"rfm":[]}
 {"id":"w223221","sid":"w223221-s1","tid":"w395113","tsid":"w395113-s3","tp":"association","rv":5,"ver":1,"fm":["경찰"],"rfm":[]}
 {"id":"w223221","sid":"w223221-s1","tid":"w419853","tsid":"w419853-s2","tp":"scene","rv":5,"ver":1,"fm":["뒷골목"],"rfm":[]}
 {"id":"w223221","sid":"w223221-s1","tid":"w258544","tsid":"w258544-s1","tp":"association","rv":6,"ver":1,"fm":["위조품"],"rfm":[]}
