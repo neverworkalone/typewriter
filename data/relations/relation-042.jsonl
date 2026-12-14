@@ -1674,7 +1674,6 @@
 {"id":"w50506","sid":"w50506-s1","tid":"w473878","tsid":"w473878-s2","tp":"association","rv":4,"ver":1,"fm":["재고품"],"rfm":[]}
 {"id":"w50506","sid":"w50506-s1","tid":"w112595","tsid":"w112595-s2","tp":"association","rv":5,"ver":1,"fm":["맞춤"],"rfm":[]}
 {"id":"w50506","sid":"w50506-s1","tid":"w188543","tsid":"w188543-s1","tp":"association","rv":6,"ver":1,"fm":["소비재"],"rfm":[]}
-{"id":"w50506","sid":"w50506-s1","tid":"w139741","tsid":"w139741-s1","tp":"scene","rv":6,"ver":1,"fm":["백화점"],"rfm":[]}
 {"id":"w50506","sid":"w50506-s1","tid":"w394720","tsid":"w394720-s1","tp":"scene","rv":5,"ver":1,"fm":["공장"],"rfm":[]}
 {"id":"w50506","sid":"w50506-s1","tid":"w192940","tsid":"w192940-s1","tp":"scene","rv":6,"ver":1,"fm":["쇼룸"],"rfm":[]}
 {"id":"w50506","sid":"w50506-s1","tid":"w492627","tsid":"w492627-s1","tp":"association","rv":6,"ver":1,"fm":["카탈로그"],"rfm":[]}
@@ -2726,7 +2725,7 @@
 {"id":"w50769","sid":"w50769-s1","tid":"w494409","tsid":"w494409-s1","tp":"association","rv":6,"ver":1,"fm":["컴퓨터"],"rfm":[]}
 {"id":"w50777","sid":"w50777-s1","tid":"w434786","tsid":"w434786-s1","tp":"association","rv":5,"ver":1,"fm":["법인"],"rfm":[]}
 {"id":"w50777","sid":"w50777-s1","tid":"w381501","tsid":"w381501-s1","tp":"association","rv":3,"ver":1,"fm":["회사"],"rfm":[]}
-{"id":"w50777","sid":"w50777-s1","tid":"w139846","tsid":"w139846-s1","tp":"near","rv":4,"ver":1,"fm":["법인화"],"rfm":[]}
+{"id":"w50777","sid":"w50777-s1","tid":"w139846","tsid":"w139846-s1","tp":"association","rv":4,"ver":1,"fm":["법인화"],"rfm":[]}
 {"id":"w50777","sid":"w50777-s1","tt":"사업화","tp":"near","rv":3}
 {"id":"w50777","sid":"w50777-s1","tid":"w181141","tsid":"w181141-s1","tp":"near","rv":4,"ver":1,"fm":["상업화"],"rfm":[]}
 {"id":"w50777","sid":"w50777-s1","tid":"w307785","tsid":"w307785-s1","tp":"association","rv":5,"ver":1,"fm":["주식회사"],"rfm":[]}
@@ -2742,7 +2741,7 @@
 {"id":"w50778","sid":"w50778-s1","tt":"산업화되다","tp":"association","rv":5}
 {"id":"w50778","sid":"w50778-s1","tt":"사업화되다","tp":"near","rv":4}
 {"id":"w50779","sid":"w50779-s1","tid":"w489870","tsid":"w489870-s2","tp":"association","rv":5,"ver":1,"fm":["창업"],"rfm":[]}
-{"id":"w50779","sid":"w50779-s1","tid":"w139847","tsid":"w139847-s1","tp":"near","rv":5,"ver":1,"fm":["법인화하다"],"rfm":[]}
+{"id":"w50779","sid":"w50779-s1","tid":"w139847","tsid":"w139847-s1","tp":"association","rv":4,"ver":1,"fm":["법인화하다"],"rfm":[]}
 {"id":"w50779","sid":"w50779-s1","tid":"w445884","tsid":"w445884-s1","tp":"near","rv":4,"ver":1,"fm":["상업화하다"],"rfm":[]}
 {"id":"w50779","sid":"w50779-s1","tid":"w172403","tsid":"w172403-s1","tp":"association","rv":5,"ver":1,"fm":["산업화하다"],"rfm":[]}
 {"id":"w50779","sid":"w50779-s1","tt":"사업화하다","tp":"near","rv":4}
@@ -3846,14 +3845,12 @@
 {"id":"w51205","sid":"w51205-s1","tid":"w270590","tsid":"w270590-s1","tp":"near","rv":3,"ver":1,"fm":["일그러지다"],"rfm":[]}
 {"id":"w51205","sid":"w51205-s1","tid":"w430915","tsid":"w430915-s1","tp":"association","rv":6,"ver":1,"fm":["변질되다"],"rfm":[]}
 {"id":"w51205","sid":"w51205-s1","tid":"w143306","tsid":"w143306-s1","tp":"near","rv":3,"ver":1,"fm":["변형되다"],"rfm":[]}
-{"id":"w51205","sid":"w51205-s1","tid":"w139772","tsid":"w139772-s1","tp":"association","rv":5,"ver":1,"fm":["발육부전"],"rfm":[]}
 {"id":"w51205","sid":"w51205-s1","tid":"w416030","tsid":"w416030-s1","tp":"association","rv":6,"ver":1,"fm":["돌연변이"],"rfm":[]}
 {"id":"w51205","sid":"w51205-s1","tid":"w420325","tsid":"w420325-s1","tp":"sensory","rv":5,"ver":1,"fm":["망가지다"],"rfm":[]}
 {"id":"w51206","sid":"w51206-s1","tid":"w419455","tsid":"w419455-s1","tp":"association","rv":5,"ver":1,"fm":["뒤틀다"],"rfm":[]}
 {"id":"w51206","sid":"w51206-s1","tid":"w469740","tsid":"w469740-s1","tp":"association","rv":5,"ver":1,"fm":["왜곡하다"],"rfm":[]}
 {"id":"w51206","sid":"w51206-s1","tid":"w143307","tsid":"w143307-s1","tp":"near","rv":3,"ver":1,"fm":["변형하다"],"rfm":[]}
 {"id":"w51206","sid":"w51206-s1","tt":"퇴화시키다","tp":"action","rv":6}
-{"id":"w51206","sid":"w51206-s1","tid":"w139772","tsid":"w139772-s1","tp":"association","rv":5,"ver":1,"fm":["발육부전"],"rfm":[]}
 {"id":"w51206","sid":"w51206-s1","tid":"w416030","tsid":"w416030-s1","tp":"association","rv":7,"ver":1,"fm":["돌연변이"],"rfm":[]}
 {"id":"w51207","sid":"w51207-s1","tid":"w382775","tsid":"w382775-s1","tp":"association","rv":3,"ver":1,"fm":["흉년"],"rfm":[]}
 {"id":"w51207","sid":"w51207-s1","tid":"w400545","tsid":"w400545-s1","tp":"association","rv":3,"ver":1,"fm":["굶주림"],"rfm":[]}
