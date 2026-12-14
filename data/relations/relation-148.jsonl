@@ -2594,7 +2594,6 @@
 {"id":"w196317","sid":"w196317-s1","tt":"바람쐬다","tp":"action","rv":3}
 {"id":"w196317","sid":"w196317-s1","tt":"양지바르다","tp":"scene","rv":6}
 {"id":"w196318","sid":"w196318-s1","tid":"w371057","tsid":"w371057-s1","tp":"near","rv":3,"ver":1,"fm":["해전"],"rfm":[]}
-{"id":"w196318","sid":"w196318-s1","tid":"w194199","tsid":"w194199-s3","tp":"association","rv":4,"ver":1,"fm":["수군"],"rfm":[]}
 {"id":"w196318","sid":"w196318-s1","tid":"w479365","tsid":"w479365-s1","tp":"association","rv":4,"ver":1,"fm":["전함"],"rfm":[]}
 {"id":"w196318","sid":"w196318-s1","tid":"w499521","tsid":"w499521-s1","tp":"association","rv":4,"ver":1,"fm":["함대"],"rfm":[]}
 {"id":"w196318","sid":"w196318-s1","tid":"w478977","tsid":"w478977-s1","tp":"near","rv":4,"ver":1,"fm":["전투"],"rfm":[]}
@@ -2660,7 +2659,6 @@
 {"id":"w196322","sid":"w196322-s2","tid":"w285998","tsid":"w285998-s1","tp":"association","rv":5,"ver":1,"fm":["전류"],"rfm":[]}
 {"id":"w196322","sid":"w196322-s2","tid":"w481354","tsid":"w481354-s1","tp":"association","rv":5,"ver":1,"fm":["전압"],"rfm":[]}
 {"id":"w196322","sid":"w196322-s2","tid":"w490126","tsid":"w490126-s1","tp":"association","rv":7,"ver":1,"fm":["충전"],"rfm":[]}
-{"id":"w196322","sid":"w196322-s2","tid":"w193196","tsid":"w193196-s1","tp":"association","rv":6,"ver":1,"fm":["송전탑"],"rfm":[]}
 {"id":"w196322","sid":"w196322-s2","tid":"w431564","tsid":"w431564-s1","tp":"scene","rv":4,"ver":1,"fm":["변전소"],"rfm":[]}
 {"id":"w196322","sid":"w196322-s2","tid":"w474713","tsid":"w474713-s1","tp":"association","rv":5,"ver":1,"fm":["전선"],"rfm":[]}
 {"id":"w196322","sid":"w196322-s2","tid":"w195408","tsid":"w195408-s1","tp":"association","rv":4,"ver":1,"fm":["송배전"],"rfm":[]}
@@ -4268,7 +4266,7 @@
 {"id":"w196730","sid":"w196730-s1","tid":"w498448","tsid":"w498448-s1","tp":"sensory","rv":5,"ver":1,"fm":["피비린내"],"rfm":[]}
 {"id":"w196730","sid":"w196730-s1","tid":"w67709","tsid":"w67709-s1","tp":"sensory","rv":5,"ver":1,"fm":["녹"],"rfm":[]}
 {"id":"w196730","sid":"w196730-s1","tt":"쇠맛","tp":"near","rv":1}
-{"id":"w196730","sid":"w196730-s1","tid":"w193282","tsid":"w193282-s1","tp":"association","rv":7,"ver":1,"fm":["수도관"],"rfm":[]}
+{"id":"w196730","sid":"w196730-s1","tid":"w193282","tsid":"w193282-s1","tp":"sensory","rv":5,"ver":1,"fm":["수도관"],"rfm":[]}
 {"id":"w196730","sid":"w196730-s1","tt":"메스꺼움","tp":"sensory","rv":7}
 {"id":"w196731","sid":"w196731-s1","tid":"w414815","tsid":"w414815-s2","tp":"association","rv":5,"ver":1,"fm":["동전"],"rfm":[]}
 {"id":"w196731","sid":"w196731-s1","tid":"w447616","tsid":"w447616-s2","tp":"near","rv":1,"ver":1,"fm":["쇠전"],"rfm":[]}
