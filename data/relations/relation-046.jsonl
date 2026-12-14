@@ -3034,7 +3034,7 @@
 {"id":"w56749","sid":"w56749-s1","tid":"w451702","tsid":"w451702-s1","tp":"association","rv":5,"ver":1,"fm":["신호등"],"rfm":[]}
 {"id":"w56749","sid":"w56749-s1","tid":"w174855","tsid":"w174855-s2","tp":"sensory","rv":6,"ver":1,"fm":["섬광"],"rfm":[]}
 {"id":"w56749","sid":"w56749-s1","tid":"w516158","tsid":"w516158-s1","tp":"association","rv":5,"ver":1,"fm":["경광등"],"rfm":[]}
-{"id":"w56749","sid":"w56749-s1","tid":"w102066","tsid":"w102066-s1","tp":"association","rv":6,"ver":1,"fm":["램프"],"rfm":[]}
+{"id":"w56749","sid":"w56749-s1","tid":"w102066","tsid":"w102066-s1","tp":"sensory","rv":6,"ver":1,"fm":["램프"],"rfm":[]}
 {"id":"w56749","sid":"w56749-s1","tid":"w53889","tsid":"w53889-s1","tp":"near","rv":2,"ver":1,"fm":["깜빡깜빡"],"rfm":[]}
 {"id":"w56749","sid":"w56749-s1","tid":"w501148","tsid":"w501148-s1","tp":"association","rv":6,"ver":1,"fm":["형광등"],"rfm":[]}
 {"id":"w56749","sid":"w56749-s2","tt":"멍함","tp":"mood","rv":6}
@@ -3552,7 +3552,7 @@
 {"id":"w56803","sid":"w56803-s1","tid":"w34924","tsid":"w34924-s1","tp":"sensory","rv":4,"ver":1,"fm":["괴성"],"rfm":[]}
 {"id":"w56804","sid":"w56804-s1","tid":"w445581","tsid":"w445581-s2","tp":"sensory","rv":5,"ver":1,"fm":["쇳소리"],"rfm":[]}
 {"id":"w56804","sid":"w56804-s1","tt":"아악","tp":"sensory","rv":4}
-{"id":"w56804","sid":"w56804-s1","tid":"w102764","tsid":"w102764-s1","tp":"scene","rv":7,"ver":1,"fm":["롤러코스터"],"rfm":[]}
+{"id":"w56804","sid":"w56804-s1","tid":"w102764","tsid":"w102764-s1","tp":"sensory","rv":6,"ver":1,"fm":["롤러코스터"],"rfm":[]}
 {"id":"w56804","sid":"w56804-s1","tt":"패닉","tp":"mood","rv":5}
 {"id":"w56805","sid":"w56805-s1","tt":"아악","tp":"sensory","rv":3}
 {"id":"w56805","sid":"w56805-s1","tt":"찢어지는소리","tp":"sensory","rv":5}
@@ -5184,7 +5184,6 @@
 {"id":"w57152","sid":"w57152-s1","tt":"차량행렬","tp":"scene","rv":5}
 {"id":"w57152","sid":"w57152-s1","tid":"w323887","tsid":"w323887-s1","tp":"association","rv":5,"ver":1,"fm":["차간거리"],"rfm":[]}
 {"id":"w57152","sid":"w57152-s1","tid":"w438264","tsid":"w438264-s1","tp":"scene","rv":6,"ver":1,"fm":["사각지대"],"rfm":[]}
-{"id":"w57152","sid":"w57152-s1","tid":"w102017","tsid":"w102017-s1","tp":"scene","rv":7,"ver":1,"fm":["램프"],"rfm":[]}
 {"id":"w57152","sid":"w57152-s1","tid":"w493266","tsid":"w493266-s1","tp":"association","rv":5,"ver":1,"fm":["추월"],"rfm":[]}
 {"id":"w57152","sid":"w57152-s1","tt":"신호대기","tp":"scene","rv":7}
 {"id":"w57153","sid":"w57153-s1","tid":"w125223","tsid":"w125223-s1","tp":"sensory","rv":4,"ver":1,"fm":["물벼락"],"rfm":[]}
