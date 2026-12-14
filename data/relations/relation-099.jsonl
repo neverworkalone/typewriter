@@ -1242,7 +1242,7 @@
 {"id":"w135051","sid":"w135051-s1","tid":"w451934","tsid":"w451934-s1","tp":"scene","rv":5,"ver":1,"fm":["심야"],"rfm":[]}
 {"id":"w135051","sid":"w135051-s1","tid":"w62556","tsid":"w62556-s1","tp":"association","rv":4,"ver":1,"fm":["낮번"],"rfm":[]}
 {"id":"w135051","sid":"w135051-s1","tt":"야간조","tp":"association","rv":4}
-{"id":"w135051","sid":"w135051-s1","tid":"w217934","tsid":"w217934-s1","tp":"association","rv":5,"ver":1,"fm":["안전등"],"rfm":[]}
+{"id":"w135051","sid":"w135051-s1","tid":"w217934","tsid":"w217934-s1","tp":"scene","rv":5,"ver":1,"fm":["안전등"],"rfm":[]}
 {"id":"w135051","sid":"w135051-s1","tid":"w341877","tsid":"w341877-s1","tp":"sensory","rv":6,"ver":1,"fm":["탄가루"],"rfm":[]}
 {"id":"w135051","sid":"w135051-s1","tid":"w40857","tsid":"w40857-s1","tp":"association","rv":5,"ver":1,"fm":["굴착"],"rfm":[]}
 {"id":"w135051","sid":"w135051-s1","tt":"캄캄함","tp":"sensory","rv":5}
@@ -1691,7 +1691,6 @@
 {"id":"w135157","sid":"w135157-s1","tid":"w452517","tsid":"w452517-s1","tp":"association","rv":6,"ver":1,"fm":["식초"],"rfm":[]}
 {"id":"w135157","sid":"w135157-s1","tid":"w421282","tsid":"w421282-s1","tp":"association","rv":5,"ver":1,"fm":["메주"],"rfm":[]}
 {"id":"w135157","sid":"w135157-s1","tid":"w254441","tsid":"w254441-s1","tp":"association","rv":4,"ver":1,"fm":["유산균"],"rfm":[]}
-{"id":"w135157","sid":"w135157-s1","tid":"w217858","tsid":"w217858-s2","tp":"association","rv":4,"ver":1,"fm":["알코올"],"rfm":[]}
 {"id":"w135157","sid":"w135157-s1","tid":"w263041","tsid":"w263041-s1","tp":"association","rv":5,"ver":1,"fm":["이산화탄소"],"rfm":[]}
 {"id":"w135157","sid":"w135157-s1","tt":"부풀기","tp":"action","rv":5}
 {"id":"w135157","sid":"w135157-s1","tt":"발효통","tp":"association","rv":5}
@@ -3180,7 +3179,7 @@
 {"id":"w135493","sid":"w135493-s2","tid":"w295444","tsid":"w295444-s1","tp":"association","rv":5,"ver":1,"fm":["정류기"],"rfm":[]}
 {"id":"w135493","sid":"w135493-s2","tid":"w484389","tsid":"w484389-s2","tp":"association","rv":5,"ver":1,"fm":["주파수"],"rfm":[]}
 {"id":"w135495","sid":"w135495-s1","tid":"w414769","tsid":"w414769-s1","tp":"association","rv":3,"ver":1,"fm":["두드러기"],"rfm":[]}
-{"id":"w135495","sid":"w135495-s1","tid":"w217416","tsid":"w217416-s1","tp":"association","rv":4,"ver":1,"fm":["알레르기"],"rfm":[]}
+{"id":"w135495","sid":"w135495-s1","tid":"w217416","tsid":"w217416-s1","tp":"sensory","rv":4,"ver":1,"fm":["알레르기"],"rfm":[]}
 {"id":"w135495","sid":"w135495-s1","tid":"w456027","tsid":"w456027-s1","tp":"association","rv":5,"ver":1,"fm":["연고"],"rfm":[]}
 {"id":"w135495","sid":"w135495-s1","tid":"w416196","tsid":"w416196-s4","tp":"near","rv":2,"ver":1,"fm":["돋다"],"rfm":[]}
 {"id":"w135495","sid":"w135495-s1","tid":"w305066","tsid":"w305066-s1","tp":"association","rv":3,"ver":1,"fm":["종기"],"rfm":[]}
@@ -3970,7 +3969,6 @@
 {"id":"w135723","sid":"w135723-s1","tt":"풀내음","tp":"sensory","rv":5}
 {"id":"w135723","sid":"w135723-s1","tid":"w502229","tsid":"w502229-s1","tp":"sensory","rv":3,"ver":1,"fm":["향긋"],"rfm":[]}
 {"id":"w135723","sid":"w135723-s1","tid":"w506603","tsid":"w506603-s1","tp":"association","rv":5,"ver":1,"fm":["허브"],"rfm":[]}
-{"id":"w135723","sid":"w135723-s1","tid":"w218176","tsid":"w218176-s2","tp":"association","rv":5,"ver":1,"fm":["아카시아"],"rfm":[]}
 {"id":"w135723","sid":"w135723-s1","tid":"w375452","tsid":"w375452-s1","tp":"near","rv":2,"ver":1,"fm":["향내"],"rfm":[]}
 {"id":"w135723","sid":"w135723-s1","tid":"w55410","tsid":"w55410-s1","tp":"sensory","rv":3,"ver":1,"fm":["꽃향기"],"rfm":[]}
 {"id":"w135723","sid":"w135723-s1","tid":"w7142","tsid":"w7142-s1","tp":"association","rv":6,"ver":1,"fm":["감귤"],"rfm":[]}
@@ -5555,7 +5553,6 @@
 {"id":"w134744","sid":"w134744-s1","tid":"w53304","tsid":"w53304-s1","tp":"near","rv":5,"by":"p"}
 {"id":"w134748","sid":"w134748-s1","tid":"w81853","tsid":"w81853-s1","tp":"near","rv":1,"by":"p"}
 {"id":"w134748","sid":"w134748-s3","tid":"w402369","tsid":"w402369-s3","tp":"near","rv":2,"by":"p"}
-{"id":"w134748","sid":"w134748-s5","tid":"w217602","tsid":"w217602-s1","tp":"association","rv":5,"by":"p"}
 {"id":"w134773","sid":"w134773-s1","tid":"w495181","tsid":"w495181-s5","tp":"association","rv":3,"by":"p"}
 {"id":"w134775","sid":"w134775-s1","tid":"w426558","tsid":"w426558-s2","tp":"mood","rv":2,"by":"p"}
 {"id":"w134775","sid":"w134775-s1","tid":"w458414","tsid":"w458414-s2","tp":"mood","rv":5,"by":"p"}
