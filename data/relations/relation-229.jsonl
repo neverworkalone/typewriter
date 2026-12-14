@@ -1146,7 +1146,7 @@
 {"id":"w295182","sid":"w295182-s1","tid":"w393560","tsid":"w393560-s2","tp":"association","rv":5,"ver":1,"fm":["결제"],"rfm":[]}
 {"id":"w295182","sid":"w295182-s1","tid":"w309914","tsid":"w309914-s1","tp":"association","rv":4,"ver":1,"fm":["지급"],"rfm":[]}
 {"id":"w295182","sid":"w295182-s1","tid":"w465355","tsid":"w465355-s1","tp":"association","rv":4,"ver":1,"fm":["월부"],"rfm":[]}
-{"id":"w295182","sid":"w295182-s1","tid":"w155751","tsid":"w155751-s1","tp":"action","rv":4,"ver":1,"fm":["분납하다"],"rfm":[]}
+{"id":"w295182","sid":"w295182-s1","tid":"w155751","tsid":"w155751-s1","tp":"association","rv":5,"ver":1,"fm":["분납하다"],"rfm":[]}
 {"id":"w295182","sid":"w295182-s1","tt":"할부로 내다","tp":"action","rv":4}
 {"id":"w295182","sid":"w295182-s1","tt":"지불일","tp":"association","rv":5}
 {"id":"w295182","sid":"w295182-s1","tid":"w435694","tsid":"w435694-s1","tp":"association","rv":6,"ver":1,"fm":["보험료"],"rfm":[]}
@@ -1862,7 +1862,6 @@
 {"id":"w295417","sid":"w295417-s2","tt":"보호면","tp":"association","rv":7}
 {"id":"w295417","sid":"w295417-s2","tid":"w392292","tsid":"w392292-s1","tp":"association","rv":4,"ver":1,"fm":["결합되다"],"rfm":[]}
 {"id":"w295417","sid":"w295417-s2","tt":"땜질되다","tp":"near","rv":4}
-{"id":"w295422","sid":"w295422-s1","tid":"w155751","tsid":"w155751-s1","tp":"near","rv":5,"ver":1,"fm":["분납하다"],"rfm":[]}
 {"id":"w295422","sid":"w295422-s1","tid":"w312252","tsid":"w312252-s1","tp":"near","rv":3,"ver":1,"fm":["지불하다"],"rfm":[]}
 {"id":"w295422","sid":"w295422-s1","tid":"w493292","tsid":"w493292-s1","tp":"near","rv":4,"ver":1,"fm":["치르다"],"rfm":[]}
 {"id":"w295422","sid":"w295422-s1","tid":"w393560","tsid":"w393560-s2","tp":"association","rv":5,"ver":1,"fm":["결제"],"rfm":[]}
