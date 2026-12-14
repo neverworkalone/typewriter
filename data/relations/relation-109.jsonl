@@ -4881,7 +4881,7 @@
 {"id":"w148430","sid":"w148430-s1","tid":"w205169","tsid":"w205169-s2","tp":"association","rv":3,"ver":1,"fm":["시동"],"rfm":[]}
 {"id":"w148430","sid":"w148430-s1","tid":"w397625","tsid":"w397625-s1","tp":"sensory","rv":4,"ver":1,"fm":["공회전"],"rfm":[]}
 {"id":"w148430","sid":"w148430-s1","tt":"배기음","tp":"sensory","rv":4}
-{"id":"w148430","sid":"w148430-s1","tid":"w137819","tsid":"w137819-s2","tp":"association","rv":3,"ver":1,"fm":["발동"],"rfm":[]}
+{"id":"w148430","sid":"w148430-s1","tid":"w137819","tsid":"w137819-s2","tp":"sensory","rv":3,"ver":1,"fm":["발동"],"rfm":[]}
 {"id":"w148430","sid":"w148430-s1","tid":"w477966","tsid":"w477966-s3","tp":"association","rv":5,"ver":1,"fm":["점화"],"rfm":[]}
 {"id":"w148430","sid":"w148430-s1","tid":"w483938","tsid":"w483938-s1","tp":"scene","rv":6,"ver":1,"fm":["차고"],"rfm":[]}
 {"id":"w148430","sid":"w148430-s1","tid":"w378815","tsid":"w378815-s1","tp":"scene","rv":6,"ver":1,"fm":["활주로"],"rfm":[]}
@@ -4894,7 +4894,6 @@
 {"id":"w148431","sid":"w148431-s1","tid":"w458597","tsid":"w458597-s1","tp":"association","rv":3,"ver":1,"fm":["엔진"],"rfm":[]}
 {"id":"w148431","sid":"w148431-s1","tid":"w205169","tsid":"w205169-s2","tp":"association","rv":3,"ver":1,"fm":["시동"],"rfm":[]}
 {"id":"w148431","sid":"w148431-s1","tt":"배기음","tp":"sensory","rv":4}
-{"id":"w148431","sid":"w148431-s1","tid":"w137819","tsid":"w137819-s2","tp":"association","rv":3,"ver":1,"fm":["발동"],"rfm":[]}
 {"id":"w148431","sid":"w148431-s1","tid":"w477966","tsid":"w477966-s3","tp":"association","rv":5,"ver":1,"fm":["점화"],"rfm":[]}
 {"id":"w148431","sid":"w148431-s1","tid":"w483938","tsid":"w483938-s1","tp":"scene","rv":6,"ver":1,"fm":["차고"],"rfm":[]}
 {"id":"w148431","sid":"w148431-s1","tid":"w378815","tsid":"w378815-s1","tp":"scene","rv":7,"ver":1,"fm":["활주로"],"rfm":[]}
@@ -4907,7 +4906,7 @@
 {"id":"w148432","sid":"w148432-s1","tid":"w465488","tsid":"w465488-s1","tp":"sensory","rv":4,"ver":1,"fm":["오토바이"],"rfm":[]}
 {"id":"w148432","sid":"w148432-s1","tt":"엔진음","tp":"sensory","rv":2}
 {"id":"w148432","sid":"w148432-s1","tid":"w392050","tsid":"w392050-s2","tp":"association","rv":5,"ver":1,"fm":["경운기"],"rfm":[]}
-{"id":"w148432","sid":"w148432-s1","tid":"w138147","tsid":"w138147-s1","tp":"association","rv":7,"ver":1,"fm":["발전기"],"rfm":[]}
+{"id":"w148432","sid":"w148432-s1","tid":"w138147","tsid":"w138147-s1","tp":"sensory","rv":6,"ver":1,"fm":["발전기"],"rfm":[]}
 {"id":"w148432","sid":"w148432-s1","tid":"w378815","tsid":"w378815-s1","tp":"scene","rv":7,"ver":1,"fm":["활주로"],"rfm":[]}
 {"id":"w148432","sid":"w148432-s1","tid":"w483938","tsid":"w483938-s1","tp":"scene","rv":6,"ver":1,"fm":["차고"],"rfm":[]}
 {"id":"w148432","sid":"w148432-s1","tid":"w292947","tsid":"w292947-s1","tp":"scene","rv":7,"ver":1,"fm":["정비소"],"rfm":[]}
