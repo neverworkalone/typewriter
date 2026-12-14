@@ -534,7 +534,6 @@
 {"id":"w52715","sid":"w52715-s1","tid":"w419740","tsid":"w419740-s5","tp":"action","rv":3,"ver":1,"fm":["떠나다"],"rfm":[]}
 {"id":"w52716","sid":"w52716-s1","tid":"w405448","tsid":"w405448-s1","tp":"association","rv":6,"ver":1,"fm":["기억 상실"],"rfm":[]}
 {"id":"w52716","sid":"w52716-s2","tid":"w95419","tsid":"w95419-s1","tp":"association","rv":5,"ver":1,"fm":["등대"],"rfm":[]}
-{"id":"w52716","sid":"w52716-s2","tid":"w64527","tsid":"w64527-s1","tp":"association","rv":5,"ver":1,"fm":["네온사인"],"rfm":[]}
 {"id":"w52716","sid":"w52716-s2","tid":"w451702","tsid":"w451702-s1","tp":"association","rv":4,"ver":1,"fm":["신호등"],"rfm":[]}
 {"id":"w52716","sid":"w52716-s2","tid":"w501148","tsid":"w501148-s1","tp":"association","rv":5,"ver":1,"fm":["형광등"],"rfm":[]}
 {"id":"w52716","sid":"w52716-s2","tid":"w476189","tsid":"w476189-s1","tp":"association","rv":5,"ver":1,"fm":["장식등"],"rfm":[]}
@@ -1016,7 +1015,6 @@
 {"id":"w52881","sid":"w52881-s2","tid":"w451702","tsid":"w451702-s1","tp":"association","rv":4,"ver":1,"fm":["신호등"],"rfm":[]}
 {"id":"w52881","sid":"w52881-s2","tid":"w501148","tsid":"w501148-s1","tp":"association","rv":5,"ver":1,"fm":["형광등"],"rfm":[]}
 {"id":"w52881","sid":"w52881-s2","tid":"w95419","tsid":"w95419-s1","tp":"association","rv":5,"ver":1,"fm":["등대"],"rfm":[]}
-{"id":"w52881","sid":"w52881-s2","tid":"w64527","tsid":"w64527-s1","tp":"association","rv":4,"ver":1,"fm":["네온사인"],"rfm":[]}
 {"id":"w52881","sid":"w52881-s2","tid":"w535217","tsid":"w535217-s1","tp":"association","rv":5,"ver":1,"fm":["경고등"],"rfm":[]}
 {"id":"w52881","sid":"w52881-s2","tid":"w440349","tsid":"w440349-s1","tp":"sensory","rv":3,"ver":1,"fm":["불빛"],"rfm":[]}
 {"id":"w52881","sid":"w52881-s3","tt":"눈웃음","tp":"association","rv":6}
@@ -1561,7 +1559,7 @@
 {"id":"w53058","sid":"w53058-s1","tid":"w328102","tsid":"w328102-s1","tp":"sensory","rv":8,"ver":1,"fm":["창문"],"rfm":[]}
 {"id":"w53080","sid":"w53080-s2","tid":"w489101","tsid":"w489101-s1","tp":"association","rv":5,"ver":1,"fm":["촛불"],"rfm":[]}
 {"id":"w53080","sid":"w53080-s2","tid":"w501148","tsid":"w501148-s1","tp":"association","rv":5,"ver":1,"fm":["형광등"],"rfm":[]}
-{"id":"w53080","sid":"w53080-s2","tid":"w64527","tsid":"w64527-s1","tp":"association","rv":4,"ver":1,"fm":["네온사인"],"rfm":[]}
+{"id":"w53080","sid":"w53080-s2","tid":"w64527","tsid":"w64527-s1","tp":"sensory","rv":3,"ver":1,"fm":["네온사인"],"rfm":[]}
 {"id":"w53080","sid":"w53080-s2","tid":"w451702","tsid":"w451702-s1","tp":"association","rv":4,"ver":1,"fm":["신호등"],"rfm":[]}
 {"id":"w53080","sid":"w53080-s2","tid":"w95419","tsid":"w95419-s1","tp":"association","rv":5,"ver":1,"fm":["등대"],"rfm":[]}
 {"id":"w53080","sid":"w53080-s2","tid":"w285049","tsid":"w285049-s1","tp":"near","rv":3,"ver":1,"fm":["점멸"],"rfm":[]}
@@ -1579,7 +1577,7 @@
 {"id":"w53081","sid":"w53081-s1","tt":"정신줄","tp":"association","rv":7}
 {"id":"w53081","sid":"w53081-s2","tid":"w293320","tsid":"w293320-s1","tp":"scene","rv":6,"ver":1,"fm":["정전"],"rfm":[]}
 {"id":"w53081","sid":"w53081-s2","tid":"w451702","tsid":"w451702-s1","tp":"association","rv":4,"ver":1,"fm":["신호등"],"rfm":[]}
-{"id":"w53081","sid":"w53081-s2","tid":"w64527","tsid":"w64527-s1","tp":"association","rv":5,"ver":1,"fm":["네온사인"],"rfm":[]}
+{"id":"w53081","sid":"w53081-s2","tid":"w64527","tsid":"w64527-s1","tp":"sensory","rv":4,"ver":1,"fm":["네온사인"],"rfm":[]}
 {"id":"w53081","sid":"w53081-s2","tid":"w95419","tsid":"w95419-s1","tp":"scene","rv":5,"ver":1,"fm":["등대"],"rfm":[]}
 {"id":"w53081","sid":"w53081-s2","tid":"w501148","tsid":"w501148-s1","tp":"association","rv":5,"ver":1,"fm":["형광등"],"rfm":[]}
 {"id":"w53081","sid":"w53081-s2","tid":"w416647","tsid":"w416647-s1","tp":"association","rv":5,"ver":1,"fm":["등잔불"],"rfm":[]}
@@ -1823,7 +1821,7 @@
 {"id":"w53138","sid":"w53138-s2","tid":"w196299","tsid":"w196299-s1","tp":"association","rv":5,"ver":1,"fm":["쇠뭉치"],"rfm":[]}
 {"id":"w53138","sid":"w53138-s2","tid":"w489745","tsid":"w489745-s1","tp":"sensory","rv":3,"ver":1,"fm":["쾅쾅"],"rfm":[]}
 {"id":"w53138","sid":"w53138-s2","tt":"충돌음","tp":"sensory","rv":3}
-{"id":"w53138","sid":"w53138-s3","tid":"w64715","tsid":"w64715-s1","tp":"scene","rv":5,"ver":1,"fm":["널마루"],"rfm":[]}
+{"id":"w53138","sid":"w53138-s3","tid":"w64715","tsid":"w64715-s1","tp":"sensory","rv":5,"ver":1,"fm":["널마루"],"rfm":[]}
 {"id":"w53138","sid":"w53138-s3","tid":"w420666","tsid":"w420666-s1","tp":"scene","rv":3,"ver":1,"fm":["마룻바닥"],"rfm":[]}
 {"id":"w53138","sid":"w53138-s3","tt":"층간소음","tp":"association","rv":5}
 {"id":"w53138","sid":"w53138-s3","tid":"w476297","tsid":"w476297-s1","tp":"association","rv":5,"ver":1,"fm":["장단"],"rfm":[]}
@@ -2269,7 +2267,6 @@
 {"id":"w53275","sid":"w53275-s1","tid":"w433641","tsid":"w433641-s1","tp":"association","rv":3,"ver":1,"fm":["뱀"],"rfm":[]}
 {"id":"w53275","sid":"w53275-s1","tid":"w94186","tsid":"w94186-s1","tp":"scene","rv":6,"ver":1,"fm":["들판"],"rfm":[]}
 {"id":"w53275","sid":"w53275-s1","tid":"w443241","tsid":"w443241-s1","tp":"scene","rv":6,"ver":1,"fm":["사냥"],"rfm":[]}
-{"id":"w53275","sid":"w53275-s1","tid":"w64674","tsid":"w64674-s1","tp":"association","rv":5,"ver":1,"fm":["네발"],"rfm":[]}
 {"id":"w53275","sid":"w53275-s1","tid":"w84952","tsid":"w84952-s1","tp":"association","rv":3,"ver":1,"fm":["도마뱀"],"rfm":[]}
 {"id":"w53275","sid":"w53275-s1","tid":"w497395","tsid":"w497395-s1","tp":"association","rv":4,"ver":1,"fm":["파충류"],"rfm":[]}
 {"id":"w53275","sid":"w53275-s1","tid":"w456657","tsid":"w456657-s1","tp":"association","rv":4,"ver":1,"fm":["악어"],"rfm":[]}
@@ -3853,7 +3850,6 @@
 {"id":"w53882","sid":"w53882-s1","tid":"w193820","tsid":"w193820-s1","tp":"near","rv":2,"ver":1,"fm":["손깍지"],"rfm":[]}
 {"id":"w53882","sid":"w53882-s1","tid":"w240964","tsid":"w240964-s1","tp":"sensory","rv":7,"ver":1,"fm":["온기"],"rfm":[]}
 {"id":"w53889","sid":"w53889-s1","tid":"w426998","tsid":"w426998-s1","tp":"sensory","rv":4,"ver":1,"fm":["반딧불"],"rfm":[]}
-{"id":"w53889","sid":"w53889-s1","tid":"w64527","tsid":"w64527-s1","tp":"association","rv":4,"ver":1,"fm":["네온사인"],"rfm":[]}
 {"id":"w53889","sid":"w53889-s1","tid":"w285049","tsid":"w285049-s1","tp":"near","rv":2,"ver":1,"fm":["점멸"],"rfm":[]}
 {"id":"w53889","sid":"w53889-s1","tid":"w95419","tsid":"w95419-s1","tp":"association","rv":5,"ver":1,"fm":["등대"],"rfm":[]}
 {"id":"w53889","sid":"w53889-s1","tid":"w451702","tsid":"w451702-s1","tp":"association","rv":4,"ver":1,"fm":["신호등"],"rfm":[]}
