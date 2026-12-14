@@ -285,7 +285,6 @@
 {"id":"w284463","sid":"w284463-s1","tid":"w450958","tsid":"w450958-s1","tp":"association","rv":5,"ver":1,"fm":["스위치"],"rfm":[]}
 {"id":"w284463","sid":"w284463-s1","tid":"w193196","tsid":"w193196-s1","tp":"association","rv":6,"ver":1,"fm":["송전탑"],"rfm":[]}
 {"id":"w284463","sid":"w284463-s1","tid":"w279419","tsid":"w279419-s1","tp":"association","rv":7,"ver":1,"fm":["전기료"],"rfm":[]}
-{"id":"w284463","sid":"w284463-s1","tid":"w141549","tsid":"w141549-s2","tp":"association","rv":5,"ver":1,"fm":["배터리"],"rfm":[]}
 {"id":"w284463","sid":"w284463-s1","tid":"w534530","tsid":"w534530-s1","tp":"association","rv":5,"ver":1,"fm":["전기차"],"rfm":[]}
 {"id":"w284463","sid":"w284463-s1","tt":"전원 연결","tp":"association","rv":4}
 {"id":"w284463","sid":"w284463-s1","tid":"w427997","tsid":"w427997-s2","tp":"association","rv":5,"ver":1,"fm":["모터"],"rfm":[]}
@@ -1313,7 +1312,7 @@
 {"id":"w284685","sid":"w284685-s2","tid":"w206754","tsid":"w206754-s2","tp":"association","rv":4,"ver":1,"fm":["심혈"],"rfm":[]}
 {"id":"w284685","sid":"w284685-s2","tid":"w278160","tsid":"w278160-s1","tp":"scene","rv":6,"ver":1,"fm":["작업실"],"rfm":[]}
 {"id":"w284685","sid":"w284685-s2","tt":"아틀리에","tp":"scene","rv":6}
-{"id":"w284690","sid":"w284690-s1","tid":"w141160","tsid":"w141160-s1","tp":"association","rv":2,"ver":1,"fm":["범패"],"rfm":[]}
+{"id":"w284690","sid":"w284690-s1","tid":"w141160","tsid":"w141160-s1","tp":"sensory","rv":2,"ver":1,"fm":["범패"],"rfm":[]}
 {"id":"w284690","sid":"w284690-s1","tid":"w1115","tsid":"w1115-s3","tp":"sensory","rv":4,"ver":1,"fm":["가락"],"rfm":[]}
 {"id":"w284690","sid":"w284690-s1","tid":"w436083","tsid":"w436083-s1","tp":"association","rv":5,"ver":1,"fm":["불교"],"rfm":[]}
 {"id":"w284690","sid":"w284690-s1","tid":"w234001","tsid":"w234001-s3","tp":"sensory","rv":5,"ver":1,"fm":["여운"],"rfm":[]}
@@ -1353,7 +1352,6 @@
 {"id":"w284692","sid":"w284692-s2","tid":"w438263","tsid":"w438263-s1","tp":"scene","rv":5,"ver":1,"fm":["사찰"],"rfm":[]}
 {"id":"w284692","sid":"w284692-s2","tid":"w436083","tsid":"w436083-s1","tp":"association","rv":4,"ver":1,"fm":["불교"],"rfm":[]}
 {"id":"w284692","sid":"w284692-s2","tid":"w449981","tsid":"w449981-s2","tp":"association","rv":4,"ver":1,"fm":["수행"],"rfm":[]}
-{"id":"w284692","sid":"w284692-s2","tid":"w141601","tsid":"w141601-s1","tp":"association","rv":5,"ver":1,"fm":["법문"],"rfm":[]}
 {"id":"w284692","sid":"w284692-s2","tid":"w183128","tsid":"w183128-s1","tp":"scene","rv":6,"ver":1,"fm":["선원"],"rfm":[]}
 {"id":"w284692","sid":"w284692-s2","tid":"w343260","tsid":"w343260-s1","tp":"near","rv":3,"ver":1,"fm":["큰스님"],"rfm":[]}
 {"id":"w284692","sid":"w284692-s2","tid":"w463132","tsid":"w463132-s1","tp":"association","rv":6,"ver":1,"fm":["예경"],"rfm":[]}
@@ -1461,7 +1459,6 @@
 {"id":"w284736","sid":"w284736-s1","tid":"w434693","tsid":"w434693-s2","tp":"association","rv":7,"ver":1,"fm":["봉토"],"rfm":[]}
 {"id":"w284737","sid":"w284737-s1","tid":"w140998","tsid":"w140998-s1","tp":"near","rv":3,"ver":1,"fm":["법령"],"rfm":[]}
 {"id":"w284737","sid":"w284737-s1","tid":"w425289","tsid":"w425289-s4","tp":"near","rv":3,"ver":1,"fm":["명령"],"rfm":[]}
-{"id":"w284737","sid":"w284737-s1","tid":"w141651","tsid":"w141651-s2","tp":"near","rv":3,"ver":1,"fm":["법률"],"rfm":[]}
 {"id":"w284737","sid":"w284737-s1","tid":"w502181","tsid":"w502181-s1","tp":"association","rv":4,"ver":1,"fm":["훈령"],"rfm":[]}
 {"id":"w284737","sid":"w284737-s1","tid":"w480770","tsid":"w480770-s1","tp":"association","rv":5,"ver":1,"fm":["조칙"],"rfm":[]}
 {"id":"w284737","sid":"w284737-s1","tid":"w500494","tsid":"w500494-s2","tp":"association","rv":5,"ver":1,"fm":["포고"],"rfm":[]}
@@ -1696,7 +1693,6 @@
 {"id":"w284781","sid":"w284781-s1","tid":"w474713","tsid":"w474713-s1","tp":"association","rv":4,"ver":1,"fm":["전선"],"rfm":[]}
 {"id":"w284781","sid":"w284781-s1","tid":"w285998","tsid":"w285998-s1","tp":"association","rv":3,"ver":1,"fm":["전류"],"rfm":[]}
 {"id":"w284781","sid":"w284781-s1","tid":"w481184","tsid":"w481184-s2","tp":"association","rv":3,"ver":1,"fm":["전도"],"rfm":[]}
-{"id":"w284781","sid":"w284781-s1","tid":"w141419","tsid":"w141419-s2","tp":"association","rv":4,"ver":1,"fm":["방사"],"rfm":[]}
 {"id":"w284781","sid":"w284781-s1","tid":"w447532","tsid":"w447532-s1","tp":"association","rv":5,"ver":1,"fm":["송신"],"rfm":[]}
 {"id":"w284781","sid":"w284781-s1","tid":"w484389","tsid":"w484389-s1","tp":"association","rv":6,"ver":1,"fm":["주파수"],"rfm":[]}
 {"id":"w284781","sid":"w284781-s1","tid":"w215055","tsid":"w215055-s2","tp":"association","rv":5,"ver":1,"fm":["안테나"],"rfm":[]}
@@ -2008,7 +2004,6 @@
 {"id":"w284859","sid":"w284859-s1","tid":"w27791","tsid":"w27791-s2","tp":"near","rv":4,"ver":1,"fm":["곤두박질"],"rfm":[]}
 {"id":"w284859","sid":"w284859-s1","tid":"w362015","tsid":"w362015-s2","tp":"near","rv":3,"ver":1,"fm":["하향"],"rfm":[]}
 {"id":"w284859","sid":"w284859-s1","tid":"w447360","tsid":"w447360-s1","tp":"association","rv":4,"ver":1,"fm":["성적"],"rfm":[]}
-{"id":"w284859","sid":"w284859-s1","tid":"w141549","tsid":"w141549-s2","tp":"association","rv":7,"ver":1,"fm":["배터리"],"rfm":[]}
 {"id":"w284859","sid":"w284859-s1","tid":"w196034","tsid":"w196034-s1","tp":"association","rv":5,"ver":1,"fm":["수치"],"rfm":[]}
 {"id":"w284859","sid":"w284859-s1","tid":"w486333","tsid":"w486333-s2","tp":"association","rv":7,"ver":1,"fm":["차트"],"rfm":[]}
 {"id":"w284859","sid":"w284859-s1","tid":"w516056","tsid":"w516056-s1","tp":"association","rv":5,"ver":1,"fm":["낙폭"],"rfm":[]}
@@ -2414,7 +2409,6 @@
 {"id":"w284883","sid":"w284883-s1","tid":"w314798","tsid":"w314798-s2","tp":"association","rv":5,"ver":1,"fm":["지주"],"rfm":[]}
 {"id":"w284883","sid":"w284883-s2","tid":"w450686","tsid":"w450686-s1","tp":"association","rv":4,"ver":1,"fm":["씨앗"],"rfm":[]}
 {"id":"w284883","sid":"w284883-s2","tid":"w409521","tsid":"w409521-s1","tp":"near","rv":4,"ver":1,"fm":["농업"],"rfm":[]}
-{"id":"w284883","sid":"w284883-s2","tid":"w142256","tsid":"w142256-s1","tp":"near","rv":4,"ver":1,"fm":["밭농사"],"rfm":[]}
 {"id":"w284883","sid":"w284883-s2","tid":"w120584","tsid":"w120584-s1","tp":"scene","rv":6,"ver":1,"fm":["못자리"],"rfm":[]}
 {"id":"w284883","sid":"w284883-s2","tid":"w406404","tsid":"w406404-s1","tp":"association","rv":6,"ver":1,"fm":["낫"],"rfm":[]}
 {"id":"w284883","sid":"w284883-s2","tid":"w434452","tsid":"w434452-s1","tp":"association","rv":6,"ver":1,"fm":["볍씨"],"rfm":[]}
@@ -2619,7 +2613,6 @@
 {"id":"w284922","sid":"w284922-s1","tid":"w144069","tsid":"w144069-s1","tp":"scene","rv":7,"ver":1,"fm":["보급창"],"rfm":[]}
 {"id":"w284922","sid":"w284922-s1","tid":"w489549","tsid":"w489549-s1","tp":"association","rv":7,"ver":1,"fm":["체크리스트"],"rfm":[]}
 {"id":"w284922","sid":"w284922-s1","tid":"w421459","tsid":"w421459-s1","tp":"association","rv":8,"ver":1,"fm":["렌치"],"rfm":[]}
-{"id":"w284922","sid":"w284922-s1","tid":"w141549","tsid":"w141549-s2","tp":"association","rv":8,"ver":1,"fm":["배터리"],"rfm":[]}
 {"id":"w284922","sid":"w284922-s1","tt":"장비 보강","tp":"near","rv":4}
 {"id":"w284922","sid":"w284922-s1","tid":"w280846","tsid":"w280846-s1","tp":"association","rv":6,"ver":1,"fm":["재편성"],"rfm":[]}
 {"id":"w284922","sid":"w284922-s1","tid":"w476118","tsid":"w476118-s1","tp":"near","rv":5,"ver":1,"fm":["장만"],"rfm":[]}
@@ -2636,7 +2629,6 @@
 {"id":"w284923","sid":"w284923-s1","tid":"w430662","tsid":"w430662-s1","tp":"association","rv":6,"ver":1,"fm":["배낭"],"rfm":[]}
 {"id":"w284923","sid":"w284923-s1","tid":"w144101","tsid":"w144101-s1","tp":"association","rv":5,"ver":1,"fm":["병참"],"rfm":[]}
 {"id":"w284923","sid":"w284923-s1","tid":"w188651","tsid":"w188651-s1","tp":"association","rv":5,"ver":1,"fm":["소총"],"rfm":[]}
-{"id":"w284923","sid":"w284923-s1","tid":"w141549","tsid":"w141549-s2","tp":"association","rv":7,"ver":1,"fm":["배터리"],"rfm":[]}
 {"id":"w284923","sid":"w284923-s1","tt":"공구함","tp":"association","rv":6}
 {"id":"w284923","sid":"w284923-s1","tid":"w144069","tsid":"w144069-s1","tp":"scene","rv":6,"ver":1,"fm":["보급창"],"rfm":[]}
 {"id":"w284923","sid":"w284923-s1","tt":"야전 키트","tp":"association","rv":6}
@@ -3493,7 +3485,6 @@
 {"id":"w285077","sid":"w285077-s1","tid":"w432237","tsid":"w432237-s1","tp":"association","rv":6,"ver":1,"fm":["변압기"],"rfm":[]}
 {"id":"w285077","sid":"w285077-s1","tid":"w474713","tsid":"w474713-s1","tp":"association","rv":5,"ver":1,"fm":["전선"],"rfm":[]}
 {"id":"w285077","sid":"w285077-s1","tid":"w427997","tsid":"w427997-s2","tp":"association","rv":5,"ver":1,"fm":["모터"],"rfm":[]}
-{"id":"w285077","sid":"w285077-s1","tid":"w141549","tsid":"w141549-s2","tp":"association","rv":6,"ver":1,"fm":["배터리"],"rfm":[]}
 {"id":"w285077","sid":"w285077-s1","tid":"w416773","tsid":"w416773-s1","tp":"association","rv":5,"ver":1,"fm":["동력"],"rfm":[]}
 {"id":"w285077","sid":"w285077-s1","tid":"w458648","tsid":"w458648-s2","tp":"association","rv":6,"ver":1,"fm":["에너지"],"rfm":[]}
 {"id":"w285077","sid":"w285077-s1","tid":"w480920","tsid":"w480920-s2","tp":"association","rv":5,"ver":1,"fm":["전원"],"rfm":[]}
@@ -3530,7 +3521,6 @@
 {"id":"w285092","sid":"w285092-s1","tid":"w432394","tsid":"w432394-s1","tp":"near","rv":4,"ver":1,"fm":["봉쇄"],"rfm":[]}
 {"id":"w285092","sid":"w285092-s1","tt":"메움","tp":"near","rv":2}
 {"id":"w285092","sid":"w285092-s1","tid":"w492081","tsid":"w492081-s2","tp":"association","rv":5,"ver":1,"fm":["코르크"],"rfm":[]}
-{"id":"w285092","sid":"w285092-s1","tid":"w141743","tsid":"w141743-s1","tp":"scene","rv":6,"ver":1,"fm":["배수구"],"rfm":[]}
 {"id":"w285092","sid":"w285092-s1","tid":"w499363","tsid":"w499363-s1","tp":"association","rv":6,"ver":1,"fm":["파이프"],"rfm":[]}
 {"id":"w285092","sid":"w285092-s1","tid":"w279723","tsid":"w279723-s1","tp":"near","rv":4,"ver":1,"fm":["적체"],"rfm":[]}
 {"id":"w285093","sid":"w285093-s1","tid":"w365741","tsid":"w365741-s1","tp":"association","rv":6,"ver":1,"fm":["혈전"],"rfm":[]}
@@ -3538,7 +3528,6 @@
 {"id":"w285093","sid":"w285093-s1","tid":"w414399","tsid":"w414399-s1","tp":"near","rv":1,"ver":1,"fm":["막히다"],"rfm":[]}
 {"id":"w285093","sid":"w285093-s1","tt":"틀어막히다","tp":"near","rv":3}
 {"id":"w285093","sid":"w285093-s1","tid":"w492081","tsid":"w492081-s2","tp":"association","rv":7,"ver":1,"fm":["코르크"],"rfm":[]}
-{"id":"w285093","sid":"w285093-s1","tid":"w141743","tsid":"w141743-s1","tp":"association","rv":6,"ver":1,"fm":["배수구"],"rfm":[]}
 {"id":"w285093","sid":"w285093-s1","tt":"메워지다","tp":"near","rv":3}
 {"id":"w285093","sid":"w285093-s1","tid":"w150151","tsid":"w150151-s1","tp":"near","rv":4,"ver":1,"fm":["봉쇄되다"],"rfm":[]}
 {"id":"w285093","sid":"w285093-s1","tid":"w473795","tsid":"w473795-s1","tp":"near","rv":4,"ver":1,"fm":["적체되다"],"rfm":[]}
@@ -4130,7 +4119,6 @@
 {"id":"w285215","sid":"w285215-s1","tid":"w285456","tsid":"w285456-s1","tp":"scene","rv":5,"ver":1,"fm":["절"],"rfm":[]}
 {"id":"w285215","sid":"w285215-s1","tid":"w449981","tsid":"w449981-s2","tp":"association","rv":5,"ver":1,"fm":["수행"],"rfm":[]}
 {"id":"w285215","sid":"w285215-s1","tid":"w500470","tsid":"w500470-s1","tp":"association","rv":5,"ver":1,"fm":["포교"],"rfm":[]}
-{"id":"w285215","sid":"w285215-s1","tid":"w141601","tsid":"w141601-s1","tp":"association","rv":6,"ver":1,"fm":["법문"],"rfm":[]}
 {"id":"w285215","sid":"w285215-s1","tid":"w186101","tsid":"w186101-s1","tp":"association","rv":6,"ver":1,"fm":["설교"],"rfm":[]}
 {"id":"w285215","sid":"w285215-s1","tid":"w209276","tsid":"w209276-s1","tp":"association","rv":6,"ver":1,"fm":["신도"],"rfm":[]}
 {"id":"w285215","sid":"w285215-s1","tid":"w434784","tsid":"w434784-s1","tp":"scene","rv":5,"ver":1,"fm":["법회"],"rfm":[]}
