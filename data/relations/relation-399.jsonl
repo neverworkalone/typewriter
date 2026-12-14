@@ -651,7 +651,6 @@
 {"id":"w501896","sid":"w501896-s1","tt":"원전사고","tp":"scene","rv":5}
 {"id":"w501896","sid":"w501896-s1","tid":"w58951","tsid":"w58951-s1","tp":"association","rv":5,"ver":1,"fm":["낙진"],"rfm":[]}
 {"id":"w501896","sid":"w501896-s1","tt":"핵재난","tp":"scene","rv":5}
-{"id":"w501896","sid":"w501896-s1","tid":"w142507","tsid":"w142507-s1","tp":"association","rv":5,"ver":1,"fm":["방사선치료"],"rfm":[]}
 {"id":"w501896","sid":"w501896-s1","tt":"차폐","tp":"action","rv":5}
 {"id":"w501896","sid":"w501896-s1","tt":"DNA 손상","tp":"association","rv":5}
 {"id":"w501896","sid":"w501896-s1","tid":"w327875","tsid":"w327875-s1","tp":"association","rv":5,"ver":1,"fm":["체내"],"rfm":[]}
@@ -1809,7 +1808,7 @@
 {"id":"w502316","sid":"w502316-s2","tid":"w460651","tsid":"w460651-s1","tp":"association","rv":3,"ver":1,"fm":["영구변형"],"rfm":[]}
 {"id":"w502316","sid":"w502316-s2","tid":"w500619","tsid":"w500619-s2","tp":"association","rv":4,"ver":1,"fm":["하중"],"rfm":[]}
 {"id":"w502316","sid":"w502316-s2","tid":"w343714","tsid":"w343714-s1","tp":"association","rv":3,"ver":1,"fm":["탄성한계"],"rfm":[]}
-{"id":"w502316","sid":"w502316-s2","tid":"w143306","tsid":"w143306-s2","tp":"action","rv":3,"ver":1,"fm":["변형되다"],"rfm":[]}
+{"id":"w502316","sid":"w502316-s2","tid":"w143306","tsid":"w143306-s2","tp":"association","rv":4,"ver":1,"fm":["변형되다"],"rfm":[]}
 {"id":"w502316","sid":"w502316-s2","tid":"w361259","tsid":"w361259-s1","tp":"association","rv":5,"ver":1,"fm":["한계 응력"],"rfm":[]}
 {"id":"w502316","sid":"w502316-s2","tt":"재료 파괴","tp":"association","rv":6}
 {"id":"w502316","sid":"w502316-s2","tid":"w186858","tsid":"w186858-s1","tp":"association","rv":3,"ver":1,"fm":["소성 변형"],"rfm":[]}
