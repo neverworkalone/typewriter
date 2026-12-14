@@ -3,7 +3,6 @@
 {"id":"w180038","sid":"w180038-s1","tt":"홀가분함","tp":"mood","rv":5}
 {"id":"w180038","sid":"w180038-s1","tid":"w491696","tsid":"w491696-s1","tp":"association","rv":5,"ver":1,"fm":["채권자"],"rfm":[]}
 {"id":"w180038","sid":"w180038-s1","tid":"w436218","tsid":"w436218-s2","tp":"association","rv":6,"ver":1,"fm":["보증"],"rfm":[]}
-{"id":"w180038","sid":"w180038-s1","tid":"w169506","tsid":"w169506-s1","tp":"association","rv":6,"ver":1,"fm":["상계"],"rfm":[]}
 {"id":"w180038","sid":"w180038-s1","tid":"w317978","tsid":"w317978-s1","tp":"association","rv":6,"ver":1,"fm":["차용증"],"rfm":[]}
 {"id":"w180038","sid":"w180038-s1","tid":"w470269","tsid":"w470269-s1","tp":"association","rv":5,"ver":1,"fm":["이자"],"rfm":[]}
 {"id":"w180038","sid":"w180038-s1","tid":"w421905","tsid":"w421905-s2","tp":"association","rv":6,"ver":1,"fm":["면책"],"rfm":[]}
@@ -1360,7 +1359,7 @@
 {"id":"w180341","sid":"w180341-s1","tid":"w229293","tsid":"w229293-s1","tp":"near","rv":5,"ver":1,"fm":["없애다"],"rfm":[]}
 {"id":"w180341","sid":"w180341-s1","tid":"w323910","tsid":"w323910-s1","tp":"near","rv":5,"ver":1,"fm":["차감하다"],"rfm":[]}
 {"id":"w180341","sid":"w180341-s1","tt":"상충시키다","tp":"action","rv":6}
-{"id":"w180341","sid":"w180341-s1","tid":"w169507","tsid":"w169507-s1","tp":"near","rv":3,"ver":1,"fm":["상계하다"],"rfm":[]}
+{"id":"w180341","sid":"w180341-s1","tid":"w169507","tsid":"w169507-s1","tp":"association","rv":4,"ver":1,"fm":["상계하다"],"rfm":[]}
 {"id":"w180341","sid":"w180341-s1","tid":"w109961","tsid":"w109961-s1","tp":"association","rv":5,"ver":1,"fm":["만회"],"rfm":[]}
 {"id":"w180341","sid":"w180341-s1","tt":"퉁치다","tp":"near","rv":4}
 {"id":"w180341","sid":"w180341-s1","tid":"w429767","tsid":"w429767-s1","tp":"association","rv":6,"ver":1,"fm":["반작용"],"rfm":[]}
