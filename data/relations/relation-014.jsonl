@@ -244,7 +244,6 @@
 {"id":"w15995","sid":"w15995-s1","tid":"w390282","tsid":"w390282-s2","tp":"association","rv":6,"ver":1,"fm":["가운"],"rfm":[]}
 {"id":"w15995","sid":"w15995-s1","tid":"w78711","tsid":"w78711-s1","tp":"scene","rv":5,"ver":1,"fm":["대기실"],"rfm":[]}
 {"id":"w15995","sid":"w15995-s1","tid":"w328225","tsid":"w328225-s1","tp":"association","rv":5,"ver":1,"fm":["체중계"],"rfm":[]}
-{"id":"w15995","sid":"w15995-s1","tid":"w205588","tsid":"w205588-s1","tp":"association","rv":5,"ver":1,"fm":["시력표"],"rfm":[]}
 {"id":"w15995","sid":"w15995-s1","tid":"w424559","tsid":"w424559-s1","tp":"association","rv":4,"ver":1,"fm":["문진"],"rfm":[]}
 {"id":"w15995","sid":"w15995-s1","tid":"w515399","tsid":"w515399-s1","tp":"scene","rv":4,"ver":1,"fm":["진료실"],"rfm":[]}
 {"id":"w15995","sid":"w15995-s1","tt":"검사표","tp":"association","rv":5}
@@ -823,7 +822,7 @@
 {"id":"w16223","sid":"w16223-s2","tid":"w451609","tsid":"w451609-s1","tp":"association","rv":5,"ver":1,"fm":["안경"],"rfm":[]}
 {"id":"w16223","sid":"w16223-s2","tid":"w205588","tsid":"w205588-s1","tp":"association","rv":3,"ver":1,"fm":["시력표"],"rfm":[]}
 {"id":"w16223","sid":"w16223-s2","tid":"w217813","tsid":"w217813-s1","tp":"scene","rv":4,"ver":1,"fm":["안과"],"rfm":[]}
-{"id":"w16223","sid":"w16223-s2","tid":"w205269","tsid":"w205269-s1","tp":"action","rv":2,"ver":1,"fm":["시력검사"],"rfm":[]}
+{"id":"w16223","sid":"w16223-s2","tid":"w205269","tsid":"w205269-s1","tp":"near","rv":2,"ver":1,"fm":["시력검사"],"rfm":[]}
 {"id":"w16223","sid":"w16223-s2","tid":"w17458","tsid":"w17458-s1","tp":"near","rv":3,"ver":1,"fm":["검안"],"rfm":[]}
 {"id":"w16223","sid":"w16223-s3","tid":"w146024","tsid":"w146024-s2","tp":"association","rv":3,"ver":1,"fm":["변사체"],"rfm":[]}
 {"id":"w16223","sid":"w16223-s3","tid":"w434744","tsid":"w434744-s1","tp":"association","rv":3,"ver":1,"fm":["부검"],"rfm":[]}
@@ -3372,7 +3371,7 @@
 {"id":"w17042","sid":"w17042-s1","tid":"w370907","tsid":"w370907-s1","tp":"scene","rv":4,"ver":1,"fm":["행차"],"rfm":[]}
 {"id":"w17042","sid":"w17042-s1","tid":"w453095","tsid":"w453095-s1","tp":"association","rv":6,"ver":1,"fm":["앞잡이"],"rfm":[]}
 {"id":"w17042","sid":"w17042-s1","tid":"w435320","tsid":"w435320-s1","tp":"association","rv":5,"ver":1,"fm":["벽제"],"rfm":[]}
-{"id":"w17042","sid":"w17042-s1","tid":"w205329","tsid":"w205329-s1","tp":"association","rv":5,"ver":1,"fm":["시위"],"rfm":[]}
+{"id":"w17042","sid":"w17042-s1","tid":"w205329","tsid":"w205329-s1","tp":"scene","rv":5,"ver":1,"fm":["시위"],"rfm":[]}
 {"id":"w17042","sid":"w17042-s1","tid":"w400546","tsid":"w400546-s1","tp":"scene","rv":7,"ver":1,"fm":["궁궐"],"rfm":[]}
 {"id":"w17042","sid":"w17042-s1","tid":"w507981","tsid":"w507981-s1","tp":"scene","rv":5,"ver":1,"fm":["호위"],"rfm":[]}
 {"id":"w17042","sid":"w17042-s1","tid":"w450275","tsid":"w450275-s1","tp":"association","rv":5,"ver":1,"fm":["수행원"],"rfm":[]}
