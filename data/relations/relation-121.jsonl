@@ -1288,7 +1288,6 @@
 {"id":"w162952","sid":"w162952-s1","tid":"w384792","tsid":"w384792-s1","tp":"association","rv":3,"ver":1,"fm":["환자"],"rfm":[]}
 {"id":"w162952","sid":"w162952-s1","tid":"w482360","tsid":"w482360-s1","tp":"association","rv":6,"ver":1,"fm":["진단서"],"rfm":[]}
 {"id":"w162952","sid":"w162952-s1","tid":"w318142","tsid":"w318142-s1","tp":"scene","rv":6,"ver":1,"fm":["진료소"],"rfm":[]}
-{"id":"w162952","sid":"w162952-s1","tid":"w146920","tsid":"w146920-s1","tp":"association","rv":6,"ver":1,"fm":["병가"],"rfm":[]}
 {"id":"w162952","sid":"w162952-s1","tid":"w455561","tsid":"w455561-s2","tp":"near","rv":4,"ver":1,"fm":["아프다"],"rfm":[]}
 {"id":"w162953","sid":"w162953-s1","tid":"w397044","tsid":"w397044-s1","tp":"association","rv":4,"ver":1,"fm":["군인"],"rfm":[]}
 {"id":"w162953","sid":"w162953-s1","tid":"w481547","tsid":"w481547-s1","tp":"scene","rv":3,"ver":1,"fm":["전장"],"rfm":[]}
@@ -2897,7 +2896,7 @@
 {"id":"w163388","sid":"w163388-s2","tid":"w496611","tsid":"w496611-s2","tp":"association","rv":6,"ver":1,"fm":["튜브"],"rfm":[]}
 {"id":"w163388","sid":"w163388-s2","tid":"w534239","tsid":"w534239-s1","tp":"association","rv":7,"ver":1,"fm":["압력밥솥"],"rfm":[]}
 {"id":"w163388","sid":"w163388-s2","tid":"w180623","tsid":"w180623-s1","tp":"association","rv":7,"ver":1,"fm":["샴페인"],"rfm":[]}
-{"id":"w163388","sid":"w163388-s2","tid":"w147077","tsid":"w147077-s1","tp":"association","rv":5,"ver":1,"fm":["병뚜껑"],"rfm":[]}
+{"id":"w163388","sid":"w163388-s2","tid":"w147077","tsid":"w147077-s1","tp":"sensory","rv":5,"ver":1,"fm":["병뚜껑"],"rfm":[]}
 {"id":"w163388","sid":"w163388-s2","tt":"민망함","tp":"mood","rv":7}
 {"id":"w163392","sid":"w163392-s1","tt":"낙엽길","tp":"scene","rv":5}
 {"id":"w163392","sid":"w163392-s1","tid":"w301454","tsid":"w301454-s1","tp":"association","rv":5,"ver":1,"fm":["종잇장"],"rfm":[]}
@@ -3458,7 +3457,6 @@
 {"id":"w163565","sid":"w163565-s1","tid":"w534435","tsid":"w534435-s1","tp":"association","rv":4,"ver":1,"fm":["지체장애"],"rfm":[]}
 {"id":"w163565","sid":"w163565-s1","tt":"보조기","tp":"association","rv":6}
 {"id":"w163565","sid":"w163565-s1","tt":"굳음","tp":"near","rv":5}
-{"id":"w163565","sid":"w163565-s1","tid":"w147298","tsid":"w147298-s1","tp":"association","rv":6,"ver":1,"fm":["부목"],"rfm":[]}
 {"id":"w163565","sid":"w163565-s1","tid":"w186561","tsid":"w186561-s1","tp":"association","rv":6,"ver":1,"fm":["소아마비"],"rfm":[]}
 {"id":"w163565","sid":"w163565-s1","tt":"굳은 팔","tp":"near","rv":2}
 {"id":"w163566","sid":"w163566-s1","tid":"w506765","tsid":"w506765-s2","tp":"sensory","rv":4,"ver":1,"fm":["활짝"],"rfm":[]}
@@ -4153,7 +4151,6 @@
 {"id":"w163756","sid":"w163756-s1","tid":"w406404","tsid":"w406404-s1","tp":"association","rv":3,"ver":1,"fm":["낫"],"rfm":[]}
 {"id":"w163756","sid":"w163756-s1","tid":"w432800","tsid":"w432800-s1","tp":"association","rv":3,"ver":1,"fm":["벼"],"rfm":[]}
 {"id":"w163756","sid":"w163756-s1","tid":"w436472","tsid":"w436472-s1","tp":"association","rv":4,"ver":1,"fm":["보리"],"rfm":[]}
-{"id":"w163756","sid":"w163756-s1","tid":"w146845","tsid":"w146845-s1","tp":"association","rv":5,"ver":1,"fm":["볏단"],"rfm":[]}
 {"id":"w163756","sid":"w163756-s1","tid":"w470610","tsid":"w470610-s1","tp":"association","rv":4,"ver":1,"fm":["이삭"],"rfm":[]}
 {"id":"w163756","sid":"w163756-s1","tid":"w428657","tsid":"w428657-s1","tp":"association","rv":4,"ver":1,"fm":["밀"],"rfm":[]}
 {"id":"w163756","sid":"w163756-s1","tid":"w429816","tsid":"w429816-s1","tp":"scene","rv":5,"ver":1,"fm":["밭"],"rfm":[]}
@@ -5398,7 +5395,6 @@
 {"id":"w164089","sid":"w164089-s1","tt":"우스꽝스러움","tp":"mood","rv":7}
 {"id":"w164089","sid":"w164089-s2","tid":"w410059","tsid":"w410059-s1","tp":"sensory","rv":5,"ver":1,"fm":["늘어서다"],"rfm":[]}
 {"id":"w164089","sid":"w164089-s2","tid":"w503803","tsid":"w503803-s1","tp":"scene","rv":6,"ver":1,"fm":["허수아비"],"rfm":[]}
-{"id":"w164089","sid":"w164089-s2","tid":"w146845","tsid":"w146845-s1","tp":"scene","rv":7,"ver":1,"fm":["볏단"],"rfm":[]}
 {"id":"w164089","sid":"w164089-s2","tid":"w458377","tsid":"w458377-s1","tp":"scene","rv":6,"ver":1,"fm":["액자"],"rfm":[]}
 {"id":"w164089","sid":"w164089-s2","tid":"w415911","tsid":"w415911-s1","tp":"scene","rv":7,"ver":1,"fm":["도미노"],"rfm":[]}
 {"id":"w164090","sid":"w164090-s1","tid":"w153259","tsid":"w153259-s1","tp":"near","rv":2,"ver":1,"fm":["붉어지다"],"rfm":[]}
