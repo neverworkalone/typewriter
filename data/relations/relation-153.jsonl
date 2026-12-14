@@ -149,7 +149,6 @@
 {"id":"w201744","sid":"w201744-s2","tid":"w292916","tsid":"w292916-s2","tp":"near","rv":2,"ver":1,"fm":["정량적"],"rfm":[]}
 {"id":"w201744","sid":"w201744-s2","tid":"w389300","tsid":"w389300-s1","tp":"association","rv":4,"ver":1,"fm":["개수"],"rfm":[]}
 {"id":"w201744","sid":"w201744-s2","tid":"w413192","tsid":"w413192-s1","tp":"association","rv":5,"ver":1,"fm":["단위"],"rfm":[]}
-{"id":"w201745","sid":"w201745-s1","tid":"w134562","tsid":"w134562-s2","tp":"association","rv":5,"ver":1,"fm":["배급"],"rfm":[]}
 {"id":"w201745","sid":"w201745-s1","tid":"w210589","tsid":"w210589-s1","tp":"association","rv":3,"ver":1,"fm":["식량"],"rfm":[]}
 {"id":"w201745","sid":"w201745-s1","tid":"w225774","tsid":"w225774-s1","tp":"association","rv":3,"ver":1,"fm":["양식"],"rfm":[]}
 {"id":"w201745","sid":"w201745-s1","tid":"w454006","tsid":"w454006-s1","tp":"association","rv":5,"ver":1,"fm":["식사량"],"rfm":[]}
@@ -165,7 +164,6 @@
 {"id":"w201746","sid":"w201746-s1","tid":"w112735","tsid":"w112735-s4","tp":"action","rv":6,"ver":1,"fm":["맞추다"],"rfm":[]}
 {"id":"w201746","sid":"w201746-s1","tt":"식량 배급","tp":"association","rv":4}
 {"id":"w201746","sid":"w201746-s1","tt":"식사량 조절","tp":"association","rv":6}
-{"id":"w201746","sid":"w201746-s1","tid":"w134562","tsid":"w134562-s2","tp":"association","rv":4,"ver":1,"fm":["배급"],"rfm":[]}
 {"id":"w201746","sid":"w201746-s1","tid":"w455177","tsid":"w455177-s1","tp":"association","rv":7,"ver":1,"fm":["쌀독"],"rfm":[]}
 {"id":"w201746","sid":"w201746-s1","tid":"w136674","tsid":"w136674-s1","tp":"association","rv":6,"ver":1,"fm":["배식"],"rfm":[]}
 {"id":"w201746","sid":"w201746-s1","tid":"w208850","tsid":"w208850-s1","tp":"association","rv":7,"ver":1,"fm":["식단"],"rfm":[]}
@@ -1377,7 +1375,6 @@
 {"id":"w202136","sid":"w202136-s1","tid":"w494001","tsid":"w494001-s1","tp":"association","rv":6,"ver":1,"fm":["탁발"],"rfm":[]}
 {"id":"w202136","sid":"w202136-s1","tid":"w159152","tsid":"w159152-s1","tp":"association","rv":6,"ver":1,"fm":["불전"],"rfm":[]}
 {"id":"w202136","sid":"w202136-s1","tid":"w140127","tsid":"w140127-s1","tp":"scene","rv":6,"ver":1,"fm":["법당"],"rfm":[]}
-{"id":"w202136","sid":"w202136-s1","tid":"w134682","tsid":"w134682-s1","tp":"association","rv":5,"ver":1,"fm":["발우"],"rfm":[]}
 {"id":"w202136","sid":"w202136-s1","tid":"w210353","tsid":"w210353-s1","tp":"association","rv":5,"ver":1,"fm":["승복"],"rfm":[]}
 {"id":"w202136","sid":"w202136-s1","tid":"w166298","tsid":"w166298-s2","tp":"association","rv":5,"ver":1,"fm":["사물"],"rfm":[]}
 {"id":"w202136","sid":"w202136-s1","tid":"w146462","tsid":"w146462-s2","tp":"association","rv":5,"ver":1,"fm":["보시"],"rfm":[]}
@@ -1750,7 +1747,6 @@
 {"id":"w202198","sid":"w202198-s2","tid":"w180908","tsid":"w180908-s1","tp":"association","rv":4,"ver":1,"fm":["생리대"],"rfm":[]}
 {"id":"w202198","sid":"w202198-s2","tid":"w181476","tsid":"w181476-s1","tp":"sensory","rv":4,"ver":1,"fm":["생리통"],"rfm":[]}
 {"id":"w202198","sid":"w202198-s2","tid":"w435415","tsid":"w435415-s3","tp":"near","rv":3,"ver":1,"fm":["생리"],"rfm":[]}
-{"id":"w202198","sid":"w202198-s2","tid":"w134107","tsid":"w134107-s1","tp":"association","rv":6,"ver":1,"fm":["배란기"],"rfm":[]}
 {"id":"w202198","sid":"w202198-s2","tt":"생리 기간","tp":"near","rv":2}
 {"id":"w202198","sid":"w202198-s2","tid":"w485259","tsid":"w485259-s1","tp":"association","rv":6,"ver":1,"fm":["진통제"],"rfm":[]}
 {"id":"w202198","sid":"w202198-s2","tt":"핫팩","tp":"association","rv":6}
@@ -3928,7 +3924,6 @@
 {"id":"w202850","sid":"w202850-s1","tid":"w22709","tsid":"w22709-s1","tp":"near","rv":3,"ver":1,"fm":["고시하다"],"rfm":[]}
 {"id":"w202850","sid":"w202850-s1","tid":"w181561","tsid":"w181561-s1","tp":"near","rv":3,"ver":1,"fm":["선포하다"],"rfm":[]}
 {"id":"w202850","sid":"w202850-s1","tid":"w376081","tsid":"w376081-s1","tp":"near","rv":4,"ver":1,"fm":["홍보하다"],"rfm":[]}
-{"id":"w202850","sid":"w202850-s1","tid":"w134199","tsid":"w134199-s1","tp":"action","rv":5,"ver":1,"fm":["방송하다"],"rfm":[]}
 {"id":"w202850","sid":"w202850-s1","tid":"w217088","tsid":"w217088-s1","tp":"near","rv":4,"ver":1,"fm":["안내하다"],"rfm":[]}
 {"id":"w202855","sid":"w202855-s1","tid":"w451927","tsid":"w451927-s1","tp":"association","rv":4,"ver":1,"fm":["스트레스"],"rfm":[]}
 {"id":"w202855","sid":"w202855-s1","tid":"w486000","tsid":"w486000-s1","tp":"association","rv":3,"ver":1,"fm":["지치다"],"rfm":[]}
