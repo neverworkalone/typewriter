@@ -167,13 +167,11 @@
 {"id":"w60738","sid":"w60738-s1","tid":"w208692","tsid":"w208692-s1","tp":"association","rv":6,"ver":1,"fm":["신용카드"],"rfm":[]}
 {"id":"w60738","sid":"w60738-s1","tid":"w016","tsid":"w016-s1","tp":"association","rv":6,"ver":1,"fm":["가계부"],"rfm":[]}
 {"id":"w60738","sid":"w60738-s1","tid":"w245125","tsid":"w245125-s2","tp":"association","rv":4,"ver":1,"fm":["예산 초과"],"rfm":[]}
-{"id":"w60738","sid":"w60738-s1","tid":"w238712","tsid":"w238712-s1","tp":"association","rv":7,"ver":1,"fm":["영수증"],"rfm":[]}
 {"id":"w60738","sid":"w60738-s1","tid":"w437869","tsid":"w437869-s1","tp":"association","rv":5,"ver":1,"fm":["빚"],"rfm":[]}
 {"id":"w60738","sid":"w60738-s1","tid":"w445745","tsid":"w445745-s1","tp":"association","rv":7,"ver":1,"fm":["쇼핑백"],"rfm":[]}
 {"id":"w60738","sid":"w60738-s1","tid":"w495080","tsid":"w495080-s1","tp":"association","rv":5,"ver":1,"fm":["파산"],"rfm":[]}
 {"id":"w60740","sid":"w60740-s1","tid":"w60738","tsid":"w60738-s1","tp":"near","rv":2,"ver":1,"fm":["낭비벽"],"rfm":[]}
 {"id":"w60740","sid":"w60740-s1","tid":"w535502","tsid":"w535502-s1","tp":"association","rv":6,"ver":1,"fm":["카드값"],"rfm":[]}
-{"id":"w60740","sid":"w60740-s1","tid":"w238712","tsid":"w238712-s1","tp":"association","rv":8,"ver":1,"fm":["영수증"],"rfm":[]}
 {"id":"w60741","sid":"w60741-s1","tt":"사치꾼","tp":"near","rv":4}
 {"id":"w60741","sid":"w60741-s1","tt":"허랑방탕","tp":"association","rv":6}
 {"id":"w60741","sid":"w60741-s1","tid":"w60738","tsid":"w60738-s1","tp":"association","rv":3,"ver":1,"fm":["낭비벽"],"rfm":[]}
@@ -448,7 +446,6 @@
 {"id":"w60780","sid":"w60780-s1","tid":"w432266","tsid":"w432266-s1","tp":"association","rv":7,"ver":1,"fm":["벼루"],"rfm":[]}
 {"id":"w60781","sid":"w60781-s1","tid":"w447560","tsid":"w447560-s1","tp":"association","rv":3,"ver":1,"fm":["세금"],"rfm":[]}
 {"id":"w60781","sid":"w60781-s1","tid":"w485990","tsid":"w485990-s2","tp":"association","rv":4,"ver":1,"fm":["징수"],"rfm":[]}
-{"id":"w60781","sid":"w60781-s1","tid":"w238712","tsid":"w238712-s1","tp":"association","rv":5,"ver":1,"fm":["영수증"],"rfm":[]}
 {"id":"w60781","sid":"w60781-s1","tid":"w60815","tsid":"w60815-s1","tp":"association","rv":3,"ver":1,"fm":["납부금"],"rfm":[]}
 {"id":"w60781","sid":"w60781-s1","tid":"w191107","tsid":"w191107-s1","tp":"association","rv":5,"ver":1,"fm":["세입"],"rfm":[]}
 {"id":"w60781","sid":"w60781-s1","tid":"w274614","tsid":"w274614-s1","tp":"association","rv":5,"ver":1,"fm":["자동이체"],"rfm":[]}
@@ -588,7 +585,6 @@
 {"id":"w60815","sid":"w60815-s1","tid":"w62964","tsid":"w62964-s1","tp":"near","rv":1,"ver":1,"fm":["납입금"],"rfm":[]}
 {"id":"w60815","sid":"w60815-s1","tid":"w27609","tsid":"w27609-s1","tp":"association","rv":3,"ver":1,"fm":["공과금"],"rfm":[]}
 {"id":"w60815","sid":"w60815-s1","tid":"w438713","tsid":"w438713-s1","tp":"association","rv":4,"ver":1,"fm":["분담금"],"rfm":[]}
-{"id":"w60815","sid":"w60815-s1","tid":"w238712","tsid":"w238712-s1","tp":"association","rv":4,"ver":1,"fm":["영수증"],"rfm":[]}
 {"id":"w60815","sid":"w60815-s1","tid":"w435694","tsid":"w435694-s1","tp":"association","rv":4,"ver":1,"fm":["보험료"],"rfm":[]}
 {"id":"w60815","sid":"w60815-s1","tt":"납부기한","tp":"association","rv":3}
 {"id":"w60815","sid":"w60815-s1","tid":"w438703","tsid":"w438703-s1","tp":"association","rv":4,"ver":1,"fm":["분납"],"rfm":[]}
@@ -1598,7 +1594,6 @@
 {"id":"w60995","sid":"w60995-s1","tid":"w365040","tsid":"w365040-s1","tp":"sensory","rv":6,"ver":1,"fm":["함박눈"],"rfm":[]}
 {"id":"w60995","sid":"w60995-s1","tid":"w410268","tsid":"w410268-s1","tp":"scene","rv":7,"ver":1,"fm":["눈발"],"rfm":[]}
 {"id":"w60997","sid":"w60997-s1","tid":"w447560","tsid":"w447560-s1","tp":"association","rv":3,"ver":1,"fm":["세금"],"rfm":[]}
-{"id":"w60997","sid":"w60997-s1","tid":"w238712","tsid":"w238712-s1","tp":"association","rv":6,"ver":1,"fm":["영수증"],"rfm":[]}
 {"id":"w60997","sid":"w60997-s1","tid":"w468410","tsid":"w468410-s2","tp":"association","rv":5,"ver":1,"fm":["의무"],"rfm":[]}
 {"id":"w60997","sid":"w60997-s1","tid":"w189634","tsid":"w189634-s1","tp":"association","rv":5,"ver":1,"fm":["소득세"],"rfm":[]}
 {"id":"w60997","sid":"w60997-s1","tid":"w292715","tsid":"w292715-s1","tp":"association","rv":4,"ver":1,"fm":["조세"],"rfm":[]}
