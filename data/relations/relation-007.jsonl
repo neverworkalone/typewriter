@@ -2821,7 +2821,7 @@
 {"id":"w7621","sid":"w7621-s1","tid":"w283933","tsid":"w283933-s1","tp":"association","rv":3,"ver":1,"fm":["전염병"],"rfm":[]}
 {"id":"w7621","sid":"w7621-s1","tid":"w394406","tsid":"w394406-s2","tp":"association","rv":3,"ver":1,"fm":["격리"],"rfm":[]}
 {"id":"w7621","sid":"w7621-s1","tid":"w535644","tsid":"w535644-s1","tp":"association","rv":4,"ver":1,"fm":["확진자"],"rfm":[]}
-{"id":"w7621","sid":"w7621-s1","tid":"w234964","tsid":"w234964-s1","tp":"action","rv":5,"ver":1,"fm":["역학조사"],"rfm":[]}
+{"id":"w7621","sid":"w7621-s1","tid":"w234964","tsid":"w234964-s1","tp":"association","rv":3,"ver":1,"fm":["역학조사"],"rfm":[]}
 {"id":"w7621","sid":"w7621-s1","tid":"w430358","tsid":"w430358-s1","tp":"association","rv":4,"ver":1,"fm":["방역"],"rfm":[]}
 {"id":"w7621","sid":"w7621-s1","tid":"w477652","tsid":"w477652-s1","tp":"association","rv":4,"ver":1,"fm":["접촉자"],"rfm":[]}
 {"id":"w7621","sid":"w7621-s1","tid":"w17253","tsid":"w17253-s1","tp":"scene","rv":4,"ver":1,"fm":["격리 병동"],"rfm":[]}
@@ -3661,7 +3661,6 @@
 {"id":"w7907","sid":"w7907-s1","tid":"w424432","tsid":"w424432-s1","tp":"association","rv":4,"ver":1,"fm":["무장"],"rfm":[]}
 {"id":"w7907","sid":"w7907-s1","tid":"w478977","tsid":"w478977-s1","tp":"scene","rv":4,"ver":1,"fm":["전투"],"rfm":[]}
 {"id":"w7907","sid":"w7907-s1","tid":"w481547","tsid":"w481547-s1","tp":"scene","rv":5,"ver":1,"fm":["전장"],"rfm":[]}
-{"id":"w7913","sid":"w7913-s1","tid":"w234401","tsid":"w234401-s1","tp":"association","rv":4,"ver":1,"fm":["영토"],"rfm":[]}
 {"id":"w7913","sid":"w7913-s1","tt":"국경지대","tp":"scene","rv":3}
 {"id":"w7913","sid":"w7913-s1","tid":"w31682","tsid":"w31682-s1","tp":"scene","rv":5,"ver":1,"fm":["관문"],"rfm":[]}
 {"id":"w7913","sid":"w7913-s1","tt":"영토분쟁","tp":"association","rv":6}
