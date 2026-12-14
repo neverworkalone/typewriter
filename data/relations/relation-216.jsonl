@@ -610,7 +610,7 @@
 {"id":"w279741","sid":"w279741-s1","tid":"w219553","tsid":"w219553-s1","tp":"association","rv":4,"ver":1,"fm":["암석 조직"],"rfm":[]}
 {"id":"w279741","sid":"w279741-s1","tt":"광물 조성","tp":"near","rv":4}
 {"id":"w279741","sid":"w279741-s2","tid":"w301151","tsid":"w301151-s2","tp":"near","rv":3,"ver":1,"fm":["정제되다"],"rfm":[]}
-{"id":"w279741","sid":"w279741-s2","tid":"w183199","tsid":"w183199-s3","tp":"near","rv":3,"ver":1,"fm":["석출"],"rfm":[]}
+{"id":"w279741","sid":"w279741-s2","tid":"w183199","tsid":"w183199-s3","tp":"association","rv":4,"ver":1,"fm":["석출"],"rfm":[]}
 {"id":"w279741","sid":"w279741-s2","tid":"w447059","tsid":"w447059-s1","tp":"association","rv":5,"ver":1,"fm":["순도"],"rfm":[]}
 {"id":"w279741","sid":"w279741-s2","tid":"w464290","tsid":"w464290-s1","tp":"association","rv":4,"ver":1,"fm":["용매"],"rfm":[]}
 {"id":"w279741","sid":"w279741-s2","tid":"w314099","tsid":"w314099-s1","tp":"association","rv":4,"ver":1,"fm":["증발"],"rfm":[]}
@@ -637,7 +637,6 @@
 {"id":"w279742","sid":"w279742-s1","tt":"압력과 온도","tp":"association","rv":4}
 {"id":"w279742","sid":"w279742-s2","tid":"w480019","tsid":"w480019-s2","tp":"near","rv":3,"ver":1,"fm":["정제"],"rfm":[]}
 {"id":"w279742","sid":"w279742-s2","tid":"w464290","tsid":"w464290-s1","tp":"association","rv":3,"ver":1,"fm":["용매"],"rfm":[]}
-{"id":"w279742","sid":"w279742-s2","tid":"w183199","tsid":"w183199-s3","tp":"association","rv":4,"ver":1,"fm":["석출"],"rfm":[]}
 {"id":"w279742","sid":"w279742-s2","tid":"w447059","tsid":"w447059-s1","tp":"association","rv":5,"ver":1,"fm":["순도"],"rfm":[]}
 {"id":"w279742","sid":"w279742-s2","tt":"증발","tp":"action","rv":4}
 {"id":"w279742","sid":"w279742-s2","tt":"냉각","tp":"action","rv":4}
@@ -3889,7 +3888,6 @@
 {"id":"w280397","sid":"w280397-s3","tid":"w446564","tsid":"w446564-s1","tp":"association","rv":6,"ver":1,"fm":["상복"],"rfm":[]}
 {"id":"w280397","sid":"w280397-s3","tid":"w462830","tsid":"w462830-s1","tp":"association","rv":5,"ver":1,"fm":["유족"],"rfm":[]}
 {"id":"w280397","sid":"w280397-s3","tid":"w264283","tsid":"w264283-s1","tp":"scene","rv":6,"ver":1,"fm":["응급실"],"rfm":[]}
-{"id":"w280397","sid":"w280397-s3","tid":"w182689","tsid":"w182689-s1","tp":"association","rv":6,"ver":1,"fm":["상주"],"rfm":[]}
 {"id":"w280401","sid":"w280401-s1","tid":"w260335","tsid":"w260335-s1","tp":"association","rv":2,"ver":1,"fm":["이랑"],"rfm":[]}
 {"id":"w280401","sid":"w280401-s1","tid":"w136890","tsid":"w136890-s1","tp":"association","rv":4,"ver":1,"fm":["밭갈이"],"rfm":[]}
 {"id":"w280401","sid":"w280401-s1","tid":"w399760","tsid":"w399760-s1","tp":"association","rv":3,"ver":1,"fm":["고랑"],"rfm":[]}
@@ -4999,7 +4997,6 @@
 {"id":"w280630","sid":"w280630-s1","tid":"w324343","tsid":"w324343-s1","tp":"scene","rv":5,"ver":1,"fm":["참호"],"rfm":[]}
 {"id":"w280630","sid":"w280630-s1","tid":"w246212","tsid":"w246212-s1","tp":"scene","rv":4,"ver":1,"fm":["요새"],"rfm":[]}
 {"id":"w280630","sid":"w280630-s2","tid":"w438263","tsid":"w438263-s1","tp":"scene","rv":5,"ver":1,"fm":["사찰"],"rfm":[]}
-{"id":"w280630","sid":"w280630-s2","tid":"w183128","tsid":"w183128-s1","tp":"scene","rv":4,"ver":1,"fm":["선원"],"rfm":[]}
 {"id":"w280630","sid":"w280630-s2","tid":"w449981","tsid":"w449981-s2","tp":"association","rv":4,"ver":1,"fm":["수행"],"rfm":[]}
 {"id":"w280630","sid":"w280630-s2","tid":"w216529","tsid":"w216529-s2","tp":"association","rv":5,"ver":1,"fm":["안거"],"rfm":[]}
 {"id":"w280630","sid":"w280630-s2","tid":"w82292","tsid":"w82292-s3","tp":"association","rv":3,"ver":1,"fm":["대중"],"rfm":[]}
