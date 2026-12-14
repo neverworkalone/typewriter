@@ -1031,7 +1031,7 @@
 {"id":"w236596","sid":"w236596-s1","tid":"w415878","tsid":"w415878-s1","tp":"association","rv":3,"ver":1,"fm":["도장"],"rfm":[]}
 {"id":"w236596","sid":"w236596-s1","tid":"w271687","tsid":"w271687-s1","tp":"association","rv":5,"ver":1,"fm":["인감"],"rfm":[]}
 {"id":"w236596","sid":"w236596-s1","tid":"w409574","tsid":"w409574-s1","tp":"near","rv":3,"ver":1,"fm":["날인"],"rfm":[]}
-{"id":"w236596","sid":"w236596-s1","tid":"w239369","tsid":"w239369-s1","tp":"near","rv":3,"ver":1,"fm":["연서"],"rfm":[]}
+{"id":"w236596","sid":"w236596-s1","tid":"w239369","tsid":"w239369-s1","tp":"association","rv":3,"ver":1,"fm":["연서"],"rfm":[]}
 {"id":"w236596","sid":"w236596-s1","tid":"w338142","tsid":"w338142-s1","tp":"association","rv":5,"ver":1,"fm":["탄원서"],"rfm":[]}
 {"id":"w236596","sid":"w236596-s1","tid":"w515578","tsid":"w515578-s1","tp":"association","rv":5,"ver":1,"fm":["합의서"],"rfm":[]}
 {"id":"w236596","sid":"w236596-s1","tt":"서명란","tp":"association","rv":6}
@@ -1043,7 +1043,7 @@
 {"id":"w236597","sid":"w236597-s1","tid":"w338142","tsid":"w338142-s1","tp":"association","rv":6,"ver":1,"fm":["탄원서"],"rfm":[]}
 {"id":"w236597","sid":"w236597-s1","tid":"w232293","tsid":"w232293-s1","tp":"action","rv":3,"ver":1,"fm":["연명하다"],"rfm":[]}
 {"id":"w236597","sid":"w236597-s1","tid":"w59928","tsid":"w59928-s1","tp":"near","rv":3,"ver":1,"fm":["날인하다"],"rfm":[]}
-{"id":"w236597","sid":"w236597-s1","tid":"w239370","tsid":"w239370-s1","tp":"near","rv":2,"ver":1,"fm":["연서하다"],"rfm":[]}
+{"id":"w236597","sid":"w236597-s1","tid":"w239370","tsid":"w239370-s1","tp":"association","rv":3,"ver":1,"fm":["연서하다"],"rfm":[]}
 {"id":"w236597","sid":"w236597-s1","tid":"w271188","tsid":"w271188-s1","tp":"association","rv":6,"ver":1,"fm":["인주"],"rfm":[]}
 {"id":"w236597","sid":"w236597-s1","tid":"w330363","tsid":"w330363-s1","tp":"association","rv":6,"ver":1,"fm":["청원서"],"rfm":[]}
 {"id":"w236597","sid":"w236597-s1","tid":"w486533","tsid":"w486533-s1","tp":"action","rv":5,"ver":1,"fm":["찍다"],"rfm":[]}
@@ -1352,7 +1352,6 @@
 {"id":"w236671","sid":"w236671-s1","tid":"w470269","tsid":"w470269-s1","tp":"association","rv":5,"ver":1,"fm":["이자"],"rfm":[]}
 {"id":"w236671","sid":"w236671-s1","tid":"w410483","tsid":"w410483-s2","tp":"association","rv":5,"ver":1,"fm":["담보"],"rfm":[]}
 {"id":"w236671","sid":"w236671-s1","tt":"융자받다","tp":"near","rv":4}
-{"id":"w236673","sid":"w236673-s1","tid":"w239104","tsid":"w239104-s1","tp":"association","rv":6,"ver":1,"fm":["연판장"],"rfm":[]}
 {"id":"w236673","sid":"w236673-s1","tid":"w415878","tsid":"w415878-s1","tp":"association","rv":6,"ver":1,"fm":["도장"],"rfm":[]}
 {"id":"w236673","sid":"w236673-s1","tid":"w444936","tsid":"w444936-s1","tp":"association","rv":6,"ver":1,"fm":["수결"],"rfm":[]}
 {"id":"w236673","sid":"w236673-s1","tid":"w317978","tsid":"w317978-s1","tp":"association","rv":4,"ver":1,"fm":["차용증"],"rfm":[]}
@@ -1360,11 +1359,9 @@
 {"id":"w236673","sid":"w236673-s1","tt":"공동명의","tp":"association","rv":5}
 {"id":"w236673","sid":"w236673-s1","tid":"w81719","tsid":"w81719-s1","tp":"association","rv":3,"ver":1,"fm":["대출"],"rfm":[]}
 {"id":"w236673","sid":"w236673-s1","tid":"w232036","tsid":"w232036-s1","tp":"association","rv":3,"ver":1,"fm":["연명"],"rfm":[]}
-{"id":"w236673","sid":"w236673-s1","tid":"w239369","tsid":"w239369-s1","tp":"association","rv":4,"ver":1,"fm":["연서"],"rfm":[]}
 {"id":"w236673","sid":"w236673-s1","tid":"w410483","tsid":"w410483-s2","tp":"association","rv":6,"ver":1,"fm":["담보"],"rfm":[]}
 {"id":"w236673","sid":"w236673-s1","tid":"w390929","tsid":"w390929-s1","tp":"association","rv":5,"ver":1,"fm":["계약"],"rfm":[]}
 {"id":"w236673","sid":"w236673-s1","tid":"w491696","tsid":"w491696-s1","tp":"association","rv":6,"ver":1,"fm":["채권자"],"rfm":[]}
-{"id":"w236674","sid":"w236674-s1","tid":"w239104","tsid":"w239104-s1","tp":"association","rv":6,"ver":1,"fm":["연판장"],"rfm":[]}
 {"id":"w236674","sid":"w236674-s1","tid":"w415878","tsid":"w415878-s1","tp":"association","rv":6,"ver":1,"fm":["도장"],"rfm":[]}
 {"id":"w236674","sid":"w236674-s1","tid":"w327213","tsid":"w327213-s1","tp":"association","rv":4,"ver":1,"fm":["채무"],"rfm":[]}
 {"id":"w236674","sid":"w236674-s1","tid":"w444936","tsid":"w444936-s1","tp":"association","rv":7,"ver":1,"fm":["수결"],"rfm":[]}
@@ -3962,7 +3959,6 @@
 {"id":"w237418","sid":"w237418-s1","tid":"w136524","tsid":"w136524-s1","tp":"near","rv":1,"ver":1,"fm":["방위신"],"rfm":[]}
 {"id":"w237418","sid":"w237418-s1","tid":"w349633","tsid":"w349633-s1","tp":"association","rv":6,"ver":1,"fm":["토지신"],"rfm":[]}
 {"id":"w237418","sid":"w237418-s1","tid":"w395956","tsid":"w395956-s1","tp":"association","rv":6,"ver":1,"fm":["고사"],"rfm":[]}
-{"id":"w237418","sid":"w237418-s1","tid":"w239809","tsid":"w239809-s1","tp":"association","rv":4,"ver":1,"fm":["오행"],"rfm":[]}
 {"id":"w237418","sid":"w237418-s1","tid":"w476792","tsid":"w476792-s1","tp":"scene","rv":7,"ver":1,"fm":["제단"],"rfm":[]}
 {"id":"w237418","sid":"w237418-s1","tt":"오방신","tp":"near","rv":2}
 {"id":"w237418","sid":"w237418-s1","tid":"w210613","tsid":"w210613-s2","tp":"association","rv":4,"ver":1,"fm":["신령"],"rfm":[]}
