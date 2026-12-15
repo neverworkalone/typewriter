@@ -178,16 +178,16 @@ defineExpose({ focus });
   height: 36px;
   padding: 0 36px 0 12px;
   overflow: hidden;
-  border: 1px solid #e5534b;
+  border: 1px solid var(--tw-color-accent);
   border-radius: 8px;
   outline: none;
-  background: #fff;
-  color: #2b2927;
+  background: var(--tw-color-surface);
+  color: var(--tw-color-text);
   font-size: 14px;
 }
 
 .search-input::placeholder {
-  color: #77716b;
+  color: var(--tw-color-text-muted);
   opacity: 1;
 }
 
@@ -210,23 +210,23 @@ defineExpose({ focus });
   border: 0;
   border-radius: 50%;
   background: transparent;
-  color: #7e433e;
+  color: var(--tw-color-accent-text);
   cursor: pointer;
   font-size: 21px;
   line-height: 1;
 }
 
 .search-clear-button:hover {
-  background: rgba(126, 67, 62, 0.08);
+  background: var(--tw-color-hover);
 }
 
 .search-clear-button:focus-visible {
-  outline: 2px solid #7e433e;
+  outline: 2px solid var(--tw-color-accent-text);
   outline-offset: 1px;
 }
 
 .search-button:focus-visible {
-  outline: 2px solid #7e433e;
+  outline: 2px solid var(--tw-color-accent-text);
   outline-offset: 2px;
 }
 
@@ -237,8 +237,8 @@ defineExpose({ focus });
   padding: 0;
   border: 0;
   border-radius: 8px;
-  background: #e5534b;
-  color: #fff;
+  background: var(--tw-color-accent);
+  color: var(--tw-color-on-accent);
   cursor: pointer;
   font-size: 14px;
   font-weight: 700;

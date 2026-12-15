@@ -265,7 +265,7 @@ input {
 
 .background-preset-list {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 12px;
   margin-top: 15px;
 }
@@ -277,7 +277,7 @@ input {
   border: 1px solid #e5e1de;
   border-radius: 8px;
   background: var(--background-preset-color);
-  color: #2b2927;
+  color: var(--background-preset-text, #2b2927);
   cursor: pointer;
   font-size: 13px;
   font-weight: 500;

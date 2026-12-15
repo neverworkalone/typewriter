@@ -7,6 +7,7 @@ export const BACKGROUND_PRESETS = Object.freeze([
   Object.freeze({ key: 'old-book', label: '고서', color: '#f3ede2' }),
   Object.freeze({ key: 'leaf', label: '잎새', color: '#f0f3ed' }),
   Object.freeze({ key: 'moonlight', label: '달빛', color: '#f2f0f4' }),
+  Object.freeze({ key: 'starry-night', label: '별밤', color: '#202124', textColor: '#e8eaed' }),
 ]);
 
 export const DEFAULT_BACKGROUND_PRESET = BACKGROUND_PRESETS[0].key;
