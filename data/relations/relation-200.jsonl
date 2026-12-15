@@ -174,7 +174,6 @@
 {"id":"w260643","sid":"w260643-s1","tid":"w425045","tsid":"w425045-s1","tp":"association","rv":5,"ver":1,"fm":["물물교환"],"rfm":[]}
 {"id":"w260643","sid":"w260643-s1","tid":"w390591","tsid":"w390591-s1","tp":"association","rv":5,"ver":1,"fm":["거래"],"rfm":[]}
 {"id":"w260643","sid":"w260643-s1","tid":"w112270","tsid":"w112270-s1","tp":"near","rv":3,"ver":1,"fm":["맞교환"],"rfm":[]}
-{"id":"w260649","sid":"w260649-s1","tid":"w387981","tsid":"w387981-s2","tp":"association","rv":5,"ver":1,"fm":["개체"],"rfm":[]}
 {"id":"w260649","sid":"w260649-s1","tt":"딴몸","tp":"near","rv":3}
 {"id":"w260649","sid":"w260649-s1","tid":"w468169","tsid":"w468169-s2","tp":"association","rv":7,"ver":1,"fm":["윤회"],"rfm":[]}
 {"id":"w260649","sid":"w260649-s1","tt":"복제인간","tp":"association","rv":7}
@@ -822,7 +821,6 @@
 {"id":"w260824","sid":"w260824-s2","tt":"진부함","tp":"association","rv":6}
 {"id":"w260825","sid":"w260825-s1","tid":"w430358","tsid":"w430358-s1","tp":"association","rv":5,"ver":1,"fm":["방역"],"rfm":[]}
 {"id":"w260825","sid":"w260825-s1","tid":"w474097","tsid":"w474097-s1","tp":"near","rv":3,"ver":1,"fm":["전염되다"],"rfm":[]}
-{"id":"w260825","sid":"w260825-s1","tid":"w388019","tsid":"w388019-s2","tp":"association","rv":5,"ver":1,"fm":["감염되다"],"rfm":[]}
 {"id":"w260825","sid":"w260825-s1","tid":"w425993","tsid":"w425993-s1","tp":"association","rv":5,"ver":1,"fm":["바이러스"],"rfm":[]}
 {"id":"w260825","sid":"w260825-s1","tid":"w17416","tsid":"w17416-s2","tp":"action","rv":5,"ver":1,"fm":["격리되다"],"rfm":[]}
 {"id":"w260825","sid":"w260825-s2","tt":"트렌드","tp":"near","rv":3}
@@ -1848,7 +1846,6 @@
 {"id":"w261232","sid":"w261232-s1","tt":"기발함","tp":"mood","rv":7}
 {"id":"w261232","sid":"w261232-s1","tt":"화려함","tp":"mood","rv":6}
 {"id":"w261232","sid":"w261232-s1","tid":"w396450","tsid":"w396450-s1","tp":"association","rv":6,"ver":1,"fm":["괴짜"],"rfm":[]}
-{"id":"w261232","sid":"w261232-s1","tid":"w387203","tsid":"w387203-s1","tp":"scene","rv":7,"ver":1,"fm":["가면무도회"],"rfm":[]}
 {"id":"w261232","sid":"w261232-s1","tid":"w353090","tsid":"w353090-s1","tp":"scene","rv":6,"ver":1,"fm":["패션쇼"],"rfm":[]}
 {"id":"w261232","sid":"w261232-s1","tid":"w455724","tsid":"w455724-s2","tp":"association","rv":7,"ver":1,"fm":["실루엣"],"rfm":[]}
 {"id":"w261233","sid":"w261233-s1","tid":"w393078","tsid":"w393078-s1","tp":"association","rv":5,"ver":1,"fm":["계모"],"rfm":[]}
@@ -2629,7 +2626,7 @@
 {"id":"w261482","sid":"w261482-s1","tid":"w17673","tsid":"w17673-s2","tp":"association","rv":4,"ver":1,"fm":["견문"],"rfm":[]}
 {"id":"w261482","sid":"w261482-s1","tt":"세상물정","tp":"association","rv":6}
 {"id":"w261489","sid":"w261489-s1","tt":"손님","tp":"near","rv":5}
-{"id":"w261489","sid":"w261489-s1","tid":"w387100","tsid":"w387100-s1","tp":"near","rv":5,"ver":1,"fm":["가입자"],"rfm":[]}
+{"id":"w261489","sid":"w261489-s1","tid":"w387100","tsid":"w387100-s1","tp":"association","rv":5,"ver":1,"fm":["가입자"],"rfm":[]}
 {"id":"w261489","sid":"w261489-s1","tid":"w515238","tsid":"w515238-s1","tp":"near","rv":2,"ver":1,"fm":["이용객"],"rfm":[]}
 {"id":"w261489","sid":"w261489-s1","tt":"접속자","tp":"near","rv":5}
 {"id":"w261489","sid":"w261489-s1","tid":"w23266","tsid":"w23266-s2","tp":"association","rv":4,"ver":1,"fm":["계정"],"rfm":[]}

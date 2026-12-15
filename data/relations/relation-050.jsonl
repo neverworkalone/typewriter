@@ -628,7 +628,7 @@
 {"id":"w62051","sid":"w62051-s1","tid":"w390929","tsid":"w390929-s1","tp":"association","rv":3,"ver":1,"fm":["계약"],"rfm":[]}
 {"id":"w62051","sid":"w62051-s1","tid":"w134699","tsid":"w134699-s1","tp":"association","rv":4,"ver":1,"fm":["배송"],"rfm":[]}
 {"id":"w62051","sid":"w62051-s1","tid":"w424978","tsid":"w424978-s1","tp":"association","rv":5,"ver":1,"fm":["물량"],"rfm":[]}
-{"id":"w62051","sid":"w62051-s1","tid":"w388071","tsid":"w388071-s1","tp":"association","rv":4,"ver":1,"fm":["검수"],"rfm":[]}
+{"id":"w62051","sid":"w62051-s1","tid":"w388071","tsid":"w388071-s1","tp":"scene","rv":3,"ver":1,"fm":["검수"],"rfm":[]}
 {"id":"w62051","sid":"w62051-s1","tid":"w359818","tsid":"w359818-s1","tp":"association","rv":6,"ver":1,"fm":["하청"],"rfm":[]}
 {"id":"w62051","sid":"w62051-s1","tid":"w477907","tsid":"w477907-s1","tp":"association","rv":5,"ver":1,"fm":["조달"],"rfm":[]}
 {"id":"w62051","sid":"w62051-s1","tid":"w135250","tsid":"w135250-s1","tp":"association","rv":3,"ver":1,"fm":["발주"],"rfm":[]}
@@ -662,7 +662,6 @@
 {"id":"w62052","sid":"w62052-s1","tid":"w11421","tsid":"w11421-s1","tp":"association","rv":3,"ver":1,"fm":["거래처"],"rfm":[]}
 {"id":"w62052","sid":"w62052-s1","tid":"w65321","tsid":"w65321-s1","tp":"near","rv":3,"ver":1,"fm":["넘겨주다"],"rfm":[]}
 {"id":"w62052","sid":"w62052-s1","tid":"w350422","tsid":"w350422-s1","tp":"association","rv":6,"ver":1,"fm":["트럭"],"rfm":[]}
-{"id":"w62052","sid":"w62052-s1","tid":"w388071","tsid":"w388071-s1","tp":"association","rv":5,"ver":1,"fm":["검수"],"rfm":[]}
 {"id":"w62052","sid":"w62052-s1","tt":"공급망","tp":"association","rv":6}
 {"id":"w62052","sid":"w62052-s1","tt":"납품서","tp":"association","rv":5}
 {"id":"w62052","sid":"w62052-s1","tid":"w394650","tsid":"w394650-s1","tp":"association","rv":4,"ver":1,"fm":["공급 계약"],"rfm":[]}
@@ -1470,7 +1469,6 @@
 {"id":"w62170","sid":"w62170-s1","tid":"w122087","tsid":"w122087-s1","tp":"mood","rv":6,"ver":1,"fm":["무료"],"rfm":[]}
 {"id":"w62171","sid":"w62171-s1","tid":"w123162","tsid":"w123162-s1","tp":"near","rv":1,"ver":1,"fm":["무위도식하다"],"rfm":[]}
 {"id":"w62172","sid":"w62172-s1","tid":"w508935","tsid":"w508935-s2","tp":"association","rv":3,"ver":1,"fm":["현수막"],"rfm":[]}
-{"id":"w62172","sid":"w62172-s1","tid":"w387810","tsid":"w387810-s1","tp":"association","rv":3,"ver":1,"fm":["간판"],"rfm":[]}
 {"id":"w62172","sid":"w62172-s1","tid":"w500036","tsid":"w500036-s1","tp":"association","rv":3,"ver":1,"fm":["플래카드"],"rfm":[]}
 {"id":"w62172","sid":"w62172-s1","tid":"w16005","tsid":"w16005-s1","tp":"association","rv":4,"ver":1,"fm":["게시"],"rfm":[]}
 {"id":"w62172","sid":"w62172-s1","tid":"w535213","tsid":"w535213-s1","tp":"association","rv":5,"ver":1,"fm":["걸개"],"rfm":[]}
@@ -3147,7 +3145,6 @@
 {"id":"w62635","sid":"w62635-s1","tid":"w113318","tsid":"w113318-s1","tp":"near","rv":3,"ver":1,"fm":["매달다"],"rfm":[]}
 {"id":"w62635","sid":"w62635-s1","tid":"w486341","tsid":"w486341-s1","tp":"association","rv":5,"ver":1,"fm":["차양"],"rfm":[]}
 {"id":"w62635","sid":"w62635-s1","tid":"w508935","tsid":"w508935-s2","tp":"association","rv":4,"ver":1,"fm":["현수막"],"rfm":[]}
-{"id":"w62635","sid":"w62635-s1","tid":"w387810","tsid":"w387810-s1","tp":"association","rv":4,"ver":1,"fm":["간판"],"rfm":[]}
 {"id":"w62635","sid":"w62635-s1","tid":"w390587","tsid":"w390587-s1","tp":"near","rv":3,"ver":1,"fm":["걸다"],"rfm":[]}
 {"id":"w62635","sid":"w62635-s1","tid":"w405965","tsid":"w405965-s1","tp":"near","rv":1,"ver":1,"fm":["내걸다"],"rfm":[]}
 {"id":"w62635","sid":"w62635-s1","tid":"w21236","tsid":"w21236-s1","tp":"association","rv":5,"ver":1,"fm":["고리"],"rfm":[]}
@@ -4119,7 +4116,6 @@
 {"id":"w62920","sid":"w62920-s1","tid":"w166251","tsid":"w166251-s1","tp":"association","rv":5,"ver":1,"fm":["빨랫줄"],"rfm":[]}
 {"id":"w62920","sid":"w62920-s1","tid":"w405781","tsid":"w405781-s1","tp":"action","rv":4,"ver":1,"fm":["내놓다"],"rfm":[]}
 {"id":"w62920","sid":"w62920-s1","tid":"w113318","tsid":"w113318-s1","tp":"action","rv":4,"ver":1,"fm":["매달다"],"rfm":[]}
-{"id":"w62920","sid":"w62920-s1","tid":"w387810","tsid":"w387810-s1","tp":"association","rv":5,"ver":1,"fm":["간판"],"rfm":[]}
 {"id":"w62920","sid":"w62920-s2","tid":"w404688","tsid":"w404688-s1","tp":"association","rv":3,"ver":1,"fm":["끈"],"rfm":[]}
 {"id":"w62920","sid":"w62920-s2","tid":"w462208","tsid":"w462208-s1","tp":"near","rv":4,"ver":1,"fm":["옮기다"],"rfm":[]}
 {"id":"w62920","sid":"w62920-s2","tid":"w232686","tsid":"w232686-s1","tp":"association","rv":4,"ver":1,"fm":["옆"],"rfm":[]}
