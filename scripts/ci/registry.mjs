@@ -351,6 +351,23 @@ const RAW_CI_CATEGORIES = Object.freeze({
           'scripts/relation/selection-cli.mjs',
         ]),
       },
+      {
+        ...affectedTestCheck('scripts/relation/d4-cli.test.mjs', 'Test D4 Link Repair CLI, atomic conversions and S5 replay', [
+          'scripts/relation/d4-cli.mjs',
+          'scripts/relation/refine/rules/d4.mjs',
+          'scripts/inflection/surface-form-projection.mjs',
+          'scripts/relation/refine/drop-cli.mjs',
+          'scripts/relation/refine/rules/d1.mjs',
+          'scripts/relation/refine/rules/s4.mjs',
+          'scripts/relation/refine/core.mjs',
+          'scripts/relation/polish-cli.mjs',
+          'scripts/relation/relation-delta.mjs',
+          'scripts/relation/replay-cli.mjs',
+          'scripts/relation/admission.mjs',
+          'scripts/relation/persisted-jsonl.mjs',
+          'scripts/relation/selection-cli.mjs',
+        ]),
+      },
       affectedTestCheck('scripts/relation/selection-cli.test.mjs', 'Test common pre-selection view/save/check binding', [
         'scripts/relation/selection-cli.mjs',
         'scripts/relation/selection-run.mjs',

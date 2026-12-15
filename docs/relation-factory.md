@@ -316,6 +316,20 @@ S5([#12314](https://github.com/neverworkalone/typewriter/issues/12314))는 D1·D
 - **PR·리뷰:** `[S5/<Model>] SSS`, `Refs #12314`(닫지 않는다), S4와 같은 형식·기술 리뷰(`docs/review/prompts/s5.md`; 가치 판정 재심사 금지). 리뷰 수정(FIXING)은 PR 문맥에 판정 집계와 지명 Sense의 `V`를 함께 받으며 가치 판정 자체는 바꾸지 않는다.
 - **운영 설정:** `assignments.stage5`가 없으면 `assignments.stage4` 설정을 쓴다(`RefineSpec.profile_fallback`). 구체 모델·effort는 오너가 지정한다(`tools/warroom/README.md`).
 
+### 4-K. D4 — Text-only Link Repair (#13329, #13330)
+
+D4([#13329](https://github.com/neverworkalone/typewriter/issues/13329))는 D3 다음의 Drop 라인 단계다. 샤드 자기 `relation-SSS.jsonl`의 승인 Typewriter-authored text-only를 줄이고 정확한 Canonical Sense에 결속한다. 판단 순서와 원형 복원·어휘적 정체성·Sense 결속 기준의 권위는 #13329다(모델 카드 `tools/warroom/prompts/d4_policy_card.md`). 새 엔진은 없다. 공용 Drop CLI·Refinement 코어(keyed, Relation 전용, `keepDecisions`)에 규칙 `rules/d4.mjs`를 더했다. 아래는 D1~D3과 다른 점만 적는다.
+
+- **대상·쓰기 범위:** 자기 파일의 text-only 전체(selection p/s/e와 무관). 허용 변경은 대상 text-only의 DROP 또는 ID Link 전환(같은 Type·Tier)뿐이고, 쓰기는 Relation 전용 Polish 경로(`only` 자기 파일)다. 다른 샤드 Relation과 Canonical은 조회·중복 검사에만 읽는다. 기존 ID Link·공식 STDICT 관계·Candidate·Drop·selection은 바꾸지 않는다.
+- **결정적 단계(`prepare`):** ① 내부 띄어쓰기 text는 CLI가 DROP한다(§5-E, AI에 보이지 않음). ②③ 나머지 행마다 후보를 계산한다. 직접 조회는 S4/S5 `lookup`과 같은 `sameSpellingTargets`(정확한 표기의 모든 동형어·Sense), 검색형 조회는 제품 빌드와 같은 manifest로 만든 `generated_surface_forms` 투영(`buildSurfaceFormProjection`)이다. 후보는 Sense ID·품사·전체 뜻풀이로 보이며 검색 순위로 자동 결속하지 않는다. 출발 record를 나누지 않고 행+후보 수 200~300 단위로 청크를 만든다. 대상이 0이면 청크 0개로 공식 무변경 완료다.
+- **AI 입력과 답:** `W`(출발 표제어)·`S`(출발 Sense 품사·뜻풀이)·`T<n>`(text, Type, Tier)·`C`(후보 `d|s`, Sense ID, 표제어, 품사, 뜻풀이)만 보인다. 전체 Relation 목록은 주지 않는다. 답은 보인 행마다 정확히 하나: `L <n> <sense_id>`(보인 후보), `L <n> <sense_id> <원형>`(worker가 `node scripts/relation/d4-cli.mjs lookup --text <원형,...>`로 조회한 공식 결과의 Sense), `X <n...>`(잘못 붙여 쓴 구절 DROP), `K <n...>`(유지), `P <record>`(Policy Skip). 저장은 엄격하다. 누락·중복·모르는 번호, 그리고 공식 조회 결과에 없는 Sense의 `L`은 답 전체를 거부하고, `salvage-chunk`로 미해결 행만 다시 판정한다. 판정은 view digest와 함께 checkpoint에 남는다(`keepDecisions`).
+- **결정적 정산(`apply`, HEAD 기준):** `L` 하나씩 순서대로 — 대상이 출발과 같은 record면 **자기 참조 DROP**, 같은 Sense 쌍(정·역)이 자기 파일·대상 샤드 파일·공식 STDICT 관계에 이미 있거나 앞선 전환이 같은 쌍을 차지했으면 **중복 DROP**(기존 Link 보존, Type·Tier 무관), 공용 규칙이 거부하면(§5-E 띄어쓰기, `e` 끝점, `action` 대상 품사) **KEEP**(정책 완화 없음), 그 밖에는 **전환**(text drop + ID add 한 묶음). prepare 이후 그 행의 Type·Tier가 바뀌었으면 최신 값을 보존하고 판정을 적용하지 않는다(미완료로 집계).
+- **verify(`d4-scope`):** 보존 판정으로 PR base의 자기 파일에 같은 계획을 다시 계산해, `relation-SSS.jsonl` 하나만·Set 없음·모든 drop/add가 계획에 있고(add는 짝 text의 Type·Tier 그대로)·계획이 빠짐없이 반영됐는지 본다. 최신 승인 키(D1 `latestKeys`)는 base 값이어야 하고, 그 키가 걸린 전환은 drop과 add 모두 빠져야 한다(반쪽 전환 금지).
+- **집계:** apply 결과 `senses`는 상호 배타적인 최종 처리 수다: `text_only`(전체), `spaced`, `joined`, `linked_direct`·`linked_search`·`linked_restored`, `self`, `duplicate`, `kept`, `blocked_spacing`·`blocked_excluded`·`blocked_action`(KEEP), `policy_skipped`, `withdrawn`·`unjudged`(미완료). PR 본문은 여기에 Input/Cached/Output/Reasoning 토큰과 시간을 더한다(`RefineSpec.cost_report`).
+- **S5와 동시 생산:** D4는 S5 전체 완료를 기다리지 않고 같은 샤드의 S5 완료(`s5_ok_SSS`)를 따라간다. 아직이면 라인을 멈추지 않고 대기·폴링한다(`RefineSpec.gate_waits`). 키 충돌은 §5-C의 공용 replay가 맡는다: 전환은 원자적이고, S5가 먼저 지우거나 Type·Tier를 바꾼 text는 복원·이중 생성하지 않으며, 최신 쪽(다른 샤드 포함)에 같은 쌍이 생겼으면 text만 DROP한다. 반대로 D4가 먼저 전환한 text에 대한 S5 편집은 유일하게 식별될 때 새 ID Link로 이월된다.
+- **착수·운영:** D 라인에서 D3 최종 완료 뒤 001→428 순차. `assignments.d4`가 없으면 `assignments.d1`(모델·effort·permission_profile·fast)을 쓴다(`profile_fallback`). 하드코딩 모델은 없고 D1 설정은 바뀌지 않는다. 실생산은 오너 지시로 시작한다.
+- **PR·리뷰:** `[D4/<Model>] SSS`, `Refs #13329`(닫지 않는다), 자기 `relation-SSS.jsonl` 하나. 리뷰는 S4/S5와 같은 형식·기술 리뷰다(`docs/review/prompts/d4.md`). 리뷰 수정(FIXING)은 `amend` 문법 `L <source_sense_id> "<text>" <sense_id> [<원형>]`·`X …`·`K …`로 보존 판정을 고치고, base에서 전체 계획을 다시 계산해 checkpoint와 함께 설치한다.
+
 ## 5. Polish — 직접 Relation 편집과 동시 변경 (#8784, #8777)
 
 **Polish**는 오너가 지정한 단어의 현재 승인 Relation을 직접 Add/Drop/Set하는 상시 작업이다([#8777](https://github.com/neverworkalone/typewriter/issues/8777), `#8777 <단어> 진행해`). 새 Candidate를 만들거나 Stage 1/2를 다시 실행하지 않는다. 해당 단어·샤드의 Stage/배치가 미시작이든 진행 중이든 완료든 관계없이 실행한다. 편집 기준은 [relation-editorial-policy.md](relation-editorial-policy.md)와 같다. 공식 `direct/antonym`, Canonical, 생성 SQLite는 수정하지 않는다.
@@ -385,6 +399,7 @@ node scripts/relation/polish-cli.mjs apply --word 고요하다 --input edits.jso
     - 정제 단계 PR(S4·D1)은 이후 `decisions/amend --base <새 master>`로 같은 행 기반 결정을 계속 다룬다.
     - **Relation 전용 Stage PR(S4, #9929):** 같은 명령에 `--relations-only`를 붙인다. Relation 파일만 다시 만들고 공통 Relation 검증만 한다. Candidate·Drop은 읽지 않는다. PR 쪽(`base → ours`)에서 Drop 파일이 바뀌었거나 `--path`로 Drop 파일을 지정하면, 쓰기 전에 범위 오류로 거부한다. 최신 쪽에만 있는 Drop 변경은 PR이 바꾸지 않은 파일이므로 Git에 맡긴다. 검사 범위는 S4 `verify`와 같고 최신(theirs)→replay 결과의 실제 변경으로 정한다(#10345): 최신 파일의 줄만 지운 순수 삭제 파일은 구조 재검사를 생략하고(Canonical·다른 Relation 파일도 읽지 않는다), 그 밖의 재구성 파일 샤드와 모든 Add/Set 양끝 소유 샤드만 검사한다. 재구성하지 않은 파일은 merge checkout에서 읽는다. War Room은 spec의 `relations_only`를 보고 이 플래그를 넘긴다.
   - **Polish PR:** Polish 결정은 명시적이므로, 최신 master에서 **같은 Polish 입력으로 `relation:polish apply`를 다시 실행**한다. 이미 반영된 편집은 no-op이다. 최신 데이터와 맞지 않는 편집이 있으면 입력 전체가 쓰기 전에 거부되므로, 그 관계만 다시 판단해 입력을 고친다.
+  - **Text→ID 전환의 원자성(#13330):** 한 쪽 변경에서 같은 source Sense·Type·Tier로 지워진 text 행과 추가된 ID 행은 한 전환 묶음이다(D4 Link Repair, S4/S5 재결속). 최신 쪽이 그 text를 지우거나 바꿨으면 묶음 전체를 적용하지 않고 충돌로 보고한다(삭제 복원·이중 생성 없음). 추가할 ID 쌍이 최신 쪽에 이미 있으면(Relation 전용 replay는 다른 끝 샤드 파일도 확인) 기존 Link를 두고 text만 지운다. 반대로 최신 쪽이 전환한 text를 PR이 지우거나 Type·Tier를 바꿨고 그 전환이 유일하게 식별되면 그 편집을 새 ID Link로 옮기고(`carried`), 아니면 충돌로 남겨 공식 복구 경로로 보낸다. 일반 Add의 역중복은 지금처럼 검증 오류다.
   - 이 규칙은 동시 실행 중인 낡은 배치 판정이 Polish를 덮어쓰지 않게 하는 것이다. 미래의 새 Stage가 새 근거로 같은 관계를 다시 편집하는 것을 금지하지 않는다.
 - **정식 Polish 데이터 PR**은 제목 `[Polish] <단어> 관계 정제`, 본문 `Refs #8777`이며 shard Relation/Drop 파일만 바꾼다. `Closes/Fixes/Resolves #8777`은 쓰지 않는다.
   - War Room의 shard 점유 판단(`batches.pr_stage2_shards`)은 이 모양의 PR만 점유에서 제외한다.
@@ -411,13 +426,13 @@ S4(`p`)와 D1(`s`, #10171)이 함께 읽는 Sense별 판정 한 벌. 기준은 #
 - **확인:** `check --shard SSS[-SSS]`는 정확한 Sense ID·중복·누락·필드 `id`,`d`·값·Canonical 순서만 보고 `p/s/e` 수를 낸다.
 - **실행:** `node scripts/relation/selection-run.mjs --shards A-B --effort <오너 프로필> [--jobs N] [--model opus]`. 청크마다 답변 전용 `claude -p` 1회(`--tools ""`, 지원 시 `--strict-mcp-config`·`--disable-slash-commands`, API 키가 이미 있을 때만 `--bare`, 카드는 `--system-prompt`). 정상 답변은 보존되어 재실행 시 미완료 청크만 돈다. 번호·글자 수 오류가 있는 실제 판정만 같은 세션에서 1회 형식 교정하며, 오류 record만 다시 받아 이전 답의 정상 줄과 합친다. 거부·기술 실패·판정 없는 자유문은 각각 기록하고 그 샤드를 저장하지 않는다(`s`/`e`로 채우지 않음). usage는 최종 `result`만, `tools/warroom/warroom/usage.py`와 같은 의미로 기록한다.
 
-### 5-E. 공통 띄어쓰기 규칙 (#12401; #9929, #12314, #12313, #8777)
+### 5-E. 공통 띄어쓰기 규칙 (#12401; #9929, #12314, #12313, #13329, #8777)
 
-S4·S5·Polish·D3가 같은 정의(`hasInternalSpace`, `spacedTextOnly`, `addSpacingProblem` — `scripts/relation/polish-cli.mjs`)를 쓴다. AI가 아니라 공용 CLI가 결정적으로 처리·검증한다.
+S4·S5·Polish·D3·D4가 같은 정의(`hasInternalSpace`, `spacedTextOnly`, `addSpacingProblem` — `scripts/relation/polish-cli.mjs`)를 쓴다. AI가 아니라 공용 CLI가 결정적으로 처리·검증한다.
 
-- **기존 text-only:** 편집 범위 안의 Typewriter-authored text-only 행의 `tt`에 내부 띄어쓰기가 있으면 의미 가치와 관계없이 DROP한다(S4·S5 apply, Polish `apply --word`, D3).
+- **기존 text-only:** 편집 범위 안의 Typewriter-authored text-only 행의 `tt`에 내부 띄어쓰기가 있으면 의미 가치와 관계없이 DROP한다(S4·S5 apply, Polish `apply --word`, D3, D4).
 - **기존 ID Link:** source/target Canonical lemma의 띄어쓰기만으로 DROP하지 않는다. 유지·DROP은 일반 편집 기준(S4·S5·Polish의 판단)으로 정한다. 같은 키의 Type/Tier 교정(Set)은 신규 Add가 아니다.
-- **신규 ADD 금지:** source lemma, ID target lemma, text-only `tt` 중 하나라도 내부 띄어쓰기가 있으면 신규·복구 Add를 금지한다. 공통 Polish 쓰기 경로(`apply`의 새 행 생성)가 거부하므로 S4·S5 apply/amend·재결속(drop+add)·단건 Polish가 모두 같은 규칙을 받는다. 재결속으로 금지 키를 새로 만들 수 없다.
+- **신규 ADD 금지:** source lemma, ID target lemma, text-only `tt` 중 하나라도 내부 띄어쓰기가 있으면 신규·복구 Add를 금지한다. 공통 Polish 쓰기 경로(`apply`의 새 행 생성)가 거부하므로 S4·S5 apply/amend·재결속(drop+add)·D4 전환·단건 Polish가 모두 같은 규칙을 받는다(D4는 거부될 결속을 KEEP으로 정산한다). 재결속으로 금지 키를 새로 만들 수 없다.
 - **판정 대상:** 정확한 Canonical lemma와 `tt`뿐이다. `search_forms`·뜻풀이·후보 귀속 문자열은 보지 않는다. Canonical·공식 STDICT `direct/antonym`·승인 참조 투영은 Relation 파일 밖이므로 영향받지 않는다.
 - 기존 데이터 전체를 훑는 전역 정제나 과거 배치 재실행은 하지 않는다. 다음 Stage·Polish가 자기 편집 범위에서 처리한다.
 
