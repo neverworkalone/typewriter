@@ -119,7 +119,6 @@
 {"id":"w276023","sid":"w276023-s2","tid":"w40620","tsid":"w40620-s1","tp":"association","rv":5,"ver":1,"fm":["군의관"],"rfm":[]}
 {"id":"w276023","sid":"w276023-s2","tid":"w146481","tsid":"w146481-s1","tp":"scene","rv":5,"ver":1,"fm":["병상"],"rfm":[]}
 {"id":"w276023","sid":"w276023-s2","tid":"w277584","tsid":"w277584-s1","tp":"near","rv":4,"ver":1,"fm":["입원하다"],"rfm":[]}
-{"id":"w276023","sid":"w276023-s2","tid":"w316287","tsid":"w316287-s1","tp":"association","rv":7,"ver":1,"fm":["처방"],"rfm":[]}
 {"id":"w276023","sid":"w276023-s2","tid":"w431088","tsid":"w431088-s2","tp":"sensory","rv":7,"ver":1,"fm":["발열"],"rfm":[]}
 {"id":"w276023","sid":"w276023-s2","tid":"w5876","tsid":"w5876-s1","tp":"association","rv":6,"ver":1,"fm":["간호병"],"rfm":[]}
 {"id":"w276023","sid":"w276023-s3","tid":"w185496","tsid":"w185496-s1","tp":"scene","rv":4,"ver":1,"fm":["선방"],"rfm":[]}
@@ -2872,7 +2871,6 @@
 {"id":"w276742","sid":"w276742-s2","tid":"w488094","tsid":"w488094-s1","tp":"association","rv":5,"ver":1,"fm":["지휘"],"rfm":[]}
 {"id":"w276742","sid":"w276742-s2","tid":"w453823","tsid":"w453823-s3","tp":"scene","rv":7,"ver":1,"fm":["야전"],"rfm":[]}
 {"id":"w276742","sid":"w276742-s2","tid":"w481547","tsid":"w481547-s1","tp":"scene","rv":5,"ver":1,"fm":["전장"],"rfm":[]}
-{"id":"w276742","sid":"w276742-s2","tid":"w316410","tsid":"w316410-s1","tp":"scene","rv":7,"ver":1,"fm":["진지"],"rfm":[]}
 {"id":"w276742","sid":"w276742-s2","tid":"w475667","tsid":"w475667-s1","tp":"association","rv":5,"ver":1,"fm":["작전지도"],"rfm":[]}
 {"id":"w276742","sid":"w276742-s2","tid":"w314609","tsid":"w314609-s1","tp":"scene","rv":5,"ver":1,"fm":["지휘소"],"rfm":[]}
 {"id":"w276742","sid":"w276742-s2","tid":"w169136","tsid":"w169136-s1","tp":"association","rv":7,"ver":1,"fm":["사령관"],"rfm":[]}
@@ -3575,7 +3573,6 @@
 {"id":"w276951","sid":"w276951-s1","tid":"w39811","tsid":"w39811-s1","tp":"association","rv":5,"ver":1,"fm":["군번"],"rfm":[]}
 {"id":"w276951","sid":"w276951-s1","tid":"w264884","tsid":"w264884-s1","tp":"association","rv":5,"ver":1,"fm":["이등병"],"rfm":[]}
 {"id":"w276951","sid":"w276951-s1","tt":"군복무","tp":"association","rv":3}
-{"id":"w276951","sid":"w276951-s1","tid":"w315625","tsid":"w315625-s2","tp":"association","rv":4,"ver":1,"fm":["징집"],"rfm":[]}
 {"id":"w276951","sid":"w276951-s1","tid":"w315907","tsid":"w315907-s2","tp":"action","rv":4,"ver":1,"fm":["징집되다"],"rfm":[]}
 {"id":"w276951","sid":"w276951-s1","tid":"w277286","tsid":"w277286-s1","tp":"near","rv":1,"ver":1,"fm":["입영하다"],"rfm":[]}
 {"id":"w276951","sid":"w276951-s1","tid":"w381056","tsid":"w381056-s1","tp":"association","rv":4,"ver":1,"fm":["훈련병"],"rfm":[]}
@@ -4158,7 +4155,7 @@
 {"id":"w277106","sid":"w277106-s1","tid":"w398478","tsid":"w398478-s1","tp":"scene","rv":3,"ver":1,"fm":["광산"],"rfm":[]}
 {"id":"w277106","sid":"w277106-s1","tid":"w392627","tsid":"w392627-s1","tp":"association","rv":5,"ver":1,"fm":["곡괭이"],"rfm":[]}
 {"id":"w277106","sid":"w277106-s1","tid":"w440405","tsid":"w440405-s1","tp":"association","rv":6,"ver":1,"fm":["사금"],"rfm":[]}
-{"id":"w277106","sid":"w277106-s1","tid":"w315714","tsid":"w315714-s1","tp":"near","rv":3,"ver":1,"fm":["채굴하다"],"rfm":[]}
+{"id":"w277106","sid":"w277106-s1","tid":"w315714","tsid":"w315714-s1","tp":"action","rv":3,"ver":1,"fm":["채굴하다"],"rfm":[]}
 {"id":"w277106","sid":"w277106-s1","tid":"w398233","tsid":"w398233-s1","tp":"association","rv":4,"ver":1,"fm":["광맥"],"rfm":[]}
 {"id":"w277106","sid":"w277106-s1","tid":"w398508","tsid":"w398508-s1","tp":"association","rv":5,"ver":1,"fm":["광부"],"rfm":[]}
 {"id":"w277106","sid":"w277106-s1","tt":"은밀","tp":"mood","rv":4}
