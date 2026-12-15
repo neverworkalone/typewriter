@@ -26,7 +26,7 @@ from typing import Callable
 SHARDS = 428
 # Refinement Stage modules in run order — the single registration entry point. Each Stage names its line
 # (`RefineSpec.method`): the Refinement line runs S4, S5 (#12318), ...; the Drop line (#10171) runs D1, D2 (#11943), D3 (#12318), ...
-STAGE_MODULES = ("stage4", "stage5", "stage_d1", "stage_d2", "stage_d3")
+STAGE_MODULES = ("stage4", "stage5", "stage_d1", "stage_d2", "stage_d3", "stage_d4")
 RESERVED_ROLES = ("maintainer", "recovery")   # assignment roles that are not refinement Stages
 
 
@@ -106,6 +106,11 @@ class RefineSpec:
     # The Stage role whose `assignments` entry runs a model this Stage's own `assignments.<role>` does not name (D2: D1),
     # so a new Stage needs no operating config change. None: only its own assignment.
     profile_fallback: str | None = None
+    # #13330: a gate that follows another line shard by shard (D4 after the same shard's S5). False: an unmet gate stops
+    # the line (`unready`); True: the line waits and polls (`wait`) until the other line reaches the shard.
+    gate_waits: bool = False
+    # #13330: (runs) -> the PR body's cost line; None: `prbody.run_cost` (total tokens / minutes).
+    cost_report: Callable | None = None
 
     def title_for(self, model: str, shard: str) -> str:
         return f"[{self.short}/{model}] {shard}"
@@ -339,6 +344,8 @@ class RefineOps:
                 or any(shard in batches.pr_line_shards(pr, spec.method) for pr in open_prs)):
             return Choice("wait", note=f"샤드 {shard} 작업·PR 점유")
         if not spec.gate(kv, shard):
+            if spec.gate_waits:
+                return Choice("wait", note=f"다음 샤드 {shard} {spec.gate_label} 완료 대기")
             return Choice("unready", note=f"다음 샤드 {shard} {spec.gate_label} 미완료 / 실행 종료")
         return Choice("shard", shard)
 

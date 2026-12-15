@@ -597,7 +597,8 @@ export function createRefineCli(rule) {
     if (viewDigest(view) !== expectedSha256) fail(`${label} chunk ${chunk} view changed since it was launched`);
     if (checkpoint.completed_chunks.includes(chunk)) fail(`${label} chunk ${chunk} is already saved`);
     const read = (file) => readFile(path.isAbsolute(file) ? file : path.resolve(root, file), 'utf8');
-    const result = rule.salvageDecisions(await read(inputPath), view, keepPath === null ? null : await read(keepPath));
+    // A rule may check its verdicts against Canonical (D4: the official lookup of a bound Sense), so it may be async.
+    const result = await rule.salvageDecisions(await read(inputPath), view, keepPath === null ? null : await read(keepPath), { root });
     const open = new Set(result.unresolved);
     const stripped = stripInternalRow(view);
     const senses = stripped.senses.filter((sense) => open.has(sense.n));

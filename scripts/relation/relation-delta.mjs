@@ -59,26 +59,30 @@ const sameValue = (left, right) => (left?.value ?? null) === (right?.value ?? nu
  * Returns `{ text, applied, conflicts }`: `text` is null when the result is an absent file; `applied` and
  * `conflicts` are the delta keys that were applied or left to the latest value.
  */
-export function mergeJsonl({ base, ours, theirs, family, label = family }) {
+export function mergeJsonl({ base, ours, theirs, family, label = family, present = new Set() }) {
   if (!FAMILIES.has(family)) throw new Error(`unknown JSONL family ${family}`);
   const baseRows = entries(base, family, `${label} (base)`);
   const ourRows = entries(ours, family, `${label} (ours)`);
   const theirRows = entries(theirs, family, `${label} (theirs)`);
   const changed = [...new Set([...baseRows.keys(), ...ourRows.keys()])]
     .filter((key) => !sameValue(baseRows.get(key), ourRows.get(key)));
-  if (theirs === base) return { text: ours, applied: changed, conflicts: [] };
+  if (theirs === base && !present.size) return { text: ours, applied: changed, conflicts: [], carried: [] };
   const applied = [];
   const conflicts = [];
   const take = new Map();
   for (const key of changed) {
     const latest = theirRows.get(key);
     if (sameValue(latest, ourRows.get(key))) continue;   // the latest data already has this exact change
-    if (sameValue(latest, baseRows.get(key))) {
+    // `present`: an added ID pair the latest data already stores in another file (#13330): the existing link wins.
+    if (sameValue(latest, baseRows.get(key)) && !(present.has(key) && !baseRows.has(key))) {
       take.set(key, ourRows.get(key) ?? null);
       applied.push(key);
     } else conflicts.push(key);
   }
-  if (!take.size) return { text: theirs, applied, conflicts };
+  const carried = family === 'Relation' ? withholdConversions({ baseRows, ourRows, theirRows, take, applied, conflicts }) : [];
+  const carry = family === 'Relation' ? carriedEdits({ baseRows, ourRows, theirRows, take, conflicts }) : new Map();
+  carried.push(...carry.keys());
+  if (!take.size && !carry.size) return { text: theirs, applied, conflicts, carried };
   // An added key keeps its place after the preceding base row of `ours` (a Link Repair replaces a text row in place);
   // keys added after the last base row of `ours` are appended after the latest rows.
   const ourList = [...ourRows];
@@ -95,15 +99,79 @@ export function mergeJsonl({ base, ours, theirs, family, label = family }) {
   const lines = [...(after.get('') ?? [])];
   after.delete('');
   for (const [key, entry] of theirRows) {
-    if (!take.has(key)) lines.push(entry.line);
+    if (carry.has(key)) { if (carry.get(key)) lines.push(carry.get(key)); }
+    else if (!take.has(key)) lines.push(entry.line);
     else if (take.get(key)) lines.push(take.get(key).line);
     lines.push(...(after.get(key) ?? []));
     after.delete(key);
   }
   for (const rest of after.values()) lines.push(...rest);
   lines.push(...tail);
-  if (!lines.length) return { text: theirs === null ? null : '', applied, conflicts };
-  return { text: `${lines.join('\n')}\n`, applied, conflicts };
+  if (!lines.length) return { text: theirs === null ? null : '', applied, conflicts, carried };
+  return { text: `${lines.join('\n')}\n`, applied, conflicts, carried };
+}
+
+// ---- Text -> ID conversions (D4 Link Repair #13330, an S4/S5 rebind) -----------------------------------------------
+
+const compact = (entry) => JSON.parse(entry.value);
+const tuple = (row) => `${row.sid}\u0000${row.tp}\u0000${row.rv}`;
+
+/**
+ * The conversions of one side's change of a Relation file: its removed text rows and added ID rows grouped by source
+ * Sense, type and tier, for every tuple that has both. A group is the conservative unit of one or more conversions.
+ */
+function conversions(beforeRows, afterRows) {
+  const groups = new Map();
+  const put = (key, entry, side) => {
+    const id = tuple(compact(entry));
+    if (!groups.has(id)) groups.set(id, { texts: [], links: [] });
+    groups.get(id)[side].push(key);
+  };
+  for (const [key, entry] of beforeRows) if (!afterRows.has(key) && 'tt' in compact(entry)) put(key, entry, 'texts');
+  for (const [key, entry] of afterRows) if (!beforeRows.has(key) && 'tsid' in compact(entry)) put(key, entry, 'links');
+  return [...groups.values()].filter((group) => group.texts.length && group.links.length);
+}
+
+/**
+ * A conversion of `ours` is atomic: when the latest data removed or changed any of its text rows, none of its keys is
+ * applied (the row the latest data deleted is never restored as an ID Link, and a changed type or tier never meets a
+ * second link) and they are reported as conflicts. An ID Link the latest data already has (any value) is no reason to
+ * withhold it: the text row is still dropped and the existing link stays. Returns nothing carried (always []).
+ */
+function withholdConversions({ baseRows, ourRows, theirRows, take, applied, conflicts }) {
+  for (const { texts, links } of conversions(baseRows, ourRows)) {
+    if (texts.every((key) => sameValue(theirRows.get(key), baseRows.get(key)))) continue;
+    for (const key of [...texts, ...links]) {
+      if (!take.has(key) && conflicts.includes(key)) continue;
+      if (take.has(key)) { take.delete(key); applied.splice(applied.indexOf(key), 1); }
+      if (!conflicts.includes(key)) conflicts.push(key);
+    }
+  }
+  return [];
+}
+
+/**
+ * Edits of `ours` to a text row the latest data converted (#13330): when the latest data's change has exactly one
+ * conversion of that row's source, type and tier (one text row removed, one ID Link added), the drop or the new type and
+ * tier of `ours` is carried to that ID Link (`key -> line | null`) and the text key is no longer a conflict. Anything
+ * not uniquely identifiable stays a conflict for the Stage's own recovery; nothing is silently lost or overwritten.
+ */
+function carriedEdits({ baseRows, ourRows, theirRows, take, conflicts }) {
+  const carry = new Map();
+  const unique = conversions(baseRows, theirRows).filter(({ texts, links }) => texts.length === 1 && links.length === 1);
+  for (const { texts: [text], links: [link] } of unique) {
+    if (take.has(link) || conflicts.includes(link) || !baseRows.has(text)) continue;
+    const mine = ourRows.get(text);
+    if (sameValue(mine, baseRows.get(text))) continue;     // `ours` did not edit this row
+    if (!mine) carry.set(link, null);                       // a drop of the row drops its link
+    else {
+      const row = JSON.parse(theirRows.get(link).line);
+      const edited = compact(mine);
+      carry.set(link, JSON.stringify({ ...row, tp: edited.tp, rv: edited.rv }));
+    }
+    if (conflicts.includes(text)) conflicts.splice(conflicts.indexOf(text), 1);
+  }
+  return carry;
 }
 
 /** Family of a repository-relative shard data path, or null. */

@@ -22,6 +22,11 @@
  * anything is written). The merge is the same relation-key 3-way merge: a key the latest data changed keeps its latest
  * value and is reported as a conflict. Only the rebuilt file itself is row-validated; no other shard's Relation file is
  * read, since removing rows cannot create a cross-file problem.
+ *
+ * A text -> ID conversion (D4 Link Repair #13330, an S4/S5 rebind) is replayed atomically by `mergeJsonl`: none of it
+ * applies when the latest data removed or changed its text row, and an ID pair the latest data already stores (here also
+ * in the other end's shard file) stays as it is while the text row is dropped. An edit of a text row the latest data
+ * converted is carried to that ID Link when the conversion is unique (`carried`); otherwise it stays a conflict.
  */
 import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
@@ -213,6 +218,39 @@ async function checkShards(root, shards, before, after, report) {
   }
 }
 
+/**
+ * Conversion ID Links this PR adds to `relative` whose pair the latest data already stores in the other end's shard file (#13330):
+ * the existing link stays (a conversion still drops its text row), so the replay never writes a reverse duplicate.
+ * Only that other file, at the latest revision, is read.
+ */
+async function storedElsewhere(root, theirSha, relative, baseText, ourText, canonical) {
+  const tuple = (row) => `${row.source_sense_id}\u0000${row.type}\u0000${row.relevance}`;
+  const baseRows = baseText ? parseRelationJsonl(baseText, `${relative} (base)`) : [];
+  const ourRows = ourText ? parseRelationJsonl(ourText, `${relative} (ours)`) : [];
+  const [before, after] = [new Set(baseRows.map(exclusionKey)), new Set(ourRows.map(exclusionKey))];
+  // Only the ID Link of a conversion (a text row of the same source, type and tier removed): a plain Add whose pair the
+  // latest data stores stays a validation error, as before (#10345).
+  const converted = new Set(baseRows.filter((row) => 'text' in row && !after.has(exclusionKey(row))).map(tuple));
+  const added = ourRows.filter((row) => 'target_sense_id' in row && !before.has(exclusionKey(row)) && converted.has(tuple(row)));
+  if (!added.length) return new Set();
+  const { shardOfSense } = await canonical();
+  const files = new Map();
+  for (const row of added) {
+    const other = RELATION_FILE(shardOfSense.get(row.target_sense_id));
+    if (other === relative) continue;
+    if (!files.has(other)) files.set(other, new Set());
+    files.get(other).add(exclusionKey(row));
+  }
+  const present = new Set();
+  for (const [other, keys] of files) {
+    const text = blob(root, theirSha, other);
+    for (const row of text ? parseRelationJsonl(text, `${other} (theirs)`) : []) {
+      if (keys.has(exclusionKey(row))) present.add(`R\u0000${exclusionKey(row)}`);
+    }
+  }
+  return present;
+}
+
 export async function replay({ base, ours, theirs, paths = [], dryRun = false, relationsOnly = false, dropsOnly = false },
   root = REPOSITORY_DIRECTORY) {
   if (dropsOnly && !relationsOnly) throw new ReplayInputError('--drops-only needs --relations-only');
@@ -230,14 +268,18 @@ export async function replay({ base, ours, theirs, paths = [], dryRun = false, r
   const before = new Map();
   const after = new Map();
   const report = new Map();
+  let loaded = null;
+  const canonical = () => (loaded ??= loadCanonical(root));
   for (const relative of selected) {
     const family = dataFileFamily(relative);
     const [baseText, ourText, theirText] = [blob(root, baseSha, relative), blob(root, ourSha, relative), blob(root, theirSha, relative)];
     if (dropsOnly) assertDropsOnly(relative, baseText, ourText);
-    const merged = mergeJsonl({ base: baseText, ours: ourText, theirs: theirText, family, label: relative });
+    const present = family === 'Relation' && relationsOnly && !dropsOnly
+      ? await storedElsewhere(root, theirSha, relative, baseText, ourText, canonical) : new Set();
+    const merged = mergeJsonl({ base: baseText, ours: ourText, theirs: theirText, family, label: relative, present });
     before.set(relative, theirText);
     after.set(relative, merged.text);
-    report.set(relative, { applied: new Set(merged.applied), conflicts: merged.conflicts });
+    report.set(relative, { applied: new Set(merged.applied), conflicts: merged.conflicts, carried: merged.carried ?? [] });
   }
   const shards = new Set(selected.map((relative) => /-(\d{3})\.jsonl$/u.exec(relative)[1]));
   if (shards.size) {
@@ -245,8 +287,8 @@ export async function replay({ base, ours, theirs, paths = [], dryRun = false, r
       : relationsOnly ? checkRelationShards(root, before, after) : checkShards(root, shards, before, after, report));
   }
   if (!dryRun && after.size) await writeTexts(root, after);
-  const files = [...report].map(([relative, { applied, conflicts }]) => ({ path: relative, applied: applied.size,
-    conflicts: conflicts.map(deltaKeyText) }));
+  const files = [...report].map(([relative, { applied, conflicts, carried }]) => ({ path: relative, applied: applied.size,
+    conflicts: conflicts.map(deltaKeyText), ...(carried.length ? { carried: carried.map(deltaKeyText) } : {}) }));
   return { version: 1, ok: true, dry_run: dryRun, base: baseSha, ours: ourSha, theirs: theirSha,
     status: files.length ? (dryRun ? 'planned' : 'replayed') : 'no-op', files };
 }

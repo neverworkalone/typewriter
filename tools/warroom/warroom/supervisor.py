@@ -1904,7 +1904,7 @@ class Supervisor:
                 return self._to_review(b, info)
             issue = self.gh.issue(spec.issue)
             labels = issue.get("labels", [])
-            cost = prbody.run_cost(self.store.runs(b["id"]))
+            cost = (spec.cost_report or prbody.run_cost)(self.store.runs(b["id"]))
             body = spec.body(label, b["shard"], result=result, cost=cost)
             return self._create_pr_once(b, title, body, labels)
         except TRANSIENT:
@@ -2712,7 +2712,9 @@ class Supervisor:
             # or only the verdict counts when the review names none; never the whole verdict list or Relation diff.
             verdicts = [row for row in listed["decisions"] if row.get("sense") in set(named)]
             lines = [f"base {base}; PR HEAD {head}; verdicts {json.dumps(listed['senses'], ensure_ascii=False)}; "
-                     f"this PR removes {listed.get('removed_relations')} relations in {len(listed.get('changed_files') or [])} files."]
+                     f"this PR removes {listed.get('removed_relations')} relations"
+                     + (f" and adds {listed['added_relations']} ID Links" if listed.get("added_relations") else "")
+                     + f" in {len(listed.get('changed_files') or [])} files."]
             if named:
                 lines.append(f"Verdicts of the named Senses {', '.join(named)}:")
                 lines += [json.dumps(row, ensure_ascii=False, separators=(",", ":")) for row in verdicts]
