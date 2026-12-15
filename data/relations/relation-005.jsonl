@@ -514,7 +514,6 @@
 {"id":"w4316","sid":"w4316-s1","tt":"돌도장","tp":"association","rv":2}
 {"id":"w4316","sid":"w4316-s1","tid":"w488436","tsid":"w488436-s1","tp":"association","rv":4,"ver":1,"fm":["직인"],"rfm":[]}
 {"id":"w4316","sid":"w4316-s1","tid":"w409574","tsid":"w409574-s1","tp":"association","rv":4,"ver":1,"fm":["날인"],"rfm":[]}
-{"id":"w4316","sid":"w4316-s1","tid":"w271188","tsid":"w271188-s1","tp":"association","rv":4,"ver":1,"fm":["인주"],"rfm":[]}
 {"id":"w4316","sid":"w4316-s1","tid":"w465390","tsid":"w465390-s1","tp":"association","rv":3,"ver":1,"fm":["옥새"],"rfm":[]}
 {"id":"w4316","sid":"w4316-s1","tid":"w269054","tsid":"w269054-s1","tp":"near","rv":1,"ver":1,"fm":["인각하다"],"rfm":[]}
 {"id":"w4316","sid":"w4316-s1","tid":"w415878","tsid":"w415878-s1","tp":"association","rv":2,"ver":1,"fm":["도장"],"rfm":[]}
@@ -847,7 +846,6 @@
 {"id":"w4384","sid":"w4384-s1","tid":"w407607","tsid":"w407607-s2","tp":"association","rv":4,"ver":1,"fm":["날짜"],"rfm":[]}
 {"id":"w4384","sid":"w4384-s1","tt":"혼례날","tp":"scene","rv":5}
 {"id":"w4384","sid":"w4384-s1","tid":"w468031","tsid":"w468031-s1","tp":"association","rv":5,"ver":1,"fm":["음력"],"rfm":[]}
-{"id":"w4384","sid":"w4384-s1","tid":"w271795","tsid":"w271795-s1","tp":"association","rv":5,"ver":1,"fm":["일시"],"rfm":[]}
 {"id":"w4384","sid":"w4384-s1","tt":"행사일","tp":"scene","rv":5}
 {"id":"w4384","sid":"w4384-s1","tid":"w535052","tsid":"w535052-s1","tp":"association","rv":5,"ver":1,"fm":["마감일"],"rfm":[]}
 {"id":"w4384","sid":"w4384-s1","tid":"w472414","tsid":"w472414-s1","tp":"association","rv":5,"ver":1,"fm":["일력"],"rfm":[]}
@@ -1116,7 +1114,7 @@
 {"id":"w4468","sid":"w4468-s1","tid":"w471958","tsid":"w471958-s1","tp":"near","rv":4,"ver":1,"fm":["자줏빛"],"rfm":[]}
 {"id":"w4468","sid":"w4468-s1","tid":"w61377","tsid":"w61377-s1","tp":"near","rv":3,"ver":1,"fm":["남색"],"rfm":[]}
 {"id":"w4468","sid":"w4468-s1","tid":"w499563","tsid":"w499563-s2","tp":"association","rv":6,"ver":1,"fm":["포도"],"rfm":[]}
-{"id":"w4468","sid":"w4468-s1","tid":"w271823","tsid":"w271823-s1","tp":"association","rv":5,"ver":1,"fm":["자수정"],"rfm":[]}
+{"id":"w4468","sid":"w4468-s1","tid":"w271823","tsid":"w271823-s1","tp":"sensory","rv":5,"ver":1,"fm":["자수정"],"rfm":[]}
 {"id":"w4468","sid":"w4468-s1","tid":"w480392","tsid":"w480392-s2","tp":"association","rv":6,"ver":1,"fm":["제비꽃"],"rfm":[]}
 {"id":"w4468","sid":"w4468-s1","tid":"w437029","tsid":"w437029-s1","tp":"association","rv":6,"ver":1,"fm":["붓꽃"],"rfm":[]}
 {"id":"w4468","sid":"w4468-s1","tid":"w421535","tsid":"w421535-s1","tp":"sensory","rv":6,"ver":1,"fm":["멍"],"rfm":[]}
@@ -3870,7 +3868,7 @@
 {"id":"w5261","sid":"w5261-s1","tid":"w271687","tsid":"w271687-s1","tp":"association","rv":5,"ver":1,"fm":["인감"],"rfm":[]}
 {"id":"w5261","sid":"w5261-s1","tid":"w424779","tsid":"w424779-s1","tp":"association","rv":3,"ver":1,"fm":["문서"],"rfm":[]}
 {"id":"w5261","sid":"w5261-s1","tid":"w21138","tsid":"w21138-s1","tp":"association","rv":4,"ver":1,"fm":["계약서"],"rfm":[]}
-{"id":"w5261","sid":"w5261-s1","tid":"w271188","tsid":"w271188-s1","tp":"sensory","rv":3,"ver":1,"fm":["인주"],"rfm":[]}
+{"id":"w5261","sid":"w5261-s1","tid":"w271188","tsid":"w271188-s1","tp":"scene","rv":4,"ver":1,"fm":["인주"],"rfm":[]}
 {"id":"w5261","sid":"w5261-s1","tid":"w268664","tsid":"w268664-s1","tp":"association","rv":5,"ver":1,"fm":["이음매"],"rfm":[]}
 {"id":"w5261","sid":"w5261-s1","tid":"w434083","tsid":"w434083-s1","tp":"association","rv":4,"ver":1,"fm":["봉인"],"rfm":[]}
 {"id":"w5261","sid":"w5261-s1","tid":"w30232","tsid":"w30232-s1","tp":"association","rv":5,"ver":1,"fm":["공문서"],"rfm":[]}
