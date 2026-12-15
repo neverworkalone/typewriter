@@ -607,7 +607,6 @@
 {"id":"w47744","sid":"w47744-s1","tt":"특송하다","tp":"near","rv":3}
 {"id":"w47744","sid":"w47744-s1","tid":"w502832","tsid":"w502832-s1","tp":"association","rv":6,"ver":1,"fm":["항공우편"],"rfm":[]}
 {"id":"w47744","sid":"w47744-s1","tid":"w279434","tsid":"w279434-s1","tp":"action","rv":5,"ver":1,"fm":["전달하다"],"rfm":[]}
-{"id":"w47745","sid":"w47745-s1","tid":"w428721","tsid":"w428721-s1","tp":"association","rv":4,"ver":1,"fm":["물동이"],"rfm":[]}
 {"id":"w47745","sid":"w47745-s1","tid":"w451481","tsid":"w451481-s1","tp":"association","rv":6,"ver":1,"fm":["수도"],"rfm":[]}
 {"id":"w47745","sid":"w47745-s1","tid":"w495247","tsid":"w495247-s1","tp":"association","rv":5,"ver":1,"fm":["펌프"],"rfm":[]}
 {"id":"w47745","sid":"w47745-s1","tid":"w451499","tsid":"w451499-s1","tp":"association","rv":7,"ver":1,"fm":["수도꼭지"],"rfm":[]}
@@ -1032,7 +1031,6 @@
 {"id":"w47913","sid":"w47913-s2","tid":"w463302","tsid":"w463302-s1","tp":"association","rv":5,"ver":1,"fm":["연장자"],"rfm":[]}
 {"id":"w47913","sid":"w47913-s3","tid":"w458597","tsid":"w458597-s1","tp":"association","rv":3,"ver":1,"fm":["엔진"],"rfm":[]}
 {"id":"w47913","sid":"w47913-s3","tid":"w138147","tsid":"w138147-s1","tp":"association","rv":4,"ver":1,"fm":["발전기"],"rfm":[]}
-{"id":"w47913","sid":"w47913-s3","tid":"w427997","tsid":"w427997-s2","tp":"association","rv":4,"ver":1,"fm":["모터"],"rfm":[]}
 {"id":"w47913","sid":"w47913-s3","tid":"w477966","tsid":"w477966-s3","tp":"association","rv":4,"ver":1,"fm":["점화"],"rfm":[]}
 {"id":"w47913","sid":"w47913-s3","tt":"시동키","tp":"association","rv":5}
 {"id":"w47914","sid":"w47914-s1","tid":"w473179","tsid":"w473179-s1","tp":"near","rv":3,"ver":1,"fm":["임기응변"],"rfm":[]}
@@ -2110,7 +2108,7 @@
 {"id":"w48330","sid":"w48330-s1","tid":"w281246","tsid":"w281246-s1","tp":"sensory","rv":4,"ver":1,"fm":["작동"],"rfm":[]}
 {"id":"w48330","sid":"w48330-s1","tid":"w458597","tsid":"w458597-s1","tp":"association","rv":4,"ver":1,"fm":["엔진"],"rfm":[]}
 {"id":"w48330","sid":"w48330-s1","tid":"w205169","tsid":"w205169-s2","tp":"sensory","rv":4,"ver":1,"fm":["시동"],"rfm":[]}
-{"id":"w48330","sid":"w48330-s1","tid":"w427997","tsid":"w427997-s2","tp":"association","rv":4,"ver":1,"fm":["모터"],"rfm":[]}
+{"id":"w48330","sid":"w48330-s1","tid":"w427997","tsid":"w427997-s2","tp":"sensory","rv":4,"ver":1,"fm":["모터"],"rfm":[]}
 {"id":"w48330","sid":"w48330-s1","tid":"w413657","tsid":"w413657-s1","tp":"action","rv":4,"ver":1,"fm":["돌아가다"],"rfm":[]}
 {"id":"w48330","sid":"w48330-s1","tid":"w349656","tsid":"w349656-s1","tp":"sensory","rv":5,"ver":1,"fm":["톱니바퀴"],"rfm":[]}
 {"id":"w48335","sid":"w48335-s1","tt":"급반전","tp":"near","rv":3}
