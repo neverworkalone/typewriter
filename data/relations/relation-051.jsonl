@@ -1348,7 +1348,7 @@
 {"id":"w63439","sid":"w63439-s1","tid":"w376751","tsid":"w376751-s2","tp":"association","rv":5,"ver":1,"fm":["화덕"],"rfm":[]}
 {"id":"w63439","sid":"w63439-s1","tid":"w243547","tsid":"w243547-s1","tp":"association","rv":4,"ver":1,"fm":["요리"],"rfm":[]}
 {"id":"w63447","sid":"w63447-s1","tid":"w452688","tsid":"w452688-s1","tp":"association","rv":6,"ver":1,"fm":["숟가락"],"rfm":[]}
-{"id":"w63447","sid":"w63447-s1","tid":"w267485","tsid":"w267485-s1","tp":"association","rv":6,"ver":1,"fm":["이유식"],"rfm":[]}
+{"id":"w63447","sid":"w63447-s1","tid":"w267485","tsid":"w267485-s1","tp":"sensory","rv":4,"ver":1,"fm":["이유식"],"rfm":[]}
 {"id":"w63447","sid":"w63447-s1","tid":"w344219","tsid":"w344219-s1","tp":"association","rv":7,"ver":1,"fm":["턱받이"],"rfm":[]}
 {"id":"w63447","sid":"w63447-s1","tid":"w6421","tsid":"w6421-s1","tp":"association","rv":5,"ver":1,"fm":["간식"],"rfm":[]}
 {"id":"w63447","sid":"w63447-s1","tid":"w32752","tsid":"w32752-s1","tp":"association","rv":6,"ver":1,"fm":["과자"],"rfm":[]}
@@ -2861,13 +2861,11 @@
 {"id":"w63842","sid":"w63842-s1","tid":"w439555","tsid":"w439555-s1","tp":"scene","rv":4,"ver":1,"fm":["새집"],"rfm":[]}
 {"id":"w63843","sid":"w63843-s1","tid":"w316870","tsid":"w316870-s1","tp":"near","rv":1,"ver":1,"fm":["차주"],"rfm":[]}
 {"id":"w63843","sid":"w63843-s1","tid":"w313490","tsid":"w313490-s1","tp":"association","rv":5,"ver":1,"fm":["지난주"],"rfm":[]}
-{"id":"w63843","sid":"w63843-s1","tid":"w266690","tsid":"w266690-s1","tp":"association","rv":5,"ver":1,"fm":["일주일"],"rfm":[]}
 {"id":"w63843","sid":"w63843-s1","tid":"w405220","tsid":"w405220-s1","tp":"association","rv":5,"ver":1,"fm":["금주"],"rfm":[]}
 {"id":"w63843","sid":"w63843-s1","tid":"w519003","tsid":"w519003-s1","tp":"association","rv":6,"ver":1,"fm":["주중"],"rfm":[]}
 {"id":"w63844","sid":"w63844-s1","tt":"머무름","tp":"near","rv":3}
 {"id":"w63844","sid":"w63844-s1","tid":"w449432","tsid":"w449432-s1","tp":"scene","rv":5,"ver":1,"fm":["손님방"],"rfm":[]}
 {"id":"w63847","sid":"w63847-s1","tid":"w316870","tsid":"w316870-s1","tp":"near","rv":1,"ver":1,"fm":["차주"],"rfm":[]}
-{"id":"w63847","sid":"w63847-s1","tid":"w266690","tsid":"w266690-s1","tp":"association","rv":5,"ver":1,"fm":["일주일"],"rfm":[]}
 {"id":"w63847","sid":"w63847-s1","tid":"w405220","tsid":"w405220-s1","tp":"association","rv":5,"ver":1,"fm":["금주"],"rfm":[]}
 {"id":"w63847","sid":"w63847-s1","tid":"w519003","tsid":"w519003-s1","tp":"association","rv":7,"ver":1,"fm":["주중"],"rfm":[]}
 {"id":"w63848","sid":"w63848-s1","tid":"w212252","tsid":"w212252-s1","tp":"association","rv":3,"ver":1,"fm":["아내"],"rfm":[]}
@@ -4469,7 +4467,6 @@
 {"id":"w64281","sid":"w64281-s1","tid":"w467493","tsid":"w467493-s1","tp":"scene","rv":6,"ver":1,"fm":["운동장"],"rfm":[]}
 {"id":"w64281","sid":"w64281-s1","tid":"w505952","tsid":"w505952-s2","tp":"near","rv":5,"ver":1,"fm":["훤하다"],"rfm":[]}
 {"id":"w64281","sid":"w64281-s1","tid":"w63983","tsid":"w63983-s1","tp":"near","rv":4,"ver":1,"fm":["널찍"],"rfm":[]}
-{"id":"w64288","sid":"w64288-s1","tid":"w267485","tsid":"w267485-s1","tp":"association","rv":7,"ver":1,"fm":["이유식"],"rfm":[]}
 {"id":"w64288","sid":"w64288-s1","tt":"받아먹기","tp":"action","rv":4}
 {"id":"w64288","sid":"w64288-s1","tid":"w486930","tsid":"w486930-s3","tp":"sensory","rv":5,"ver":1,"fm":["쩍쩍"],"rfm":[]}
 {"id":"w64288","sid":"w64288-s2","tid":"w410925","tsid":"w410925-s2","tp":"near","rv":2,"ver":1,"fm":["넙죽"],"rfm":[]}
