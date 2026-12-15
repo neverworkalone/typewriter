@@ -16,8 +16,8 @@ This page describes files used by the current product and approved maintenance p
 
 - `src/domain/` contains UI-independent search state and Canonical record/sense projection.
 - `src/runtime/` contains the extension's offline SQLite worker and query boundary.
-- `src/popup/` and `src/options/` contain the extension UI; `site/` contains the static web application.
-- `public/` contains the extension manifest and approved product assets. Root `popup.html` and `options.html` are the extension entrypoints.
+- `src/popup/`, `src/tab/` and `src/options/` contain the extension UI; the popup and the full-tab view share `src/ui/use-dictionary-app.js` and `src/components/`. `site/` contains the static web application.
+- `public/` contains the extension manifest and approved product assets. Root `popup.html`, `tab.html` and `options.html` are the extension entrypoints; `tab.html` opens in an ordinary tab from the popup's `크게 보기 ↗` link.
 - `scripts/ci/registry.mjs` owns automatic checks and their tier/dependency metadata. Normal CI runs production-data checks; implementation regressions use registered Selective Deep paths. The workflow runs extension UI and Web builds only for `src/**` and `site/**` changes, respectively.
 - `tests/` and the directly invoked `scripts/**.test.mjs` files protect current data-integrity, build, relation, search, and runtime contracts. The original test inventory at [`docs/test-inventory-823.md`](test-inventory-823.md) is a historical snapshot.
 

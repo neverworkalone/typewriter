@@ -1280,6 +1280,220 @@ export async function runCftProduct({
       '}))() ',
     ].join('\n'));
 
+    // #13380: 크게 보기 ↗ opens tab.html in a new ordinary tab that shares functions, not state, with the popup.
+    const popupTabLink = await evaluate(connection, popupExpression.sessionId, [
+      '(() => {',
+      '  const settings = document.querySelector("[data-settings-link]");',
+      '  const link = document.querySelector("[data-tab-link]");',
+      '  return {',
+      '    text: link?.textContent.trim() || "",',
+      '    afterSettings: Boolean(settings && link && link.getBoundingClientRect().left >= settings.getBoundingClientRect().right),',
+      '    sameColor: Boolean(settings && link && getComputedStyle(settings).color === getComputedStyle(link).color),',
+      '    query: document.querySelector("[aria-label=\\"검색어\\"]")?.value || "",',
+      '  };',
+      '})() ',
+    ].join('\n'));
+    const tabTargetUrl = 'chrome-extension://' + extensionId + '/tab.html';
+    const knownTargetIds = new Set(
+      (await connection.command('Target.getTargets')).targetInfos.map(({ targetId }) => targetId),
+    );
+    await evaluate(connection, popupExpression.sessionId, 'document.querySelector("[data-tab-link]")?.click()');
+    let openedTabTarget = null;
+    for (let attempt = 0; attempt < 100 && !openedTabTarget; attempt += 1) {
+      openedTabTarget = (await connection.command('Target.getTargets')).targetInfos.find((info) => (
+        !knownTargetIds.has(info.targetId) && info.type === 'page' && info.url === tabTargetUrl
+      )) || null;
+      if (!openedTabTarget) await sleep(100);
+    }
+    if (!openedTabTarget) throw new Error('크게 보기 did not open tab.html in a new tab.');
+    const tabAttached = await connection.command('Target.attachToTarget', {
+      targetId: openedTabTarget.targetId,
+      flatten: true,
+    });
+    const tab = { sessionId: tabAttached.sessionId, targetId: openedTabTarget.targetId };
+    extensionTargets.push(tab);
+    await connection.command('Runtime.enable', {}, tab.sessionId);
+    await connection.command('Network.enable', {}, tab.sessionId);
+    await connection.command('Emulation.setDeviceMetricsOverride', {
+      width: 1280, height: 800, deviceScaleFactor: 1, mobile: false,
+    }, tab.sessionId);
+    await waitForCondition(
+      connection,
+      tab.sessionId,
+      'document.readyState === "complete" && Boolean(document.querySelector("[data-product-surface=\\"tab\\"] [aria-label=\\"검색어\\"]"))',
+    );
+    const tabStart = await evaluate(connection, tab.sessionId, [
+      '(() => {',
+      '  const panel = document.querySelector("[data-dictionary-panel]");',
+      '  const footer = document.querySelector(".product-footer");',
+      '  const row = document.querySelector(".search-row");',
+      '  return {',
+      '    title: document.title,',
+      '    query: document.querySelector("[aria-label=\\"검색어\\"]").value,',
+      '    inputFocused: document.activeElement?.matches("[aria-label=\\"검색어\\"]") || false,',
+      '    hasLogo: Boolean(document.querySelector(".tab-logo")),',
+      '    hasTabLink: Boolean(document.querySelector("[data-tab-link]")),',
+      '    hasSettingsLink: Boolean(document.querySelector("[data-settings-link]")),',
+      '    panelWidth: Math.round(panel.getBoundingClientRect().width),',
+      '    viewportWidth: window.innerWidth,',
+      '    searchRowWidth: Math.round(row.getBoundingClientRect().width),',
+      '    searchCenterRatio: Math.round(((row.getBoundingClientRect().top + row.getBoundingClientRect().bottom) / 2 / window.innerHeight) * 100) / 100,',
+      '    footerBottomGap: Math.round(window.innerHeight - footer.getBoundingClientRect().bottom),',
+      '    horizontalOverflow: document.documentElement.scrollWidth > window.innerWidth,',
+      '  };',
+      '})() ',
+    ].join('\n'));
+
+    const tabSearch = async (term, recordId) => {
+      await evaluate(connection, tab.sessionId, [
+        '(() => {',
+        '  const input = document.querySelector("[aria-label=\\"검색어\\"]");',
+        '  input.focus();',
+        '  input.value = ' + JSON.stringify(term) + ';',
+        '  input.dispatchEvent(new Event("input", { bubbles: true }));',
+        '  input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));',
+        '  return true;',
+        '})() ',
+      ].join('\n'));
+      await waitForCondition(
+        connection,
+        tab.sessionId,
+        'Boolean(document.querySelector("[data-dictionary-record][data-record-id=' + JSON.stringify(recordId).replaceAll('"', '\\"') + ']"))',
+      );
+    };
+
+    await tabSearch('눈', 'w133');
+    await evaluate(connection, tab.sessionId, [
+      '(() => {',
+      '  const input = document.querySelector("[aria-label=\\"검색어\\"]");',
+      '  input.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true, cancelable: true }));',
+      '  return true;',
+      '})() ',
+    ].join('\n'));
+    await evaluate(connection, tab.sessionId, [
+      '(() => {',
+      '  document.activeElement?.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true, cancelable: true }));',
+      '  return true;',
+      '})() ',
+    ].join('\n'));
+    await waitForCondition(
+      connection,
+      tab.sessionId,
+      'document.querySelector("[data-sense-id=\\"w133-s2\\"].sense-block") !== null',
+    );
+    const tabHomonym = await evaluate(connection, tab.sessionId, [
+      '(() => ({',
+      '  selectedOptions: [...document.querySelectorAll("[role=\\"option\\"]")].map((node) => node.getAttribute("aria-selected")),',
+      '  visibleSenseIds: [...document.querySelectorAll(".sense-block[data-sense-id]")].map((node) => node.dataset.senseId),',
+      '}))() ',
+    ].join('\n'));
+
+    await tabSearch('담담', 'w026');
+    await evaluate(connection, tab.sessionId, 'document.querySelector("[data-target-record-id=\\"r008\\"]")?.click()');
+    await waitForCondition(
+      connection,
+      tab.sessionId,
+      'Boolean(document.querySelector("[data-dictionary-record][data-record-id=\\"r008\\"]")) && Boolean(document.querySelector(".back-button"))',
+    );
+    await evaluate(connection, tab.sessionId, 'document.querySelector(".back-button")?.click()');
+    await waitForCondition(
+      connection,
+      tab.sessionId,
+      'Boolean(document.querySelector("[data-dictionary-record][data-record-id=\\"w026\\"]"))',
+    );
+    const tabResult = await evaluate(connection, tab.sessionId, [
+      '(() => {',
+      '  const panel = document.querySelector("[data-dictionary-panel]");',
+      '  const region = document.querySelector(".dictionary-scroll-region");',
+      '  const result = document.querySelector(".dictionary-result");',
+      '  const resultRect = result.getBoundingClientRect();',
+      '  const bar = document.querySelector(".dictionary-search-region");',
+      '  return {',
+      '    query: document.querySelector("[aria-label=\\"검색어\\"]").value,',
+      '    panelWidth: Math.round(panel.getBoundingClientRect().width),',
+      '    resultWidth: Math.round(resultRect.width),',
+      '    centerOffset: Math.round(Math.abs(resultRect.left + resultRect.width / 2 - window.innerWidth / 2)),',
+      '    regionMaxHeight: getComputedStyle(region).maxHeight,',
+      '    regionOverflowY: getComputedStyle(region).overflowY,',
+      '    barPosition: getComputedStyle(bar).position,',
+      '    searchRowWidth: Math.round(document.querySelector(".search-row").getBoundingClientRect().width),',
+      '    headwordSize: getComputedStyle(document.querySelector(".result-header h2")).fontSize,',
+      '    inputSize: getComputedStyle(document.querySelector(".search-input")).fontSize,',
+      '    definitionSize: getComputedStyle(document.querySelector(".definition-text")).fontSize,',
+      '    relationSize: getComputedStyle(document.querySelector(".relation-link")).fontSize,',
+      '    sectionTitleSize: getComputedStyle(document.querySelector(".result-section h3")).fontSize,',
+      '    footerSize: getComputedStyle(document.querySelector(".product-footer")).fontSize,',
+      '    hasTabLink: Boolean(document.querySelector("[data-tab-link]")),',
+      '    horizontalOverflow: document.documentElement.scrollWidth > window.innerWidth,',
+      '  };',
+      '})() ',
+    ].join('\n'));
+    await evaluate(connection, tab.sessionId, [
+      '(() => {',
+      '  const fixture = document.createElement("div");',
+      '  fixture.dataset.cftOverflowFixture = "true";',
+      '  fixture.style.cssText = "height: 2000px; flex: 0 0 2000px;";',
+      '  document.querySelector(".dictionary-scroll-region").append(fixture);',
+      '  window.scrollTo(0, 600);',
+      '  return true;',
+      '})() ',
+    ].join('\n'));
+    await waitForCondition(connection, tab.sessionId, 'document.querySelector("[data-dictionary-panel]").classList.contains("is-scrolled")');
+    const tabScroll = await evaluate(connection, tab.sessionId, [
+      '(() => ({',
+      '  scrollY: Math.round(window.scrollY),',
+      '  barTop: Math.round(document.querySelector(".dictionary-search-region").getBoundingClientRect().top),',
+      '  barShadow: getComputedStyle(document.querySelector(".dictionary-search-region")).boxShadow,',
+      '}))() ',
+    ].join('\n'));
+    await evaluate(connection, tab.sessionId, [
+      '(() => {',
+      '  document.querySelector("[data-cft-overflow-fixture]")?.remove();',
+      '  window.scrollTo(0, 0);',
+      '  return true;',
+      '})() ',
+    ].join('\n'));
+    await connection.command('Emulation.setDeviceMetricsOverride', {
+      width: 480, height: 800, deviceScaleFactor: 1, mobile: false,
+    }, tab.sessionId);
+    await waitForCondition(connection, tab.sessionId, 'window.innerWidth === 480');
+    const tabNarrow = await evaluate(connection, tab.sessionId, [
+      '(() => ({',
+      '  resultWidth: Math.round(document.querySelector(".dictionary-result").getBoundingClientRect().width),',
+      '  searchRowWidth: Math.round(document.querySelector(".search-row").getBoundingClientRect().width),',
+      '  horizontalOverflow: document.documentElement.scrollWidth > window.innerWidth,',
+      '}))() ',
+    ].join('\n'));
+    await connection.command('Emulation.setDeviceMetricsOverride', {
+      width: 1280, height: 800, deviceScaleFactor: 1, mobile: false,
+    }, tab.sessionId);
+
+    const secondTab = await createExtensionSession(connection, extensionId, 'tab.html');
+    extensionTargets.push(secondTab);
+    await evaluate(connection, secondTab.sessionId, [
+      '(() => {',
+      '  const input = document.querySelector("[aria-label=\\"검색어\\"]");',
+      '  input.value = "그리움";',
+      '  input.dispatchEvent(new Event("input", { bubbles: true }));',
+      '  input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));',
+      '  return true;',
+      '})() ',
+    ].join('\n'));
+    await waitForCondition(
+      connection,
+      secondTab.sessionId,
+      'Boolean(document.querySelector("[data-dictionary-record][data-record-id=\\"w004\\"]"))',
+    );
+    const tabIndependence = {
+      firstRecord: await evaluate(connection, tab.sessionId, 'document.querySelector("[data-dictionary-record]")?.dataset.recordId || ""'),
+      secondRecord: await evaluate(connection, secondTab.sessionId, 'document.querySelector("[data-dictionary-record]")?.dataset.recordId || ""'),
+    };
+    await connection.command('Target.closeTarget', { targetId: secondTab.targetId });
+    extensionTargets.splice(extensionTargets.indexOf(secondTab), 1);
+    await tabSearch('그리움', 'w004');
+    tabIndependence.afterCloseRecord = await evaluate(connection, tab.sessionId, 'document.querySelector("[data-dictionary-record]")?.dataset.recordId || ""');
+    tabIndependence.runtimeQueryOnly = await evaluate(connection, tab.sessionId, 'document.querySelector("[data-product-surface=\\"tab\\"]")?.dataset.runtimeQueryOnly || ""');
+
     const options = await createExtensionSession(connection, extensionId, 'options.html');
     extensionTargets.push(options);
     await waitForCondition(
@@ -1403,6 +1617,21 @@ export async function runCftProduct({
       '  backgroundColor: getComputedStyle(document.querySelector("[data-dictionary-panel]")).backgroundColor,',
       '  textColor: getComputedStyle(document.querySelector(".dictionary-result")).color,',
       '  searchButtonColor: getComputedStyle(document.querySelector(".search-button")).backgroundColor,',
+      '}))() ',
+    ].join('\n'));
+    // The already-open tab follows the saved settings without a reload.
+    await waitForCondition(
+      connection,
+      tab.sessionId,
+      'document.querySelector("[data-dictionary-panel]")?.dataset.backgroundPreset === "starry-night"',
+    );
+    const tabLiveSettings = await evaluate(connection, tab.sessionId, [
+      '(() => ({',
+      '  recordId: document.querySelector("[data-dictionary-record]")?.dataset.recordId || "",',
+      '  visibleGroups: [...document.querySelectorAll("[data-group-id]")].map((node) => node.dataset.groupId),',
+      '  backgroundColor: getComputedStyle(document.querySelector("[data-dictionary-panel]")).backgroundColor,',
+      '  pageBackground: getComputedStyle(document.documentElement).backgroundColor,',
+      '  textColor: getComputedStyle(document.querySelector(".dictionary-result")).color,',
       '}))() ',
     ].join('\n'));
     const optionsVersion = await evaluate(connection, options.sessionId, [
@@ -1623,6 +1852,60 @@ export async function runCftProduct({
     ) {
       throw new Error('Options version CFT assertions failed: ' + JSON.stringify(optionsVersion));
     }
+    if (
+      popupTabLink.text !== '크게 보기 ↗'
+      || !popupTabLink.afterSettings
+      || !popupTabLink.sameColor
+      || !popupTabLink.query
+      || tabStart.title !== 'Typewriter'
+      || tabStart.query !== ''
+      || !tabStart.inputFocused
+      || !tabStart.hasLogo
+      || tabStart.hasTabLink
+      || !tabStart.hasSettingsLink
+      || tabStart.panelWidth !== tabStart.viewportWidth
+      || tabStart.searchRowWidth !== 560
+      || Math.abs(tabStart.searchCenterRatio - 0.33) > 0.02
+      || tabStart.footerBottomGap !== 32
+      || tabStart.horizontalOverflow
+      || JSON.stringify(tabHomonym.selectedOptions) !== JSON.stringify(['false', 'true'])
+      || JSON.stringify(tabHomonym.visibleSenseIds) !== JSON.stringify(['w133-s2'])
+      || tabResult.query !== '담담'
+      || tabResult.panelWidth !== 1280
+      || tabResult.resultWidth !== 720
+      || tabResult.centerOffset > 1
+      || tabResult.regionMaxHeight !== 'none'
+      || tabResult.regionOverflowY !== 'visible'
+      || tabResult.barPosition !== 'sticky'
+      || tabResult.searchRowWidth !== 480
+      || tabResult.headwordSize !== '32px'
+      || tabResult.inputSize !== '18px'
+      || tabResult.definitionSize !== '16px'
+      || tabResult.relationSize !== '16px'
+      || tabResult.sectionTitleSize !== '14px'
+      || tabResult.footerSize !== '13px'
+      || tabResult.hasTabLink
+      || tabResult.horizontalOverflow
+      || tabScroll.scrollY !== 600
+      || tabScroll.barTop !== 0
+      || tabScroll.barShadow === 'none'
+      || tabNarrow.resultWidth !== 432
+      || tabNarrow.searchRowWidth !== 432
+      || tabNarrow.horizontalOverflow
+      || tabIndependence.firstRecord !== 'w026'
+      || tabIndependence.secondRecord !== 'w004'
+      || tabIndependence.afterCloseRecord !== 'w004'
+      || tabIndependence.runtimeQueryOnly !== '1'
+      || tabLiveSettings.recordId !== 'w004'
+      || JSON.stringify(tabLiveSettings.visibleGroups) !== JSON.stringify(['texture', 'association'])
+      || tabLiveSettings.backgroundColor !== 'rgb(32, 33, 36)'
+      || tabLiveSettings.pageBackground !== 'rgb(32, 33, 36)'
+      || tabLiveSettings.textColor !== 'rgb(232, 234, 237)'
+    ) {
+      throw new Error('Tab view CFT assertions failed: ' + JSON.stringify({
+        popupTabLink, tabStart, tabHomonym, tabResult, tabScroll, tabNarrow, tabIndependence, tabLiveSettings,
+      }));
+    }
     const prefix = 'chrome-extension://' + extensionId + '/';
     const nonExtensionRequests = observedEvents
       .filter((message) => message.method === 'Network.requestWillBeSent')
@@ -1661,6 +1944,14 @@ export async function runCftProduct({
       optionsReloaded,
       popupSettingsResult,
       optionsVersion,
+      popupTabLink,
+      tabStart,
+      tabHomonym,
+      tabResult,
+      tabScroll,
+      tabNarrow,
+      tabIndependence,
+      tabLiveSettings,
       nonExtensionRequests,
     };
   } finally {

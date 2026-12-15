@@ -184,5 +184,31 @@ export function createSettingsStore({ storage, fallbackStorage } = {}) {
       }
       return settings;
     },
+
+    // A long-lived surface (tab.html) follows settings saved elsewhere without a reload (#13380).
+    subscribe(listener) {
+      if (typeof listener !== 'function') return () => {};
+
+      if (extensionStorage) {
+        const onChanged = globalThis.chrome?.storage?.onChanged;
+        if (typeof onChanged?.addListener !== 'function') return () => {};
+
+        const handleChange = (changes, areaName) => {
+          if (areaName !== 'local' || !changes?.[SETTINGS_STORAGE_KEY]) return;
+          listener(normalizeSettings(changes[SETTINGS_STORAGE_KEY].newValue));
+        };
+        onChanged.addListener(handleChange);
+        return () => onChanged.removeListener?.(handleChange);
+      }
+
+      if (typeof globalThis.addEventListener !== 'function') return () => {};
+
+      const handleStorage = (event) => {
+        if (event.key !== SETTINGS_STORAGE_KEY) return;
+        listener(normalizeSettings(readFallbackStorage(fallback)));
+      };
+      globalThis.addEventListener('storage', handleStorage);
+      return () => globalThis.removeEventListener('storage', handleStorage);
+    },
   };
 }

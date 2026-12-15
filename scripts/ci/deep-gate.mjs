@@ -84,6 +84,7 @@ const KNOWN_NON_DEEP_ROOT_PATHS = Object.freeze([
   'dashboard',
   'popup.html',
   'options.html',
+  'tab.html',
   'vite.config.js',
   'vite.web.config.js',
   'pack.py',

@@ -18,6 +18,10 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
+  wide: {
+    type: Boolean,
+    default: false,
+  },
   interactive: {
     type: Boolean,
     default: true,
@@ -110,8 +114,17 @@ function pagedItems(sense, group) {
   return pageRelationItems(group.id, group.items, page);
 }
 
-function hasInlinePagination(group, page) {
+function hasPagination(group, page) {
   return props.interactive && isPagedRelationGroup(group.id) && page.pageCount > 1;
+}
+
+// The popup keeps its inline arrows; the wide tab layout shows the same controls beside the section title.
+function hasInlinePagination(group, page) {
+  return !props.wide && hasPagination(group, page);
+}
+
+function hasHeaderPagination(group, page) {
+  return props.wide && hasPagination(group, page);
 }
 
 // 뜻풀이 더보기: a meaning shows its first three definitions until expanded. The state is per displayed sense and is
@@ -206,7 +219,7 @@ defineExpose({ focusCandidate });
 <template>
   <article
     class="dictionary-result"
-    :class="{ 'is-compact': compact }"
+    :class="{ 'is-compact': compact, 'is-wide': wide }"
     data-dictionary-record
     :data-record-id="record.id"
     tabindex="-1"
@@ -286,7 +299,36 @@ defineExpose({ focusCandidate });
           }"
           :data-group-id="group.id"
         >
-          <h3>{{ group.label }}</h3>
+          <div
+            v-if="group.kind !== 'definition' && hasHeaderPagination(group, pagedItems(sense, group))"
+            class="section-header"
+          >
+            <h3>{{ group.label }}</h3>
+            <div
+              v-for="page in [pagedItems(sense, group)]"
+              :key="`${sense.id}-${group.id}-header-page`"
+              class="relation-pagination"
+            >
+              <button
+                class="relation-header-page-button"
+                type="button"
+                data-page-direction="previous"
+                :disabled="!page.hasPrevious"
+                :aria-label="`${group.label} 이전 20개`"
+                @click="changeRelationPage(sense, group, page.page - 1, $event)"
+              ><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8H3M6.5 4.5 3 8l3.5 3.5" /></svg></button>
+              <span class="relation-page-count" aria-hidden="true">{{ page.page }} / {{ page.pageCount }}</span>
+              <button
+                class="relation-header-page-button"
+                type="button"
+                data-page-direction="next"
+                :disabled="!page.hasNext"
+                :aria-label="`${group.label} 다음 20개`"
+                @click="changeRelationPage(sense, group, page.page + 1, $event)"
+              ><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9.5 4.5 13 8l-3.5 3.5" /></svg></button>
+            </div>
+          </div>
+          <h3 v-else>{{ group.label }}</h3>
           <template v-if="group.kind === 'definition'">
             <p
               v-for="(item, itemIndex) in visibleDefinitionItems(sense, group)"
@@ -354,7 +396,7 @@ defineExpose({ focusCandidate });
                 ><span class="relation-page-glyph" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4.2 8h7M8.5 5.1 11.4 8l-2.9 2.9" /></svg></span></button>
               </span>
               <span
-                v-if="hasInlinePagination(group, page)"
+                v-if="hasPagination(group, page)"
                 class="relation-page-status sr-only"
                 role="status"
                 aria-live="polite"
@@ -868,5 +910,169 @@ defineExpose({ focusCandidate });
 .dictionary-result.is-compact .sense-block + .sense-block {
   margin-top: 10.5px;
   padding-top: 10.5px;
+}
+.dictionary-result.is-wide .result-header {
+  min-height: 44px;
+}
+
+.dictionary-result.is-wide .result-header h2 {
+  font-size: 32px;
+  line-height: 44px;
+}
+
+.dictionary-result.is-wide .back-button {
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.dictionary-result.is-wide .result-divider {
+  margin: 16px 0;
+}
+
+.dictionary-result.is-wide .candidate-list {
+  min-width: 280px;
+  gap: 2px;
+  margin: 16px 0;
+  padding: 4px 14px 4px 12px;
+}
+
+.dictionary-result.is-wide .candidate-option {
+  min-height: 28px;
+  gap: 8px;
+  padding: 2px 0 2px 8px;
+  font-size: 16px;
+}
+
+.dictionary-result.is-wide .candidate-indicator {
+  height: 20px;
+}
+
+.dictionary-result.is-wide .sense-block + .sense-block {
+  margin-top: 24px;
+  padding-top: 24px;
+}
+
+.dictionary-result.is-wide .sense-label {
+  margin-bottom: 12px;
+  font-size: 13px;
+}
+
+.dictionary-result.is-wide .result-section {
+  gap: 8px;
+}
+
+.dictionary-result.is-wide .result-section + .result-section {
+  margin-top: 24px;
+}
+
+.dictionary-result.is-wide .result-section h3 {
+  font-size: 14px;
+  line-height: 24px;
+}
+
+.dictionary-result.is-wide .definition-text {
+  font-size: 16px;
+  line-height: 26px;
+}
+
+.dictionary-result.is-wide .definition-divider {
+  margin-top: 0;
+}
+
+.dictionary-result.is-wide .relation-list {
+  column-gap: 8px;
+  row-gap: 8px;
+}
+
+.dictionary-result.is-wide .relation-link {
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 24px;
+}
+
+.dictionary-result.is-wide .relation-separator {
+  font-size: 14px;
+  line-height: 24px;
+}
+
+.dictionary-result.is-wide .relation-more {
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.dictionary-result.is-wide .result-no-senses,
+.dictionary-result.is-wide .no-visible-groups {
+  font-size: 15px;
+  line-height: 24px;
+}
+
+.dictionary-result.is-wide .editorial-gap-note {
+  margin-top: 24px;
+  font-size: 14px;
+  line-height: 22px;
+}
+
+.section-header {
+  display: flex;
+  min-height: 24px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.relation-pagination {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 4px;
+  margin: -4px 0;
+}
+
+.relation-header-page-button {
+  display: inline-flex;
+  width: 32px;
+  height: 32px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--tw-color-accent-text);
+  cursor: pointer;
+}
+
+.relation-header-page-button svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.relation-header-page-button:hover:not(:disabled) {
+  background: var(--tw-color-hover);
+}
+
+.relation-header-page-button:disabled {
+  color: var(--tw-color-text-faint);
+  cursor: default;
+  opacity: 0.6;
+}
+
+.relation-header-page-button:focus-visible {
+  outline: 2px solid var(--tw-color-accent-text);
+  outline-offset: -2px;
+}
+
+.relation-page-count {
+  min-width: 26px;
+  color: var(--tw-color-text-muted);
+  font-size: 13px;
+  line-height: 16px;
+  text-align: center;
+  white-space: nowrap;
 }
 </style>
