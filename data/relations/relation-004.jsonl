@@ -10,7 +10,7 @@
 {"id":"w2921","sid":"w2921-s1","tid":"w390808","tsid":"w390808-s1","tp":"scene","rv":4,"ver":1,"fm":["겨울"],"rfm":["가습"]}
 {"id":"w2921","sid":"w2921-s1","tid":"w61228","tsid":"w61228-s1","tp":"association","rv":5,"ver":1,"fm":["난방"],"rfm":["가습"]}
 {"id":"w2921","sid":"w2921-s1","tt":"미스트","tp":"sensory","rv":3}
-{"id":"w2921","sid":"w2921-s1","tid":"w420280","tsid":"w420280-s1","tp":"sensory","rv":5,"ver":1,"fm":["마른기침"],"rfm":["가습"]}
+{"id":"w2921","sid":"w2921-s1","tid":"w420280","tsid":"w420280-s1","tp":"association","rv":5,"ver":1,"fm":["마른기침"],"rfm":["가습"]}
 {"id":"w2921","sid":"w2921-s1","tt":"촉촉","tp":"sensory","rv":3}
 {"id":"w2924","sid":"w2924-s1","tid":"w450648","tsid":"w450648-s1","tp":"near","rv":2,"ver":1,"fm":["승산"],"rfm":["가승하다"]}
 {"id":"w2924","sid":"w2924-s1","tid":"w450539","tsid":"w450539-s1","tp":"association","rv":3,"ver":1,"fm":["승자"],"rfm":["가승하다"]}
@@ -1308,7 +1308,6 @@
 {"id":"w3285","sid":"w3285-s1","tid":"w109950","tsid":"w109950-s1","tp":"near","rv":1,"ver":1,"fm":["말갈기"],"rfm":["갈기털"]}
 {"id":"w3285","sid":"w3285-s1","tt":"수사자","tp":"association","rv":7}
 {"id":"w3285","sid":"w3285-s1","tid":"w254678","tsid":"w254678-s1","tp":"association","rv":6,"ver":1,"fm":["위풍당당"],"rfm":["갈기털"]}
-{"id":"w3285","sid":"w3285-s1","tid":"w420369","tsid":"w420369-s1","tp":"near","rv":3,"ver":1,"fm":["말총"],"rfm":["갈기털"]}
 {"id":"w3305","sid":"w3305-s1","tid":"w90421","tsid":"w90421-s1","tp":"association","rv":3,"ver":1,"fm":["돼지우리"],"rfm":["가축우리"]}
 {"id":"w3305","sid":"w3305-s1","tid":"w497292","tsid":"w497292-s1","tp":"scene","rv":3,"ver":1,"fm":["토끼장"],"rfm":["가축우리"]}
 {"id":"w3305","sid":"w3305-s1","tid":"w119589","tsid":"w119589-s1","tp":"scene","rv":4,"ver":1,"fm":["목장"],"rfm":["가축우리"]}

@@ -1396,7 +1396,6 @@
 {"id":"w10753","sid":"w10753-s2","tid":"w494145","tsid":"w494145-s1","tp":"association","rv":4,"ver":1,"fm":["출입문"],"rfm":[]}
 {"id":"w10753","sid":"w10753-s2","tid":"w438858","tsid":"w438858-s1","tp":"association","rv":5,"ver":1,"fm":["사서"],"rfm":[]}
 {"id":"w10753","sid":"w10753-s2","tid":"w426789","tsid":"w426789-s1","tp":"scene","rv":2,"ver":1,"fm":["박물관"],"rfm":[]}
-{"id":"w10753","sid":"w10753-s2","tid":"w421116","tsid":"w421116-s1","tp":"scene","rv":5,"ver":1,"fm":["매표소"],"rfm":[]}
 {"id":"w10753","sid":"w10753-s2","tt":"안내데스크","tp":"scene","rv":6}
 {"id":"w10756","sid":"w10756-s1","tid":"w12933","tsid":"w12933-s1","tp":"association","rv":3,"ver":1,"fm":["건국"],"rfm":[]}
 {"id":"w10756","sid":"w10756-s1","tid":"w435440","tsid":"w435440-s3","tp":"association","rv":4,"ver":1,"fm":["뿌리"],"rfm":[]}
@@ -1627,7 +1626,6 @@
 {"id":"w10802","sid":"w10802-s2","tid":"w85301","tsid":"w85301-s1","tp":"scene","rv":3,"ver":1,"fm":["도서관"],"rfm":[]}
 {"id":"w10802","sid":"w10802-s2","tid":"w239360","tsid":"w239360-s1","tp":"scene","rv":3,"ver":1,"fm":["영화관"],"rfm":[]}
 {"id":"w10802","sid":"w10802-s2","tid":"w426789","tsid":"w426789-s1","tp":"scene","rv":3,"ver":1,"fm":["박물관"],"rfm":[]}
-{"id":"w10802","sid":"w10802-s2","tid":"w421116","tsid":"w421116-s1","tp":"scene","rv":6,"ver":1,"fm":["매표소"],"rfm":[]}
 {"id":"w10802","sid":"w10802-s2","tid":"w494145","tsid":"w494145-s1","tp":"association","rv":5,"ver":1,"fm":["출입문"],"rfm":[]}
 {"id":"w10802","sid":"w10802-s2","tt":"안내데스크","tp":"scene","rv":6}
 {"id":"w10802","sid":"w10802-s2","tt":"정기휴관","tp":"association","rv":6}
@@ -3373,11 +3371,9 @@
 {"id":"w11311","sid":"w11311-s1","tid":"w414907","tsid":"w414907-s1","tp":"near","rv":1,"ver":1,"fm":["더없다"],"rfm":[]}
 {"id":"w11311","sid":"w11311-s1","tid":"w44543","tsid":"w44543-s1","tp":"association","rv":4,"ver":1,"fm":["극한"],"rfm":[]}
 {"id":"w11312","sid":"w11312-s1","tid":"w527117","tsid":"w527117-s1","tp":"near","rv":4,"ver":1,"fm":["독 안에 든 쥐"],"rfm":[]}
-{"id":"w11312","sid":"w11312-s1","tid":"w420837","tsid":"w420837-s1","tp":"association","rv":5,"ver":1,"fm":["마비"],"rfm":[]}
 {"id":"w11312","sid":"w11312-s1","tid":"w479794","tsid":"w479794-s1","tp":"association","rv":5,"ver":1,"fm":["정지"],"rfm":[]}
 {"id":"w11312","sid":"w11312-s1","tid":"w54821","tsid":"w54821-s1","tp":"near","rv":3,"ver":1,"fm":["꼼짝없이"],"rfm":[]}
 {"id":"w11313","sid":"w11313-s1","tid":"w485260","tsid":"w485260-s1","tp":"near","rv":4,"ver":1,"fm":["진퇴양난"],"rfm":[]}
-{"id":"w11313","sid":"w11313-s1","tid":"w420837","tsid":"w420837-s1","tp":"association","rv":4,"ver":1,"fm":["마비"],"rfm":[]}
 {"id":"w11313","sid":"w11313-s1","tid":"w406650","tsid":"w406650-s1","tp":"near","rv":2,"ver":1,"fm":["꼼짝없다"],"rfm":[]}
 {"id":"w11313","sid":"w11313-s1","tid":"w461713","tsid":"w461713-s1","tp":"association","rv":5,"ver":1,"fm":["올가미"],"rfm":[]}
 {"id":"w11313","sid":"w11313-s1","tid":"w429177","tsid":"w429177-s2","tp":"association","rv":6,"ver":1,"fm":["벽"],"rfm":[]}
@@ -3801,9 +3797,7 @@
 {"id":"w11434","sid":"w11434-s1","tid":"w473463","tsid":"w473463-s1","tp":"association","rv":5,"ver":1,"fm":["유권자"],"rfm":[]}
 {"id":"w11435","sid":"w11435-s1","tt":"심폐소생술","tp":"association","rv":5}
 {"id":"w11435","sid":"w11435-s1","tid":"w376707","tsid":"w376707-s2","tp":"scene","rv":6,"ver":1,"fm":["혼수"],"rfm":[]}
-{"id":"w11435","sid":"w11435-s1","tid":"w420934","tsid":"w420934-s1","tp":"sensory","rv":6,"ver":1,"fm":["맥박"],"rfm":[]}
 {"id":"w11436","sid":"w11436-s1","tt":"심폐소생술","tp":"association","rv":5}
-{"id":"w11436","sid":"w11436-s1","tid":"w420934","tsid":"w420934-s1","tp":"sensory","rv":6,"ver":1,"fm":["맥박"],"rfm":[]}
 {"id":"w11437","sid":"w11437-s1","tid":"w506076","tsid":"w506076-s3","tp":"near","rv":1,"ver":1,"fm":["회춘"],"rfm":[]}
 {"id":"w11437","sid":"w11437-s1","tt":"회춘술","tp":"association","rv":5}
 {"id":"w11437","sid":"w11437-s1","tid":"w402899","tsid":"w402899-s1","tp":"association","rv":5,"ver":1,"fm":["노화"],"rfm":[]}
@@ -3910,7 +3904,6 @@
 {"id":"w11466","sid":"w11466-s1","tid":"w202479","tsid":"w202479-s1","tp":"association","rv":4,"ver":1,"fm":["심장판막"],"rfm":[]}
 {"id":"w11466","sid":"w11466-s1","tid":"w386233","tsid":"w386233-s1","tp":"association","rv":5,"ver":1,"fm":["흉골"],"rfm":[]}
 {"id":"w11466","sid":"w11466-s1","tid":"w202457","tsid":"w202457-s1","tp":"association","rv":3,"ver":1,"fm":["심장외과"],"rfm":[]}
-{"id":"w11466","sid":"w11466-s1","tid":"w420934","tsid":"w420934-s1","tp":"sensory","rv":7,"ver":1,"fm":["맥박"],"rfm":[]}
 {"id":"w11466","sid":"w11466-s1","tid":"w434462","tsid":"w434462-s1","tp":"association","rv":4,"ver":1,"fm":["봉합"],"rfm":[]}
 {"id":"w11467","sid":"w11467-s1","tid":"w508298","tsid":"w508298-s1","tp":"association","rv":3,"ver":1,"fm":["회개"],"rfm":[]}
 {"id":"w11467","sid":"w11467-s1","tid":"w442803","tsid":"w442803-s2","tp":"near","rv":2,"ver":1,"fm":["새사람"],"rfm":[]}
