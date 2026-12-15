@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 
 import { MEANING_RELATION_ORIGINS } from '../../src/runtime/dictionary-contract.js';
+import { canonicalShardOfFile, listCanonicalShardFiles } from '../lib/canonical-shards.mjs';
 import { AdmissionVerifyError, buildCanonicalIndex, createRelationDuplicateIndex, validateRelationRows } from '../relation/admission.mjs';
 import { deserializeRelationRow, isText, relationTextKey } from '../relation/persisted-jsonl.mjs';
 
@@ -58,16 +59,16 @@ export async function loadApprovedRelationFiles(directory) {
   return files;
 }
 
-/** Sense IDs owned by each Canonical shard file (`stdict-NNNN.jsonl` -> `NNN`); a source sense belongs to the shard that stores it. */
+/** Sense IDs owned by each Canonical shard file (`<dictionary>-NNNN.jsonl` -> `NNN`); a source sense belongs to the shard that stores it. */
 export async function loadShardSenseIds(canonicalDirectory) {
   const owners = new Map();
-  for (const name of readdirSync(canonicalDirectory).filter((item) => /^stdict-\d{4}\.jsonl$/u.test(item)).sort()) {
+  for (const { name, shard } of listCanonicalShardFiles(canonicalDirectory)) {
     const senseIds = new Set();
     for (const line of (await readFile(path.join(canonicalDirectory, name), 'utf8')).split(/\r?\n/u)) {
       if (line.length === 0) continue;
       for (const sense of JSON.parse(line).senses ?? []) senseIds.add(sense.id);
     }
-    owners.set(name.slice('stdict-0'.length, -'.jsonl'.length), senseIds);
+    owners.set(shard, senseIds);
   }
   return owners;
 }
@@ -75,14 +76,20 @@ export async function loadShardSenseIds(canonicalDirectory) {
 /** Build source-shard ownership from the already loaded Canonical record infos. */
 export function buildShardSenseIdsFromCanonicalRecords(recordInfos) {
   const owners = new Map();
+  const fileOfShard = new Map();
   for (const recordInfo of recordInfos) {
     const record = recordInfo.record ?? recordInfo;
     const fileName = path.basename(recordInfo.filePath ?? '');
-    const match = /^stdict-0(\d{3})\.jsonl$/u.exec(fileName);
-    if (!match) throw new Error(`Canonical record ${record.id} has no recognized source shard file.`);
-    const senseIds = owners.get(match[1]) ?? new Set();
+    const shard = canonicalShardOfFile(fileName);
+    if (!shard) throw new Error(`Canonical record ${record.id} has no recognized source shard file.`);
+    // One shard number pairs one Relation file, so two dictionaries' files may not share it (#13351).
+    if ((fileOfShard.get(shard) ?? fileName) !== fileName) {
+      throw new Error(`Canonical shard number ${shard} is used by both ${fileOfShard.get(shard)} and ${fileName}`);
+    }
+    fileOfShard.set(shard, fileName);
+    const senseIds = owners.get(shard) ?? new Set();
     for (const sense of record.senses ?? []) senseIds.add(sense.id);
-    owners.set(match[1], senseIds);
+    owners.set(shard, senseIds);
   }
   return owners;
 }
@@ -233,7 +240,7 @@ export async function validateScannedApprovedRelations(scanned, { index, shardSe
   for (let fileNumber = 0; fileNumber < scanned.files.length; fileNumber += 1) {
     const { shard, rows } = await readApprovedRelationFile(scanned.files[fileNumber]);
     const owned = shardSenseIds?.get(shard);
-    if (!owned) throw new Error(`relation-${shard}.jsonl: no Canonical shard stdict-0${shard}.jsonl owns this file`);
+    if (!owned) throw new Error(`relation-${shard}.jsonl: no Canonical shard ${shard} file owns this file`);
     duplicates.setScope(fileNumber);
     try {
       validateRelationRows({ relationRows: rows.map(({ row }) => row), index, shardSenseIds: owned, duplicateIndex: duplicates });

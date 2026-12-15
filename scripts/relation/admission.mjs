@@ -4,6 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { buildTargetIndex, parseArrowReference, resolveArrowTarget } from '../build/gloss-arrow-reference.mjs';
+import { canonicalShardPath, listCanonicalShardFiles } from '../lib/canonical-shards.mjs';
 import { CANDIDATE_BATCH_SIZE, normalizeCandidate, parseCandidateJsonl, validateCandidateBatch } from './candidate-contract.mjs';
 import {
   ADMISSION_TYPES, ASSIGNED_ID_ROW_KEYS, DROP_REASONS, DROP_ROW_KEYS, LEGACY_ID_ROW_KEYS, TEXT_ROW_KEYS, isText,
@@ -69,7 +70,7 @@ export function sourceRootReferenceGloss(sense, index, references) {
   return `${row.root_word}: ${row.root_gloss} (${derivative.record.lemma}: ${derivative.sense.gloss})`;
 }
 
-export const shardCanonicalPath = (shard, root = REPOSITORY_DIRECTORY) => path.join(root, 'data/canonical', `stdict-${shard.padStart(4, '0')}.jsonl`);
+export const shardCanonicalPath = (shard, root = REPOSITORY_DIRECTORY) => canonicalShardPath(root, shard);
 export const shardRelationPath = (shard, root = REPOSITORY_DIRECTORY) => path.join(root, 'data/relations', `relation-${shard}.jsonl`);
 export const shardDropPath = (shard, root = REPOSITORY_DIRECTORY) => path.join(root, 'data/relation-drops', `drop-${shard}.jsonl`);
 
@@ -892,9 +893,8 @@ async function readJsonl(file) {
 
 export async function loadAllCanonical(root = REPOSITORY_DIRECTORY) {
   const directory = path.join(root, 'data/canonical');
-  const files = (await readdir(directory)).filter((name) => /^stdict-\d{4}\.jsonl$/u.test(name)).sort();
   const rows = [];
-  for (const file of files) rows.push(...await readJsonl(path.join(directory, file)));
+  for (const { name } of listCanonicalShardFiles(directory)) rows.push(...await readJsonl(path.join(directory, name)));
   return rows;
 }
 

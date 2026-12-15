@@ -4,6 +4,7 @@ import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 
 import { classifyChangedPathDiff } from './changed-files.mjs';
+import { canonicalShardPath } from '../lib/canonical-shards.mjs';
 import { validateCandidatePaths } from '../relation/candidate-contract.mjs';
 
 /*
@@ -19,7 +20,7 @@ const RELATION_LANE_PATH = /^data\/(?:relations\/relation|relation-drops\/drop)-
 function checkCandidatePath(filePath) {
   const root = path.resolve('/typewriter');
   const shard = /^(\d{3})_/u.exec(path.posix.basename(filePath))?.[1] ?? '000';
-  validateCandidatePaths(path.join(root, `data/canonical/stdict-${shard.padStart(4, '0')}.jsonl`), path.join(root, filePath), { repositoryDirectory: root });
+  validateCandidatePaths(canonicalShardPath(root, shard), path.join(root, filePath), { repositoryDirectory: root });
 }
 
 /** Check the allowed changed-file scope of a pure data PR; throws with every rejected path. */

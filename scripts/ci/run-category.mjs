@@ -32,6 +32,7 @@ import {
   listApprovedRelationFiles,
   validateApprovedRelationRows,
 } from '../build/authored-relations.mjs';
+import { canonicalShardOfFile } from '../lib/canonical-shards.mjs';
 import { buildCanonicalRelationFormIndex } from '../relation/admission.mjs';
 import { validateStoredRelationInputs } from '../validate/stored-relation-inputs.mjs';
 import { runGlobalCanonicalAudit } from './global-canonical-audit.mjs';
@@ -500,7 +501,7 @@ async function runInProcessCheck(name, context, { repositoryDirectory = REPOSITO
   if (name === 'stored-relation-inputs') {
     const canonicalShards = new Map();
     for (const recordInfo of canonicalContext.records) {
-      const shard = /^stdict-0(\d{3})\.jsonl$/u.exec(path.basename(recordInfo.filePath))?.[1];
+      const shard = canonicalShardOfFile(recordInfo.filePath);
       if (!canonicalShards.has(shard)) canonicalShards.set(shard, []);
       canonicalShards.get(shard).push(recordInfo.record ?? recordInfo);
     }

@@ -22,6 +22,8 @@ pnpm run build: Canonical + 최종 Relations → Full / Lite SQLite
 
 기존 `data/canonical/stdict-0001.jsonl` ~ `stdict-0428.jsonl`의 **428개 샤드, 427,583레코드**를 그대로 사용한다. 샤드마다 Canonical **500레코드(행)씩** 배치로 분할한다. sense 500개 단위가 아니다. 동음이의어 record는 구분하고, 한 record의 모든 sense는 함께 처리한다.
 
+**Canonical 샤드 이름(#13351):** 샤드 파일은 `data/canonical/<사전>-<NNNN>.jsonl`이다. 앞부분은 `config/canonical-dictionaries.json`에 등록한 사전(앞부분, `source` 값, 출처·라이선스, Record·Sense ID 규칙)이고, 번호는 사전 구분 없이 하나의 일련번호로 한 번만 쓴다. 같은 번호의 `relation-SSS.jsonl`·`selection-SSS.jsonl`이 그 샤드와 짝을 이룬다. Record·Sense ID는 모든 Canonical 파일을 통틀어 유일하다. 우리말샘은 `opendict-0429`·`opendict-0430`이다. `scripts/stdict/build-shard.mjs`는 표준국어대사전 최초 전체 적재 전용이며, 이후 어느 사전의 추가분이든 추가된 항목만 다음 빈 번호의 새 샤드로 붙인다. 이 문서의 Stage 1~3 기록과 War Room S/D 라인 범위는 표준국어대사전 001~428 그대로다.
+
 - 샤드 001~427: 각각 1,000레코드 → 배치 `01`(Canonical 1~500행), `02`(501~1000행).
 - 샤드 428: 583레코드 → 배치 `01`(500레코드), `02`(마지막 83레코드).
 - 총 **856개 배치**. 순서는 샤드 번호 → 샤드 내 Canonical 행 위치다. record ID가 연속된다는 가정은 하지 않는다.
@@ -326,7 +328,7 @@ D4([#13329](https://github.com/neverworkalone/typewriter/issues/13329))는 D3 �
 - **결정적 정산(`apply`, HEAD 기준):** `L` 하나씩 순서대로 — 대상이 출발과 같은 record면 **자기 참조 DROP**, 같은 Sense 쌍(정·역)이 자기 파일·대상 샤드 파일·공식 STDICT 관계에 이미 있거나 앞선 전환이 같은 쌍을 차지했으면 **중복 DROP**(기존 Link 보존, Type·Tier 무관), 공용 규칙이 거부하면(§5-E 띄어쓰기, `e` 끝점, `action` 대상 품사) **KEEP**(정책 완화 없음), 그 밖에는 **전환**(text drop + ID add 한 묶음). prepare 이후 그 행의 Type·Tier가 바뀌었으면 최신 값을 보존하고 판정을 적용하지 않는다(미완료로 집계).
 - **verify(`d4-scope`):** 보존 판정으로 PR base의 자기 파일에 같은 계획을 다시 계산해, `relation-SSS.jsonl` 하나만·Set 없음·모든 drop/add가 계획에 있고(add는 짝 text의 Type·Tier 그대로)·계획이 빠짐없이 반영됐는지 본다. 최신 승인 키(D1 `latestKeys`)는 base 값이어야 하고, 그 키가 걸린 전환은 drop과 add 모두 빠져야 한다(반쪽 전환 금지).
 - **집계:** apply 결과 `senses`는 상호 배타적인 최종 처리 수다: `text_only`(전체), `spaced`, `joined`, `linked_direct`·`linked_search`·`linked_restored`, `self`, `duplicate`, `kept`, `blocked_spacing`·`blocked_excluded`·`blocked_action`(KEEP), `policy_skipped`, `withdrawn`·`unjudged`(미완료). PR 본문은 여기에 Input/Cached/Output/Reasoning 토큰과 시간을 더한다(`RefineSpec.cost_report`).
-- **S5와 동시 생산:** D4는 S5 전체 완료를 기다리지 않고 같은 샤드의 S5 완료(`s5_ok_SSS`)를 따라간다. 아직이면 라인을 멈추지 않고 대기·폴링한다(`RefineSpec.gate_waits`). 키 충돌은 §5-C의 공용 replay가 맡는다: 전환은 원자적이고, S5가 먼저 지우거나 Type·Tier를 바꾼 text는 복원·이중 생성하지 않으며, 최신 쪽(다른 샤드 포함)에 같은 쌍이 생겼으면 text만 DROP한다. 반대로 D4가 먼저 전환한 text에 대한 S5 편집은 유일하게 식별될 때 새 ID Link로 이월된다.
+- **착수 순서(2026-12-15 오너 결정):** S5 전체 완료 → Canonical 샤드 준비(#13351) → 우리말샘 편입과 그 Relation 작업 → D4. 그래서 D4의 Canonical 조회(`lookup`·후보 계산)는 편입된 우리말샘 샤드를 포함한 모든 등록 샤드를 본다. 같은 샤드의 S5 완료(`s5_ok_SSS`) 게이트(`RefineSpec.gate_waits`)는 안전장치로 남는다. S5와 겹쳐 생긴 키 충돌은 §5-C의 공용 replay가 맡는다: 전환은 원자적이고, S5가 먼저 지우거나 Type·Tier를 바꾼 text는 복원·이중 생성하지 않으며, 최신 쪽(다른 샤드 포함)에 같은 쌍이 생겼으면 text만 DROP한다. 반대로 D4가 먼저 전환한 text에 대한 S5 편집은 유일하게 식별될 때 새 ID Link로 이월된다.
 - **착수·운영:** D 라인에서 D3 최종 완료 뒤 001→428 순차. `assignments.d4`가 없으면 `assignments.d1`(모델·effort·permission_profile·fast)을 쓴다(`profile_fallback`). 하드코딩 모델은 없고 D1 설정은 바뀌지 않는다. 실생산은 오너 지시로 시작한다.
 - **PR·리뷰:** `[D4/<Model>] SSS`, `Refs #13329`(닫지 않는다), 자기 `relation-SSS.jsonl` 하나. 리뷰는 S4/S5와 같은 형식·기술 리뷰다(`docs/review/prompts/d4.md`). 리뷰 수정(FIXING)은 `amend` 문법 `L <source_sense_id> "<text>" <sense_id> [<원형>]`·`X …`·`K …`로 보존 판정을 고치고, base에서 전체 계획을 다시 계산해 checkpoint와 함께 설치한다.
 

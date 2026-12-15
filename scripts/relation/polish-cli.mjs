@@ -42,6 +42,7 @@ import {
   validateRelationRows,
   verifyAccounting,
 } from './admission.mjs';
+import { listCanonicalShardFiles } from '../lib/canonical-shards.mjs';
 import { parseCandidateJsonl } from './candidate-contract.mjs';
 import {
   deserializeDropRow, deserializeRelationRow, exclusionKey, isExclusionRow, parseDropExclusionJsonlLinesMatching,
@@ -97,8 +98,7 @@ export async function loadCanonical(root) {
   const rows = [];
   const shardOfSense = new Map();
   const rowsByShard = new Map();
-  for (const name of (await readdir(directory)).filter((item) => /^stdict-\d{4}\.jsonl$/u.test(item)).sort()) {
-    const shard = name.slice('stdict-0'.length, -'.jsonl'.length);
+  for (const { name, shard } of listCanonicalShardFiles(directory)) {
     const shardRows = parseCandidateJsonl(await readFile(path.join(directory, name), 'utf8'), name);
     rowsByShard.set(shard, shardRows);
     for (const record of shardRows) {

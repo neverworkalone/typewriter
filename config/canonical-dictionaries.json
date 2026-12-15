@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "description": "Licensed dictionaries whose converted records are stored as Canonical shards (#13351). A shard file is data/canonical/<prefix>-<NNNN>.jsonl; the number is one serial across every dictionary and pairs the shard with data/relations/relation-<NNN>.jsonl and data/relation-selection/selection-<NNN>.jsonl. A new dictionary or a later addition takes the next free number. Records carry the dictionary's source value.",
+  "dictionaries": [
+    {
+      "prefix": "stdict",
+      "source": "stdict",
+      "name": "표준국어대사전",
+      "provider": "국립국어원",
+      "site": "https://stdict.korean.go.kr/",
+      "copyright_policy": "https://stdict.korean.go.kr/join/copyrightPolicy.do",
+      "license": "CC BY-SA 2.0 KR",
+      "record_id": "w<target_code>",
+      "sense_id": "<Record ID>-s<n>"
+    },
+    {
+      "prefix": "opendict",
+      "source": "opendict",
+      "name": "우리말샘",
+      "provider": "국립국어원",
+      "site": "https://opendict.korean.go.kr/",
+      "copyright_policy": "https://opendict.korean.go.kr/service/copyrightPolicy",
+      "license": "CC BY-SA 2.0 KR",
+      "record_id": "w<target_code of the headword's first Sense>",
+      "sense_id": "<Record ID>-s<n>"
+    }
+  ]
+}

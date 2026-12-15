@@ -5,10 +5,12 @@
 // The model sees shard-local record numbers (1-based index into that file's records) and Sense order numbers only;
 // `save` joins each answer letter k of record n to `records[n-1].senses[k-1].id` of that same array. No ID is
 // reconstructed or guessed, and no hash/receipt/mapping ledger exists.
-import { readdir, readFile, rename, writeFile, mkdir } from 'node:fs/promises';
+import { readFile, rename, writeFile, mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
+
+import { canonicalShardPath, listCanonicalShardFiles } from '../lib/canonical-shards.mjs';
 
 export const REPOSITORY_DIRECTORY = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 export const DECISIONS = Object.freeze(['p', 's', 'e']);
@@ -24,7 +26,7 @@ export function assertShard(shard) {
   return shard;
 }
 
-export const canonicalPath = (root, shard) => path.join(root, 'data/canonical', `stdict-${shard.padStart(4, '0')}.jsonl`);
+export const canonicalPath = (root, shard) => canonicalShardPath(root, shard);
 export const selectionPath = (root, shard) => path.join(root, 'data/relation-selection', `selection-${shard}.jsonl`);
 
 export function parseShardRecords(text, label = 'canonical') {
@@ -208,8 +210,7 @@ export async function canonicalShards(root) {
   const directory = path.join(root, 'data/canonical');
   const shardOfSense = new Map();
   const rowsByShard = new Map();
-  for (const name of (await readdir(directory)).filter((item) => /^stdict-\d{4}\.jsonl$/u.test(item)).sort()) {
-    const shard = name.slice('stdict-0'.length, -'.jsonl'.length);
+  for (const { name, shard } of listCanonicalShardFiles(directory)) {
     const records = parseShardRecords(await readFile(path.join(directory, name), 'utf8'), name);
     rowsByShard.set(shard, records);
     for (const record of records) for (const sense of record.senses) shardOfSense.set(sense.id, shard);

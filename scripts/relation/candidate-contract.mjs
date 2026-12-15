@@ -1,7 +1,9 @@
-import { readFile, readdir } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+
+import { canonicalShardPath, listCanonicalShardFiles } from '../lib/canonical-shards.mjs';
 
 export const CANDIDATE_BATCH_SIZE = 500;
 const REPOSITORY_DIRECTORY = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -69,9 +71,7 @@ export function matchingSourceOrthographicForm(candidate, lemma, searchForms, ca
 /** Read the exact Canonical lemmas used to distinguish independent lexical targets from source spelling aliases. */
 export async function loadCanonicalLemmaForms(repositoryDirectory = REPOSITORY_DIRECTORY) {
   const canonicalDirectory = path.resolve(repositoryDirectory, 'data/canonical');
-  const names = (await readdir(canonicalDirectory))
-    .filter((name) => /^stdict-\d{4}\.jsonl$/u.test(name))
-    .sort();
+  const names = listCanonicalShardFiles(canonicalDirectory).map((file) => file.name);
   if (names.length === 0) fail(`${canonicalDirectory} contains no Canonical shards`);
 
   const forms = new Set();
@@ -390,8 +390,7 @@ export function validateCandidatePaths(canonicalPath, candidatePath, { repositor
   const match = /^(\d{3})_(01|02)_[a-d]_[a-z0-9_-]+\.jsonl$/u.exec(candidateName);
   if (!match) fail(`${candidateName} does not follow the Candidate v1 filename contract`);
   const [, shard, batch] = match;
-  const canonicalShard = shard.padStart(4, '0');
-  const expectedCanonicalPath = path.resolve(repositoryDirectory, 'data/canonical', `stdict-${canonicalShard}.jsonl`);
+  const expectedCanonicalPath = path.resolve(canonicalShardPath(repositoryDirectory, shard));
   if (path.resolve(canonicalPath) !== expectedCanonicalPath) {
     fail(`${candidateName} must be checked against ${path.relative(repositoryDirectory, expectedCanonicalPath)}`);
   }

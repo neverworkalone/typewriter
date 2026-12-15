@@ -5,6 +5,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { validateCandidateFiles } from './candidate-contract.mjs';
 import { GIT_MAX_BUFFER } from '../ci/git-limits.mjs';
+import { canonicalShardPath } from '../lib/canonical-shards.mjs';
 
 const REPOSITORY_DIRECTORY = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const CANDIDATE_ROOT = 'data/relation-candidates/';
@@ -61,11 +62,7 @@ export async function validateChangedCandidateFiles(baseSha, headSha, {
 
     const candidateName = path.posix.basename(candidateRelativePath);
     const filenameShard = /^(\d{3})_/u.exec(candidateName)?.[1] ?? '000';
-    const canonicalPath = path.resolve(
-      repositoryDirectory,
-      'data/canonical',
-      `stdict-${filenameShard.padStart(4, '0')}.jsonl`,
-    );
+    const canonicalPath = path.resolve(canonicalShardPath(repositoryDirectory, filenameShard));
     const candidatePath = path.resolve(repositoryDirectory, candidateRelativePath);
     // Stage 1 applies unconditional source-lemma containment before the search-form alias branch, so the bound
     // Canonical shard's own lemmas are sufficient; no full Canonical lemma read is needed (#5807).
