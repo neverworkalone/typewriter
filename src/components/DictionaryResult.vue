@@ -383,11 +383,11 @@ defineExpose({ focusCandidate });
 <style scoped>
 .dictionary-result {
   width: 100%;
-  color: #2b2927;
+  color: var(--tw-color-text);
 }
 
 .dictionary-result:focus-visible {
-  outline: 2px solid #7e433e;
+  outline: 2px solid var(--tw-color-accent-text);
   outline-offset: 3px;
   border-radius: 3px;
 }
@@ -413,7 +413,7 @@ defineExpose({ focusCandidate });
   padding: 0;
   border: 0;
   background: transparent;
-  color: #7e433e;
+  color: var(--tw-color-accent-text);
   cursor: pointer;
   font: inherit;
   font-size: 14px;
@@ -423,7 +423,7 @@ defineExpose({ focusCandidate });
 }
 
 .back-button:focus-visible {
-  outline: 2px solid #7e433e;
+  outline: 2px solid var(--tw-color-accent-text);
   outline-offset: 2px;
   border-radius: 2px;
 }
@@ -432,7 +432,7 @@ defineExpose({ focusCandidate });
 .definition-divider {
   width: 100%;
   height: 1px;
-  background: #e1ddda;
+  background: var(--tw-color-divider);
 }
 
 .result-divider {
@@ -449,9 +449,9 @@ defineExpose({ focusCandidate });
   align-self: flex-start;
   margin: 8px 0 9px;
   padding: 2px 10px 2px 9px;
-  border: 1px solid #e1ddda;
+  border: 1px solid var(--tw-color-border);
   border-radius: 8px;
-  background: #fff;
+  background: var(--tw-color-surface);
 }
 
 .candidate-option {
@@ -464,7 +464,7 @@ defineExpose({ focusCandidate });
   padding: 2px 0 2px 7px;
   border: 0;
   background: transparent;
-  color: #7e433e;
+  color: var(--tw-color-accent-text);
   cursor: pointer;
   font: inherit;
   font-size: 13px;
@@ -473,7 +473,7 @@ defineExpose({ focusCandidate });
 }
 
 .candidate-option.is-selected {
-  color: #2b2927;
+  color: var(--tw-color-text);
   font-weight: 500;
 }
 
@@ -486,7 +486,7 @@ defineExpose({ focusCandidate });
 }
 
 .candidate-option.is-selected .candidate-indicator {
-  background: #e5534b;
+  background: var(--tw-color-accent);
 }
 
 .candidate-label {
@@ -498,7 +498,7 @@ defineExpose({ focusCandidate });
 }
 
 .candidate-option:focus-visible {
-  outline: 2px solid #7e433e;
+  outline: 2px solid var(--tw-color-accent-text);
   outline-offset: 2px;
   border-radius: 2px;
 }
@@ -506,12 +506,12 @@ defineExpose({ focusCandidate });
 .sense-block + .sense-block {
   margin-top: 12px;
   padding-top: 12px;
-  border-top: 1px solid #e1ddda;
+  border-top: 1px solid var(--tw-color-divider);
 }
 
 .sense-label {
   margin-bottom: 6px;
-  color: #5f5955;
+  color: var(--tw-color-text-secondary);
   font-size: 11px;
   font-weight: 700;
 }
@@ -531,7 +531,7 @@ defineExpose({ focusCandidate });
 
 .result-section h3 {
   margin: 0;
-  color: #5f5955;
+  color: var(--tw-color-text-secondary);
   font-size: 12px;
   font-weight: 700;
   line-height: 14px;
@@ -540,14 +540,14 @@ defineExpose({ focusCandidate });
 
 .definition-text {
   margin: 0;
-  color: #2b2927;
+  color: var(--tw-color-text);
   font-size: 14px;
   line-height: 22px;
   overflow-wrap: anywhere;
 }
 
 .definition-number {
-  color: #77716b;
+  color: var(--tw-color-text-muted);
 }
 
 .definition-divider {
@@ -600,7 +600,7 @@ defineExpose({ focusCandidate });
   padding: 0;
   border: 0;
   background: transparent;
-  color: #7e433e;
+  color: var(--tw-color-accent-text);
   cursor: pointer;
   font: inherit;
   font-size: 14px;
@@ -614,7 +614,7 @@ defineExpose({ focusCandidate });
   padding: 0;
   border: 0;
   background: transparent;
-  color: #5f5955;
+  color: var(--tw-color-text-secondary);
   cursor: pointer;
   font: inherit;
   font-size: 12px;
@@ -622,11 +622,11 @@ defineExpose({ focusCandidate });
 }
 
 .relation-more:hover {
-  color: #7e433e;
+  color: var(--tw-color-accent-text);
 }
 
 .relation-more:focus-visible {
-  outline: 2px solid #7e433e;
+  outline: 2px solid var(--tw-color-accent-text);
   outline-offset: 2px;
   border-radius: 2px;
 }
@@ -644,7 +644,7 @@ defineExpose({ focusCandidate });
   padding: 0;
   border: 0;
   background: transparent;
-  color: #7e433e;
+  color: var(--tw-color-accent-text);
   cursor: pointer;
   font: inherit;
   font-size: 18px;
@@ -668,8 +668,8 @@ defineExpose({ focusCandidate });
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  background: #f2e8e4;
-  color: #8e5b54;
+  background: var(--tw-color-page-glyph);
+  color: var(--tw-color-page-glyph-text);
   transform: translateY(7.5px);
 }
 
@@ -684,8 +684,8 @@ defineExpose({ focusCandidate });
 }
 
 .relation-page-button:hover .relation-page-glyph {
-  background: #e8d6d0;
-  color: #7e433e;
+  background: var(--tw-color-page-glyph-hover);
+  color: var(--tw-color-accent-text);
 }
 
 .relation-entry.has-previous-page > .relation-page-button .relation-page-glyph {
@@ -708,7 +708,7 @@ defineExpose({ focusCandidate });
 .relation-page-button:focus-visible .relation-page-glyph::after {
   position: absolute;
   inset: -4px;
-  border: 2px solid #7e433e;
+  border: 2px solid var(--tw-color-accent-text);
   border-radius: 50%;
   content: '';
   pointer-events: none;
@@ -740,7 +740,7 @@ defineExpose({ focusCandidate });
 }
 
 .relation-link.is-static {
-  color: #2b2927;
+  color: var(--tw-color-text);
   cursor: default;
   font-weight: 400;
 }
@@ -750,14 +750,14 @@ defineExpose({ focusCandidate });
 }
 
 .relation-link:focus-visible {
-  outline: 2px solid #7e433e;
+  outline: 2px solid var(--tw-color-accent-text);
   outline-offset: 2px;
   border-radius: 2px;
 }
 
 .relation-separator {
   margin-left: -4px;
-  color: #968f89;
+  color: var(--tw-color-text-faint);
   font-size: 12px;
   line-height: 14px;
 }
@@ -766,7 +766,7 @@ defineExpose({ focusCandidate });
 .no-visible-groups,
 .editorial-gap-note {
   margin: 0;
-  color: #77716b;
+  color: var(--tw-color-text-muted);
   font-size: 13px;
   line-height: 20px;
 }

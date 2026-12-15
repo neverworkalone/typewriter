@@ -451,6 +451,22 @@ defineExpose({ focusSearch });
 
 <style scoped>
 .dictionary-panel {
+  --tw-color-text: #2b2927;
+  --tw-color-text-secondary: #5f5955;
+  --tw-color-text-muted: #77716b;
+  --tw-color-text-faint: #968f89;
+  --tw-color-surface: #fff;
+  --tw-color-border: #e1ddda;
+  --tw-color-divider: #e1ddda;
+  --tw-color-footer-divider: #d8d3cf;
+  --tw-color-hover: rgba(126, 67, 62, 0.08);
+  --tw-color-accent: #e5534b;
+  --tw-color-on-accent: #fff;
+  --tw-color-accent-text: #7e433e;
+  --tw-color-page-glyph: #f2e8e4;
+  --tw-color-page-glyph-hover: #e8d6d0;
+  --tw-color-page-glyph-text: #8e5b54;
+
   display: flex;
   width: 480px;
   max-width: 100vw;
@@ -458,9 +474,29 @@ defineExpose({ focusSearch });
   gap: 8px;
   padding: 10px 10px 8px;
   overflow: hidden;
-  border: 1px solid #e1ddda;
+  border: 1px solid var(--tw-color-border);
   background: var(--dictionary-panel-background, #f6f3ee);
   box-shadow: 0 4px 14px rgba(26, 36, 51, 0.12);
+}
+
+.dictionary-panel[data-background-preset="starry-night"] {
+  --tw-color-text: #e8eaed;
+  --tw-color-text-secondary: #bdc1c6;
+  --tw-color-text-muted: #9aa0a6;
+  --tw-color-text-faint: #5f6368;
+  --tw-color-surface: #303134;
+  --tw-color-border: #5f6368;
+  --tw-color-divider: #3c4043;
+  --tw-color-footer-divider: #3c4043;
+  --tw-color-hover: #3c4043;
+  --tw-color-accent: #e58b8b;
+  --tw-color-on-accent: #202124;
+  --tw-color-accent-text: #e58b8b;
+  --tw-color-page-glyph: #3c4043;
+  --tw-color-page-glyph-hover: #5f6368;
+  --tw-color-page-glyph-text: #e58b8b;
+
+  color-scheme: dark;
 }
 
 .dictionary-scroll-region {
@@ -471,7 +507,7 @@ defineExpose({ focusSearch });
   gap: 8px;
   padding: 8px 4px 0;
   overflow-y: auto;
-  scrollbar-color: #968f89 transparent;
+  scrollbar-color: var(--tw-color-text-faint) transparent;
   scrollbar-width: thin;
 }
 
@@ -485,16 +521,16 @@ defineExpose({ focusSearch });
 
 .dictionary-scroll-region::-webkit-scrollbar-thumb {
   border-radius: 999px;
-  background: #968f89;
+  background: var(--tw-color-text-faint);
 }
 
 .dictionary-scroll-region :deep(.dictionary-result + .dictionary-result) {
   padding-top: 12px;
-  border-top: 1px solid #e1ddda;
+  border-top: 1px solid var(--tw-color-divider);
 }
 
 .retry-button:focus-visible {
-  outline: 2px solid #7e433e;
+  outline: 2px solid var(--tw-color-accent-text);
   outline-offset: 2px;
   border-radius: 3px;
 }
@@ -530,12 +566,12 @@ defineExpose({ focusSearch });
   display: flex;
   flex-direction: column;
   gap: 4px;
-  color: #77716b;
+  color: var(--tw-color-text-muted);
   text-align: center;
 }
 
 .state-copy strong {
-  color: #5f5955;
+  color: var(--tw-color-text-secondary);
   font-size: 14px;
 }
 
@@ -548,10 +584,10 @@ defineExpose({ focusSearch });
   align-self: center;
   min-height: 28px;
   padding: 4px 12px;
-  border: 1px solid #e5534b;
+  border: 1px solid var(--tw-color-accent);
   border-radius: 6px;
-  background: #fff;
-  color: #7e433e;
+  background: var(--tw-color-surface);
+  color: var(--tw-color-accent-text);
   cursor: pointer;
   font: inherit;
   font-size: 12px;
