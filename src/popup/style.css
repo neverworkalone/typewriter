@@ -6,6 +6,10 @@
   text-rendering: optimizeLegibility;
 }
 
+:root:has([data-background-preset="starry-night"]) {
+  background: #202124;
+}
+
 * {
   box-sizing: border-box;
 }
