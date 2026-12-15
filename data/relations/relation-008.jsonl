@@ -630,7 +630,7 @@
 {"id":"w8117","sid":"w8117-s1","tid":"w431146","tsid":"w431146-s1","tp":"association","rv":3,"ver":1,"fm":["배차"],"rfm":[]}
 {"id":"w8117","sid":"w8117-s1","tid":"w408624","tsid":"w408624-s1","tp":"scene","rv":4,"ver":1,"fm":["노선"],"rfm":[]}
 {"id":"w8117","sid":"w8117-s1","tid":"w18851","tsid":"w18851-s1","tp":"association","rv":4,"ver":1,"fm":["결항"],"rfm":[]}
-{"id":"w8117","sid":"w8117-s1","tid":"w448121","tsid":"w448121-s2","tp":"scene","rv":4,"ver":1,"fm":["시간표"],"rfm":[]}
+{"id":"w8117","sid":"w8117-s1","tid":"w448121","tsid":"w448121-s2","tp":"association","rv":4,"ver":1,"fm":["시간표"],"rfm":[]}
 {"id":"w8120","sid":"w8120-s1","tt":"떠밀림","tp":"action","rv":4}
 {"id":"w8120","sid":"w8120-s1","tid":"w530836","tsid":"w530836-s1","tp":"near","rv":3,"ver":1,"fm":["울며 겨자 먹기"],"rfm":[]}
 {"id":"w8120","sid":"w8120-s1","tt":"끌려감","tp":"action","rv":3}
@@ -2596,7 +2596,6 @@
 {"id":"w8777","sid":"w8777-s1","tid":"w463231","tsid":"w463231-s1","tp":"sensory","rv":5,"ver":1,"fm":["운율"],"rfm":[]}
 {"id":"w8777","sid":"w8777-s1","tid":"w425389","tsid":"w425389-s1","tp":"sensory","rv":4,"ver":1,"fm":["목소리"],"rfm":[]}
 {"id":"w8777","sid":"w8777-s1","tid":"w485151","tsid":"w485151-s1","tp":"sensory","rv":4,"ver":1,"fm":["주문"],"rfm":[]}
-{"id":"w8777","sid":"w8777-s1","tid":"w448065","tsid":"w448065-s1","tp":"association","rv":6,"ver":1,"fm":["시조"],"rfm":[]}
 {"id":"w8777","sid":"w8777-s1","tid":"w18912","tsid":"w18912-s1","tp":"association","rv":5,"ver":1,"fm":["경서"],"rfm":[]}
 {"id":"w8777","sid":"w8777-s1","tid":"w255522","tsid":"w255522-s1","tp":"sensory","rv":5,"ver":1,"fm":["읊조리다"],"rfm":[]}
 {"id":"w8777","sid":"w8777-s1","tt":"성독","tp":"association","rv":4}
