@@ -990,7 +990,14 @@ defineExpose({ focusCandidate });
   line-height: 24px;
 }
 
+.dictionary-result.is-wide .relation-list .relation-entry {
+  display: inline-flex;
+  align-items: baseline;
+  white-space: nowrap;
+}
+
 .dictionary-result.is-wide .relation-separator {
+  margin-left: 4px;
   font-size: 14px;
   line-height: 24px;
 }
