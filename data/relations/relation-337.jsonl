@@ -861,7 +861,7 @@
 {"id":"w429514","sid":"w429514-s2","tid":"w455500","tsid":"w455500-s1","tp":"association","rv":3,"ver":1,"fm":["신선"],"rfm":[]}
 {"id":"w429514","sid":"w429514-s2","tt":"연단술","tp":"association","rv":4}
 {"id":"w429514","sid":"w429514-s2","tid":"w480302","tsid":"w480302-s1","tp":"association","rv":4,"ver":1,"fm":["주술"],"rfm":[]}
-{"id":"w429514","sid":"w429514-s2","tid":"w449921","tsid":"w449921-s1","tp":"association","rv":6,"ver":1,"fm":["술법"],"rfm":[]}
+{"id":"w429514","sid":"w429514-s2","tid":"w449921","tsid":"w449921-s1","tp":"near","rv":4,"ver":1,"fm":["술법"],"rfm":[]}
 {"id":"w429514","sid":"w429514-s2","tid":"w153914","tsid":"w153914-s1","tp":"near","rv":4,"ver":1,"fm":["비술"],"rfm":[]}
 {"id":"w429514","sid":"w429514-s2","tid":"w186426","tsid":"w186426-s1","tp":"association","rv":4,"ver":1,"fm":["선약"],"rfm":[]}
 {"id":"w429514","sid":"w429514-s2","tid":"w485151","tsid":"w485151-s1","tp":"association","rv":5,"ver":1,"fm":["주문"],"rfm":[]}
@@ -2810,7 +2810,6 @@
 {"id":"w430042","sid":"w430042-s1","tid":"w216916","tsid":"w216916-s1","tp":"association","rv":4,"ver":1,"fm":["악담"],"rfm":[]}
 {"id":"w430042","sid":"w430042-s1","tid":"w437012","tsid":"w437012-s1","tp":"association","rv":5,"ver":1,"fm":["복수"],"rfm":[]}
 {"id":"w430045","sid":"w430045-s1","tid":"w380401","tsid":"w380401-s1","tp":"association","rv":3,"ver":1,"fm":["화재"],"rfm":[]}
-{"id":"w430045","sid":"w430045-s1","tid":"w450248","tsid":"w450248-s2","tp":"association","rv":5,"ver":1,"fm":["수배"],"rfm":[]}
 {"id":"w430045","sid":"w430045-s1","tid":"w431675","tsid":"w431675-s1","tp":"near","rv":3,"ver":1,"fm":["범죄자"],"rfm":[]}
 {"id":"w430045","sid":"w430045-s1","tid":"w435155","tsid":"w435155-s1","tp":"scene","rv":5,"ver":1,"fm":["불길"],"rfm":[]}
 {"id":"w430045","sid":"w430045-s1","tid":"w190036","tsid":"w190036-s1","tp":"association","rv":5,"ver":1,"fm":["소방관"],"rfm":[]}
@@ -3290,11 +3289,10 @@
 {"id":"w430174","sid":"w430174-s2","tid":"w54652","tsid":"w54652-s1","tp":"association","rv":4,"ver":1,"fm":["깨달음"],"rfm":[]}
 {"id":"w430174","sid":"w430174-s2","tid":"w492864","tsid":"w492864-s1","tp":"mood","rv":5,"ver":1,"fm":["충만"],"rfm":[]}
 {"id":"w430174","sid":"w430174-s2","tid":"w400206","tsid":"w400206-s2","tp":"association","rv":6,"ver":1,"fm":["귀의"],"rfm":[]}
-{"id":"w430174","sid":"w430174-s2","tid":"w449981","tsid":"w449981-s2","tp":"association","rv":6,"ver":1,"fm":["수행"],"rfm":[]}
+{"id":"w430174","sid":"w430174-s2","tid":"w449981","tsid":"w449981-s2","tp":"mood","rv":4,"ver":1,"fm":["수행"],"rfm":[]}
 {"id":"w430174","sid":"w430174-s2","tid":"w466356","tsid":"w466356-s2","tp":"mood","rv":3,"ver":1,"fm":["열락"],"rfm":[]}
 {"id":"w430174","sid":"w430174-s2","tid":"w79641","tsid":"w79641-s1","tp":"association","rv":4,"ver":1,"fm":["대각"],"rfm":[]}
 {"id":"w430177","sid":"w430177-s1","tid":"w432117","tsid":"w432117-s1","tp":"near","rv":3,"ver":1,"fm":["벗"],"rfm":[]}
-{"id":"w430177","sid":"w430177-s1","tid":"w449981","tsid":"w449981-s2","tp":"association","rv":4,"ver":1,"fm":["수행"],"rfm":[]}
 {"id":"w430177","sid":"w430177-s1","tid":"w439855","tsid":"w439855-s4","tp":"association","rv":4,"ver":1,"fm":["불자"],"rfm":[]}
 {"id":"w430177","sid":"w430177-s1","tid":"w468278","tsid":"w468278-s1","tp":"association","rv":4,"ver":1,"fm":["우정"],"rfm":[]}
 {"id":"w430177","sid":"w430177-s1","tid":"w200249","tsid":"w200249-s1","tp":"association","rv":5,"ver":1,"fm":["승려"],"rfm":[]}
@@ -5073,7 +5071,6 @@
 {"id":"w430033","sid":"w430033-s1","tid":"w452217","tsid":"w452217-s1","tp":"mood","rv":4,"by":"p"}
 {"id":"w430033","sid":"w430033-s1","tid":"w505330","tsid":"w505330-s1","tp":"mood","rv":4,"by":"p"}
 {"id":"w430045","sid":"w430045-s1","tid":"w430062","tsid":"w430062-s1","tp":"association","rv":1,"by":"p"}
-{"id":"w430045","sid":"w430045-s1","tid":"w449763","tsid":"w449763-s2","tp":"association","rv":4,"by":"p"}
 {"id":"w430047","sid":"w430047-s1","tid":"w497748","tsid":"w497748-s1","tp":"scene","rv":6,"by":"p"}
 {"id":"w430052","sid":"w430052-s1","tid":"w516651","tsid":"w516651-s1","tp":"near","rv":2,"by":"p"}
 {"id":"w430053","sid":"w430053-s1","tid":"w477068","tsid":"w477068-s1","tp":"association","rv":4,"by":"p"}
