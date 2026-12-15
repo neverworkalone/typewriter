@@ -722,7 +722,6 @@
 {"id":"w38021","sid":"w38021-s1","tid":"w432404","tsid":"w432404-s1","tp":"association","rv":3,"ver":1,"fm":["부력"],"rfm":[]}
 {"id":"w38021","sid":"w38021-s1","tid":"w261674","tsid":"w261674-s1","tp":"association","rv":5,"ver":1,"fm":["유체역학"],"rfm":[]}
 {"id":"w38021","sid":"w38021-s1","tid":"w152451","tsid":"w152451-s2","tp":"association","rv":3,"ver":1,"fm":["부피"],"rfm":[]}
-{"id":"w38021","sid":"w38021-s1","tid":"w431591","tsid":"w431591-s3","tp":"association","rv":5,"ver":1,"fm":["밀도"],"rfm":[]}
 {"id":"w38026","sid":"w38026-s2","tid":"w224061","tsid":"w224061-s2","tp":"near","rv":1,"ver":1,"fm":["양장"],"rfm":[]}
 {"id":"w38026","sid":"w38026-s2","tid":"w416360","tsid":"w416360-s1","tp":"near","rv":5,"ver":1,"fm":["등산로"],"rfm":[]}
 {"id":"w38026","sid":"w38026-s2","tid":"w470899","tsid":"w470899-s2","tp":"association","rv":7,"ver":1,"fm":["자갈"],"rfm":[]}
@@ -832,7 +831,7 @@
 {"id":"w38086","sid":"w38086-s1","tid":"w371201","tsid":"w371201-s1","tp":"association","rv":6,"ver":1,"fm":["향유"],"rfm":[]}
 {"id":"w38086","sid":"w38086-s1","tid":"w490208","tsid":"w490208-s2","tp":"association","rv":7,"ver":1,"fm":["침향"],"rfm":[]}
 {"id":"w38086","sid":"w38086-s1","tid":"w69722","tsid":"w69722-s1","tp":"near","rv":5,"ver":1,"fm":["농밀하다"],"rfm":[]}
-{"id":"w38086","sid":"w38086-s1","tid":"w430777","tsid":"w430777-s1","tp":"association","rv":7,"ver":1,"fm":["백단향"],"rfm":[]}
+{"id":"w38086","sid":"w38086-s1","tid":"w430777","tsid":"w430777-s1","tp":"sensory","rv":5,"ver":1,"fm":["백단향"],"rfm":[]}
 {"id":"w38086","sid":"w38086-s1","tid":"w427410","tsid":"w427410-s1","tp":"sensory","rv":4,"ver":1,"fm":["물씬"],"rfm":[]}
 {"id":"w38087","sid":"w38087-s1","tid":"w423240","tsid":"w423240-s1","tp":"association","rv":3,"ver":1,"fm":["목재"],"rfm":[]}
 {"id":"w38087","sid":"w38087-s1","tt":"목재건조","tp":"association","rv":3}
@@ -1284,10 +1283,8 @@
 {"id":"w38194","sid":"w38194-s1","tid":"w486685","tsid":"w486685-s1","tp":"association","rv":3,"ver":1,"fm":["쥐덫"],"rfm":[]}
 {"id":"w38194","sid":"w38194-s1","tid":"w486294","tsid":"w486294-s1","tp":"association","rv":3,"ver":1,"fm":["쥐"],"rfm":[]}
 {"id":"w38195","sid":"w38195-s1","tid":"w326400","tsid":"w326400-s1","tp":"association","rv":3,"ver":1,"fm":["첨부"],"rfm":[]}
-{"id":"w38195","sid":"w38195-s1","tid":"w431475","tsid":"w431475-s1","tp":"association","rv":5,"ver":1,"fm":["별지"],"rfm":[]}
 {"id":"w38195","sid":"w38195-s1","tid":"w147147","tsid":"w147147-s1","tp":"association","rv":4,"ver":1,"fm":["별첨"],"rfm":[]}
 {"id":"w38196","sid":"w38196-s1","tid":"w118413","tsid":"w118413-s1","tp":"association","rv":3,"ver":1,"fm":["목록"],"rfm":[]}
-{"id":"w38196","sid":"w38196-s1","tid":"w431475","tsid":"w431475-s1","tp":"association","rv":5,"ver":1,"fm":["별지"],"rfm":[]}
 {"id":"w38196","sid":"w38196-s1","tid":"w149185","tsid":"w149185-s1","tp":"association","rv":3,"ver":1,"fm":["보고서"],"rfm":[]}
 {"id":"w38197","sid":"w38197-s1","tt":"아득함","tp":"sensory","rv":4}
 {"id":"w38197","sid":"w38197-s1","tid":"w464793","tsid":"w464793-s3","tp":"association","rv":6,"ver":1,"fm":["우주"],"rfm":[]}
@@ -2789,7 +2786,6 @@
 {"id":"w38760","sid":"w38760-s1","tt":"국제정세","tp":"association","rv":5}
 {"id":"w38778","sid":"w38778-s1","tid":"w421136","tsid":"w421136-s1","tp":"association","rv":4,"ver":1,"fm":["문법"],"rfm":[]}
 {"id":"w38778","sid":"w38778-s1","tid":"w499911","tsid":"w499911-s1","tp":"association","rv":3,"ver":1,"fm":["표준어"],"rfm":[]}
-{"id":"w38778","sid":"w38778-s1","tid":"w431263","tsid":"w431263-s1","tp":"association","rv":4,"ver":1,"fm":["방언"],"rfm":[]}
 {"id":"w38778","sid":"w38778-s1","tid":"w461208","tsid":"w461208-s1","tp":"association","rv":4,"ver":1,"fm":["언어정책"],"rfm":[]}
 {"id":"w38778","sid":"w38778-s1","tt":"국가정체성","tp":"association","rv":5}
 {"id":"w38778","sid":"w38778-s1","tid":"w132366","tsid":"w132366-s1","tp":"association","rv":4,"ver":1,"fm":["민족어"],"rfm":[]}
@@ -3070,7 +3066,6 @@
 {"id":"w38889","sid":"w38889-s1","tid":"w132387","tsid":"w132387-s1","tp":"association","rv":4,"ver":1,"fm":["민영화"],"rfm":[]}
 {"id":"w38889","sid":"w38889-s1","tid":"w469747","tsid":"w469747-s1","tp":"association","rv":4,"ver":1,"fm":["우량주"],"rfm":[]}
 {"id":"w38889","sid":"w38889-s1","tid":"w307974","tsid":"w307974-s1","tp":"association","rv":6,"ver":1,"fm":["중산층"],"rfm":[]}
-{"id":"w38889","sid":"w38889-s1","tid":"w431584","tsid":"w431584-s2","tp":"association","rv":5,"ver":1,"fm":["배당"],"rfm":[]}
 {"id":"w38889","sid":"w38889-s1","tt":"우리사주","tp":"association","rv":5}
 {"id":"w38889","sid":"w38889-s1","tid":"w484960","tsid":"w484960-s2","tp":"association","rv":3,"ver":1,"fm":["주식"],"rfm":[]}
 {"id":"w38889","sid":"w38889-s1","tid":"w441611","tsid":"w441611-s1","tp":"association","rv":4,"ver":1,"fm":["소득분배"],"rfm":[]}
