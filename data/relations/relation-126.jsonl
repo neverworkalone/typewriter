@@ -2323,7 +2323,6 @@
 {"id":"w170113","sid":"w170113-s3","tid":"w494409","tsid":"w494409-s1","tp":"association","rv":2,"ver":1,"fm":["컴퓨터"],"rfm":[]}
 {"id":"w170113","sid":"w170113-s3","tid":"w515598","tsid":"w515598-s1","tp":"association","rv":4,"ver":1,"fm":["아이디"],"rfm":[]}
 {"id":"w170113","sid":"w170113-s3","tid":"w517635","tsid":"w517635-s1","tp":"association","rv":5,"ver":1,"fm":["네티즌"],"rfm":[]}
-{"id":"w170113","sid":"w170113-s3","tid":"w272413","tsid":"w272413-s2","tp":"association","rv":3,"ver":1,"fm":["인터페이스"],"rfm":[]}
 {"id":"w170113","sid":"w170113-s3","tt":"접속자","tp":"association","rv":5}
 {"id":"w170113","sid":"w170113-s3","tid":"w345063","tsid":"w345063-s4","tp":"association","rv":4,"ver":1,"fm":["키보드"],"rfm":[]}
 {"id":"w170113","sid":"w170113-s3","tid":"w515498","tsid":"w515498-s1","tp":"association","rv":4,"ver":1,"fm":["비밀번호"],"rfm":[]}
@@ -2606,7 +2605,7 @@
 {"id":"w170205","sid":"w170205-s1","tid":"w292768","tsid":"w292768-s1","tp":"scene","rv":7,"ver":1,"fm":["조정"],"rfm":[]}
 {"id":"w170212","sid":"w170212-s1","tid":"w313982","tsid":"w313982-s1","tp":"near","rv":1,"ver":1,"fm":["진통"],"rfm":[]}
 {"id":"w170212","sid":"w170212-s1","tid":"w154447","tsid":"w154447-s1","tp":"sensory","rv":3,"ver":1,"fm":["분만실"],"rfm":[]}
-{"id":"w170212","sid":"w170212-s1","tid":"w273141","tsid":"w273141-s1","tp":"association","rv":4,"ver":1,"fm":["임산부"],"rfm":[]}
+{"id":"w170212","sid":"w170212-s1","tid":"w273141","tsid":"w273141-s1","tp":"sensory","rv":4,"ver":1,"fm":["임산부"],"rfm":[]}
 {"id":"w170212","sid":"w170212-s1","tid":"w280645","tsid":"w280645-s1","tp":"association","rv":4,"ver":1,"fm":["자궁"],"rfm":[]}
 {"id":"w170212","sid":"w170212-s1","tt":"호흡법","tp":"association","rv":5}
 {"id":"w170212","sid":"w170212-s1","tid":"w97676","tsid":"w97676-s1","tp":"sensory","rv":5,"ver":1,"fm":["땀"],"rfm":[]}
@@ -2715,7 +2714,6 @@
 {"id":"w170256","sid":"w170256-s1","tid":"w506343","tsid":"w506343-s1","tp":"association","rv":6,"ver":1,"fm":["후보자"],"rfm":[]}
 {"id":"w170257","sid":"w170257-s1","tid":"w444978","tsid":"w444978-s2","tp":"association","rv":3,"ver":1,"fm":["선거"],"rfm":[]}
 {"id":"w170257","sid":"w170257-s1","tid":"w280517","tsid":"w280517-s1","tp":"association","rv":4,"ver":1,"fm":["재선하다"],"rfm":[]}
-{"id":"w170257","sid":"w170257-s1","tid":"w272965","tsid":"w272965-s1","tp":"association","rv":4,"ver":1,"fm":["의원"],"rfm":[]}
 {"id":"w170257","sid":"w170257-s1","tid":"w497498","tsid":"w497498-s2","tp":"association","rv":5,"ver":1,"fm":["표"],"rfm":[]}
 {"id":"w170257","sid":"w170257-s1","tid":"w446738","tsid":"w446738-s1","tp":"scene","rv":5,"ver":1,"fm":["선거구"],"rfm":[]}
 {"id":"w170257","sid":"w170257-s1","tt":"당선증","tp":"association","rv":6}
