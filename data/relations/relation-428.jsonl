@@ -346,14 +346,13 @@
 {"id":"w535676","sid":"w535676-s1","tt":"임시휴업","tp":"near","rv":3}
 {"id":"w535677","sid":"w535677-s1","tid":"w215055","tsid":"w215055-s2","tp":"association","rv":4,"ver":1,"fm":["안테나"],"rfm":[]}
 {"id":"w535677","sid":"w535677-s1","tid":"w478112","tsid":"w478112-s1","tp":"association","rv":4,"ver":1,"fm":["전화"],"rfm":[]}
-{"id":"w535677","sid":"w535677-s1","tid":"w447532","tsid":"w447532-s1","tp":"near","rv":3,"ver":1,"fm":["송신"],"rfm":[]}
+{"id":"w535677","sid":"w535677-s1","tid":"w447532","tsid":"w447532-s1","tp":"association","rv":3,"ver":1,"fm":["송신"],"rfm":[]}
 {"id":"w535677","sid":"w535677-s1","tid":"w481144","tsid":"w481144-s1","tp":"association","rv":4,"ver":1,"fm":["전신"],"rfm":[]}
 {"id":"w535677","sid":"w535677-s1","tid":"w487284","tsid":"w487284-s1","tp":"association","rv":5,"ver":1,"fm":["중계"],"rfm":[]}
 {"id":"w535677","sid":"w535677-s1","tid":"w474952","tsid":"w474952-s2","tp":"sensory","rv":5,"ver":1,"fm":["잡음"],"rfm":[]}
 {"id":"w535677","sid":"w535677-s1","tt":"삐-","tp":"sensory","rv":6}
 {"id":"w535678","sid":"w535678-s1","tid":"w474952","tsid":"w474952-s2","tp":"sensory","rv":5,"ver":1,"fm":["잡음"],"rfm":[]}
 {"id":"w535678","sid":"w535678-s1","tt":"와이파이","tp":"association","rv":5}
-{"id":"w535678","sid":"w535678-s1","tid":"w447532","tsid":"w447532-s1","tp":"near","rv":3,"ver":1,"fm":["송신"],"rfm":[]}
 {"id":"w535678","sid":"w535678-s1","tid":"w481144","tsid":"w481144-s1","tp":"association","rv":4,"ver":1,"fm":["전신"],"rfm":[]}
 {"id":"w535678","sid":"w535678-s1","tid":"w504343","tsid":"w504343-s1","tp":"association","rv":5,"ver":1,"fm":["혼선"],"rfm":[]}
 {"id":"w535678","sid":"w535678-s1","tt":"통신부호","tp":"association","rv":5}
@@ -611,7 +610,6 @@
 {"id":"w535745","sid":"w535745-s1","tid":"w151097","tsid":"w151097-s2","tp":"near","rv":2,"ver":1,"fm":["부과되다"],"rfm":[]}
 {"id":"w535745","sid":"w535745-s1","tt":"마음의 짐","tp":"near","rv":5}
 {"id":"w535745","sid":"w535745-s2","tid":"w437869","tsid":"w437869-s1","tp":"association","rv":4,"ver":1,"fm":["빚"],"rfm":[]}
-{"id":"w535745","sid":"w535745-s2","tid":"w447560","tsid":"w447560-s1","tp":"association","rv":5,"ver":1,"fm":["세금"],"rfm":[]}
 {"id":"w535745","sid":"w535745-s2","tid":"w437543","tsid":"w437543-s1","tp":"association","rv":4,"ver":1,"fm":["부과"],"rfm":[]}
 {"id":"w535745","sid":"w535745-s2","tid":"w253693","tsid":"w253693-s1","tp":"association","rv":5,"ver":1,"fm":["월세"],"rfm":[]}
 {"id":"w535745","sid":"w535745-s2","tt":"돈 나갈 일","tp":"association","rv":4}
@@ -1334,7 +1332,7 @@
 {"id":"w535937","sid":"w535937-s1","tid":"w318526","tsid":"w318526-s2","tp":"association","rv":6,"ver":1,"fm":["집값"],"rfm":[]}
 {"id":"w535937","sid":"w535937-s1","tid":"w535451","tsid":"w535451-s1","tp":"association","rv":5,"ver":1,"fm":["다주택자"],"rfm":[]}
 {"id":"w535937","sid":"w535937-s1","tid":"w29344","tsid":"w29344-s1","tp":"association","rv":5,"ver":1,"fm":["공시지가"],"rfm":[]}
-{"id":"w535937","sid":"w535937-s1","tid":"w447560","tsid":"w447560-s1","tp":"near","rv":3,"ver":1,"fm":["세금"],"rfm":[]}
+{"id":"w535937","sid":"w535937-s1","tid":"w447560","tsid":"w447560-s1","tp":"association","rv":3,"ver":1,"fm":["세금"],"rfm":[]}
 {"id":"w535937","sid":"w535937-s1","tid":"w477459","tsid":"w477459-s1","tp":"association","rv":4,"ver":1,"fm":["주택"],"rfm":[]}
 {"id":"w535937","sid":"w535937-s1","tid":"w485034","tsid":"w485034-s1","tp":"association","rv":5,"ver":1,"fm":["집"],"rfm":[]}
 {"id":"w535937","sid":"w535937-s1","tid":"w96069","tsid":"w96069-s4","tp":"association","rv":5,"ver":1,"fm":["땅"],"rfm":[]}
