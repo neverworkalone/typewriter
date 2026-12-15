@@ -37,6 +37,7 @@ export default defineConfig(({ mode }) => {
         input: {
           popup: `${projectRoot}/popup.html`,
           options: `${projectRoot}/options.html`,
+          tab: `${projectRoot}/tab.html`,
         },
         output: {
           format: 'es',

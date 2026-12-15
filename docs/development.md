@@ -25,9 +25,11 @@ If a changed lockfile causes an offline cache miss, report the specific missing
 artifact. Store preparation or refresh requires an owner-authorized one-time
 online frozen install; see [README development setup](../README.md#development).
 
-The product MV3 shell uses Vue 3 with Vite. The two product entrypoints are
-`popup.html` and `options.html`; their Vue source lives under `src/popup/` and
-`src/options/`.
+The product MV3 shell uses Vue 3 with Vite. The product entrypoints are
+`popup.html`, `tab.html` (the full-tab view opened by `크게 보기 ↗`) and
+`options.html`; their Vue source lives under `src/popup/`, `src/tab/` and
+`src/options/`. The popup and tab share search/settings state through
+`src/ui/use-dictionary-app.js`.
 Use the following commands while working on the product shell:
 
 ```sh

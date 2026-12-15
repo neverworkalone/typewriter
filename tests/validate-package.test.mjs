@@ -82,6 +82,7 @@ test('derives dictionary metadata from the supplied canonical directory and reje
       ['release-info.json', '{}\n'],
       ['popup.html', '<main>fixture popup</main>'],
       ['options.html', '<main>fixture options</main>'],
+      ['tab.html', '<main>fixture tab</main>'],
       ['logo.png', 'fixture logo'],
       ['runtime/dictionary-worker.mjs', '// fixture worker\n'],
       ['runtime/dictionary-background.mjs', '// fixture background\n'],
