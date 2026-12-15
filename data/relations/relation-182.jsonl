@@ -1656,14 +1656,11 @@
 {"id":"w239217","sid":"w239217-s1","tid":"w458650","tsid":"w458650-s2","tp":"association","rv":6,"ver":1,"fm":["어른"],"rfm":[]}
 {"id":"w239217","sid":"w239217-s1","tid":"w434034","tsid":"w434034-s2","tp":"association","rv":4,"ver":1,"fm":["버릇"],"rfm":[]}
 {"id":"w239217","sid":"w239217-s1","tid":"w491689","tsid":"w491689-s1","tp":"association","rv":5,"ver":1,"fm":["처신"],"rfm":[]}
-{"id":"w239221","sid":"w239221-s1","tid":"w430772","tsid":"w430772-s1","tp":"association","rv":4,"ver":1,"fm":["백신"],"rfm":[]}
 {"id":"w239221","sid":"w239221-s1","tid":"w479970","tsid":"w479970-s1","tp":"association","rv":4,"ver":1,"fm":["접종"],"rfm":[]}
 {"id":"w239221","sid":"w239221-s1","tt":"막아지다","tp":"near","rv":3}
-{"id":"w239222","sid":"w239222-s1","tid":"w430772","tsid":"w430772-s1","tp":"association","rv":5,"ver":1,"fm":["백신"],"rfm":[]}
 {"id":"w239222","sid":"w239222-s1","tid":"w456510","tsid":"w456510-s1","tp":"association","rv":6,"ver":1,"fm":["안전모"],"rfm":[]}
 {"id":"w239222","sid":"w239222-s1","tid":"w435912","tsid":"w435912-s2","tp":"association","rv":5,"ver":1,"fm":["보험"],"rfm":[]}
 {"id":"w239222","sid":"w239222-s1","tt":"보호조치","tp":"association","rv":7}
-{"id":"w239222","sid":"w239222-s2","tid":"w430772","tsid":"w430772-s1","tp":"association","rv":5,"ver":1,"fm":["백신"],"rfm":[]}
 {"id":"w239222","sid":"w239222-s2","tt":"신중한","tp":"mood","rv":6}
 {"id":"w239222","sid":"w239222-s2","tt":"예방용","tp":"near","rv":3}
 {"id":"w239222","sid":"w239222-s2","tt":"선제적","tp":"near","rv":4}
@@ -1728,7 +1725,6 @@
 {"id":"w239238","sid":"w239238-s1","tid":"w270526","tsid":"w270526-s1","tp":"association","rv":5,"ver":1,"fm":["인사치레"],"rfm":[]}
 {"id":"w239238","sid":"w239238-s1","tid":"w395931","tsid":"w395931-s1","tp":"association","rv":5,"ver":1,"fm":["격식"],"rfm":[]}
 {"id":"w239238","sid":"w239238-s1","tt":"손님","tp":"association","rv":5}
-{"id":"w239241","sid":"w239241-s1","tid":"w430772","tsid":"w430772-s1","tp":"association","rv":4,"ver":1,"fm":["백신"],"rfm":[]}
 {"id":"w239241","sid":"w239241-s1","tid":"w465387","tsid":"w465387-s1","tp":"association","rv":4,"ver":1,"fm":["예방 주사"],"rfm":[]}
 {"id":"w239241","sid":"w239241-s1","tid":"w533697","tsid":"w533697-s1","tp":"association","rv":4,"ver":1,"fm":["감염병"],"rfm":[]}
 {"id":"w239248","sid":"w239248-s1","tid":"w427514","tsid":"w427514-s1","tp":"association","rv":4,"ver":1,"fm":["미문"],"rfm":[]}
@@ -2371,7 +2367,7 @@
 {"id":"w239481","sid":"w239481-s1","tid":"w416049","tsid":"w416049-s2","tp":"sensory","rv":3,"ver":1,"fm":["독감"],"rfm":[]}
 {"id":"w239481","sid":"w239481-s1","tid":"w393426","tsid":"w393426-s2","tp":"sensory","rv":3,"ver":1,"fm":["고열"],"rfm":[]}
 {"id":"w239481","sid":"w239481-s1","tid":"w425784","tsid":"w425784-s1","tp":"sensory","rv":6,"ver":1,"fm":["몸서리"],"rfm":[]}
-{"id":"w239481","sid":"w239481-s1","tid":"w431088","tsid":"w431088-s2","tp":"association","rv":3,"ver":1,"fm":["발열"],"rfm":[]}
+{"id":"w239481","sid":"w239481-s1","tid":"w431088","tsid":"w431088-s2","tp":"sensory","rv":3,"ver":1,"fm":["발열"],"rfm":[]}
 {"id":"w239481","sid":"w239481-s1","tid":"w493124","tsid":"w493124-s2","tp":"sensory","rv":3,"ver":1,"fm":["춥다"],"rfm":[]}
 {"id":"w239481","sid":"w239481-s1","tid":"w244727","tsid":"w244727-s1","tp":"sensory","rv":4,"ver":1,"fm":["오싹"],"rfm":[]}
 {"id":"w239481","sid":"w239481-s1","tid":"w243342","tsid":"w243342-s1","tp":"association","rv":4,"ver":1,"fm":["열병"],"rfm":[]}
@@ -2385,7 +2381,6 @@
 {"id":"w239483","sid":"w239483-s1","tid":"w343826","tsid":"w343826-s1","tp":"near","rv":3,"ver":1,"fm":["통회하다"],"rfm":[]}
 {"id":"w239485","sid":"w239485-s1","tid":"w504181","tsid":"w504181-s2","tp":"sensory","rv":2,"ver":1,"fm":["한기"],"rfm":[]}
 {"id":"w239485","sid":"w239485-s1","tid":"w76771","tsid":"w76771-s1","tp":"scene","rv":6,"ver":1,"fm":["담요"],"rfm":[]}
-{"id":"w239485","sid":"w239485-s1","tid":"w431088","tsid":"w431088-s2","tp":"association","rv":4,"ver":1,"fm":["발열"],"rfm":[]}
 {"id":"w239485","sid":"w239485-s1","tid":"w110123","tsid":"w110123-s1","tp":"sensory","rv":4,"ver":1,"fm":["말라리아"],"rfm":[]}
 {"id":"w239486","sid":"w239486-s1","tid":"w464662","tsid":"w464662-s1","tp":"near","rv":4,"ver":1,"fm":["웅덩이"],"rfm":[]}
 {"id":"w239486","sid":"w239486-s1","tid":"w393680","tsid":"w393680-s1","tp":"scene","rv":5,"ver":1,"fm":["구덩이"],"rfm":[]}
