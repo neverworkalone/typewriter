@@ -1533,7 +1533,6 @@
 {"id":"w367737","sid":"w367737-s2","tid":"w395683","tsid":"w395683-s1","tp":"association","rv":4,"ver":1,"fm":["고도"],"rfm":[]}
 {"id":"w367737","sid":"w367737-s2","tid":"w257290","tsid":"w257290-s1","tp":"association","rv":4,"ver":1,"fm":["운항"],"rfm":[]}
 {"id":"w367737","sid":"w367737-s2","tid":"w160848","tsid":"w160848-s1","tp":"association","rv":5,"ver":1,"fm":["비행선"],"rfm":[]}
-{"id":"w367737","sid":"w367737-s2","tid":"w361756","tsid":"w361756-s1","tp":"association","rv":6,"ver":1,"fm":["풍속"],"rfm":[]}
 {"id":"w367737","sid":"w367737-s2","tid":"w502425","tsid":"w502425-s1","tp":"association","rv":4,"ver":1,"fm":["항법"],"rfm":[]}
 {"id":"w367738","sid":"w367738-s1","tid":"w475740","tsid":"w475740-s1","tp":"association","rv":4,"ver":1,"fm":["저녁"],"rfm":[]}
 {"id":"w367738","sid":"w367738-s1","tid":"w502415","tsid":"w502415-s1","tp":"association","rv":4,"ver":1,"fm":["해거름"],"rfm":[]}
@@ -1968,7 +1967,7 @@
 {"id":"w367905","sid":"w367905-s1","tid":"w394720","tsid":"w394720-s1","tp":"scene","rv":6,"ver":1,"fm":["공장"],"rfm":[]}
 {"id":"w367905","sid":"w367905-s1","tid":"w403684","tsid":"w403684-s1","tp":"association","rv":5,"ver":1,"fm":["규제"],"rfm":[]}
 {"id":"w367905","sid":"w367905-s1","tid":"w177468","tsid":"w177468-s1","tp":"near","rv":2,"ver":1,"fm":["생산 제한"],"rfm":[]}
-{"id":"w367905","sid":"w367905-s2","tid":"w361669","tsid":"w361669-s1","tp":"near","rv":4,"ver":1,"fm":["피임"],"rfm":[]}
+{"id":"w367905","sid":"w367905-s2","tid":"w361669","tsid":"w361669-s1","tp":"association","rv":5,"ver":1,"fm":["피임"],"rfm":[]}
 {"id":"w367905","sid":"w367905-s2","tid":"w534828","tsid":"w534828-s1","tp":"association","rv":5,"ver":1,"fm":["저출산"],"rfm":[]}
 {"id":"w367905","sid":"w367905-s2","tid":"w172288","tsid":"w172288-s1","tp":"near","rv":1,"ver":1,"fm":["산아제한"],"rfm":[]}
 {"id":"w367905","sid":"w367905-s2","tt":"출산억제","tp":"near","rv":3}
@@ -1981,7 +1980,6 @@
 {"id":"w367906","sid":"w367906-s1","tid":"w480097","tsid":"w480097-s2","tp":"association","rv":5,"ver":1,"fm":["줄이다"],"rfm":[]}
 {"id":"w367906","sid":"w367906-s1","tt":"가동중단","tp":"association","rv":6}
 {"id":"w367906","sid":"w367906-s2","tid":"w386938","tsid":"w386938-s1","tp":"association","rv":3,"ver":1,"fm":["가족계획"],"rfm":[]}
-{"id":"w367906","sid":"w367906-s2","tid":"w361669","tsid":"w361669-s1","tp":"association","rv":4,"ver":1,"fm":["피임"],"rfm":[]}
 {"id":"w367906","sid":"w367906-s2","tid":"w534828","tsid":"w534828-s1","tp":"association","rv":5,"ver":1,"fm":["저출산"],"rfm":[]}
 {"id":"w367906","sid":"w367906-s2","tt":"산아제한하다","tp":"near","rv":1}
 {"id":"w367906","sid":"w367906-s2","tt":"출산억제하다","tp":"near","rv":2}
