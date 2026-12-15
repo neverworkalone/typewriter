@@ -516,16 +516,21 @@ export async function listDecisions({ shard, root, base, head, senses = null, sa
   const state = prState(root, base, head, label);
   const { fates, summary } = await planLinks({ root, shard, read: state.baseRead, canonical, judged });
   const ops = await opsBetween(state.baseRead, state.headRead, state.changed);
-  const result = { shard, base, head, senses: summary, removed_relations: ops.filter((op) => op.op === 'drop').length,
+  const verdicts = new Map(judged.map(({ decision }) => [textKey(decision.sense, decision.text), decision]));
+  // One entry per base own-file text row: its verdict, bound Sense and the fate the plan gives it (`sense` is its source).
+  const decisions = fates.map(({ key, source_sense_id: sense, text, fate, target = null }) => ({ sense, text, fate,
+    verdict: verdicts.get(key)?.verdict ?? null, target: target ?? verdicts.get(key)?.target ?? null }));
+  const result = { shard, base, head, senses: summary, decisions, removed_relations: ops.filter((op) => op.op === 'drop').length,
     added_relations: ops.filter((op) => op.op === 'add').length, changed_files: state.changed, diff: diffSize(root, [base, head]) };
   if (senses) {
+    // The named source Senses' rows with the type, tier and the bound Sense's headword, POS and gloss.
     const describe = (id) => {
       const found = id ? canonical.index.senses.get(id) : null;
       return found ? { sense_id: id, lemma: found.record.lemma, pos: found.sense.pos, gloss: found.sense.gloss } : null;
     };
-    const verdicts = new Map(judged.map(({ decision }) => [textKey(decision.sense, decision.text), decision]));
-    result.rows = fates.filter((item) => senses.has(item.source_sense_id)).map(({ key, ...item }) => ({ ...item,
-      verdict: verdicts.get(key)?.verdict ?? null, target: describe(item.target ?? verdicts.get(key)?.target) }));
+    result.rows = fates.filter((item) => senses.has(item.source_sense_id)).map(({ key, target, origin, form, ...item }) => ({ ...item,
+      verdict: verdicts.get(key)?.verdict ?? null, origin: origin ?? null, form: form ?? null,
+      target: describe(target ?? verdicts.get(key)?.target) }));
   }
   return result;
 }

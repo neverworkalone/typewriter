@@ -18,6 +18,9 @@ D2_ISSUE_LINK = re.compile(rf"(?:#{D2_ISSUE}|issues/{D2_ISSUE})(?!\d)")
 D3_ISSUE = 12313   # the D3 standing production Issue: the whole Drop of confirmed Policy Senses
 D3_TITLE = re.compile(r"^\[D3/[^\]/\s]+\] (\d{3})$")
 D3_ISSUE_LINK = re.compile(rf"(?:#{D3_ISSUE}|issues/{D3_ISSUE})(?!\d)")
+D4_ISSUE = 13329   # the D4 standing execution directive: Link Repair of the shard's own text-only Relations
+D4_TITLE = re.compile(r"^\[D4/[^\]/\s]+\] (\d{3})$")
+D4_ISSUE_LINK = re.compile(rf"(?:#{D4_ISSUE}|issues/{D4_ISSUE})(?!\d)")
 S5_ISSUE = 12314   # the S5 standing production Issue: final Polish of confirmed Skip Senses with a value judgment
 S5_TITLE = re.compile(r"^\[S5/[^\]/\s]+\] (\d{3})$")
 S5_ISSUE_LINK = re.compile(rf"(?:#{S5_ISSUE}|issues/{S5_ISSUE})(?!\d)")
@@ -192,6 +195,65 @@ def d3_body(model: str, shard: str, *, result: dict, cost: str | None = None) ->
     if cost:
         lines.append(f"- Duration: {cost}")
     return "\n".join(lines + ["", f"Refs #{D3_ISSUE}"]) + "\n"
+
+
+def run_usage(runs) -> str | None:
+    """Input / cached / output / reasoning tokens and wall time of the recorded runs (#13330), only if every run was
+    measured; otherwise None (never a partial sum). Input already includes cached input (usage.py)."""
+    rows = list(runs)
+    if not rows:
+        return None
+    total = {"input": 0, "cached": 0, "output": 0, "reasoning": 0}
+    seconds = 0.0
+    for row in rows:
+        if row["input_tokens"] is None or row["output_tokens"] is None or row["ended_at"] is None:
+            return None
+        total["input"] += row["input_tokens"]
+        total["output"] += row["output_tokens"]
+        for name, column in (("cached", "cached_input_tokens"), ("reasoning", "reasoning_output_tokens")):
+            value = row[column]
+            if value is None:
+                return None
+            total[name] += value
+        seconds += max(0.0, row["ended_at"] - row["started_at"])
+    return (f"Input {total['input']}, Cached {total['cached']}, Output {total['output']}, Reasoning {total['reasoning']} "
+            f"tokens / {round(seconds / 60)} min")
+
+
+def d4_summary(result: dict) -> str:
+    """The D4 counts of an apply result (#13329 §7): every own-file text-only row once, by its fate."""
+    s = result.get("senses") if isinstance(result.get("senses"), dict) else {}
+    c = lambda name: _n(_count(s.get(name)))
+    blocked = [s.get(name) for name in ("blocked_spacing", "blocked_excluded", "blocked_action")]
+    kept = (_count(s.get("kept")) + sum(blocked)) if _count(s.get("kept")) is not None and all(
+        _count(value) is not None for value in blocked) else None
+    return (f"Text-only rows: {c('text_only')} (spaced DROP {c('spaced')}, mis-joined DROP {c('joined')}; "
+            f"links direct {c('linked_direct')}, search form {c('linked_search')}, AI-restored {c('linked_restored')}; "
+            f"self-reference DROP {c('self')}, duplicate DROP {c('duplicate')}; KEEP {_n(kept)} "
+            f"(model {c('kept')}, blocked spacing {c('blocked_spacing')}, excluded {c('blocked_excluded')}, "
+            f"action POS {c('blocked_action')}); Policy Skip {c('policy_skipped')}; incomplete "
+            f"{_n(_count(s.get('withdrawn')) + _count(s.get('unjudged')) if _count(s.get('withdrawn')) is not None and _count(s.get('unjudged')) is not None else None)})")
+
+
+def d4_body(model: str, shard: str, *, result: dict, cost: str | None = None) -> str:
+    """The D4 PR body from the persisted apply result (#13329 §7); missing members stay unmeasured. A D4 PR refers to the
+    standing directive and never closes it."""
+    done, total = _count(result.get("chunks_done")), _count(result.get("chunks_total"))
+    files = result.get("changed_files") if isinstance(result.get("changed_files"), list) else None
+    lines = [
+        "- Method: D4 Link Repair",
+        f"- Model: {model}",
+        f"- Shard: {shard}",
+        "- Scope: Approved text-only Relations of this shard's own Relation file (DROP or text -> ID Link only)",
+        f"- Completed Chunks: {'미측정' if done is None or total is None else f'{done}/{total}'}",
+        f"- {d4_summary(result)}",
+        f"- Removed Relations: {_n(_count(result.get('removed_relations')))}, Added ID Links: {_n(_count(result.get('added_relations')))}",
+        f"- Changed Files: {_n(len(files) if files is not None else None)}",
+        "- Edit Apply: PASS",
+        "- D4 Plan Verify: PASS",
+        f"- AI Tokens / Duration: {cost or '미측정'}",
+    ]
+    return "\n".join(lines + ["", f"Refs #{D4_ISSUE}"]) + "\n"
 
 
 def s5_sense_summary(result: dict) -> str:

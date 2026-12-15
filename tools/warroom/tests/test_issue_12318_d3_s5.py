@@ -26,8 +26,8 @@ def view(*senses):
 class Registration(unittest.TestCase):
     def test_the_stages_extend_the_existing_lines_in_order(self):
         self.assertEqual([spec.id for spec in refine.stages(STAGE3_METHOD)], ["s4", "s5"])
-        self.assertEqual([spec.id for spec in refine.stages(DROP_METHOD)], ["d1", "d2", "d3"])
-        self.assertEqual([spec.role for spec in refine.stages()], ["stage4", "stage5", "d1", "d2", "d3"])
+        self.assertEqual([spec.id for spec in refine.stages(DROP_METHOD)], ["d1", "d2", "d3", "d4"])
+        self.assertEqual([spec.role for spec in refine.stages()], ["stage4", "stage5", "d1", "d2", "d3", "d4"])
 
     def test_d3_is_d2_on_the_drop_line_under_its_own_identity(self):
         d2, d3 = stage_d2.SPEC, stage_d3.SPEC
@@ -306,7 +306,7 @@ class MaintenanceReplayScope(unittest.TestCase):
 
     def test_only_the_cross_shard_stages_replay(self):
         self.assertEqual({spec.id: spec.cross_shard for spec in refine.stages()},
-                         {"s4": True, "s5": True, "d1": False, "d2": False, "d3": False})
+                         {"s4": True, "s5": True, "d1": False, "d2": False, "d3": False, "d4": False})
 
     def test_the_maintenance_branch_reads_the_spec_flag(self):
         import inspect

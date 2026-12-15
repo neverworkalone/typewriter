@@ -27,10 +27,10 @@ class RefinementStageRegistry(unittest.TestCase):
         # The registry mechanics are proven with a test-only Stage right after Stage 4 (#10357: the first registered
         # Stage of the Refinement line): only a spec with its own CLI scratch, PR naming and its gate on Stage 4.
         refine.stages()
-        # The real S5 and D3 (#12318) are registered too; this mechanics test stands in a Stage of its own, so they step
+        # The real S5, D3 and D4 (#12318, #13330) are registered too; this mechanics test stands in a Stage of its own, so they step
         # aside for its duration (their own order and gates are proven in `test_issue_12318_d3_s5`).
         snapshot = list(refine._REGISTRY)
-        refine._REGISTRY[:] = [spec for spec in snapshot if spec.id not in ("s5", "d3")]
+        refine._REGISTRY[:] = [spec for spec in snapshot if spec.id not in ("s5", "d3", "d4")]
         self.addCleanup(refine._REGISTRY.__setitem__, slice(None), snapshot)
         self.t5 = refine.register(dataclasses.replace(
             stage4.SPEC, id="t5", tag="t5", label="Stage 5", role="stage-test", short="T5",

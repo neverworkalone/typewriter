@@ -146,8 +146,9 @@ test('D4 drops spaced texts, binds by the official lookup and settles every row 
   const verified = await cli(root, 'verify', '--shard', '001', '--base', base);
   assert.deepEqual([verified.ok, verified.removed_relations, verified.added_relations, verified.kept_latest], [true, 7, 3, 0]);
   const listed = await cli(root, 'decisions', '--shard', '001', '--base', base, '--senses', 'w3-s1');
-  assert.deepEqual(listed.rows.map((row) => [row.text, row.fate, row.verdict]).sort(),
-    [['달빛', 'blocked_action', 'L'], ['읽는', 'linked_search', 'L']]);
+  assert.deepEqual(listed.rows.map((row) => [row.text, row.fate, row.verdict, row.target.lemma]).sort(),
+    [['달빛', 'blocked_action', 'L', '달빛'], ['읽는', 'linked_search', 'L', '읽다']]);
+  assert.equal(listed.decisions.length, 11);
 });
 
 test('D4 refuses an unbindable answer whole and recovers the settled rows', async (t) => {
