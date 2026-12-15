@@ -1,4 +1,5 @@
-// The Drop Stage CLI (D1 #10171, D2 #11943, D3 #12401): the Refinement Engine core with a keyed whole-Drop rule, plus `verify`,
+// The Drop Stage CLI (D1 #10171, D2 #11943, D3 #12401, D4 #13330): the Refinement Engine core with a keyed Drop-line rule, plus `verify`
+// (and the rule's read-only `lookup` when it has one),
 // which checks the PR's relation-key diff against the Stage's judgments (no Candidate or Drop file is read).
 import path from 'node:path';
 import process from 'node:process';
@@ -18,6 +19,14 @@ export function createDropCli(rule, moduleUrl) {
   const refine = createRefineCli(rule);
 
   async function run(argv, { root = REPOSITORY_DIRECTORY, fullOtherRows = false } = {}) {
+    if (argv[0] === 'lookup' && rule.lookup) {
+      // D4 (#13330): the read-only official lookup of the forms a model restored, as the chunk prompt shows candidates.
+      const text = option(argv, '--text');
+      if (argv.length !== 3 || !text) fail(`lookup requires --text <form>[,<form>...]\n${rule.usage}`);
+      const output = await rule.lookup(text.split(',').map((form) => form.trim()).filter(Boolean), root);
+      process.stdout.write(output);
+      return output;
+    }
     if (argv[0] === 'verify') {
       // The PR against its kept judgments (#10171): every Relation of a D Sense dropped, nothing else changed. The
       // judgments are read from `--judgments <worktree>` (the batch worktree) or this checkout.
