@@ -616,7 +616,6 @@
 {"id":"w210303","sid":"w210303-s2","tid":"w238421","tsid":"w238421-s1","tp":"association","rv":5,"ver":1,"fm":["영향력"],"rfm":[]}
 {"id":"w210303","sid":"w210303-s2","tid":"w348415","tsid":"w348415-s1","tp":"association","rv":7,"ver":1,"fm":["텔레파시"],"rfm":[]}
 {"id":"w210303","sid":"w210303-s3","tid":"w449275","tsid":"w449275-s1","tp":"association","rv":3,"ver":1,"fm":["심장"],"rfm":[]}
-{"id":"w210303","sid":"w210303-s3","tid":"w420934","tsid":"w420934-s1","tp":"association","rv":5,"ver":1,"fm":["맥박"],"rfm":[]}
 {"id":"w210303","sid":"w210303-s3","tid":"w495247","tsid":"w495247-s2","tp":"association","rv":5,"ver":1,"fm":["펌프"],"rfm":[]}
 {"id":"w210303","sid":"w210303-s3","tid":"w512139","tsid":"w512139-s1","tp":"association","rv":3,"ver":1,"fm":["심장박동"],"rfm":[]}
 {"id":"w210303","sid":"w210303-s3","tid":"w506009","tsid":"w506009-s1","tp":"association","rv":5,"ver":1,"fm":["혈압"],"rfm":[]}
@@ -868,7 +867,7 @@
 {"id":"w210361","sid":"w210361-s1","tid":"w429153","tsid":"w429153-s1","tp":"association","rv":5,"ver":1,"fm":["발효"],"rfm":[]}
 {"id":"w210361","sid":"w210361-s1","tt":"시큼털털","tp":"sensory","rv":4}
 {"id":"w210361","sid":"w210361-s1","tid":"w518895","tsid":"w518895-s1","tp":"association","rv":4,"ver":1,"fm":["묵은지"],"rfm":[]}
-{"id":"w210361","sid":"w210361-s1","tid":"w420583","tsid":"w420583-s1","tp":"association","rv":6,"ver":1,"fm":["막걸리"],"rfm":[]}
+{"id":"w210361","sid":"w210361-s1","tid":"w420583","tsid":"w420583-s1","tp":"sensory","rv":6,"ver":1,"fm":["막걸리"],"rfm":[]}
 {"id":"w210361","sid":"w210361-s1","tid":"w412313","tsid":"w412313-s1","tp":"sensory","rv":5,"ver":1,"fm":["동치미"],"rfm":[]}
 {"id":"w210361","sid":"w210361-s1","tid":"w466804","tsid":"w466804-s1","tp":"association","rv":5,"ver":1,"fm":["요구르트"],"rfm":[]}
 {"id":"w210361","sid":"w210361-s1","tid":"w7142","tsid":"w7142-s1","tp":"association","rv":6,"ver":1,"fm":["감귤"],"rfm":[]}
@@ -3078,7 +3077,6 @@
 {"id":"w211072","sid":"w211072-s2","tt":"땀새","tp":"association","rv":5}
 {"id":"w211078","sid":"w211078-s1","tid":"w370477","tsid":"w370477-s2","tp":"association","rv":3,"ver":1,"fm":["현업"],"rfm":[]}
 {"id":"w211078","sid":"w211078-s1","tid":"w535793","tsid":"w535793-s1","tp":"association","rv":4,"ver":1,"fm":["실무진"],"rfm":[]}
-{"id":"w211078","sid":"w211078-s1","tid":"w420508","tsid":"w420508-s1","tp":"association","rv":5,"ver":1,"fm":["매뉴얼"],"rfm":[]}
 {"id":"w211078","sid":"w211078-s2","tt":"처리력","tp":"association","rv":4}
 {"id":"w211078","sid":"w211078-s2","tt":"현장감각","tp":"association","rv":5}
 {"id":"w211078","sid":"w211078-s3","tt":"업무적","tp":"near","rv":2}
@@ -3510,7 +3508,6 @@
 {"id":"w211206","sid":"w211206-s2","tt":"어지러움","tp":"sensory","rv":3}
 {"id":"w211206","sid":"w211206-s3","tid":"w460129","tsid":"w460129-s1","tp":"sensory","rv":5,"ver":1,"fm":["어질어질"],"rfm":[]}
 {"id":"w211206","sid":"w211206-s3","tid":"w458063","tsid":"w458063-s3","tp":"near","rv":1,"ver":1,"fm":["알딸딸하다"],"rfm":[]}
-{"id":"w211206","sid":"w211206-s3","tid":"w420583","tsid":"w420583-s1","tp":"association","rv":7,"ver":1,"fm":["막걸리"],"rfm":[]}
 {"id":"w211208","sid":"w211208-s1","tid":"w429449","tsid":"w429449-s1","tp":"near","rv":3,"ver":1,"fm":["미소"],"rfm":[]}
 {"id":"w211208","sid":"w211208-s1","tt":"흐뭇","tp":"mood","rv":5}
 {"id":"w211208","sid":"w211208-s1","tid":"w138951","tsid":"w138951-s1","tp":"near","rv":3,"ver":1,"fm":["배시시"],"rfm":[]}
