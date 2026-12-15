@@ -666,7 +666,6 @@
 {"id":"w289280","sid":"w289280-s1","tt":"나무 껍질","tp":"association","rv":6}
 {"id":"w289280","sid":"w289280-s1","tid":"w433091","tsid":"w433091-s1","tp":"association","rv":6,"ver":1,"fm":["배나무"],"rfm":[]}
 {"id":"w289280","sid":"w289280-s1","tid":"w431810","tsid":"w431810-s1","tp":"association","rv":6,"ver":1,"fm":["사과나무"],"rfm":[]}
-{"id":"w289280","sid":"w289280-s1","tid":"w288524","tsid":"w288524-s1","tp":"association","rv":6,"ver":1,"fm":["전정가위"],"rfm":[]}
 {"id":"w289280","sid":"w289280-s1","tid":"w436729","tsid":"w436729-s1","tp":"association","rv":7,"ver":1,"fm":["비닐"],"rfm":[]}
 {"id":"w289280","sid":"w289280-s1","tid":"w439006","tsid":"w439006-s1","tp":"association","rv":5,"ver":1,"fm":["새순"],"rfm":[]}
 {"id":"w289280","sid":"w289280-s1","tt":"자른 자리","tp":"scene","rv":5}
@@ -741,7 +740,6 @@
 {"id":"w289311","sid":"w289311-s1","tt":"전원 공급","tp":"association","rv":4}
 {"id":"w289311","sid":"w289311-s1","tt":"전기 설비","tp":"association","rv":4}
 {"id":"w289311","sid":"w289311-s1","tt":"설비 개조","tp":"association","rv":6}
-{"id":"w289311","sid":"w289311-s1","tid":"w289005","tsid":"w289005-s1","tp":"association","rv":4,"ver":1,"fm":["전력망"],"rfm":[]}
 {"id":"w289312","sid":"w289312-s1","tid":"w288684","tsid":"w288684-s1","tp":"association","rv":3,"ver":1,"fm":["전문가"],"rfm":[]}
 {"id":"w289312","sid":"w289312-s1","tt":"자격직","tp":"near","rv":4}
 {"id":"w289312","sid":"w289312-s1","tid":"w515296","tsid":"w515296-s1","tp":"association","rv":3,"ver":1,"fm":["전문성"],"rfm":[]}
@@ -1171,7 +1169,6 @@
 {"id":"w289461","sid":"w289461-s1","tid":"w400528","tsid":"w400528-s1","tp":"scene","rv":4,"ver":1,"fm":["과수원"],"rfm":[]}
 {"id":"w289461","sid":"w289461-s1","tt":"솎아내기","tp":"near","rv":4}
 {"id":"w289461","sid":"w289461-s1","tt":"사과꽃","tp":"association","rv":6}
-{"id":"w289461","sid":"w289461-s1","tid":"w287898","tsid":"w287898-s1","tp":"association","rv":4,"ver":1,"fm":["전정"],"rfm":[]}
 {"id":"w289464","sid":"w289464-s1","tid":"w508104","tsid":"w508104-s1","tp":"near","rv":4,"ver":1,"fm":["흉사"],"rfm":[]}
 {"id":"w289464","sid":"w289464-s1","tid":"w374338","tsid":"w374338-s1","tp":"near","rv":2,"ver":1,"fm":["환난"],"rfm":[]}
 {"id":"w289464","sid":"w289464-s1","tid":"w487315","tsid":"w487315-s1","tp":"near","rv":3,"ver":1,"fm":["참화"],"rfm":[]}
@@ -1255,9 +1252,7 @@
 {"id":"w289500","sid":"w289500-s1","tt":"롤러","tp":"association","rv":6}
 {"id":"w289500","sid":"w289500-s1","tid":"w494041","tsid":"w494041-s2","tp":"association","rv":6,"ver":1,"fm":["측량"],"rfm":[]}
 {"id":"w289500","sid":"w289500-s1","tid":"w51831","tsid":"w51831-s1","tp":"association","rv":5,"ver":1,"fm":["기초 공사"],"rfm":[]}
-{"id":"w289502","sid":"w289502-s1","tid":"w287898","tsid":"w287898-s1","tp":"near","rv":2,"ver":1,"fm":["전정"],"rfm":[]}
 {"id":"w289502","sid":"w289502-s1","tid":"w400528","tsid":"w400528-s1","tp":"scene","rv":5,"ver":1,"fm":["과수원"],"rfm":[]}
-{"id":"w289502","sid":"w289502-s1","tid":"w287899","tsid":"w287899-s1","tp":"near","rv":1,"ver":1,"fm":["전정하다"],"rfm":[]}
 {"id":"w289502","sid":"w289502-s1","tid":"w290633","tsid":"w290633-s1","tp":"action","rv":6,"ver":1,"fm":["접붙이다"],"rfm":[]}
 {"id":"w289502","sid":"w289502-s1","tid":"w287805","tsid":"w287805-s1","tp":"near","rv":1,"ver":1,"fm":["전지하다"],"rfm":[]}
 {"id":"w289502","sid":"w289502-s1","tt":"순을 치다","tp":"action","rv":4}
@@ -3368,7 +3363,7 @@
 {"id":"w290103","sid":"w290103-s1","tid":"w451886","tsid":"w451886-s1","tp":"association","rv":4,"ver":1,"fm":["송별"],"rfm":[]}
 {"id":"w290103","sid":"w290103-s1","tt":"낯선 교실","tp":"scene","rv":5}
 {"id":"w290103","sid":"w290103-s1","tt":"새로 온 학생","tp":"near","rv":5}
-{"id":"w290103","sid":"w290103-s1","tid":"w288104","tsid":"w288104-s1","tp":"near","rv":3,"ver":1,"fm":["전입생"],"rfm":[]}
+{"id":"w290103","sid":"w290103-s1","tid":"w288104","tsid":"w288104-s1","tp":"association","rv":3,"ver":1,"fm":["전입생"],"rfm":[]}
 {"id":"w290104","sid":"w290104-s1","tid":"w263351","tsid":"w263351-s1","tp":"near","rv":3,"ver":1,"fm":["이주민"],"rfm":[]}
 {"id":"w290104","sid":"w290104-s1","tid":"w267725","tsid":"w267725-s1","tp":"association","rv":3,"ver":1,"fm":["이사"],"rfm":[]}
 {"id":"w290104","sid":"w290104-s1","tid":"w288105","tsid":"w288105-s1","tp":"association","rv":3,"ver":1,"fm":["전입자"],"rfm":[]}
