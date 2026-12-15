@@ -858,7 +858,6 @@
 {"id":"w29791","sid":"w29791-s1","tid":"w288327","tsid":"w288327-s1","tp":"association","rv":5,"ver":1,"fm":["절제"],"rfm":[]}
 {"id":"w29795","sid":"w29795-s1","tid":"w259919","tsid":"w259919-s1","tp":"association","rv":3,"ver":1,"fm":["응고점"],"rfm":[]}
 {"id":"w29795","sid":"w29795-s1","tid":"w395561","tsid":"w395561-s1","tp":"association","rv":4,"ver":1,"fm":["결정화"],"rfm":[]}
-{"id":"w29795","sid":"w29795-s1","tid":"w306089","tsid":"w306089-s1","tp":"association","rv":4,"ver":1,"fm":["준안정"],"rfm":[]}
 {"id":"w29795","sid":"w29795-s1","tid":"w397542","tsid":"w397542-s1","tp":"near","rv":1,"ver":1,"fm":["과냉각"],"rfm":[]}
 {"id":"w29795","sid":"w29795-s1","tid":"w427650","tsid":"w427650-s1","tp":"association","rv":5,"ver":1,"fm":["물"],"rfm":[]}
 {"id":"w29795","sid":"w29795-s1","tid":"w224854","tsid":"w224854-s1","tp":"association","rv":3,"ver":1,"fm":["액상"],"rfm":[]}
@@ -867,17 +866,13 @@
 {"id":"w29795","sid":"w29795-s2","tid":"w470581","tsid":"w470581-s3","tp":"association","rv":5,"ver":1,"fm":["응축"],"rfm":[]}
 {"id":"w29795","sid":"w29795-s2","tid":"w32206","tsid":"w32206-s1","tp":"association","rv":3,"ver":1,"fm":["과포화"],"rfm":[]}
 {"id":"w29795","sid":"w29795-s2","tid":"w306089","tsid":"w306089-s1","tp":"association","rv":4,"ver":1,"fm":["준안정"],"rfm":[]}
-{"id":"w29795","sid":"w29795-s2","tid":"w306536","tsid":"w306536-s2","tp":"association","rv":3,"ver":1,"fm":["증기"],"rfm":[]}
 {"id":"w29795","sid":"w29795-s2","tid":"w500283","tsid":"w500283-s1","tp":"association","rv":3,"ver":1,"fm":["포화증기압"],"rfm":[]}
 {"id":"w29796","sid":"w29796-s1","tid":"w395561","tsid":"w395561-s1","tp":"association","rv":5,"ver":1,"fm":["결정화"],"rfm":[]}
-{"id":"w29796","sid":"w29796-s1","tid":"w306089","tsid":"w306089-s1","tp":"association","rv":4,"ver":1,"fm":["준안정"],"rfm":[]}
 {"id":"w29796","sid":"w29796-s1","tid":"w397542","tsid":"w397542-s1","tp":"near","rv":1,"ver":1,"fm":["과냉각"],"rfm":[]}
-{"id":"w29796","sid":"w29796-s2","tid":"w306536","tsid":"w306536-s2","tp":"association","rv":3,"ver":1,"fm":["증기"],"rfm":[]}
 {"id":"w29796","sid":"w29796-s2","tid":"w456253","tsid":"w456253-s1","tp":"association","rv":5,"ver":1,"fm":["안개상자"],"rfm":[]}
 {"id":"w29796","sid":"w29796-s2","tid":"w484407","tsid":"w484407-s1","tp":"association","rv":3,"ver":1,"fm":["증기압"],"rfm":[]}
 {"id":"w29796","sid":"w29796-s2","tid":"w500283","tsid":"w500283-s1","tp":"association","rv":3,"ver":1,"fm":["포화증기압"],"rfm":[]}
 {"id":"w29796","sid":"w29796-s2","tid":"w470581","tsid":"w470581-s3","tp":"association","rv":4,"ver":1,"fm":["응축"],"rfm":[]}
-{"id":"w29796","sid":"w29796-s2","tid":"w306089","tsid":"w306089-s1","tp":"association","rv":4,"ver":1,"fm":["준안정"],"rfm":[]}
 {"id":"w29796","sid":"w29796-s2","tid":"w406271","tsid":"w406271-s1","tp":"action","rv":3,"ver":1,"fm":["냉각하다"],"rfm":[]}
 {"id":"w29798","sid":"w29798-s1","tid":"w326343","tsid":"w326343-s1","tp":"near","rv":3,"ver":1,"fm":["초과"],"rfm":[]}
 {"id":"w29798","sid":"w29798-s1","tt":"적정량","tp":"association","rv":5}
@@ -888,7 +883,6 @@
 {"id":"w29799","sid":"w29799-s1","tid":"w67060","tsid":"w67060-s1","tp":"association","rv":5,"ver":1,"fm":["노자"],"rfm":[]}
 {"id":"w29799","sid":"w29799-s1","tid":"w416483","tsid":"w416483-s2","tp":"association","rv":5,"ver":1,"fm":["도시락"],"rfm":[]}
 {"id":"w29799","sid":"w29799-s1","tid":"w391219","tsid":"w391219-s1","tp":"association","rv":3,"ver":1,"fm":["건량"],"rfm":[]}
-{"id":"w29799","sid":"w29799-s1","tid":"w306461","tsid":"w306461-s1","tp":"association","rv":5,"ver":1,"fm":["주먹밥"],"rfm":[]}
 {"id":"w29799","sid":"w29799-s1","tid":"w430662","tsid":"w430662-s1","tp":"association","rv":5,"ver":1,"fm":["배낭"],"rfm":[]}
 {"id":"w29800","sid":"w29800-s1","tid":"w150545","tsid":"w150545-s1","tp":"association","rv":4,"ver":1,"fm":["봇짐"],"rfm":[]}
 {"id":"w29800","sid":"w29800-s1","tid":"w52377","tsid":"w52377-s1","tp":"association","rv":3,"ver":1,"fm":["길양식"],"rfm":[]}
@@ -2790,10 +2784,8 @@
 {"id":"w30547","sid":"w30547-s1","tid":"w395561","tsid":"w395561-s1","tp":"association","rv":5,"ver":1,"fm":["결정화"],"rfm":[]}
 {"id":"w30547","sid":"w30547-s1","tt":"초냉각","tp":"near","rv":2}
 {"id":"w30547","sid":"w30547-s1","tid":"w406272","tsid":"w406272-s2","tp":"association","rv":6,"ver":1,"fm":["냉각기"],"rfm":[]}
-{"id":"w30547","sid":"w30547-s1","tid":"w306089","tsid":"w306089-s1","tp":"association","rv":4,"ver":1,"fm":["준안정"],"rfm":[]}
 {"id":"w30547","sid":"w30547-s1","tid":"w207305","tsid":"w207305-s1","tp":"scene","rv":7,"ver":1,"fm":["실험실"],"rfm":[]}
 {"id":"w30547","sid":"w30547-s1","tid":"w516227","tsid":"w516227-s1","tp":"association","rv":8,"ver":1,"fm":["손난로"],"rfm":[]}
-{"id":"w30547","sid":"w30547-s2","tid":"w306536","tsid":"w306536-s2","tp":"association","rv":3,"ver":1,"fm":["증기"],"rfm":[]}
 {"id":"w30547","sid":"w30547-s2","tid":"w500283","tsid":"w500283-s1","tp":"association","rv":3,"ver":1,"fm":["포화증기압"],"rfm":[]}
 {"id":"w30547","sid":"w30547-s2","tt":"과포화시키다","tp":"near","rv":4}
 {"id":"w30547","sid":"w30547-s2","tid":"w470581","tsid":"w470581-s3","tp":"association","rv":5,"ver":1,"fm":["응축"],"rfm":[]}
