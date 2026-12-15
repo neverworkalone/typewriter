@@ -22,7 +22,7 @@ pnpm run build: Canonical + 최종 Relations → Full / Lite SQLite
 
 기존 `data/canonical/stdict-0001.jsonl` ~ `stdict-0428.jsonl`의 **428개 샤드, 427,583레코드**를 그대로 사용한다. 샤드마다 Canonical **500레코드(행)씩** 배치로 분할한다. sense 500개 단위가 아니다. 동음이의어 record는 구분하고, 한 record의 모든 sense는 함께 처리한다.
 
-**Canonical 샤드 이름(#13351):** 샤드 파일은 `data/canonical/<사전>-<NNNN>.jsonl`이다. 앞부분은 `config/canonical-dictionaries.json`에 등록한 사전(앞부분, `source` 값, 출처·라이선스, Record·Sense ID 규칙)이고, 번호는 사전 구분 없이 하나의 일련번호로 한 번만 쓴다. 같은 번호의 `relation-SSS.jsonl`·`selection-SSS.jsonl`이 그 샤드와 짝을 이룬다. Record·Sense ID는 모든 Canonical 파일을 통틀어 유일하다. 우리말샘은 `opendict-0429`·`opendict-0430`이다. `scripts/stdict/build-shard.mjs`는 표준국어대사전 최초 전체 적재 전용이며, 이후 어느 사전의 추가분이든 추가된 항목만 다음 빈 번호의 새 샤드로 붙인다. 이 문서의 Stage 1~3 기록과 War Room S/D 라인 범위는 표준국어대사전 001~428 그대로다.
+**Canonical 샤드 이름(#13351):** 샤드 파일은 `data/canonical/<사전>-<NNNN>.jsonl`이다. 앞부분은 `config/canonical-dictionaries.json`에 등록한 사전(앞부분, `source` 값, 출처·라이선스, Record·Sense ID 규칙)이고, 번호는 사전 구분 없이 하나의 일련번호로 한 번만 쓴다. 같은 번호의 `relation-SSS.jsonl`·`selection-SSS.jsonl`이 그 샤드와 짝을 이룬다. Record·Sense ID는 모든 Canonical 파일을 통틀어 유일하다. 우리말샘은 `opendict-0429`·`opendict-0430`이다. `scripts/stdict/build-shard.mjs`는 표준국어대사전 최초 전체 적재 전용이며, 이후 어느 사전의 추가분이든 추가된 항목만 다음 빈 번호의 새 샤드로 붙인다. 이 문서의 Stage 1~3 기록과 War Room S/D 라인 범위는 표준국어대사전 001~428 그대로다. 반면 Relation 무결성 검증(`verify-cli`)과 오결속 교정(`relink-cli`)은 등록된 Canonical 샤드 파일이 있는 모든 번호를 받는다.
 
 - 샤드 001~427: 각각 1,000레코드 → 배치 `01`(Canonical 1~500행), `02`(501~1000행).
 - 샤드 428: 583레코드 → 배치 `01`(500레코드), `02`(마지막 83레코드).

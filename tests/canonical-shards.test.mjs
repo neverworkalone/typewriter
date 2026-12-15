@@ -9,9 +9,13 @@ import test from 'node:test';
 
 import { buildShardSenseIdsFromCanonicalRecords, loadShardSenseIds } from '../scripts/build/authored-relations.mjs';
 import {
-  CANONICAL_DICTIONARIES, CANONICAL_SOURCES, canonicalShardFiles, canonicalShardPath, parseCanonicalShardName,
+  CANONICAL_DICTIONARIES, CANONICAL_SOURCES, assertRegisteredCanonicalShard, canonicalShardFiles, canonicalShardPath,
+  canonicalShardPathResolver, parseCanonicalShardName,
 } from '../scripts/lib/canonical-shards.mjs';
-import { loadAllCanonical } from '../scripts/relation/admission.mjs';
+import { assertShard, loadAllCanonical, loadShard } from '../scripts/relation/admission.mjs';
+import { run as d1 } from '../scripts/relation/d1-cli.mjs';
+import { relink } from '../scripts/relation/relink-cli.mjs';
+import { run as verifyRelations } from '../scripts/relation/verify-cli.mjs';
 import { readCanonicalRecords } from '../scripts/validate/canonical-jsonl.mjs';
 import { validateDatasetDirectory } from '../scripts/validate/dataset-integrity.mjs';
 import { isLicensedSourceRecord } from '../scripts/validate/licensed-source.mjs';
@@ -79,4 +83,38 @@ test('a record or Sense ID repeated in another dictionary\'s shard is rejected',
     'opendict-0429.jsonl': [record('w616531', '멍때리다', 'opendict')],
   });
   await assert.rejects(() => validateDatasetDirectory(path.join(root, 'data/canonical')), /duplicate record id w616531/u);
+});
+
+// PR #13356 review: Relation integrity tools take every shard that has a registered Canonical file, while the War Room
+// S/D line keeps its 001..428 range.
+test('verify-cli and relink-cli take a registered opendict shard; the S/D line still stops at 428', async (t) => {
+  const root = await canonical(t, {
+    'stdict-0428.jsonl': [record('w536223', '가다', 'stdict')],
+    'opendict-0429.jsonl': [record('w616531', '멍때리다', 'opendict')],
+  });
+  await mkdir(path.join(root, 'data/relations'), { recursive: true });
+  await writeFile(path.join(root, 'data/relations/relation-429.jsonl'), '');
+  const quiet = async (action) => {
+    const log = console.log;
+    console.log = () => {};
+    try { return await action(); } finally { console.log = log; }
+  };
+
+  assert.equal(assertRegisteredCanonicalShard(root, '429'), '429');
+  assert.throws(() => assertRegisteredCanonicalShard(root, '430'), /shard 430 has no registered Canonical shard file/u);
+  assert.throws(() => assertRegisteredCanonicalShard(root, '1'), /shard must be SSS/u);
+  const resolve = canonicalShardPathResolver(root);
+  for (const shard of ['428', '429', '430']) assert.equal(resolve(shard), canonicalShardPath(root, shard));
+
+  assert.deepEqual(await quiet(() => verifyRelations(['--shard', '429', '--json'], { root })),
+    { version: 1, ok: true, scope: 'relation-integrity', shard: '429', counts: { relations: 0, drops: 0 } });
+  await assert.rejects(quiet(() => verifyRelations(['--shard', '430', '--json'], { root })), /shard 430 has no registered Canonical shard file/u);
+
+  // relink passes the shard check for 429 and stops at its own Stage 1 input requirement; 430 has no Canonical file.
+  await assert.rejects(relink({ shard: '429', corrections: [] }, { root, dryRun: true }), /shard 429 Stage 1 inputs are incomplete/u);
+  await assert.rejects(relink({ shard: '430', corrections: [] }, { root, dryRun: true }), /shard 430 has no registered Canonical shard file/u);
+
+  assert.throws(() => assertShard('429'), /shard must be 001\.\.428/u);
+  await assert.rejects(loadShard('429', root, { candidates: false }), /shard must be 001\.\.428/u);
+  await assert.rejects(quiet(() => d1(['prepare', '--shard', '429'], { root })), /shard must be 001\.\.428/u);
 });

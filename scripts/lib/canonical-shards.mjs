@@ -55,14 +55,38 @@ export function listCanonicalShardFiles(directory) {
   return canonicalShardFiles(readdirSync(directory));
 }
 
+const shardKey = (shard) => String(Number(shard)).padStart(3, '0');
+
+function readCanonicalNames(root) {
+  try { return readdirSync(path.join(root, 'data/canonical')); } catch (error) { if (error.code !== 'ENOENT') throw error; return []; }
+}
+
 /**
- * Path of shard `SSS`'s Canonical file under `root`: the registered file that holds that number. When no file holds it
- * yet, the first registered dictionary's name is returned so callers report the usual missing-file error.
+ * A resolver from shard `SSS` to its Canonical file path under `root`, built from one listing of data/canonical: the
+ * registered file that holds that number. When no file holds it yet, the first registered dictionary's name is returned
+ * so callers report the usual missing-file error. Callers that resolve many shards (stored-relation-inputs) build one.
  */
-export function canonicalShardPath(root, shard) {
+export function canonicalShardPathResolver(root) {
   const directory = path.join(root, 'data/canonical');
-  let names = [];
-  try { names = readdirSync(directory); } catch (error) { if (error.code !== 'ENOENT') throw error; }
-  const found = canonicalShardFiles(names).find((file) => file.shard === String(Number(shard)).padStart(3, '0'));
-  return path.join(directory, found?.name ?? `${CANONICAL_DICTIONARIES[0].prefix}-${String(Number(shard)).padStart(4, '0')}.jsonl`);
+  const byShard = new Map(canonicalShardFiles(readCanonicalNames(root)).map((file) => [file.shard, file.name]));
+  return (shard) => path.join(directory,
+    byShard.get(shardKey(shard)) ?? `${CANONICAL_DICTIONARIES[0].prefix}-${String(Number(shard)).padStart(4, '0')}.jsonl`);
+}
+
+/** Path of shard `SSS`'s Canonical file under `root` (see `canonicalShardPathResolver`). */
+export function canonicalShardPath(root, shard) {
+  return canonicalShardPathResolver(root)(shard);
+}
+
+/**
+ * Check that `shard` is a `SSS` key with a registered Canonical shard file under `root`. Relation integrity tools that
+ * hold for every dictionary (verify-cli, relink-cli) use this; the War Room S/D line keeps its own 001..428 range
+ * (`assertShard` in scripts/relation/admission.mjs).
+ */
+export function assertRegisteredCanonicalShard(root, shard) {
+  if (!/^\d{3}$/u.test(shard ?? '') || Number(shard) < 1) throw new Error(`shard must be SSS with a registered Canonical shard file; got ${JSON.stringify(shard)}`);
+  if (!canonicalShardFiles(readCanonicalNames(root)).some((file) => file.shard === shard)) {
+    throw new Error(`shard ${shard} has no registered Canonical shard file in data/canonical`);
+  }
+  return shard;
 }

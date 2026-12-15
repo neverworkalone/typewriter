@@ -7,7 +7,6 @@ import { fileURLToPath } from 'node:url';
 
 import {
   AdmissionVerifyError,
-  assertShard,
   buildCanonicalIndex,
   createReverseCandidateFormLookup,
   loadAllApprovedDrops,
@@ -20,7 +19,7 @@ import {
   validateRelationRows,
   verifyAccounting,
 } from './admission.mjs';
-import { listCanonicalShardFiles } from '../lib/canonical-shards.mjs';
+import { assertRegisteredCanonicalShard, listCanonicalShardFiles } from '../lib/canonical-shards.mjs';
 import { parseCandidateJsonl } from './candidate-contract.mjs';
 import { deserializeRelationRow, parseRelationJsonl, serializeRelationJsonl, serializeRelationRow } from './persisted-jsonl.mjs';
 
@@ -54,7 +53,7 @@ export function parseCorrections(text) {
   try { input = JSON.parse(text); } catch (error) { fail(`correction list is not valid JSON: ${error.message}`); }
   const errors = [];
   if (!isPlainObject(input) || sortedKeys(input) !== 'corrections,shard') fail('correction list must be an object with exactly shard and corrections');
-  try { assertShard(input.shard); } catch (error) { fail(error.message); }
+  if (!/^\d{3}$/u.test(input.shard ?? '') || Number(input.shard) < 1) fail(`shard must be SSS; got ${JSON.stringify(input.shard)}`);
   if (!Array.isArray(input.corrections) || input.corrections.length === 0) fail('corrections must be a non-empty array');
   const seen = new Set();
   const corrections = input.corrections.map((item, position) => {
@@ -133,6 +132,8 @@ async function writeAtomically(file, text) {
 }
 
 export async function relink({ shard, corrections }, { root = REPOSITORY_DIRECTORY, dryRun = false } = {}) {
+  // Any shard with a registered Canonical file (#13351), not only the War Room S/D line range 001..428.
+  try { assertRegisteredCanonicalShard(root, shard); } catch (error) { fail(error.message); }
   const repository = await loadRepository(root);
   const { index, shardOfSense } = repository;
   const sourceRows = repository.canonicalByShard.get(shard);

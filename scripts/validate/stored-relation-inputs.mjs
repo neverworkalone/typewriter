@@ -1,7 +1,7 @@
 import { readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
 
-import { canonicalShardPath } from '../lib/canonical-shards.mjs';
+import { canonicalShardPathResolver } from '../lib/canonical-shards.mjs';
 import { validateRelationRows } from '../relation/admission.mjs';
 import { parseCandidateJsonl, validateCandidateBatch, validateCandidatePaths } from '../relation/candidate-contract.mjs';
 import { parseDropExclusionJsonl, parseDropJsonl } from '../relation/persisted-jsonl.mjs';
@@ -57,12 +57,13 @@ export async function validateStoredRelationInputs({ repositoryDirectory, canoni
   }
 
   const candidateDirectory = path.join(repositoryDirectory, 'data/relation-candidates');
+  const resolveCanonicalPath = canonicalShardPathResolver(repositoryDirectory);   // one data/canonical listing for every file
   for (const shard of await entries(candidateDirectory)) {
     for (const name of await entries(path.join(candidateDirectory, shard))) {
       const relative = `data/relation-candidates/${shard}/${name}`;
       try {
         const filePath = path.join(repositoryDirectory, relative);
-        const { batch } = validateCandidatePaths(canonicalShardPath(repositoryDirectory, shard), filePath, { repositoryDirectory });
+        const { batch } = validateCandidatePaths(resolveCanonicalPath(shard), filePath, { repositoryDirectory, resolveCanonicalPath });
         validateCandidateBatch(shardRows(shard), parseCandidateJsonl(await readUtf8(filePath, relative), relative), {
           // Merged Candidates keep the contract they were produced under (relation-factory.md §3): no retroactive containment rule.
           batch, candidateName: relative, enforceSourceLemmaContainment: false,

@@ -1047,8 +1047,10 @@ export async function verifyRelationIntegrity({ shard, root = REPOSITORY_DIRECTO
   return { version: 1, ok: true, scope: 'relation-integrity', shard, counts: { relations: relationRows.length, drops: dropRows.length } };
 }
 
-export async function loadShard(shard, root = REPOSITORY_DIRECTORY, { batch = null, allCanonical: loadedCanonical = null, candidates = true } = {}) {
-  assertShard(shard);
+// `checkShard` defaults to the War Room S/D line range; verify-cli passes the registered-Canonical-shard check (#13351).
+export async function loadShard(shard, root = REPOSITORY_DIRECTORY, { batch = null, allCanonical: loadedCanonical = null, candidates = true,
+  checkShard = assertShard } = {}) {
+  checkShard(shard, root);
   const canonicalRows = await readJsonl(shardCanonicalPath(shard, root));
   // `candidates: false` (Relation-only Stages, #9929) loads Canonical only: no Stage 1 Candidate file is read.
   const [{ files, inventory }, allCanonical] = await Promise.all([

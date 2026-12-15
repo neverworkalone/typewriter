@@ -385,12 +385,13 @@ async function readJsonl(filePath) {
   return parseCandidateJsonl(await readFile(filePath, 'utf8'), filePath);
 }
 
-export function validateCandidatePaths(canonicalPath, candidatePath, { repositoryDirectory = REPOSITORY_DIRECTORY } = {}) {
+export function validateCandidatePaths(canonicalPath, candidatePath, { repositoryDirectory = REPOSITORY_DIRECTORY,
+  resolveCanonicalPath = (shard) => canonicalShardPath(repositoryDirectory, shard) } = {}) {
   const candidateName = path.basename(candidatePath);
   const match = /^(\d{3})_(01|02)_[a-d]_[a-z0-9_-]+\.jsonl$/u.exec(candidateName);
   if (!match) fail(`${candidateName} does not follow the Candidate v1 filename contract`);
   const [, shard, batch] = match;
-  const expectedCanonicalPath = path.resolve(canonicalShardPath(repositoryDirectory, shard));
+  const expectedCanonicalPath = path.resolve(resolveCanonicalPath(shard));
   if (path.resolve(canonicalPath) !== expectedCanonicalPath) {
     fail(`${candidateName} must be checked against ${path.relative(repositoryDirectory, expectedCanonicalPath)}`);
   }
