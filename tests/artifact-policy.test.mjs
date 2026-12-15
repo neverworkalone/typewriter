@@ -57,7 +57,17 @@ test('artifact policy classifies current projections and durable inputs', async 
     classifyTrackedArtifacts(historicalStage2Backups, options),
     { generated: [], unclassified: [] },
   );
+  const openDictFiles = [
+    'data/opendict/opendict-0042.json',
+    'data/opendict/opendict-0042-policy.json',
+  ];
+  assert.deepEqual(
+    classifyTrackedArtifacts(openDictFiles, options),
+    { generated: [], unclassified: [] },
+  );
   const wrongNames = [
+    'data/opendict/raw-download.json',
+    'data/opendict/opendict-042.json',
     'data/relations/notes.jsonl', 'data/relation-drops/other.jsonl',
     'data/relations/relation-notes.jsonl', 'data/relation-drops/drop-notes.jsonl',
     'data/relations/relation-01.jsonl', 'data/relation-drops/drop-0001.jsonl',

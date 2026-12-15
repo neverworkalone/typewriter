@@ -47,6 +47,8 @@
   ],
   "durable_tracked_patterns": [
     "data/canonical/**",
+    "data/opendict/opendict-[0-9][0-9][0-9][0-9].json",
+    "data/opendict/opendict-[0-9][0-9][0-9][0-9]-policy.json",
     "data/batches/**",
     "data/candidates/C*/manifest.json",
     "data/candidates/C*/candidates.jsonl",
