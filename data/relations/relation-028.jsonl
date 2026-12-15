@@ -149,7 +149,6 @@
 {"id":"w33036","sid":"w33036-s1","tt":"유입수","tp":"association","rv":4}
 {"id":"w33036","sid":"w33036-s1","tt":"흘러듦","tp":"near","rv":1}
 {"id":"w33036","sid":"w33036-s2","tid":"w461555","tsid":"w461555-s1","tp":"association","rv":5,"ver":1,"fm":["양수기"],"rfm":[]}
-{"id":"w33036","sid":"w33036-s2","tid":"w399454","tsid":"w399454-s1","tp":"near","rv":4,"ver":1,"fm":["급수"],"rfm":[]}
 {"id":"w33036","sid":"w33036-s2","tid":"w178140","tsid":"w178140-s1","tp":"association","rv":5,"ver":1,"fm":["살수"],"rfm":[]}
 {"id":"w33036","sid":"w33036-s2","tid":"w254567","tsid":"w254567-s1","tp":"association","rv":5,"ver":1,"fm":["용수"],"rfm":[]}
 {"id":"w33036","sid":"w33036-s2","tt":"물대기","tp":"near","rv":2}
@@ -2812,7 +2811,6 @@
 {"id":"w33883","sid":"w33883-s1","tt":"국권회복","tp":"near","rv":3}
 {"id":"w33883","sid":"w33883-s1","tt":"탈식민","tp":"association","rv":5}
 {"id":"w33883","sid":"w33883-s1","tid":"w379771","tsid":"w379771-s1","tp":"near","rv":4,"ver":1,"fm":["회복되다"],"rfm":[]}
-{"id":"w33883","sid":"w33883-s1","tid":"w400191","tsid":"w400191-s1","tp":"association","rv":3,"ver":1,"fm":["국권"],"rfm":[]}
 {"id":"w33883","sid":"w33883-s1","tid":"w503103","tsid":"w503103-s1","tp":"mood","rv":4,"ver":1,"fm":["해방감"],"rfm":[]}
 {"id":"w33883","sid":"w33883-s1","tid":"w12933","tsid":"w12933-s1","tp":"association","rv":6,"ver":1,"fm":["건국"],"rfm":[]}
 {"id":"w33884","sid":"w33884-s1","tid":"w36152","tsid":"w36152-s1","tp":"near","rv":2,"ver":1,"fm":["구국"],"rfm":[]}
@@ -2829,7 +2827,6 @@
 {"id":"w33884","sid":"w33884-s1","tid":"w483239","tsid":"w483239-s2","tp":"association","rv":6,"ver":1,"fm":["주권"],"rfm":[]}
 {"id":"w33884","sid":"w33884-s1","tid":"w470012","tsid":"w470012-s1","tp":"association","rv":5,"ver":1,"fm":["의병"],"rfm":[]}
 {"id":"w33884","sid":"w33884-s1","tt":"충신","tp":"association","rv":6}
-{"id":"w33884","sid":"w33884-s1","tid":"w400191","tsid":"w400191-s1","tp":"association","rv":4,"ver":1,"fm":["국권"],"rfm":[]}
 {"id":"w33884","sid":"w33884-s1","tid":"w221576","tsid":"w221576-s1","tp":"association","rv":5,"ver":1,"fm":["애국"],"rfm":[]}
 {"id":"w33884","sid":"w33884-s1","tid":"w481797","tsid":"w481797-s1","tp":"scene","rv":6,"ver":1,"fm":["전쟁"],"rfm":[]}
 {"id":"w33885","sid":"w33885-s1","tid":"w393644","tsid":"w393644-s2","tp":"near","rv":5,"ver":1,"fm":["구하다"],"rfm":[]}
@@ -2839,7 +2836,6 @@
 {"id":"w33885","sid":"w33885-s1","tid":"w91318","tsid":"w91318-s1","tp":"action","rv":4,"ver":1,"fm":["되살리다"],"rfm":[]}
 {"id":"w33885","sid":"w33885-s1","tid":"w370338","tsid":"w370338-s1","tp":"association","rv":4,"ver":1,"fm":["호국하다"],"rfm":[]}
 {"id":"w33885","sid":"w33885-s1","tid":"w505082","tsid":"w505082-s1","tp":"near","rv":2,"ver":1,"fm":["회복하다"],"rfm":[]}
-{"id":"w33885","sid":"w33885-s1","tid":"w400191","tsid":"w400191-s1","tp":"association","rv":5,"ver":1,"fm":["국권"],"rfm":[]}
 {"id":"w33885","sid":"w33885-s1","tid":"w90500","tsid":"w90500-s1","tp":"near","rv":2,"ver":1,"fm":["되찾다"],"rfm":[]}
 {"id":"w33885","sid":"w33885-s1","tid":"w367174","tsid":"w367174-s1","tp":"association","rv":5,"ver":1,"fm":["해방하다"],"rfm":[]}
 {"id":"w33885","sid":"w33885-s1","tid":"w483239","tsid":"w483239-s2","tp":"association","rv":4,"ver":1,"fm":["주권"],"rfm":[]}
@@ -4205,7 +4201,7 @@
 {"id":"w33412","sid":"w33412-s1","tid":"w398537","tsid":"w398537-s1","tp":"near","rv":3,"by":"p"}
 {"id":"w34007","sid":"w34007-s1","tid":"w33424","tsid":"w33424-s1","tp":"near","rv":2,"by":"p"}
 {"id":"w33425","sid":"w33425-s1","tid":"w34658","tsid":"w34658-s1","tp":"near","rv":1,"by":"p"}
-{"id":"w33437","sid":"w33437-s1","tid":"w399413","tsid":"w399413-s3","tp":"near","rv":2,"by":"p"}
+{"id":"w33437","sid":"w33437-s1","tid":"w399413","tsid":"w399413-s3","tp":"association","rv":3,"by":"p"}
 {"id":"w33437","sid":"w33437-s1","tid":"w424690","tsid":"w424690-s1","tp":"association","rv":5,"by":"p"}
 {"id":"w33437","sid":"w33437-s1","tid":"w449981","tsid":"w449981-s2","tp":"association","rv":4,"by":"p"}
 {"id":"w33437","sid":"w33437-s1","tid":"w482703","tsid":"w482703-s2","tp":"association","rv":4,"by":"p"}

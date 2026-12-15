@@ -231,7 +231,7 @@
 {"id":"w29558","sid":"w29558-s3","tid":"w377143","tsid":"w377143-s1","tp":"association","rv":3,"ver":1,"fm":["호황"],"rfm":[]}
 {"id":"w29558","sid":"w29558-s3","tid":"w265771","tsid":"w265771-s1","tp":"association","rv":4,"ver":1,"fm":["인플레이션"],"rfm":[]}
 {"id":"w29558","sid":"w29558-s3","tid":"w492288","tsid":"w492288-s2","tp":"association","rv":4,"ver":1,"fm":["투기"],"rfm":[]}
-{"id":"w29558","sid":"w29558-s3","tid":"w399204","tsid":"w399204-s1","tp":"action","rv":4,"ver":1,"fm":["과잉투자"],"rfm":[]}
+{"id":"w29558","sid":"w29558-s3","tid":"w399204","tsid":"w399204-s1","tp":"association","rv":4,"ver":1,"fm":["과잉투자"],"rfm":[]}
 {"id":"w29558","sid":"w29558-s3","tt":"부동산투기","tp":"association","rv":4}
 {"id":"w29558","sid":"w29558-s3","tt":"통화긴축","tp":"association","rv":5}
 {"id":"w29558","sid":"w29558-s3","tt":"경기침체","tp":"association","rv":5}
@@ -703,7 +703,6 @@
 {"id":"w29750","sid":"w29750-s1","tid":"w122515","tsid":"w122515-s2","tp":"near","rv":4,"ver":1,"fm":["무역"],"rfm":[]}
 {"id":"w29750","sid":"w29750-s1","tid":"w425045","tsid":"w425045-s1","tp":"action","rv":5,"ver":1,"fm":["물물교환"],"rfm":[]}
 {"id":"w29750","sid":"w29750-s1","tid":"w446384","tsid":"w446384-s1","tp":"association","rv":5,"ver":1,"fm":["상선"],"rfm":[]}
-{"id":"w29750","sid":"w29750-s1","tid":"w399212","tsid":"w399212-s1","tp":"association","rv":5,"ver":1,"fm":["관세"],"rfm":[]}
 {"id":"w29752","sid":"w29752-s1","tid":"w1666","tsid":"w1666-s1","tp":"near","rv":2,"ver":1,"fm":["가르침"],"rfm":[]}
 {"id":"w29752","sid":"w29752-s1","tid":"w482802","tsid":"w482802-s1","tp":"near","rv":3,"ver":1,"fm":["지도"],"rfm":[]}
 {"id":"w29752","sid":"w29752-s1","tid":"w395233","tsid":"w395233-s1","tp":"near","rv":4,"ver":1,"fm":["계시"],"rfm":[]}
@@ -948,7 +947,6 @@
 {"id":"w29857","sid":"w29857-s1","tid":"w390507","tsid":"w390507-s2","tp":"association","rv":3,"ver":1,"fm":["공무"],"rfm":[]}
 {"id":"w29857","sid":"w29857-s1","tid":"w494437","tsid":"w494437-s1","tp":"near","rv":4,"ver":1,"fm":["출장"],"rfm":[]}
 {"id":"w29857","sid":"w29857-s1","tid":"w44409","tsid":"w44409-s1","tp":"association","rv":4,"ver":1,"fm":["근무시간"],"rfm":[]}
-{"id":"w29857","sid":"w29857-s1","tid":"w399189","tsid":"w399189-s1","tp":"association","rv":7,"ver":1,"fm":["관용차"],"rfm":[]}
 {"id":"w29857","sid":"w29857-s1","tt":"공무외출","tp":"near","rv":1}
 {"id":"w29857","sid":"w29857-s1","tid":"w398196","tsid":"w398196-s1","tp":"scene","rv":6,"ver":1,"fm":["관공서"],"rfm":[]}
 {"id":"w29866","sid":"w29866-s1","tid":"w162925","tsid":"w162925-s1","tp":"association","rv":4,"ver":1,"fm":["비품"],"rfm":[]}
@@ -1529,7 +1527,6 @@
 {"id":"w30100","sid":"w30100-s1","tt":"방공망","tp":"association","rv":5}
 {"id":"w30107","sid":"w30107-s1","tid":"w481797","tsid":"w481797-s1","tp":"near","rv":2,"ver":1,"fm":["전쟁"],"rfm":[]}
 {"id":"w30107","sid":"w30107-s1","tt":"국제전","tp":"near","rv":1}
-{"id":"w30107","sid":"w30107-s1","tid":"w399272","tsid":"w399272-s1","tp":"association","rv":3,"ver":1,"fm":["교전국"],"rfm":[]}
 {"id":"w30107","sid":"w30107-s1","tid":"w474725","tsid":"w474725-s1","tp":"scene","rv":4,"ver":1,"fm":["전선"],"rfm":[]}
 {"id":"w30107","sid":"w30107-s1","tid":"w396823","tsid":"w396823-s1","tp":"association","rv":4,"ver":1,"fm":["군대"],"rfm":[]}
 {"id":"w30111","sid":"w30111-s1","tid":"w349507","tsid":"w349507-s2","tp":"near","rv":3,"ver":1,"fm":["토목"],"rfm":[]}
