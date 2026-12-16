@@ -191,7 +191,7 @@ The PR workflow classifies the exact `BASE_SHA...HEAD_SHA` diff for SQL schema
 owners. Changes to `scripts/build/sqlite-schema.mjs` or
 `scripts/build/lite-dictionary.mjs` select the separate
 `pnpm run ci:schema` gate, which checks Full/Lite logical reproducibility and the
-product Lite build on the small `tests/fixtures/canonical-sample` input. DDL added to
+product Lite build on the small `tests/fixtures/schema-gate` input. DDL added to
 an unregistered path fails classification until the schema owner list is
 updated. The normal `pnpm run build` and release/package paths remain the
 product build.

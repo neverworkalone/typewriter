@@ -12,7 +12,8 @@ import { runM2Pipeline } from '../verify/m2-pipeline.mjs';
 const SCRIPT_PATH = fileURLToPath(import.meta.url);
 const REPOSITORY_DIRECTORY = path.resolve(path.dirname(SCRIPT_PATH), '../..');
 /** The gate proves the build paths on a small fixture; full-Canonical builds belong to the release flow. */
-const FIXTURE_DIRECTORY = path.join(REPOSITORY_DIRECTORY, 'tests/fixtures/canonical-sample');
+const FIXTURE_DIRECTORY = path.join(REPOSITORY_DIRECTORY, 'tests/fixtures/schema-gate');
+const CANONICAL_DIRECTORY = path.join(FIXTURE_DIRECTORY, 'canonical');
 
 function git(...args) {
   return execFileSync('git', args, {
@@ -30,7 +31,7 @@ export async function runSchemaBuildGate() {
 
   // Two independent Full builds plus a Lite extraction must agree.
   const reproducibility = await runM2Pipeline({
-    inputDirectory: FIXTURE_DIRECTORY,
+    inputDirectory: CANONICAL_DIRECTORY,
     repositoryDirectory: REPOSITORY_DIRECTORY,
     allowDirty: false,
     databaseMode: 'reproducible',
@@ -45,7 +46,8 @@ export async function runSchemaBuildGate() {
   try {
     await buildProductDictionary({
       projectRoot: REPOSITORY_DIRECTORY,
-      canonicalDirectory: FIXTURE_DIRECTORY,
+      canonicalDirectory: CANONICAL_DIRECTORY,
+      relationsDirectory: path.join(FIXTURE_DIRECTORY, 'relations'),
       recordMeanings: true,
       outputPath: path.join(directory, 'dictionary.sqlite'),
       cache: false,
