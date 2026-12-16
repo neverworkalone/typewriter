@@ -265,7 +265,6 @@
 {"id":"w131949","sid":"w131949-s1","tid":"w489823","tsid":"w489823-s1","tp":"association","rv":5,"ver":1,"fm":["컨테이너"],"rfm":[]}
 {"id":"w131949","sid":"w131949-s1","tid":"w140319","tsid":"w140319-s1","tp":"near","rv":3,"ver":1,"fm":["발송"],"rfm":[]}
 {"id":"w131949","sid":"w131949-s1","tid":"w468135","tsid":"w468135-s1","tp":"near","rv":4,"ver":1,"fm":["이송"],"rfm":[]}
-{"id":"w131949","sid":"w131949-s1","tid":"w464439","tsid":"w464439-s2","tp":"association","rv":5,"ver":1,"fm":["운송장"],"rfm":[]}
 {"id":"w131949","sid":"w131949-s1","tt":"물류창고","tp":"scene","rv":5}
 {"id":"w131949","sid":"w131949-s1","tid":"w465543","tsid":"w465543-s1","tp":"association","rv":5,"ver":1,"fm":["우편"],"rfm":[]}
 {"id":"w131949","sid":"w131949-s1","tid":"w343726","tsid":"w343726-s1","tp":"near","rv":3,"ver":1,"fm":["탁송"],"rfm":[]}
@@ -288,7 +287,6 @@
 {"id":"w131950","sid":"w131950-s2","tid":"w195680","tsid":"w195680-s1","tp":"near","rv":3,"ver":1,"fm":["송신되다"],"rfm":[]}
 {"id":"w131950","sid":"w131950-s2","tid":"w478038","tsid":"w478038-s1","tp":"near","rv":4,"ver":1,"fm":["전송되다"],"rfm":[]}
 {"id":"w131950","sid":"w131950-s2","tid":"w474952","tsid":"w474952-s2","tp":"sensory","rv":6,"ver":1,"fm":["잡음"],"rfm":[]}
-{"id":"w131951","sid":"w131951-s1","tid":"w464831","tsid":"w464831-s1","tp":"scene","rv":6,"ver":1,"fm":["우체국"],"rfm":[]}
 {"id":"w131951","sid":"w131951-s1","tid":"w246164","tsid":"w246164-s1","tp":"near","rv":1,"ver":1,"fm":["운송하다"],"rfm":[]}
 {"id":"w131951","sid":"w131951-s1","tid":"w430268","tsid":"w430268-s1","tp":"near","rv":3,"ver":1,"fm":["배송하다"],"rfm":[]}
 {"id":"w131951","sid":"w131951-s1","tid":"w201917","tsid":"w201917-s1","tp":"near","rv":2,"ver":1,"fm":["수송하다"],"rfm":[]}
@@ -297,7 +295,6 @@
 {"id":"w131951","sid":"w131951-s1","tt":"택배기사","tp":"association","rv":6}
 {"id":"w131951","sid":"w131951-s1","tid":"w505008","tsid":"w505008-s1","tp":"association","rv":5,"ver":1,"fm":["화물차"],"rfm":[]}
 {"id":"w131951","sid":"w131951-s1","tid":"w481032","tsid":"w481032-s1","tp":"association","rv":7,"ver":1,"fm":["지게차"],"rfm":[]}
-{"id":"w131951","sid":"w131951-s1","tid":"w464439","tsid":"w464439-s2","tp":"association","rv":5,"ver":1,"fm":["운송장"],"rfm":[]}
 {"id":"w131951","sid":"w131951-s1","tid":"w489823","tsid":"w489823-s1","tp":"association","rv":6,"ver":1,"fm":["컨테이너"],"rfm":[]}
 {"id":"w131951","sid":"w131951-s1","tid":"w465543","tsid":"w465543-s1","tp":"association","rv":5,"ver":1,"fm":["우편"],"rfm":[]}
 {"id":"w131951","sid":"w131951-s1","tid":"w438538","tsid":"w438538-s1","tp":"near","rv":3,"ver":1,"fm":["부치다"],"rfm":[]}
@@ -693,7 +690,7 @@
 {"id":"w132083","sid":"w132083-s1","tid":"w322251","tsid":"w322251-s2","tp":"association","rv":5,"ver":1,"fm":["짚"],"rfm":[]}
 {"id":"w132083","sid":"w132083-s1","tid":"w210861","tsid":"w210861-s1","tp":"association","rv":3,"ver":1,"fm":["씨"],"rfm":[]}
 {"id":"w132083","sid":"w132083-s1","tid":"w59517","tsid":"w59517-s1","tp":"association","rv":3,"ver":1,"fm":["날"],"rfm":[]}
-{"id":"w132083","sid":"w132083-s1","tid":"w464832","tsid":"w464832-s1","tp":"association","rv":5,"ver":1,"fm":["왕골"],"rfm":[]}
+{"id":"w132083","sid":"w132083-s1","tid":"w464832","tsid":"w464832-s1","tp":"scene","rv":5,"ver":1,"fm":["왕골"],"rfm":[]}
 {"id":"w132083","sid":"w132083-s1","tid":"w23132","tsid":"w23132-s1","tp":"association","rv":5,"ver":1,"fm":["고드랫돌"],"rfm":[]}
 {"id":"w132083","sid":"w132083-s1","tid":"w421668","tsid":"w421668-s1","tp":"association","rv":5,"ver":1,"fm":["멍석"],"rfm":[]}
 {"id":"w132092","sid":"w132092-s1","tid":"w462811","tsid":"w462811-s1","tp":"association","rv":5,"ver":1,"fm":["와작"],"rfm":[]}
@@ -1008,7 +1005,6 @@
 {"id":"w132187","sid":"w132187-s1","tt":"와그작","tp":"sensory","rv":4}
 {"id":"w132187","sid":"w132187-s1","tt":"아그작","tp":"sensory","rv":3}
 {"id":"w132187","sid":"w132187-s1","tid":"w492390","tsid":"w492390-s1","tp":"association","rv":4,"ver":1,"fm":["크래커"],"rfm":[]}
-{"id":"w132187","sid":"w132187-s1","tid":"w464634","tsid":"w464634-s1","tp":"association","rv":5,"ver":1,"fm":["어금니"],"rfm":[]}
 {"id":"w132187","sid":"w132187-s2","tid":"w425474","tsid":"w425474-s1","tp":"sensory","rv":3,"ver":1,"fm":["모닥불"],"rfm":[]}
 {"id":"w132187","sid":"w132187-s2","tid":"w322834","tsid":"w322834-s1","tp":"sensory","rv":4,"ver":1,"fm":["짚불"],"rfm":[]}
 {"id":"w132187","sid":"w132187-s2","tid":"w418831","tsid":"w418831-s1","tp":"sensory","rv":5,"ver":1,"fm":["마른풀"],"rfm":[]}
@@ -2902,7 +2898,6 @@
 {"id":"w132834","sid":"w132834-s1","tid":"w425908","tsid":"w425908-s1","tp":"association","rv":5,"ver":1,"fm":["모스 부호"],"rfm":[]}
 {"id":"w132834","sid":"w132834-s1","tid":"w345144","tsid":"w345144-s1","tp":"association","rv":4,"ver":1,"fm":["타전"],"rfm":[]}
 {"id":"w132835","sid":"w132835-s1","tid":"w481144","tsid":"w481144-s1","tp":"association","rv":3,"ver":1,"fm":["전신"],"rfm":[]}
-{"id":"w132835","sid":"w132835-s1","tid":"w464831","tsid":"w464831-s1","tp":"scene","rv":5,"ver":1,"fm":["우체국"],"rfm":[]}
 {"id":"w132835","sid":"w132835-s1","tid":"w386893","tsid":"w386893-s1","tp":"near","rv":3,"ver":1,"fm":["회답하다"],"rfm":[]}
 {"id":"w132835","sid":"w132835-s1","tid":"w288579","tsid":"w288579-s1","tp":"action","rv":3,"ver":1,"fm":["전보하다"],"rfm":[]}
 {"id":"w132835","sid":"w132835-s1","tid":"w474949","tsid":"w474949-s1","tp":"association","rv":5,"ver":1,"fm":["전보지"],"rfm":[]}
@@ -3278,7 +3273,6 @@
 {"id":"w132982","sid":"w132982-s3","tid":"w380174","tsid":"w380174-s1","tp":"near","rv":4,"ver":1,"fm":["확실하다"],"rfm":[]}
 {"id":"w132982","sid":"w132982-s3","tid":"w11600","tsid":"w11600-s1","tp":"association","rv":5,"ver":1,"fm":["객관"],"rfm":[]}
 {"id":"w132982","sid":"w132982-s3","tid":"w504435","tsid":"w504435-s1","tp":"association","rv":5,"ver":1,"fm":["확인"],"rfm":[]}
-{"id":"w132982","sid":"w132982-s3","tid":"w464154","tsid":"w464154-s1","tp":"association","rv":7,"ver":1,"fm":["오차"],"rfm":[]}
 {"id":"w132982","sid":"w132982-s4","tid":"w459037","tsid":"w459037-s1","tp":"scene","rv":2,"ver":1,"fm":["양지"],"rfm":[]}
 {"id":"w132982","sid":"w132982-s4","tid":"w62212","tsid":"w62212-s1","tp":"association","rv":4,"ver":1,"fm":["남향"],"rfm":[]}
 {"id":"w132982","sid":"w132982-s4","tid":"w318963","tsid":"w318963-s1","tp":"association","rv":4,"ver":1,"fm":["채광"],"rfm":[]}
