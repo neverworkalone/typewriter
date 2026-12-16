@@ -2119,7 +2119,6 @@
 {"id":"w243063","sid":"w243063-s1","tid":"w503827","tsid":"w503827-s1","tp":"association","rv":5,"ver":1,"fm":["필사본"],"rfm":[]}
 {"id":"w243064","sid":"w243064-s1","tid":"w265394","tsid":"w265394-s1","tp":"association","rv":6,"ver":1,"fm":["이본"],"rfm":[]}
 {"id":"w243064","sid":"w243064-s1","tid":"w396454","tsid":"w396454-s1","tp":"association","rv":5,"ver":1,"fm":["교감"],"rfm":[]}
-{"id":"w243064","sid":"w243064-s1","tid":"w534309","tsid":"w534309-s1","tp":"association","rv":3,"ver":1,"fm":["오탈자"],"rfm":[]}
 {"id":"w243064","sid":"w243064-s1","tid":"w465834","tsid":"w465834-s1","tp":"association","rv":4,"ver":1,"fm":["원문"],"rfm":[]}
 {"id":"w243064","sid":"w243064-s1","tt":"베껴지다","tp":"near","rv":3}
 {"id":"w243064","sid":"w243064-s1","tid":"w288086","tsid":"w288086-s1","tp":"action","rv":4,"ver":1,"fm":["전사되다"],"rfm":[]}
@@ -2496,11 +2495,9 @@
 {"id":"w243167","sid":"w243167-s1","tid":"w237287","tsid":"w237287-s1","tp":"near","rv":2,"ver":1,"fm":["오타"],"rfm":[]}
 {"id":"w243167","sid":"w243167-s1","tid":"w241031","tsid":"w241031-s1","tp":"near","rv":1,"ver":1,"fm":["오기"],"rfm":[]}
 {"id":"w243167","sid":"w243167-s1","tid":"w112742","tsid":"w112742-s1","tp":"association","rv":4,"ver":1,"fm":["맞춤법"],"rfm":[]}
-{"id":"w243167","sid":"w243167-s1","tid":"w534309","tsid":"w534309-s1","tp":"near","rv":3,"ver":1,"fm":["오탈자"],"rfm":[]}
 {"id":"w243167","sid":"w243167-s1","tt":"빨간펜","tp":"association","rv":5}
 {"id":"w243168","sid":"w243168-s1","tid":"w241033","tsid":"w241033-s1","tp":"near","rv":1,"ver":1,"fm":["오기하다"],"rfm":[]}
 {"id":"w243168","sid":"w243168-s1","tt":"오타치다","tp":"near","rv":2}
-{"id":"w243168","sid":"w243168-s1","tid":"w534309","tsid":"w534309-s1","tp":"association","rv":3,"ver":1,"fm":["오탈자"],"rfm":[]}
 {"id":"w243168","sid":"w243168-s1","tt":"빨간펜","tp":"association","rv":5}
 {"id":"w243169","sid":"w243169-s1","tid":"w454242","tsid":"w454242-s3","tp":"scene","rv":4,"ver":1,"fm":["안방"],"rfm":[]}
 {"id":"w243169","sid":"w243169-s1","tid":"w42088","tsid":"w42088-s3","tp":"scene","rv":5,"ver":1,"fm":["규방"],"rfm":[]}
@@ -3162,7 +3159,6 @@
 {"id":"w243342","sid":"w243342-s1","tid":"w146481","tsid":"w146481-s1","tp":"scene","rv":5,"ver":1,"fm":["병상"],"rfm":[]}
 {"id":"w243342","sid":"w243342-s1","tid":"w332528","tsid":"w332528-s1","tp":"association","rv":5,"ver":1,"fm":["체온계"],"rfm":[]}
 {"id":"w243342","sid":"w243342-s1","tid":"w247223","tsid":"w247223-s1","tp":"association","rv":5,"ver":1,"fm":["와병"],"rfm":[]}
-{"id":"w243342","sid":"w243342-s1","tid":"w533697","tsid":"w533697-s1","tp":"association","rv":6,"ver":1,"fm":["감염병"],"rfm":[]}
 {"id":"w243342","sid":"w243342-s1","tid":"w146851","tsid":"w146851-s1","tp":"scene","rv":6,"ver":1,"fm":["병원"],"rfm":[]}
 {"id":"w243342","sid":"w243342-s1","tid":"w7615","tsid":"w7615-s2","tp":"association","rv":6,"ver":1,"fm":["감염"],"rfm":[]}
 {"id":"w243342","sid":"w243342-s1","tid":"w270750","tsid":"w270750-s1","tp":"association","rv":5,"ver":1,"fm":["인플루엔자"],"rfm":[]}
@@ -3850,7 +3846,6 @@
 {"id":"w243547","sid":"w243547-s1","tt":"레시피","tp":"association","rv":3}
 {"id":"w243547","sid":"w243547-s1","tt":"셰프","tp":"association","rv":3}
 {"id":"w243547","sid":"w243547-s1","tt":"불맛","tp":"sensory","rv":5}
-{"id":"w243547","sid":"w243547-s1","tid":"w534238","tsid":"w534238-s1","tp":"association","rv":3,"ver":1,"fm":["식재료"],"rfm":[]}
 {"id":"w243547","sid":"w243547-s1","tid":"w449219","tsid":"w449219-s1","tp":"scene","rv":5,"ver":1,"fm":["식탁"],"rfm":[]}
 {"id":"w243547","sid":"w243547-s1","tid":"w447545","tsid":"w447545-s1","tp":"association","rv":5,"ver":1,"fm":["솜씨"],"rfm":[]}
 {"id":"w243547","sid":"w243547-s1","tid":"w447844","tsid":"w447844-s3","tp":"association","rv":5,"ver":1,"fm":["손맛"],"rfm":[]}
@@ -3965,7 +3960,7 @@
 {"id":"w243589","sid":"w243589-s1","tid":"w426114","tsid":"w426114-s1","tp":"association","rv":5,"ver":1,"fm":["바람"],"rfm":[]}
 {"id":"w243589","sid":"w243589-s2","tid":"w454620","tsid":"w454620-s1","tp":"near","rv":2,"ver":1,"fm":["아삭아삭"],"rfm":[]}
 {"id":"w243589","sid":"w243589-s2","tt":"깨물기","tp":"action","rv":4}
-{"id":"w243589","sid":"w243589-s2","tid":"w534556","tsid":"w534556-s1","tp":"association","rv":5,"ver":1,"fm":["감자칩"],"rfm":[]}
+{"id":"w243589","sid":"w243589-s2","tid":"w534556","tsid":"w534556-s1","tp":"sensory","rv":4,"ver":1,"fm":["감자칩"],"rfm":[]}
 {"id":"w243589","sid":"w243589-s2","tid":"w492390","tsid":"w492390-s1","tp":"sensory","rv":5,"ver":1,"fm":["크래커"],"rfm":[]}
 {"id":"w243589","sid":"w243589-s2","tid":"w455084","tsid":"w455084-s1","tp":"sensory","rv":4,"ver":1,"fm":["씹다"],"rfm":[]}
 {"id":"w243589","sid":"w243589-s2","tid":"w251771","tsid":"w251771-s1","tp":"sensory","rv":3,"ver":1,"fm":["우적우적"],"rfm":[]}
@@ -3974,7 +3969,6 @@
 {"id":"w243589","sid":"w243589-s2","tid":"w465194","tsid":"w465194-s1","tp":"sensory","rv":3,"ver":1,"fm":["오도독오도독"],"rfm":[]}
 {"id":"w243590","sid":"w243590-s1","tid":"w516408","tsid":"w516408-s1","tp":"sensory","rv":6,"ver":1,"fm":["은행잎"],"rfm":[]}
 {"id":"w243590","sid":"w243590-s2","tid":"w454619","tsid":"w454619-s1","tp":"near","rv":3,"ver":1,"fm":["아삭거리다"],"rfm":[]}
-{"id":"w243590","sid":"w243590-s2","tid":"w534556","tsid":"w534556-s1","tp":"association","rv":6,"ver":1,"fm":["감자칩"],"rfm":[]}
 {"id":"w243590","sid":"w243590-s2","tid":"w513405","tsid":"w513405-s2","tp":"sensory","rv":5,"ver":1,"fm":["입안"],"rfm":[]}
 {"id":"w243590","sid":"w243590-s2","tid":"w461649","tsid":"w461649-s1","tp":"near","rv":4,"ver":1,"fm":["오도독거리다"],"rfm":[]}
 {"id":"w243591","sid":"w243591-s1","tid":"w89163","tsid":"w89163-s1","tp":"association","rv":3,"ver":1,"fm":["돌진"],"rfm":[]}
