@@ -964,7 +964,6 @@
 {"id":"w31070","sid":"w31070-s1","tt":"재현성","tp":"association","rv":4}
 {"id":"w31070","sid":"w31070-s1","tt":"반증가능성","tp":"association","rv":5}
 {"id":"w31070","sid":"w31070-s1","tid":"w479203","tsid":"w479203-s1","tp":"near","rv":4,"ver":1,"fm":["정확성"],"rfm":[]}
-{"id":"w31070","sid":"w31070-s1","tid":"w464154","tsid":"w464154-s1","tp":"association","rv":6,"ver":1,"fm":["오차"],"rfm":[]}
 {"id":"w31074","sid":"w31074-s1","tid":"w207305","tsid":"w207305-s1","tp":"scene","rv":3,"ver":1,"fm":["실험실"],"rfm":[]}
 {"id":"w31074","sid":"w31074-s1","tid":"w428618","tsid":"w428618-s1","tp":"association","rv":5,"ver":1,"fm":["박사"],"rfm":[]}
 {"id":"w31074","sid":"w31074-s1","tid":"w390282","tsid":"w390282-s2","tp":"scene","rv":4,"ver":1,"fm":["가운"],"rfm":[]}
@@ -1866,7 +1865,7 @@
 {"id":"w31491","sid":"w31491-s1","tt":"적정량","tp":"association","rv":4}
 {"id":"w31491","sid":"w31491-s1","tt":"수량조정","tp":"action","rv":5}
 {"id":"w31491","sid":"w31491-s1","tid":"w43438","tsid":"w43438-s1","tp":"association","rv":5,"ver":1,"fm":["균형"],"rfm":[]}
-{"id":"w31491","sid":"w31491-s1","tid":"w464154","tsid":"w464154-s1","tp":"near","rv":5,"ver":1,"fm":["오차"],"rfm":[]}
+{"id":"w31491","sid":"w31491-s1","tid":"w464154","tsid":"w464154-s1","tp":"association","rv":5,"ver":1,"fm":["오차"],"rfm":[]}
 {"id":"w31491","sid":"w31491-s1","tid":"w51621","tsid":"w51621-s1","tp":"association","rv":4,"ver":1,"fm":["기준량"],"rfm":[]}
 {"id":"w31491","sid":"w31491-s1","tid":"w118797","tsid":"w118797-s1","tp":"near","rv":3,"ver":1,"fm":["모자람"],"rfm":[]}
 {"id":"w31491","sid":"w31491-s1","tid":"w148747","tsid":"w148747-s1","tp":"association","rv":3,"ver":1,"fm":["부족분"],"rfm":[]}

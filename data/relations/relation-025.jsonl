@@ -2842,7 +2842,6 @@
 {"id":"w30608","sid":"w30608-s2","tt":"오배송","tp":"association","rv":3}
 {"id":"w30608","sid":"w30608-s2","tid":"w502490","tsid":"w502490-s1","tp":"association","rv":3,"ver":1,"fm":["화물"],"rfm":[]}
 {"id":"w30608","sid":"w30608-s2","tt":"운송착오","tp":"association","rv":4}
-{"id":"w30608","sid":"w30608-s2","tid":"w464439","tsid":"w464439-s1","tp":"association","rv":6,"ver":1,"fm":["운송장"],"rfm":[]}
 {"id":"w30608","sid":"w30608-s2","tid":"w446683","tsid":"w446683-s1","tp":"association","rv":5,"ver":1,"fm":["수송"],"rfm":[]}
 {"id":"w30608","sid":"w30608-s2","tid":"w505006","tsid":"w505006-s1","tp":"association","rv":6,"ver":1,"fm":["화물열차"],"rfm":[]}
 {"id":"w30608","sid":"w30608-s2","tid":"w84778","tsid":"w84778-s1","tp":"association","rv":6,"ver":1,"fm":["도착지"],"rfm":[]}
@@ -2855,7 +2854,6 @@
 {"id":"w30609","sid":"w30609-s2","tid":"w426333","tsid":"w426333-s1","tp":"association","rv":5,"ver":1,"fm":["반송"],"rfm":[]}
 {"id":"w30609","sid":"w30609-s2","tt":"오배송되다","tp":"near","rv":4}
 {"id":"w30609","sid":"w30609-s2","tt":"오송되다","tp":"near","rv":4}
-{"id":"w30609","sid":"w30609-s2","tid":"w464439","tsid":"w464439-s2","tp":"association","rv":6,"ver":1,"fm":["운송장"],"rfm":[]}
 {"id":"w30610","sid":"w30610-s1","tid":"w5017","tsid":"w5017-s1","tp":"near","rv":3,"ver":1,"fm":["간과하다"],"rfm":[]}
 {"id":"w30610","sid":"w30610-s1","tt":"검수표","tp":"association","rv":7}
 {"id":"w30610","sid":"w30610-s1","tt":"통과시키다","tp":"action","rv":5}
@@ -2865,7 +2863,6 @@
 {"id":"w30610","sid":"w30610-s1","tid":"w477562","tsid":"w477562-s1","tp":"association","rv":6,"ver":1,"fm":["절차"],"rfm":[]}
 {"id":"w30610","sid":"w30610-s1","tid":"w489549","tsid":"w489549-s1","tp":"association","rv":7,"ver":1,"fm":["체크리스트"],"rfm":[]}
 {"id":"w30610","sid":"w30610-s2","tid":"w489823","tsid":"w489823-s1","tp":"association","rv":6,"ver":1,"fm":["컨테이너"],"rfm":[]}
-{"id":"w30610","sid":"w30610-s2","tid":"w464439","tsid":"w464439-s2","tp":"association","rv":5,"ver":1,"fm":["운송장"],"rfm":[]}
 {"id":"w30610","sid":"w30610-s2","tt":"오송하다","tp":"near","rv":3}
 {"id":"w30610","sid":"w30610-s2","tt":"오배송하다","tp":"near","rv":3}
 {"id":"w30610","sid":"w30610-s2","tid":"w505006","tsid":"w505006-s1","tp":"association","rv":5,"ver":1,"fm":["화물열차"],"rfm":[]}
