@@ -102,7 +102,8 @@ export async function compareDirectLite({ canonicalDirectory, relationsDirectory
 
 const isMainModule = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url));
 if (isMainModule) {
-  compareDirectLite({ allowDirty: process.argv.includes('--allow-dirty'), onProgress: createDictionaryProgress() }).then((result) => {
+  const onProgress = createDictionaryProgress();
+  compareDirectLite({ allowDirty: process.argv.includes('--allow-dirty'), onProgress }).then((result) => {
     for (const [table, digest] of Object.entries(result.direct)) console.log(`${table}: ${digest.rows} row(s) ${digest.sha256 ?? ''}`);
     console.log(`Full -> Lite: ${result.referenceSeconds.toFixed(1)}s, Direct Lite (cache off): ${result.directSeconds.toFixed(1)}s`);
     if (result.differences.length > 0) {
@@ -112,6 +113,7 @@ if (isMainModule) {
       console.log('Direct Lite is logically identical to Full -> Lite (provenance metadata excluded).');
     }
   }).catch((error) => {
+    onProgress.fail();
     console.error(error.stack ?? error.message);
     process.exitCode = 1;
   });

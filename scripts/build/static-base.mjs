@@ -52,7 +52,10 @@ async function generate({ projectRoot, canonicalDirectory, recordMeanings, optim
     });
     finish();
     finish = progressStage(onProgress, 'Static Base: Lite extraction');
-    await extractLiteDictionary({ fullPath, litePath: path.join(directory, BASE_DATABASE), optimization });
+    // buildDictionary() verified this Full database just above, so the extraction does not verify it again.
+    await extractLiteDictionary({
+      fullPath, litePath: path.join(directory, BASE_DATABASE), optimization, verifyInput: false, onProgress,
+    });
     await rm(fullPath, { force: true });
     finish();
 
