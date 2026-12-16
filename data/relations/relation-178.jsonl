@@ -392,7 +392,6 @@
 {"id":"w234012","sid":"w234012-s1","tid":"w370907","tsid":"w370907-s1","tp":"scene","rv":5,"ver":1,"fm":["행차"],"rfm":[]}
 {"id":"w234012","sid":"w234012-s1","tid":"w469253","tsid":"w469253-s1","tp":"association","rv":6,"ver":1,"fm":["위의"],"rfm":[]}
 {"id":"w234012","sid":"w234012-s1","tid":"w467716","tsid":"w467716-s1","tp":"association","rv":5,"ver":1,"fm":["의장"],"rfm":[]}
-{"id":"w234012","sid":"w234012-s1","tid":"w507622","tsid":"w507622-s3","tp":"association","rv":5,"ver":1,"fm":["흉배"],"rfm":[]}
 {"id":"w234012","sid":"w234012-s1","tid":"w32438","tsid":"w32438-s1","tp":"scene","rv":6,"ver":1,"fm":["관아"],"rfm":[]}
 {"id":"w234012","sid":"w234012-s1","tid":"w297691","tsid":"w297691-s1","tp":"association","rv":5,"ver":1,"fm":["조복"],"rfm":[]}
 {"id":"w234012","sid":"w234012-s1","tid":"w422639","tsid":"w422639-s1","tp":"association","rv":5,"ver":1,"fm":["마차"],"rfm":[]}
@@ -518,7 +517,7 @@
 {"id":"w234041","sid":"w234041-s1","tt":"번짐","tp":"sensory","rv":4}
 {"id":"w234041","sid":"w234041-s1","tid":"w470831","tsid":"w470831-s1","tp":"scene","rv":7,"ver":1,"fm":["일몰"],"rfm":[]}
 {"id":"w234041","sid":"w234041-s1","tt":"인물사진","tp":"scene","rv":6}
-{"id":"w234042","sid":"w234042-s1","tid":"w508291","tsid":"w508291-s1","tp":"association","rv":7,"ver":1,"fm":["후광"],"rfm":[]}
+{"id":"w234042","sid":"w234042-s1","tid":"w508291","tsid":"w508291-s1","tp":"sensory","rv":5,"ver":1,"fm":["후광"],"rfm":[]}
 {"id":"w234042","sid":"w234042-s1","tt":"번짐","tp":"sensory","rv":4}
 {"id":"w234042","sid":"w234042-s1","tt":"실루엣","tp":"sensory","rv":5}
 {"id":"w234042","sid":"w234042-s1","tt":"콘트라스트","tp":"sensory","rv":5}
@@ -945,8 +944,6 @@
 {"id":"w234154","sid":"w234154-s1","tid":"w483403","tsid":"w483403-s1","tp":"near","rv":4,"ver":1,"fm":["집회"],"rfm":[]}
 {"id":"w234154","sid":"w234154-s1","tid":"w411972","tsid":"w411972-s1","tp":"association","rv":5,"ver":1,"fm":["대회"],"rfm":[]}
 {"id":"w234154","sid":"w234154-s1","tid":"w506693","tsid":"w506693-s2","tp":"association","rv":5,"ver":1,"fm":["회기"],"rfm":[]}
-{"id":"w234154","sid":"w234154-s1","tid":"w508703","tsid":"w508703-s1","tp":"scene","rv":5,"ver":1,"fm":["회의장"],"rfm":[]}
-{"id":"w234154","sid":"w234154-s1","tid":"w508700","tsid":"w508700-s1","tp":"association","rv":5,"ver":1,"fm":["회의록"],"rfm":[]}
 {"id":"w234154","sid":"w234154-s1","tt":"결의사항","tp":"association","rv":5}
 {"id":"w234155","sid":"w234155-s1","tid":"w478212","tsid":"w478212-s1","tp":"near","rv":1,"ver":1,"fm":["잔치"],"rfm":[]}
 {"id":"w234155","sid":"w234155-s1","tid":"w350332","tsid":"w350332-s1","tp":"near","rv":2,"ver":1,"fm":["파티"],"rfm":[]}
@@ -1356,7 +1353,6 @@
 {"id":"w234315","sid":"w234315-s1","tid":"w32586","tsid":"w32586-s1","tp":"association","rv":5,"ver":1,"fm":["관리직"],"rfm":[]}
 {"id":"w234315","sid":"w234315-s1","tt":"경영교육","tp":"near","rv":3}
 {"id":"w234315","sid":"w234315-s1","tt":"간부연수","tp":"near","rv":3}
-{"id":"w234315","sid":"w234315-s1","tid":"w508701","tsid":"w508701-s1","tp":"scene","rv":6,"ver":1,"fm":["회의실"],"rfm":[]}
 {"id":"w234316","sid":"w234316-s1","tid":"w85165","tsid":"w85165-s1","tp":"scene","rv":5,"ver":1,"fm":["도로"],"rfm":[]}
 {"id":"w234321","sid":"w234321-s1","tt":"나눔","tp":"near","rv":4}
 {"id":"w234321","sid":"w234321-s1","tt":"베풂","tp":"near","rv":3}
@@ -2002,7 +1998,6 @@
 {"id":"w234475","sid":"w234475-s1","tid":"w398746","tsid":"w398746-s1","tp":"association","rv":5,"ver":1,"fm":["공중제비"],"rfm":[]}
 {"id":"w234475","sid":"w234475-s1","tid":"w118755","tsid":"w118755-s1","tp":"association","rv":4,"ver":1,"fm":["몸놀림"],"rfm":[]}
 {"id":"w234475","sid":"w234475-s1","tid":"w57919","tsid":"w57919-s1","tp":"association","rv":5,"ver":1,"fm":["끼"],"rfm":[]}
-{"id":"w234475","sid":"w234475-s1","tid":"w508672","tsid":"w508672-s1","tp":"association","rv":5,"ver":1,"fm":["흥행"],"rfm":[]}
 {"id":"w234475","sid":"w234475-s2","tid":"w433318","tsid":"w433318-s1","tp":"association","rv":3,"ver":1,"fm":["배우"],"rfm":[]}
 {"id":"w234475","sid":"w234475-s2","tid":"w423217","tsid":"w423217-s1","tp":"scene","rv":3,"ver":1,"fm":["무대"],"rfm":[]}
 {"id":"w234475","sid":"w234475-s2","tid":"w521144","tsid":"w521144-s1","tp":"action","rv":5,"ver":1,"fm":["막이 오르다"],"rfm":[]}
