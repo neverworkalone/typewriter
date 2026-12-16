@@ -2669,7 +2669,6 @@
 {"id":"w119418","sid":"w119418-s3","tid":"w392235","tsid":"w392235-s2","tp":"association","rv":5,"ver":1,"fm":["계급"],"rfm":[]}
 {"id":"w119418","sid":"w119418-s3","tid":"w191954","tsid":"w191954-s1","tp":"association","rv":5,"ver":1,"fm":["소속"],"rfm":[]}
 {"id":"w119418","sid":"w119418-s3","tid":"w461680","tsid":"w461680-s1","tp":"association","rv":5,"ver":1,"fm":["역할"],"rfm":[]}
-{"id":"w119418","sid":"w119418-s3","tid":"w458807","tsid":"w458807-s1","tp":"association","rv":6,"ver":1,"fm":["양반"],"rfm":[]}
 {"id":"w119420","sid":"w119420-s1","tid":"w471542","tsid":"w471542-s1","tp":"association","rv":3,"ver":1,"fm":["자세"],"rfm":[]}
 {"id":"w119420","sid":"w119420-s1","tid":"w506086","tsid":"w506086-s1","tp":"association","rv":4,"ver":1,"fm":["평형"],"rfm":[]}
 {"id":"w119420","sid":"w119420-s1","tid":"w428387","tsid":"w428387-s1","tp":"near","rv":5,"ver":1,"fm":["몸가짐"],"rfm":[]}
@@ -3315,7 +3314,6 @@
 {"id":"w119616","sid":"w119616-s1","tid":"w497002","tsid":"w497002-s1","tp":"near","rv":2,"ver":1,"fm":["춤꾼"],"rfm":[]}
 {"id":"w119616","sid":"w119616-s1","tid":"w498986","tsid":"w498986-s1","tp":"association","rv":5,"ver":1,"fm":["파트너"],"rfm":[]}
 {"id":"w119616","sid":"w119616-s1","tid":"w336328","tsid":"w336328-s1","tp":"scene","rv":4,"ver":1,"fm":["춤판"],"rfm":[]}
-{"id":"w119616","sid":"w119616-s1","tid":"w458632","tsid":"w458632-s1","tp":"association","rv":5,"ver":1,"fm":["안무가"],"rfm":[]}
 {"id":"w119616","sid":"w119616-s1","tid":"w463842","tsid":"w463842-s1","tp":"association","rv":5,"ver":1,"fm":["왈츠"],"rfm":[]}
 {"id":"w119616","sid":"w119616-s1","tid":"w442646","tsid":"w442646-s1","tp":"association","rv":5,"ver":1,"fm":["사교춤"],"rfm":[]}
 {"id":"w119616","sid":"w119616-s1","tid":"w484599","tsid":"w484599-s3","tp":"sensory","rv":6,"ver":1,"fm":["조명"],"rfm":[]}
@@ -3514,7 +3512,7 @@
 {"id":"w119645","sid":"w119645-s2","tid":"w290572","tsid":"w290572-s1","tp":"association","rv":5,"ver":1,"fm":["재산권"],"rfm":[]}
 {"id":"w119645","sid":"w119645-s2","tt":"무보상","tp":"association","rv":3}
 {"id":"w119645","sid":"w119645-s3","tid":"w507349","tsid":"w507349-s1","tp":"association","rv":5,"ver":1,"fm":["환수"],"rfm":[]}
-{"id":"w119645","sid":"w119645-s3","tid":"w458056","tsid":"w458056-s1","tp":"near","rv":3,"ver":1,"fm":["압수되다"],"rfm":[]}
+{"id":"w119645","sid":"w119645-s3","tid":"w458056","tsid":"w458056-s1","tp":"association","rv":5,"ver":1,"fm":["압수되다"],"rfm":[]}
 {"id":"w119645","sid":"w119645-s3","tt":"몰취되다","tp":"near","rv":2}
 {"id":"w119645","sid":"w119645-s3","tid":"w219989","tsid":"w219989-s2","tp":"association","rv":5,"ver":1,"fm":["압류되다"],"rfm":[]}
 {"id":"w119645","sid":"w119645-s3","tid":"w499760","tsid":"w499760-s1","tp":"association","rv":5,"ver":1,"fm":["포졸"],"rfm":[]}
@@ -3672,7 +3670,6 @@
 {"id":"w119679","sid":"w119679-s1","tid":"w476297","tsid":"w476297-s1","tp":"association","rv":3,"ver":1,"fm":["장단"],"rfm":[]}
 {"id":"w119679","sid":"w119679-s2","tid":"w423597","tsid":"w423597-s1","tp":"near","rv":1,"ver":1,"fm":["무용"],"rfm":[]}
 {"id":"w119679","sid":"w119679-s2","tt":"전통춤","tp":"association","rv":5}
-{"id":"w119679","sid":"w119679-s2","tid":"w458632","tsid":"w458632-s1","tp":"association","rv":5,"ver":1,"fm":["안무가"],"rfm":[]}
 {"id":"w119679","sid":"w119679-s2","tid":"w497002","tsid":"w497002-s1","tp":"association","rv":5,"ver":1,"fm":["춤꾼"],"rfm":[]}
 {"id":"w119679","sid":"w119679-s2","tt":"퍼포먼스","tp":"association","rv":5}
 {"id":"w119679","sid":"w119679-s2","tid":"w484599","tsid":"w484599-s3","tp":"sensory","rv":6,"ver":1,"fm":["조명"],"rfm":[]}
