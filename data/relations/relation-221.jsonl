@@ -298,11 +298,9 @@
 {"id":"w285694","sid":"w285694-s2","tid":"w458172","tsid":"w458172-s1","tp":"association","rv":4,"ver":1,"fm":["알선"],"rfm":[]}
 {"id":"w285694","sid":"w285694-s2","tid":"w481053","tsid":"w481053-s6","tp":"association","rv":6,"ver":1,"fm":["중간"],"rfm":[]}
 {"id":"w285694","sid":"w285694-s2","tid":"w423853","tsid":"w423853-s1","tp":"association","rv":4,"ver":1,"fm":["매개"],"rfm":[]}
-{"id":"w285695","sid":"w285695-s1","tid":"w470721","tsid":"w470721-s1","tp":"association","rv":5,"ver":1,"fm":["임대차"],"rfm":[]}
 {"id":"w285695","sid":"w285695-s1","tid":"w535481","tsid":"w535481-s1","tp":"near","rv":4,"ver":1,"fm":["대여되다"],"rfm":[]}
 {"id":"w285695","sid":"w285695-s1","tt":"빌려지다","tp":"near","rv":4}
 {"id":"w285695","sid":"w285695-s1","tid":"w445279","tsid":"w445279-s2","tp":"association","rv":7,"ver":1,"fm":["세"],"rfm":[]}
-{"id":"w285695","sid":"w285695-s2","tid":"w470721","tsid":"w470721-s1","tp":"association","rv":4,"ver":1,"fm":["임대차"],"rfm":[]}
 {"id":"w285695","sid":"w285695-s2","tt":"중개되다","tp":"association","rv":4}
 {"id":"w285695","sid":"w285695-s2","tid":"w216026","tsid":"w216026-s1","tp":"association","rv":6,"ver":1,"fm":["알선되다"],"rfm":[]}
 {"id":"w285695","sid":"w285695-s2","tt":"빌려지다","tp":"near","rv":4}
@@ -1165,7 +1163,6 @@
 {"id":"w285970","sid":"w285970-s1","tt":"유발시설","tp":"near","rv":4}
 {"id":"w285972","sid":"w285972-s1","tt":"재임대","tp":"near","rv":3}
 {"id":"w285972","sid":"w285972-s1","tid":"w274439","tsid":"w274439-s1","tp":"association","rv":4,"ver":1,"fm":["임차인"],"rfm":[]}
-{"id":"w285972","sid":"w285972-s1","tid":"w470721","tsid":"w470721-s1","tp":"association","rv":3,"ver":1,"fm":["임대차"],"rfm":[]}
 {"id":"w285972","sid":"w285972-s1","tid":"w317416","tsid":"w317416-s1","tp":"association","rv":4,"ver":1,"fm":["차용"],"rfm":[]}
 {"id":"w285972","sid":"w285972-s1","tid":"w79385","tsid":"w79385-s2","tp":"association","rv":5,"ver":1,"fm":["대부"],"rfm":[]}
 {"id":"w285972","sid":"w285972-s1","tt":"재대여","tp":"near","rv":3}
