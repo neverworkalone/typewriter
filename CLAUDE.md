@@ -1,7 +1,6 @@
 # Claude Instructions
 
 - Read and follow `AGENTS.md` for implementation and assigned review fixes.
-- Do not perform PR reviews.
 - When the task and repository policy provide sufficient guidance, proceed
   without unnecessary confirmation.
 - Do not spawn subagents or invoke other AI agents/model CLIs unless the owner
