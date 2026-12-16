@@ -712,10 +712,8 @@
 {"id":"w16215","sid":"w16215-s1","tid":"w347626","tsid":"w347626-s1","tp":"association","rv":4,"ver":1,"fm":["펀치"],"rfm":[]}
 {"id":"w16215","sid":"w16215-s1","tid":"w44677","tsid":"w44677-s1","tp":"scene","rv":5,"ver":1,"fm":["극장"],"rfm":[]}
 {"id":"w16215","sid":"w16215-s1","tid":"w200179","tsid":"w200179-s1","tp":"scene","rv":5,"ver":1,"fm":["승강장"],"rfm":[]}
-{"id":"w16216","sid":"w16216-s1","tid":"w459440","tsid":"w459440-s1","tp":"association","rv":4,"ver":1,"fm":["역무원"],"rfm":[]}
 {"id":"w16216","sid":"w16216-s1","tt":"검표원","tp":"association","rv":3}
 {"id":"w16217","sid":"w16217-s1","tid":"w315605","tsid":"w315605-s1","tp":"association","rv":3,"ver":1,"fm":["차표"],"rfm":[]}
-{"id":"w16217","sid":"w16217-s1","tid":"w459440","tsid":"w459440-s1","tp":"association","rv":4,"ver":1,"fm":["역무원"],"rfm":[]}
 {"id":"w16217","sid":"w16217-s1","tid":"w12096","tsid":"w12096-s1","tp":"scene","rv":4,"ver":1,"fm":["개찰구"],"rfm":[]}
 {"id":"w16217","sid":"w16217-s1","tt":"검표원","tp":"association","rv":3}
 {"id":"w16217","sid":"w16217-s1","tid":"w483723","tsid":"w483723-s1","tp":"association","rv":5,"ver":1,"fm":["차장"],"rfm":[]}
@@ -771,10 +769,8 @@
 {"id":"w16247","sid":"w16247-s1","tid":"w534551","tsid":"w534551-s1","tp":"scene","rv":5,"ver":1,"fm":["보건실"],"rfm":[]}
 {"id":"w16247","sid":"w16247-s1","tid":"w146851","tsid":"w146851-s1","tp":"scene","rv":5,"ver":1,"fm":["병원"],"rfm":[]}
 {"id":"w16247","sid":"w16247-s1","tid":"w388124","tsid":"w388124-s1","tp":"association","rv":6,"ver":1,"fm":["간호부"],"rfm":[]}
-{"id":"w16249","sid":"w16249-s1","tid":"w459440","tsid":"w459440-s1","tp":"association","rv":4,"ver":1,"fm":["역무원"],"rfm":[]}
 {"id":"w16249","sid":"w16249-s1","tid":"w16215","tsid":"w16215-s1","tp":"near","rv":1,"ver":1,"fm":["검표"],"rfm":[]}
 {"id":"w16249","sid":"w16249-s1","tt":"검표원","tp":"association","rv":3}
-{"id":"w16250","sid":"w16250-s1","tid":"w459440","tsid":"w459440-s1","tp":"association","rv":3,"ver":1,"fm":["역무원"],"rfm":[]}
 {"id":"w16250","sid":"w16250-s1","tt":"검표원","tp":"association","rv":3}
 {"id":"w16251","sid":"w16251-s1","tid":"w484713","tsid":"w484713-s1","tp":"near","rv":3,"ver":1,"fm":["조사"],"rfm":[]}
 {"id":"w16251","sid":"w16251-s1","tid":"w391694","tsid":"w391694-s1","tp":"near","rv":2,"ver":1,"fm":["검사"],"rfm":[]}
@@ -2296,7 +2292,6 @@
 {"id":"w16819","sid":"w16819-s1","tid":"w411730","tsid":"w411730-s1","tp":"association","rv":6,"ver":1,"fm":["독재"],"rfm":[]}
 {"id":"w16819","sid":"w16819-s1","tid":"w441152","tsid":"w441152-s1","tp":"association","rv":4,"ver":1,"fm":["삼권분립"],"rfm":[]}
 {"id":"w16819","sid":"w16819-s1","tid":"w432394","tsid":"w432394-s1","tp":"association","rv":5,"ver":1,"fm":["봉쇄"],"rfm":[]}
-{"id":"w16819","sid":"w16819-s2","tid":"w459557","tsid":"w459557-s1","tp":"action","rv":3,"ver":1,"fm":["양동작전","양동 작전"],"rfm":[]}
 {"id":"w16819","sid":"w16819-s2","tid":"w286613","tsid":"w286613-s2","tp":"scene","rv":5,"ver":1,"fm":["전선"],"rfm":[]}
 {"id":"w16819","sid":"w16819-s2","tid":"w226129","tsid":"w226129-s1","tp":"association","rv":3,"ver":1,"fm":["양동"],"rfm":[]}
 {"id":"w16819","sid":"w16819-s2","tid":"w310462","tsid":"w310462-s1","tp":"association","rv":5,"ver":1,"fm":["지연전"],"rfm":[]}
