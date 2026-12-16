@@ -1,0 +1,4732 @@
+{
+ "contract": "opendict-shard-provenance-v1",
+ "source": {
+  "dictionary": "우리말샘 (opendict)",
+  "candidate_file": "data/opendict/opendict-0002.json",
+  "candidate_sha256": "a073bd5e4416cbe7daeefaf67619c27145d678904f80a3f5c1b0a33d13a76194",
+  "policy_file": "data/opendict/opendict-0002-policy.json",
+  "policy_sha256": "b101ba5da6339bb71389a3d5f62988ca0437599e579c2d1c4440010083b4a645",
+  "sense_count": 815
+ },
+ "id_contract": {
+  "record": "w<target_code of the headword's first Sense>; one record per source headword (wordinfo.word), in order of its first Sense in the candidate file",
+  "sense": "<record id>-s<n>, n = 1-based source order of the Sense within its headword",
+  "target_codes": "every source target_code of the headword in source order; the suffix n of a sense id indexes into it",
+  "lemma": "the source headword without its hyphens; 우리말샘 headwords carry no homograph number"
+ },
+ "shard": "opendict-0430.jsonl",
+ "shard_sha256": "ada184ca6bb9c221160f3170ed821dab2c4a53b7407b35a4347389c8f0e6f711",
+ "record_count": 776,
+ "sense_count": 815,
+ "selection": {
+  "file": "selection-430.jsonl",
+  "p": 550,
+  "s": 265
+ },
+ "summary": {
+  "by_source_pos": {
+   "감탄사": 41,
+   "동사": 586,
+   "부사": 82,
+   "형용사": 106
+  },
+  "definition_changes": {}
+ },
+ "records": [
+  {
+   "id": "w926976",
+   "target_codes": [
+    926976
+   ]
+  },
+  {
+   "id": "w926977",
+   "target_codes": [
+    926977
+   ]
+  },
+  {
+   "id": "w634146",
+   "target_codes": [
+    634146
+   ]
+  },
+  {
+   "id": "w634919",
+   "target_codes": [
+    634919
+   ]
+  },
+  {
+   "id": "w921945",
+   "target_codes": [
+    921945
+   ]
+  },
+  {
+   "id": "w1070569",
+   "target_codes": [
+    1070569
+   ]
+  },
+  {
+   "id": "w1378208",
+   "target_codes": [
+    1378208
+   ]
+  },
+  {
+   "id": "w944667",
+   "target_codes": [
+    944667,
+    1160338
+   ]
+  },
+  {
+   "id": "w794410",
+   "target_codes": [
+    794410
+   ]
+  },
+  {
+   "id": "w1516869",
+   "target_codes": [
+    1516869
+   ]
+  },
+  {
+   "id": "w1103805",
+   "target_codes": [
+    1103805
+   ]
+  },
+  {
+   "id": "w1391927",
+   "target_codes": [
+    1391927
+   ]
+  },
+  {
+   "id": "w663253",
+   "target_codes": [
+    663253
+   ]
+  },
+  {
+   "id": "w663191",
+   "target_codes": [
+    663191
+   ]
+  },
+  {
+   "id": "w1098062",
+   "target_codes": [
+    1098062
+   ]
+  },
+  {
+   "id": "w766959",
+   "target_codes": [
+    766959,
+    1073261
+   ]
+  },
+  {
+   "id": "w805011",
+   "target_codes": [
+    805011
+   ]
+  },
+  {
+   "id": "w805010",
+   "target_codes": [
+    805010
+   ]
+  },
+  {
+   "id": "w944712",
+   "target_codes": [
+    944712
+   ]
+  },
+  {
+   "id": "w1438097",
+   "target_codes": [
+    1438097
+   ]
+  },
+  {
+   "id": "w695155",
+   "target_codes": [
+    695155
+   ]
+  },
+  {
+   "id": "w1503061",
+   "target_codes": [
+    1503061
+   ]
+  },
+  {
+   "id": "w700432",
+   "target_codes": [
+    700432
+   ]
+  },
+  {
+   "id": "w645894",
+   "target_codes": [
+    645894
+   ]
+  },
+  {
+   "id": "w645741",
+   "target_codes": [
+    645741
+   ]
+  },
+  {
+   "id": "w696490",
+   "target_codes": [
+    696490
+   ]
+  },
+  {
+   "id": "w971226",
+   "target_codes": [
+    971226
+   ]
+  },
+  {
+   "id": "w683782",
+   "target_codes": [
+    683782
+   ]
+  },
+  {
+   "id": "w1015956",
+   "target_codes": [
+    1015956
+   ]
+  },
+  {
+   "id": "w1015961",
+   "target_codes": [
+    1015961
+   ]
+  },
+  {
+   "id": "w846302",
+   "target_codes": [
+    846302
+   ]
+  },
+  {
+   "id": "w1066761",
+   "target_codes": [
+    1066761
+   ]
+  },
+  {
+   "id": "w901505",
+   "target_codes": [
+    901505
+   ]
+  },
+  {
+   "id": "w972517",
+   "target_codes": [
+    972517
+   ]
+  },
+  {
+   "id": "w686978",
+   "target_codes": [
+    686978
+   ]
+  },
+  {
+   "id": "w694745",
+   "target_codes": [
+    694745
+   ]
+  },
+  {
+   "id": "w634850",
+   "target_codes": [
+    634850
+   ]
+  },
+  {
+   "id": "w638719",
+   "target_codes": [
+    638719
+   ]
+  },
+  {
+   "id": "w645907",
+   "target_codes": [
+    645907
+   ]
+  },
+  {
+   "id": "w647770",
+   "target_codes": [
+    647770
+   ]
+  },
+  {
+   "id": "w1066768",
+   "target_codes": [
+    1066768
+   ]
+  },
+  {
+   "id": "w695637",
+   "target_codes": [
+    695637
+   ]
+  },
+  {
+   "id": "w634150",
+   "target_codes": [
+    634150
+   ]
+  },
+  {
+   "id": "w634938",
+   "target_codes": [
+    634938
+   ]
+  },
+  {
+   "id": "w766962",
+   "target_codes": [
+    766962
+   ]
+  },
+  {
+   "id": "w944833",
+   "target_codes": [
+    944833
+   ]
+  },
+  {
+   "id": "w630096",
+   "target_codes": [
+    630096
+   ]
+  },
+  {
+   "id": "w695636",
+   "target_codes": [
+    695636
+   ]
+  },
+  {
+   "id": "w1420438",
+   "target_codes": [
+    1420438
+   ]
+  },
+  {
+   "id": "w695635",
+   "target_codes": [
+    695635,
+    697674,
+    703349
+   ]
+  },
+  {
+   "id": "w630105",
+   "target_codes": [
+    630105
+   ]
+  },
+  {
+   "id": "w1371509",
+   "target_codes": [
+    1371509
+   ]
+  },
+  {
+   "id": "w1368794",
+   "target_codes": [
+    1368794
+   ]
+  },
+  {
+   "id": "w1368295",
+   "target_codes": [
+    1368295
+   ]
+  },
+  {
+   "id": "w695292",
+   "target_codes": [
+    695292
+   ]
+  },
+  {
+   "id": "w1379474",
+   "target_codes": [
+    1379474
+   ]
+  },
+  {
+   "id": "w944838",
+   "target_codes": [
+    944838
+   ]
+  },
+  {
+   "id": "w695290",
+   "target_codes": [
+    695290
+   ]
+  },
+  {
+   "id": "w879889",
+   "target_codes": [
+    879889
+   ]
+  },
+  {
+   "id": "w702435",
+   "target_codes": [
+    702435
+   ]
+  },
+  {
+   "id": "w695634",
+   "target_codes": [
+    695634
+   ]
+  },
+  {
+   "id": "w944843",
+   "target_codes": [
+    944843
+   ]
+  },
+  {
+   "id": "w1545922",
+   "target_codes": [
+    1545922
+   ]
+  },
+  {
+   "id": "w702904",
+   "target_codes": [
+    702904
+   ]
+  },
+  {
+   "id": "w1416229",
+   "target_codes": [
+    1416229
+   ]
+  },
+  {
+   "id": "w1376228",
+   "target_codes": [
+    1376228
+   ]
+  },
+  {
+   "id": "w1357018",
+   "target_codes": [
+    1357018
+   ]
+  },
+  {
+   "id": "w1421798",
+   "target_codes": [
+    1421798
+   ]
+  },
+  {
+   "id": "w635924",
+   "target_codes": [
+    635924,
+    635925
+   ]
+  },
+  {
+   "id": "w695288",
+   "target_codes": [
+    695288,
+    712765
+   ]
+  },
+  {
+   "id": "w695285",
+   "target_codes": [
+    695285,
+    712390
+   ]
+  },
+  {
+   "id": "w618050",
+   "target_codes": [
+    618050,
+    618051
+   ]
+  },
+  {
+   "id": "w1531417",
+   "target_codes": [
+    1531417
+   ]
+  },
+  {
+   "id": "w1376230",
+   "target_codes": [
+    1376230
+   ]
+  },
+  {
+   "id": "w1376229",
+   "target_codes": [
+    1376229
+   ]
+  },
+  {
+   "id": "w667914",
+   "target_codes": [
+    667914
+   ]
+  },
+  {
+   "id": "w627865",
+   "target_codes": [
+    627865,
+    627866
+   ]
+  },
+  {
+   "id": "w986704",
+   "target_codes": [
+    986704
+   ]
+  },
+  {
+   "id": "w807400",
+   "target_codes": [
+    807400
+   ]
+  },
+  {
+   "id": "w1438008",
+   "target_codes": [
+    1438008
+   ]
+  },
+  {
+   "id": "w976384",
+   "target_codes": [
+    976384
+   ]
+  },
+  {
+   "id": "w643130",
+   "target_codes": [
+    643130
+   ]
+  },
+  {
+   "id": "w1513337",
+   "target_codes": [
+    1513337
+   ]
+  },
+  {
+   "id": "w775413",
+   "target_codes": [
+    775413
+   ]
+  },
+  {
+   "id": "w1413182",
+   "target_codes": [
+    1413182
+   ]
+  },
+  {
+   "id": "w645911",
+   "target_codes": [
+    645911
+   ]
+  },
+  {
+   "id": "w630120",
+   "target_codes": [
+    630120
+   ]
+  },
+  {
+   "id": "w630122",
+   "target_codes": [
+    630122
+   ]
+  },
+  {
+   "id": "w694735",
+   "target_codes": [
+    694735
+   ]
+  },
+  {
+   "id": "w805017",
+   "target_codes": [
+    805017
+   ]
+  },
+  {
+   "id": "w944857",
+   "target_codes": [
+    944857
+   ]
+  },
+  {
+   "id": "w705475",
+   "target_codes": [
+    705475
+   ]
+  },
+  {
+   "id": "w944862",
+   "target_codes": [
+    944862
+   ]
+  },
+  {
+   "id": "w695632",
+   "target_codes": [
+    695632,
+    703320
+   ]
+  },
+  {
+   "id": "w881161",
+   "target_codes": [
+    881161
+   ]
+  },
+  {
+   "id": "w881160",
+   "target_codes": [
+    881160
+   ]
+  },
+  {
+   "id": "w1546891",
+   "target_codes": [
+    1546891
+   ]
+  },
+  {
+   "id": "w634941",
+   "target_codes": [
+    634941
+   ]
+  },
+  {
+   "id": "w728926",
+   "target_codes": [
+    728926
+   ]
+  },
+  {
+   "id": "w646396",
+   "target_codes": [
+    646396
+   ]
+  },
+  {
+   "id": "w944883",
+   "target_codes": [
+    944883
+   ]
+  },
+  {
+   "id": "w1129989",
+   "target_codes": [
+    1129989
+   ]
+  },
+  {
+   "id": "w1098995",
+   "target_codes": [
+    1098995
+   ]
+  },
+  {
+   "id": "w793604",
+   "target_codes": [
+    793604
+   ]
+  },
+  {
+   "id": "w881162",
+   "target_codes": [
+    881162
+   ]
+  },
+  {
+   "id": "w626251",
+   "target_codes": [
+    626251,
+    626252
+   ]
+  },
+  {
+   "id": "w647312",
+   "target_codes": [
+    647312
+   ]
+  },
+  {
+   "id": "w695630",
+   "target_codes": [
+    695630
+   ]
+  },
+  {
+   "id": "w901533",
+   "target_codes": [
+    901533
+   ]
+  },
+  {
+   "id": "w927674",
+   "target_codes": [
+    927674
+   ]
+  },
+  {
+   "id": "w625578",
+   "target_codes": [
+    625578
+   ]
+  },
+  {
+   "id": "w695273",
+   "target_codes": [
+    695273
+   ]
+  },
+  {
+   "id": "w626256",
+   "target_codes": [
+    626256
+   ]
+  },
+  {
+   "id": "w630125",
+   "target_codes": [
+    630125
+   ]
+  },
+  {
+   "id": "w695269",
+   "target_codes": [
+    695269
+   ]
+  },
+  {
+   "id": "w630127",
+   "target_codes": [
+    630127
+   ]
+  },
+  {
+   "id": "w1437857",
+   "target_codes": [
+    1437857
+   ]
+  },
+  {
+   "id": "w649148",
+   "target_codes": [
+    649148
+   ]
+  },
+  {
+   "id": "w630132",
+   "target_codes": [
+    630132
+   ]
+  },
+  {
+   "id": "w1368941",
+   "target_codes": [
+    1368941
+   ]
+  },
+  {
+   "id": "w698032",
+   "target_codes": [
+    698032
+   ]
+  },
+  {
+   "id": "w944919",
+   "target_codes": [
+    944919
+   ]
+  },
+  {
+   "id": "w636391",
+   "target_codes": [
+    636391
+   ]
+  },
+  {
+   "id": "w732682",
+   "target_codes": [
+    732682
+   ]
+  },
+  {
+   "id": "w944934",
+   "target_codes": [
+    944934
+   ]
+  },
+  {
+   "id": "w840964",
+   "target_codes": [
+    840964
+   ]
+  },
+  {
+   "id": "w634197",
+   "target_codes": [
+    634197
+   ]
+  },
+  {
+   "id": "w634974",
+   "target_codes": [
+    634974
+   ]
+  },
+  {
+   "id": "w750906",
+   "target_codes": [
+    750906
+   ]
+  },
+  {
+   "id": "w630248",
+   "target_codes": [
+    630248,
+    630249
+   ]
+  },
+  {
+   "id": "w718407",
+   "target_codes": [
+    718407
+   ]
+  },
+  {
+   "id": "w756599",
+   "target_codes": [
+    756599
+   ]
+  },
+  {
+   "id": "w944954",
+   "target_codes": [
+    944954
+   ]
+  },
+  {
+   "id": "w752849",
+   "target_codes": [
+    752849
+   ]
+  },
+  {
+   "id": "w784722",
+   "target_codes": [
+    784722
+   ]
+  },
+  {
+   "id": "w1368901",
+   "target_codes": [
+    1368901
+   ]
+  },
+  {
+   "id": "w719503",
+   "target_codes": [
+    719503
+   ]
+  },
+  {
+   "id": "w974196",
+   "target_codes": [
+    974196
+   ]
+  },
+  {
+   "id": "w944976",
+   "target_codes": [
+    944976
+   ]
+  },
+  {
+   "id": "w752913",
+   "target_codes": [
+    752913
+   ]
+  },
+  {
+   "id": "w647774",
+   "target_codes": [
+    647774
+   ]
+  },
+  {
+   "id": "w1550566",
+   "target_codes": [
+    1550566
+   ]
+  },
+  {
+   "id": "w1371054",
+   "target_codes": [
+    1371054
+   ]
+  },
+  {
+   "id": "w680409",
+   "target_codes": [
+    680409
+   ]
+  },
+  {
+   "id": "w680419",
+   "target_codes": [
+    680419
+   ]
+  },
+  {
+   "id": "w827241",
+   "target_codes": [
+    827241
+   ]
+  },
+  {
+   "id": "w1546606",
+   "target_codes": [
+    1546606
+   ]
+  },
+  {
+   "id": "w1419341",
+   "target_codes": [
+    1419341
+   ]
+  },
+  {
+   "id": "w731477",
+   "target_codes": [
+    731477
+   ]
+  },
+  {
+   "id": "w667929",
+   "target_codes": [
+    667929
+   ]
+  },
+  {
+   "id": "w667931",
+   "target_codes": [
+    667931
+   ]
+  },
+  {
+   "id": "w766115",
+   "target_codes": [
+    766115
+   ]
+  },
+  {
+   "id": "w757458",
+   "target_codes": [
+    757458
+   ]
+  },
+  {
+   "id": "w719510",
+   "target_codes": [
+    719510
+   ]
+  },
+  {
+   "id": "w774018",
+   "target_codes": [
+    774018
+   ]
+  },
+  {
+   "id": "w630089",
+   "target_codes": [
+    630089
+   ]
+  },
+  {
+   "id": "w630090",
+   "target_codes": [
+    630090,
+    630091
+   ]
+  },
+  {
+   "id": "w626275",
+   "target_codes": [
+    626275
+   ]
+  },
+  {
+   "id": "w626347",
+   "target_codes": [
+    626347
+   ]
+  },
+  {
+   "id": "w647276",
+   "target_codes": [
+    647276
+   ]
+  },
+  {
+   "id": "w774021",
+   "target_codes": [
+    774021
+   ]
+  },
+  {
+   "id": "w881164",
+   "target_codes": [
+    881164
+   ]
+  },
+  {
+   "id": "w750694",
+   "target_codes": [
+    750694
+   ]
+  },
+  {
+   "id": "w881163",
+   "target_codes": [
+    881163
+   ]
+  },
+  {
+   "id": "w626355",
+   "target_codes": [
+    626355
+   ]
+  },
+  {
+   "id": "w776200",
+   "target_codes": [
+    776200
+   ]
+  },
+  {
+   "id": "w881165",
+   "target_codes": [
+    881165
+   ]
+  },
+  {
+   "id": "w630092",
+   "target_codes": [
+    630092
+   ]
+  },
+  {
+   "id": "w1540009",
+   "target_codes": [
+    1540009
+   ]
+  },
+  {
+   "id": "w820219",
+   "target_codes": [
+    820219
+   ]
+  },
+  {
+   "id": "w1099379",
+   "target_codes": [
+    1099379
+   ]
+  },
+  {
+   "id": "w1100133",
+   "target_codes": [
+    1100133
+   ]
+  },
+  {
+   "id": "w1146061",
+   "target_codes": [
+    1146061
+   ]
+  },
+  {
+   "id": "w648626",
+   "target_codes": [
+    648626,
+    648627
+   ]
+  },
+  {
+   "id": "w703110",
+   "target_codes": [
+    703110
+   ]
+  },
+  {
+   "id": "w1296179",
+   "target_codes": [
+    1296179
+   ]
+  },
+  {
+   "id": "w776326",
+   "target_codes": [
+    776326
+   ]
+  },
+  {
+   "id": "w1503432",
+   "target_codes": [
+    1503432
+   ]
+  },
+  {
+   "id": "w948101",
+   "target_codes": [
+    948101
+   ]
+  },
+  {
+   "id": "w903796",
+   "target_codes": [
+    903796
+   ]
+  },
+  {
+   "id": "w948107",
+   "target_codes": [
+    948107
+   ]
+  },
+  {
+   "id": "w630094",
+   "target_codes": [
+    630094
+   ]
+  },
+  {
+   "id": "w879844",
+   "target_codes": [
+    879844
+   ]
+  },
+  {
+   "id": "w1376846",
+   "target_codes": [
+    1376846
+   ]
+  },
+  {
+   "id": "w1097831",
+   "target_codes": [
+    1097831
+   ]
+  },
+  {
+   "id": "w840546",
+   "target_codes": [
+    840546
+   ]
+  },
+  {
+   "id": "w701988",
+   "target_codes": [
+    701988
+   ]
+  },
+  {
+   "id": "w1098288",
+   "target_codes": [
+    1098288
+   ]
+  },
+  {
+   "id": "w948130",
+   "target_codes": [
+    948130
+   ]
+  },
+  {
+   "id": "w652930",
+   "target_codes": [
+    652930
+   ]
+  },
+  {
+   "id": "w948165",
+   "target_codes": [
+    948165
+   ]
+  },
+  {
+   "id": "w1437856",
+   "target_codes": [
+    1437856
+   ]
+  },
+  {
+   "id": "w753863",
+   "target_codes": [
+    753863
+   ]
+  },
+  {
+   "id": "w1278358",
+   "target_codes": [
+    1278358
+   ]
+  },
+  {
+   "id": "w1487206",
+   "target_codes": [
+    1487206
+   ]
+  },
+  {
+   "id": "w1437550",
+   "target_codes": [
+    1437550
+   ]
+  },
+  {
+   "id": "w647783",
+   "target_codes": [
+    647783
+   ]
+  },
+  {
+   "id": "w647782",
+   "target_codes": [
+    647782
+   ]
+  },
+  {
+   "id": "w634984",
+   "target_codes": [
+    634984
+   ]
+  },
+  {
+   "id": "w1606546",
+   "target_codes": [
+    1606546
+   ]
+  },
+  {
+   "id": "w1084437",
+   "target_codes": [
+    1084437
+   ]
+  },
+  {
+   "id": "w634992",
+   "target_codes": [
+    634992
+   ]
+  },
+  {
+   "id": "w948228",
+   "target_codes": [
+    948228
+   ]
+  },
+  {
+   "id": "w948264",
+   "target_codes": [
+    948264
+   ]
+  },
+  {
+   "id": "w842479",
+   "target_codes": [
+    842479
+   ]
+  },
+  {
+   "id": "w1370987",
+   "target_codes": [
+    1370987
+   ]
+  },
+  {
+   "id": "w948281",
+   "target_codes": [
+    948281
+   ]
+  },
+  {
+   "id": "w758859",
+   "target_codes": [
+    758859
+   ]
+  },
+  {
+   "id": "w845395",
+   "target_codes": [
+    845395
+   ]
+  },
+  {
+   "id": "w845394",
+   "target_codes": [
+    845394
+   ]
+  },
+  {
+   "id": "w844855",
+   "target_codes": [
+    844855
+   ]
+  },
+  {
+   "id": "w1435481",
+   "target_codes": [
+    1435481
+   ]
+  },
+  {
+   "id": "w912858",
+   "target_codes": [
+    912858
+   ]
+  },
+  {
+   "id": "w948299",
+   "target_codes": [
+    948299
+   ]
+  },
+  {
+   "id": "w648403",
+   "target_codes": [
+    648403
+   ]
+  },
+  {
+   "id": "w631790",
+   "target_codes": [
+    631790
+   ]
+  },
+  {
+   "id": "w846298",
+   "target_codes": [
+    846298
+   ]
+  },
+  {
+   "id": "w961047",
+   "target_codes": [
+    961047
+   ]
+  },
+  {
+   "id": "w1392193",
+   "target_codes": [
+    1392193
+   ]
+  },
+  {
+   "id": "w881024",
+   "target_codes": [
+    881024
+   ]
+  },
+  {
+   "id": "w948323",
+   "target_codes": [
+    948323
+   ]
+  },
+  {
+   "id": "w1479544",
+   "target_codes": [
+    1479544
+   ]
+  },
+  {
+   "id": "w1130372",
+   "target_codes": [
+    1130372
+   ]
+  },
+  {
+   "id": "w854702",
+   "target_codes": [
+    854702
+   ]
+  },
+  {
+   "id": "w647348",
+   "target_codes": [
+    647348
+   ]
+  },
+  {
+   "id": "w635011",
+   "target_codes": [
+    635011
+   ]
+  },
+  {
+   "id": "w635014",
+   "target_codes": [
+    635014
+   ]
+  },
+  {
+   "id": "w648485",
+   "target_codes": [
+    648485
+   ]
+  },
+  {
+   "id": "w648484",
+   "target_codes": [
+    648484
+   ]
+  },
+  {
+   "id": "w948352",
+   "target_codes": [
+    948352
+   ]
+  },
+  {
+   "id": "w767002",
+   "target_codes": [
+    767002,
+    1060676
+   ]
+  },
+  {
+   "id": "w629469",
+   "target_codes": [
+    629469
+   ]
+  },
+  {
+   "id": "w629498",
+   "target_codes": [
+    629498
+   ]
+  },
+  {
+   "id": "w639612",
+   "target_codes": [
+    639612
+   ]
+  },
+  {
+   "id": "w1377263",
+   "target_codes": [
+    1377263
+   ]
+  },
+  {
+   "id": "w1382951",
+   "target_codes": [
+    1382951
+   ]
+  },
+  {
+   "id": "w890758",
+   "target_codes": [
+    890758
+   ]
+  },
+  {
+   "id": "w989490",
+   "target_codes": [
+    989490
+   ]
+  },
+  {
+   "id": "w1371053",
+   "target_codes": [
+    1371053
+   ]
+  },
+  {
+   "id": "w1394834",
+   "target_codes": [
+    1394834
+   ]
+  },
+  {
+   "id": "w1546892",
+   "target_codes": [
+    1546892
+   ]
+  },
+  {
+   "id": "w1461556",
+   "target_codes": [
+    1461556
+   ]
+  },
+  {
+   "id": "w1546607",
+   "target_codes": [
+    1546607
+   ]
+  },
+  {
+   "id": "w1370334",
+   "target_codes": [
+    1370334
+   ]
+  },
+  {
+   "id": "w1108110",
+   "target_codes": [
+    1108110
+   ]
+  },
+  {
+   "id": "w1428408",
+   "target_codes": [
+    1428408
+   ]
+  },
+  {
+   "id": "w1023097",
+   "target_codes": [
+    1023097
+   ]
+  },
+  {
+   "id": "w627621",
+   "target_codes": [
+    627621
+   ]
+  },
+  {
+   "id": "w645958",
+   "target_codes": [
+    645958
+   ]
+  },
+  {
+   "id": "w904810",
+   "target_codes": [
+    904810
+   ]
+  },
+  {
+   "id": "w776193",
+   "target_codes": [
+    776193
+   ]
+  },
+  {
+   "id": "w756667",
+   "target_codes": [
+    756667
+   ]
+  },
+  {
+   "id": "w1424503",
+   "target_codes": [
+    1424503
+   ]
+  },
+  {
+   "id": "w648682",
+   "target_codes": [
+    648682
+   ]
+  },
+  {
+   "id": "w1392159",
+   "target_codes": [
+    1392159
+   ]
+  },
+  {
+   "id": "w950218",
+   "target_codes": [
+    950218
+   ]
+  },
+  {
+   "id": "w1388937",
+   "target_codes": [
+    1388937
+   ]
+  },
+  {
+   "id": "w751840",
+   "target_codes": [
+    751840
+   ]
+  },
+  {
+   "id": "w950226",
+   "target_codes": [
+    950226
+   ]
+  },
+  {
+   "id": "w672560",
+   "target_codes": [
+    672560
+   ]
+  },
+  {
+   "id": "w629566",
+   "target_codes": [
+    629566,
+    629567,
+    629568
+   ]
+  },
+  {
+   "id": "w629573",
+   "target_codes": [
+    629573,
+    629574,
+    629575
+   ]
+  },
+  {
+   "id": "w976112",
+   "target_codes": [
+    976112
+   ]
+  },
+  {
+   "id": "w1470990",
+   "target_codes": [
+    1470990
+   ]
+  },
+  {
+   "id": "w705583",
+   "target_codes": [
+    705583
+   ]
+  },
+  {
+   "id": "w745673",
+   "target_codes": [
+    745673
+   ]
+  },
+  {
+   "id": "w1438905",
+   "target_codes": [
+    1438905
+   ]
+  },
+  {
+   "id": "w647351",
+   "target_codes": [
+    647351
+   ]
+  },
+  {
+   "id": "w972555",
+   "target_codes": [
+    972555
+   ]
+  },
+  {
+   "id": "w950246",
+   "target_codes": [
+    950246
+   ]
+  },
+  {
+   "id": "w629592",
+   "target_codes": [
+    629592
+   ]
+  },
+  {
+   "id": "w904822",
+   "target_codes": [
+    904822
+   ]
+  },
+  {
+   "id": "w1575415",
+   "target_codes": [
+    1575415
+   ]
+  },
+  {
+   "id": "w901910",
+   "target_codes": [
+    901910
+   ]
+  },
+  {
+   "id": "w635016",
+   "target_codes": [
+    635016
+   ]
+  },
+  {
+   "id": "w1392196",
+   "target_codes": [
+    1392196
+   ]
+  },
+  {
+   "id": "w981174",
+   "target_codes": [
+    981174
+   ]
+  },
+  {
+   "id": "w818427",
+   "target_codes": [
+    818427
+   ]
+  },
+  {
+   "id": "w622643",
+   "target_codes": [
+    622643
+   ]
+  },
+  {
+   "id": "w1294751",
+   "target_codes": [
+    1294751
+   ]
+  },
+  {
+   "id": "w925868",
+   "target_codes": [
+    925868
+   ]
+  },
+  {
+   "id": "w925873",
+   "target_codes": [
+    925873
+   ]
+  },
+  {
+   "id": "w811774",
+   "target_codes": [
+    811774
+   ]
+  },
+  {
+   "id": "w1382105",
+   "target_codes": [
+    1382105
+   ]
+  },
+  {
+   "id": "w925914",
+   "target_codes": [
+    925914
+   ]
+  },
+  {
+   "id": "w880145",
+   "target_codes": [
+    880145
+   ]
+  },
+  {
+   "id": "w753875",
+   "target_codes": [
+    753875
+   ]
+  },
+  {
+   "id": "w753877",
+   "target_codes": [
+    753877
+   ]
+  },
+  {
+   "id": "w803981",
+   "target_codes": [
+    803981
+   ]
+  },
+  {
+   "id": "w1130384",
+   "target_codes": [
+    1130384
+   ]
+  },
+  {
+   "id": "w1130385",
+   "target_codes": [
+    1130385
+   ]
+  },
+  {
+   "id": "w634275",
+   "target_codes": [
+    634275
+   ]
+  },
+  {
+   "id": "w635024",
+   "target_codes": [
+    635024
+   ]
+  },
+  {
+   "id": "w703100",
+   "target_codes": [
+    703100
+   ]
+  },
+  {
+   "id": "w766156",
+   "target_codes": [
+    766156
+   ]
+  },
+  {
+   "id": "w766154",
+   "target_codes": [
+    766154
+   ]
+  },
+  {
+   "id": "w647190",
+   "target_codes": [
+    647190
+   ]
+  },
+  {
+   "id": "w1119663",
+   "target_codes": [
+    1119663
+   ]
+  },
+  {
+   "id": "w848160",
+   "target_codes": [
+    848160
+   ]
+  },
+  {
+   "id": "w720716",
+   "target_codes": [
+    720716
+   ]
+  },
+  {
+   "id": "w1119674",
+   "target_codes": [
+    1119674
+   ]
+  },
+  {
+   "id": "w634277",
+   "target_codes": [
+    634277
+   ]
+  },
+  {
+   "id": "w753291",
+   "target_codes": [
+    753291
+   ]
+  },
+  {
+   "id": "w753880",
+   "target_codes": [
+    753880
+   ]
+  },
+  {
+   "id": "w894384",
+   "target_codes": [
+    894384,
+    894395
+   ]
+  },
+  {
+   "id": "w753881",
+   "target_codes": [
+    753881
+   ]
+  },
+  {
+   "id": "w793703",
+   "target_codes": [
+    793703
+   ]
+  },
+  {
+   "id": "w1369898",
+   "target_codes": [
+    1369898
+   ]
+  },
+  {
+   "id": "w924890",
+   "target_codes": [
+    924890
+   ]
+  },
+  {
+   "id": "w647360",
+   "target_codes": [
+    647360
+   ]
+  },
+  {
+   "id": "w919967",
+   "target_codes": [
+    919967
+   ]
+  },
+  {
+   "id": "w630118",
+   "target_codes": [
+    630118
+   ]
+  },
+  {
+   "id": "w720723",
+   "target_codes": [
+    720723
+   ]
+  },
+  {
+   "id": "w1375036",
+   "target_codes": [
+    1375036
+   ]
+  },
+  {
+   "id": "w1375035",
+   "target_codes": [
+    1375035
+   ]
+  },
+  {
+   "id": "w1368535",
+   "target_codes": [
+    1368535
+   ]
+  },
+  {
+   "id": "w629739",
+   "target_codes": [
+    629739
+   ]
+  },
+  {
+   "id": "w1390784",
+   "target_codes": [
+    1390784
+   ]
+  },
+  {
+   "id": "w629763",
+   "target_codes": [
+    629763
+   ]
+  },
+  {
+   "id": "w1369030",
+   "target_codes": [
+    1369030
+   ]
+  },
+  {
+   "id": "w1368750",
+   "target_codes": [
+    1368750
+   ]
+  },
+  {
+   "id": "w1392976",
+   "target_codes": [
+    1392976
+   ]
+  },
+  {
+   "id": "w1689426",
+   "target_codes": [
+    1689426
+   ]
+  },
+  {
+   "id": "w1390064",
+   "target_codes": [
+    1390064
+   ]
+  },
+  {
+   "id": "w1392961",
+   "target_codes": [
+    1392961
+   ]
+  },
+  {
+   "id": "w1392959",
+   "target_codes": [
+    1392959
+   ]
+  },
+  {
+   "id": "w1393980",
+   "target_codes": [
+    1393980
+   ]
+  },
+  {
+   "id": "w1119727",
+   "target_codes": [
+    1119727
+   ]
+  },
+  {
+   "id": "w1395550",
+   "target_codes": [
+    1395550
+   ]
+  },
+  {
+   "id": "w1100943",
+   "target_codes": [
+    1100943
+   ]
+  },
+  {
+   "id": "w880224",
+   "target_codes": [
+    880224
+   ]
+  },
+  {
+   "id": "w1023166",
+   "target_codes": [
+    1023166
+   ]
+  },
+  {
+   "id": "w767054",
+   "target_codes": [
+    767054
+   ]
+  },
+  {
+   "id": "w767055",
+   "target_codes": [
+    767055,
+    1060682
+   ]
+  },
+  {
+   "id": "w1070593",
+   "target_codes": [
+    1070593
+   ]
+  },
+  {
+   "id": "w1392966",
+   "target_codes": [
+    1392966
+   ]
+  },
+  {
+   "id": "w629834",
+   "target_codes": [
+    629834,
+    629835
+   ]
+  },
+  {
+   "id": "w1391055",
+   "target_codes": [
+    1391055
+   ]
+  },
+  {
+   "id": "w631785",
+   "target_codes": [
+    631785
+   ]
+  },
+  {
+   "id": "w631789",
+   "target_codes": [
+    631789
+   ]
+  },
+  {
+   "id": "w794365",
+   "target_codes": [
+    794365
+   ]
+  },
+  {
+   "id": "w1376001",
+   "target_codes": [
+    1376001
+   ]
+  },
+  {
+   "id": "w784734",
+   "target_codes": [
+    784734
+   ]
+  },
+  {
+   "id": "w665954",
+   "target_codes": [
+    665954
+   ]
+  },
+  {
+   "id": "w1384816",
+   "target_codes": [
+    1384816
+   ]
+  },
+  {
+   "id": "w629693",
+   "target_codes": [
+    629693
+   ]
+  },
+  {
+   "id": "w1394841",
+   "target_codes": [
+    1394841
+   ]
+  },
+  {
+   "id": "w973219",
+   "target_codes": [
+    973219
+   ]
+  },
+  {
+   "id": "w880458",
+   "target_codes": [
+    880458
+   ]
+  },
+  {
+   "id": "w1368674",
+   "target_codes": [
+    1368674
+   ]
+  },
+  {
+   "id": "w1393737",
+   "target_codes": [
+    1393737
+   ]
+  },
+  {
+   "id": "w641006",
+   "target_codes": [
+    641006
+   ]
+  },
+  {
+   "id": "w790557",
+   "target_codes": [
+    790557
+   ]
+  },
+  {
+   "id": "w808242",
+   "target_codes": [
+    808242
+   ]
+  },
+  {
+   "id": "w1409538",
+   "target_codes": [
+    1409538
+   ]
+  },
+  {
+   "id": "w1409539",
+   "target_codes": [
+    1409539
+   ]
+  },
+  {
+   "id": "w1396075",
+   "target_codes": [
+    1396075
+   ]
+  },
+  {
+   "id": "w641008",
+   "target_codes": [
+    641008
+   ]
+  },
+  {
+   "id": "w641009",
+   "target_codes": [
+    641009
+   ]
+  },
+  {
+   "id": "w1412184",
+   "target_codes": [
+    1412184
+   ]
+  },
+  {
+   "id": "w1130394",
+   "target_codes": [
+    1130394
+   ]
+  },
+  {
+   "id": "w629468",
+   "target_codes": [
+    629468
+   ]
+  },
+  {
+   "id": "w767068",
+   "target_codes": [
+    767068
+   ]
+  },
+  {
+   "id": "w1396078",
+   "target_codes": [
+    1396078
+   ]
+  },
+  {
+   "id": "w1066789",
+   "target_codes": [
+    1066789
+   ]
+  },
+  {
+   "id": "w648632",
+   "target_codes": [
+    648632
+   ]
+  },
+  {
+   "id": "w648633",
+   "target_codes": [
+    648633
+   ]
+  },
+  {
+   "id": "w1391778",
+   "target_codes": [
+    1391778
+   ]
+  },
+  {
+   "id": "w630111",
+   "target_codes": [
+    630111
+   ]
+  },
+  {
+   "id": "w1371094",
+   "target_codes": [
+    1371094
+   ]
+  },
+  {
+   "id": "w1368171",
+   "target_codes": [
+    1368171
+   ]
+  },
+  {
+   "id": "w750904",
+   "target_codes": [
+    750904
+   ]
+  },
+  {
+   "id": "w1412800",
+   "target_codes": [
+    1412800
+   ]
+  },
+  {
+   "id": "w1356580",
+   "target_codes": [
+    1356580
+   ]
+  },
+  {
+   "id": "w634142",
+   "target_codes": [
+    634142
+   ]
+  },
+  {
+   "id": "w634154",
+   "target_codes": [
+    634154
+   ]
+  },
+  {
+   "id": "w811951",
+   "target_codes": [
+    811951
+   ]
+  },
+  {
+   "id": "w1279845",
+   "target_codes": [
+    1279845
+   ]
+  },
+  {
+   "id": "w1438344",
+   "target_codes": [
+    1438344
+   ]
+  },
+  {
+   "id": "w1100955",
+   "target_codes": [
+    1100955
+   ]
+  },
+  {
+   "id": "w1368916",
+   "target_codes": [
+    1368916
+   ]
+  },
+  {
+   "id": "w924895",
+   "target_codes": [
+    924895
+   ]
+  },
+  {
+   "id": "w634189",
+   "target_codes": [
+    634189,
+    634190
+   ]
+  },
+  {
+   "id": "w774731",
+   "target_codes": [
+    774731
+   ]
+  },
+  {
+   "id": "w774732",
+   "target_codes": [
+    774732
+   ]
+  },
+  {
+   "id": "w1384558",
+   "target_codes": [
+    1384558
+   ]
+  },
+  {
+   "id": "w989525",
+   "target_codes": [
+    989525
+   ]
+  },
+  {
+   "id": "w925983",
+   "target_codes": [
+    925983
+   ]
+  },
+  {
+   "id": "w802506",
+   "target_codes": [
+    802506
+   ]
+  },
+  {
+   "id": "w858679",
+   "target_codes": [
+    858679
+   ]
+  },
+  {
+   "id": "w905052",
+   "target_codes": [
+    905052
+   ]
+  },
+  {
+   "id": "w1439797",
+   "target_codes": [
+    1439797
+   ]
+  },
+  {
+   "id": "w1408970",
+   "target_codes": [
+    1408970
+   ]
+  },
+  {
+   "id": "w846268",
+   "target_codes": [
+    846268
+   ]
+  },
+  {
+   "id": "w1382965",
+   "target_codes": [
+    1382965
+   ]
+  },
+  {
+   "id": "w879893",
+   "target_codes": [
+    879893
+   ]
+  },
+  {
+   "id": "w1130411",
+   "target_codes": [
+    1130411
+   ]
+  },
+  {
+   "id": "w976427",
+   "target_codes": [
+    976427
+   ]
+  },
+  {
+   "id": "w1129704",
+   "target_codes": [
+    1129704
+   ]
+  },
+  {
+   "id": "w1070595",
+   "target_codes": [
+    1070595
+   ]
+  },
+  {
+   "id": "w647804",
+   "target_codes": [
+    647804
+   ]
+  },
+  {
+   "id": "w879898",
+   "target_codes": [
+    879898
+   ]
+  },
+  {
+   "id": "w1070598",
+   "target_codes": [
+    1070598
+   ]
+  },
+  {
+   "id": "w1382606",
+   "target_codes": [
+    1382606
+   ]
+  },
+  {
+   "id": "w1537906",
+   "target_codes": [
+    1537906
+   ]
+  },
+  {
+   "id": "w974561",
+   "target_codes": [
+    974561
+   ]
+  },
+  {
+   "id": "w1390158",
+   "target_codes": [
+    1390158
+   ]
+  },
+  {
+   "id": "w1368840",
+   "target_codes": [
+    1368840
+   ]
+  },
+  {
+   "id": "w1435038",
+   "target_codes": [
+    1435038
+   ]
+  },
+  {
+   "id": "w679560",
+   "target_codes": [
+    679560
+   ]
+  },
+  {
+   "id": "w1068180",
+   "target_codes": [
+    1068180
+   ]
+  },
+  {
+   "id": "w1372008",
+   "target_codes": [
+    1372008
+   ]
+  },
+  {
+   "id": "w912822",
+   "target_codes": [
+    912822
+   ]
+  },
+  {
+   "id": "w1520408",
+   "target_codes": [
+    1520408
+   ]
+  },
+  {
+   "id": "w641012",
+   "target_codes": [
+    641012
+   ]
+  },
+  {
+   "id": "w647983",
+   "target_codes": [
+    647983
+   ]
+  },
+  {
+   "id": "w641015",
+   "target_codes": [
+    641015
+   ]
+  },
+  {
+   "id": "w976435",
+   "target_codes": [
+    976435
+   ]
+  },
+  {
+   "id": "w751946",
+   "target_codes": [
+    751946
+   ]
+  },
+  {
+   "id": "w751945",
+   "target_codes": [
+    751945
+   ]
+  },
+  {
+   "id": "w631192",
+   "target_codes": [
+    631192
+   ]
+  },
+  {
+   "id": "w631411",
+   "target_codes": [
+    631411
+   ]
+  },
+  {
+   "id": "w976440",
+   "target_codes": [
+    976440
+   ]
+  },
+  {
+   "id": "w1368242",
+   "target_codes": [
+    1368242
+   ]
+  },
+  {
+   "id": "w1370315",
+   "target_codes": [
+    1370315
+   ]
+  },
+  {
+   "id": "w634205",
+   "target_codes": [
+    634205,
+    634206
+   ]
+  },
+  {
+   "id": "w809126",
+   "target_codes": [
+    809126
+   ]
+  },
+  {
+   "id": "w1514524",
+   "target_codes": [
+    1514524
+   ]
+  },
+  {
+   "id": "w641017",
+   "target_codes": [
+    641017
+   ]
+  },
+  {
+   "id": "w634240",
+   "target_codes": [
+    634240
+   ]
+  },
+  {
+   "id": "w732688",
+   "target_codes": [
+    732688
+   ]
+  },
+  {
+   "id": "w631744",
+   "target_codes": [
+    631744,
+    631745
+   ]
+  },
+  {
+   "id": "w634134",
+   "target_codes": [
+    634134,
+    634135
+   ]
+  },
+  {
+   "id": "w749999",
+   "target_codes": [
+    749999
+   ]
+  },
+  {
+   "id": "w652931",
+   "target_codes": [
+    652931
+   ]
+  },
+  {
+   "id": "w1395824",
+   "target_codes": [
+    1395824
+   ]
+  },
+  {
+   "id": "w1368881",
+   "target_codes": [
+    1368881
+   ]
+  },
+  {
+   "id": "w652933",
+   "target_codes": [
+    652933
+   ]
+  },
+  {
+   "id": "w1093850",
+   "target_codes": [
+    1093850
+   ]
+  },
+  {
+   "id": "w1060493",
+   "target_codes": [
+    1060493
+   ]
+  },
+  {
+   "id": "w926438",
+   "target_codes": [
+    926438
+   ]
+  },
+  {
+   "id": "w1452601",
+   "target_codes": [
+    1452601
+   ]
+  },
+  {
+   "id": "w879495",
+   "target_codes": [
+    879495
+   ]
+  },
+  {
+   "id": "w925809",
+   "target_codes": [
+    925809
+   ]
+  },
+  {
+   "id": "w1439397",
+   "target_codes": [
+    1439397
+   ]
+  },
+  {
+   "id": "w1383391",
+   "target_codes": [
+    1383391
+   ]
+  },
+  {
+   "id": "w1595194",
+   "target_codes": [
+    1595194
+   ]
+  },
+  {
+   "id": "w639557",
+   "target_codes": [
+    639557
+   ]
+  },
+  {
+   "id": "w1569925",
+   "target_codes": [
+    1569925
+   ]
+  },
+  {
+   "id": "w640477",
+   "target_codes": [
+    640477
+   ]
+  },
+  {
+   "id": "w1376704",
+   "target_codes": [
+    1376704
+   ]
+  },
+  {
+   "id": "w1370982",
+   "target_codes": [
+    1370982
+   ]
+  },
+  {
+   "id": "w1376989",
+   "target_codes": [
+    1376989
+   ]
+  },
+  {
+   "id": "w818217",
+   "target_codes": [
+    818217
+   ]
+  },
+  {
+   "id": "w1068188",
+   "target_codes": [
+    1068188
+   ]
+  },
+  {
+   "id": "w640480",
+   "target_codes": [
+    640480
+   ]
+  },
+  {
+   "id": "w878485",
+   "target_codes": [
+    878485
+   ]
+  },
+  {
+   "id": "w667948",
+   "target_codes": [
+    667948
+   ]
+  },
+  {
+   "id": "w838164",
+   "target_codes": [
+    838164
+   ]
+  },
+  {
+   "id": "w772275",
+   "target_codes": [
+    772275
+   ]
+  },
+  {
+   "id": "w1599654",
+   "target_codes": [
+    1599654
+   ]
+  },
+  {
+   "id": "w1101165",
+   "target_codes": [
+    1101165
+   ]
+  },
+  {
+   "id": "w1550602",
+   "target_codes": [
+    1550602
+   ]
+  },
+  {
+   "id": "w1390171",
+   "target_codes": [
+    1390171
+   ]
+  },
+  {
+   "id": "w640557",
+   "target_codes": [
+    640557,
+    640558
+   ]
+  },
+  {
+   "id": "w808727",
+   "target_codes": [
+    808727
+   ]
+  },
+  {
+   "id": "w977682",
+   "target_codes": [
+    977682,
+    994148
+   ]
+  },
+  {
+   "id": "w640579",
+   "target_codes": [
+    640579,
+    640580
+   ]
+  },
+  {
+   "id": "w1370886",
+   "target_codes": [
+    1370886
+   ]
+  },
+  {
+   "id": "w1384851",
+   "target_codes": [
+    1384851
+   ]
+  },
+  {
+   "id": "w1384852",
+   "target_codes": [
+    1384852
+   ]
+  },
+  {
+   "id": "w1369519",
+   "target_codes": [
+    1369519
+   ]
+  },
+  {
+   "id": "w994154",
+   "target_codes": [
+    994154
+   ]
+  },
+  {
+   "id": "w1370945",
+   "target_codes": [
+    1370945
+   ]
+  },
+  {
+   "id": "w638614",
+   "target_codes": [
+    638614
+   ]
+  },
+  {
+   "id": "w638615",
+   "target_codes": [
+    638615
+   ]
+  },
+  {
+   "id": "w638617",
+   "target_codes": [
+    638617
+   ]
+  },
+  {
+   "id": "w638616",
+   "target_codes": [
+    638616
+   ]
+  },
+  {
+   "id": "w1368160",
+   "target_codes": [
+    1368160
+   ]
+  },
+  {
+   "id": "w643134",
+   "target_codes": [
+    643134
+   ]
+  },
+  {
+   "id": "w976444",
+   "target_codes": [
+    976444
+   ]
+  },
+  {
+   "id": "w1380158",
+   "target_codes": [
+    1380158
+   ]
+  },
+  {
+   "id": "w826466",
+   "target_codes": [
+    826466
+   ]
+  },
+  {
+   "id": "w852680",
+   "target_codes": [
+    852680
+   ]
+  },
+  {
+   "id": "w808757",
+   "target_codes": [
+    808757
+   ]
+  },
+  {
+   "id": "w1394900",
+   "target_codes": [
+    1394900
+   ]
+  },
+  {
+   "id": "w904893",
+   "target_codes": [
+    904893
+   ]
+  },
+  {
+   "id": "w1006506",
+   "target_codes": [
+    1006506
+   ]
+  },
+  {
+   "id": "w1693131",
+   "target_codes": [
+    1693131
+   ]
+  },
+  {
+   "id": "w1792044",
+   "target_codes": [
+    1792044
+   ]
+  },
+  {
+   "id": "w641024",
+   "target_codes": [
+    641024
+   ]
+  },
+  {
+   "id": "w1386847",
+   "target_codes": [
+    1386847
+   ]
+  },
+  {
+   "id": "w880187",
+   "target_codes": [
+    880187
+   ]
+  },
+  {
+   "id": "w897785",
+   "target_codes": [
+    897785
+   ]
+  },
+  {
+   "id": "w1368049",
+   "target_codes": [
+    1368049
+   ]
+  },
+  {
+   "id": "w641026",
+   "target_codes": [
+    641026
+   ]
+  },
+  {
+   "id": "w824287",
+   "target_codes": [
+    824287
+   ]
+  },
+  {
+   "id": "w805007",
+   "target_codes": [
+    805007
+   ]
+  },
+  {
+   "id": "w641029",
+   "target_codes": [
+    641029
+   ]
+  },
+  {
+   "id": "w641030",
+   "target_codes": [
+    641030
+   ]
+  },
+  {
+   "id": "w793791",
+   "target_codes": [
+    793791
+   ]
+  },
+  {
+   "id": "w793793",
+   "target_codes": [
+    793793
+   ]
+  },
+  {
+   "id": "w950104",
+   "target_codes": [
+    950104
+   ]
+  },
+  {
+   "id": "w1018181",
+   "target_codes": [
+    1018181
+   ]
+  },
+  {
+   "id": "w648859",
+   "target_codes": [
+    648859
+   ]
+  },
+  {
+   "id": "w641038",
+   "target_codes": [
+    641038
+   ]
+  },
+  {
+   "id": "w641035",
+   "target_codes": [
+    641035
+   ]
+  },
+  {
+   "id": "w641036",
+   "target_codes": [
+    641036
+   ]
+  },
+  {
+   "id": "w1090447",
+   "target_codes": [
+    1090447
+   ]
+  },
+  {
+   "id": "w811973",
+   "target_codes": [
+    811973
+   ]
+  },
+  {
+   "id": "w672616",
+   "target_codes": [
+    672616
+   ]
+  },
+  {
+   "id": "w641041",
+   "target_codes": [
+    641041
+   ]
+  },
+  {
+   "id": "w641042",
+   "target_codes": [
+    641042
+   ]
+  },
+  {
+   "id": "w1015565",
+   "target_codes": [
+    1015565
+   ]
+  },
+  {
+   "id": "w636385",
+   "target_codes": [
+    636385
+   ]
+  },
+  {
+   "id": "w629714",
+   "target_codes": [
+    629714,
+    629715
+   ]
+  },
+  {
+   "id": "w950174",
+   "target_codes": [
+    950174
+   ]
+  },
+  {
+   "id": "w1391066",
+   "target_codes": [
+    1391066
+   ]
+  },
+  {
+   "id": "w1574477",
+   "target_codes": [
+    1574477
+   ]
+  },
+  {
+   "id": "w1394074",
+   "target_codes": [
+    1394074
+   ]
+  },
+  {
+   "id": "w1393981",
+   "target_codes": [
+    1393981
+   ]
+  },
+  {
+   "id": "w649221",
+   "target_codes": [
+    649221,
+    649222,
+    649223
+   ]
+  },
+  {
+   "id": "w1390774",
+   "target_codes": [
+    1390774
+   ]
+  },
+  {
+   "id": "w813595",
+   "target_codes": [
+    813595
+   ]
+  },
+  {
+   "id": "w629716",
+   "target_codes": [
+    629716
+   ]
+  },
+  {
+   "id": "w1066802",
+   "target_codes": [
+    1066802
+   ]
+  },
+  {
+   "id": "w766133",
+   "target_codes": [
+    766133
+   ]
+  },
+  {
+   "id": "w1390559",
+   "target_codes": [
+    1390559
+   ]
+  },
+  {
+   "id": "w1130429",
+   "target_codes": [
+    1130429
+   ]
+  },
+  {
+   "id": "w1130430",
+   "target_codes": [
+    1130430
+   ]
+  },
+  {
+   "id": "w979075",
+   "target_codes": [
+    979075
+   ]
+  },
+  {
+   "id": "w641046",
+   "target_codes": [
+    641046
+   ]
+  },
+  {
+   "id": "w641045",
+   "target_codes": [
+    641045
+   ]
+  },
+  {
+   "id": "w1370563",
+   "target_codes": [
+    1370563
+   ]
+  },
+  {
+   "id": "w1070361",
+   "target_codes": [
+    1070361
+   ]
+  },
+  {
+   "id": "w641050",
+   "target_codes": [
+    641050
+   ]
+  },
+  {
+   "id": "w1369845",
+   "target_codes": [
+    1369845
+   ]
+  },
+  {
+   "id": "w641053",
+   "target_codes": [
+    641053
+   ]
+  },
+  {
+   "id": "w663264",
+   "target_codes": [
+    663264
+   ]
+  },
+  {
+   "id": "w981106",
+   "target_codes": [
+    981106
+   ]
+  },
+  {
+   "id": "w981104",
+   "target_codes": [
+    981104
+   ]
+  },
+  {
+   "id": "w1130140",
+   "target_codes": [
+    1130140,
+    1202107
+   ]
+  },
+  {
+   "id": "w953078",
+   "target_codes": [
+    953078,
+    1072409
+   ]
+  },
+  {
+   "id": "w805362",
+   "target_codes": [
+    805362
+   ]
+  },
+  {
+   "id": "w1433826",
+   "target_codes": [
+    1433826
+   ]
+  },
+  {
+   "id": "w1018036",
+   "target_codes": [
+    1018036
+   ]
+  },
+  {
+   "id": "w1403135",
+   "target_codes": [
+    1403135
+   ]
+  },
+  {
+   "id": "w1443041",
+   "target_codes": [
+    1443041
+   ]
+  },
+  {
+   "id": "w1443040",
+   "target_codes": [
+    1443040
+   ]
+  },
+  {
+   "id": "w974574",
+   "target_codes": [
+    974574
+   ]
+  },
+  {
+   "id": "w974575",
+   "target_codes": [
+    974575
+   ]
+  },
+  {
+   "id": "w1101180",
+   "target_codes": [
+    1101180
+   ]
+  },
+  {
+   "id": "w1101181",
+   "target_codes": [
+    1101181
+   ]
+  },
+  {
+   "id": "w981096",
+   "target_codes": [
+    981096
+   ]
+  },
+  {
+   "id": "w785643",
+   "target_codes": [
+    785643
+   ]
+  },
+  {
+   "id": "w1792045",
+   "target_codes": [
+    1792045
+   ]
+  },
+  {
+   "id": "w1368285",
+   "target_codes": [
+    1368285
+   ]
+  },
+  {
+   "id": "w1381130",
+   "target_codes": [
+    1381130
+   ]
+  },
+  {
+   "id": "w1129728",
+   "target_codes": [
+    1129728
+   ]
+  },
+  {
+   "id": "w812153",
+   "target_codes": [
+    812153
+   ]
+  },
+  {
+   "id": "w812154",
+   "target_codes": [
+    812154
+   ]
+  },
+  {
+   "id": "w766321",
+   "target_codes": [
+    766321
+   ]
+  },
+  {
+   "id": "w1254254",
+   "target_codes": [
+    1254254
+   ]
+  },
+  {
+   "id": "w637187",
+   "target_codes": [
+    637187
+   ]
+  },
+  {
+   "id": "w844815",
+   "target_codes": [
+    844815
+   ]
+  },
+  {
+   "id": "w844814",
+   "target_codes": [
+    844814
+   ]
+  },
+  {
+   "id": "w894741",
+   "target_codes": [
+    894741
+   ]
+  },
+  {
+   "id": "w989591",
+   "target_codes": [
+    989591
+   ]
+  },
+  {
+   "id": "w638621",
+   "target_codes": [
+    638621
+   ]
+  },
+  {
+   "id": "w638622",
+   "target_codes": [
+    638622
+   ]
+  },
+  {
+   "id": "w641059",
+   "target_codes": [
+    641059
+   ]
+  },
+  {
+   "id": "w1101187",
+   "target_codes": [
+    1101187
+   ]
+  },
+  {
+   "id": "w1785660",
+   "target_codes": [
+    1785660
+   ]
+  },
+  {
+   "id": "w1785659",
+   "target_codes": [
+    1785659
+   ]
+  },
+  {
+   "id": "w1368810",
+   "target_codes": [
+    1368810
+   ]
+  },
+  {
+   "id": "w835198",
+   "target_codes": [
+    835198
+   ]
+  },
+  {
+   "id": "w835204",
+   "target_codes": [
+    835204
+   ]
+  },
+  {
+   "id": "w1130445",
+   "target_codes": [
+    1130445
+   ]
+  },
+  {
+   "id": "w961146",
+   "target_codes": [
+    961146
+   ]
+  },
+  {
+   "id": "w1129733",
+   "target_codes": [
+    1129733
+   ]
+  },
+  {
+   "id": "w850290",
+   "target_codes": [
+    850290
+   ]
+  },
+  {
+   "id": "w925376",
+   "target_codes": [
+    925376
+   ]
+  },
+  {
+   "id": "w926792",
+   "target_codes": [
+    926792
+   ]
+  },
+  {
+   "id": "w803985",
+   "target_codes": [
+    803985
+   ]
+  },
+  {
+   "id": "w642327",
+   "target_codes": [
+    642327
+   ]
+  },
+  {
+   "id": "w1098727",
+   "target_codes": [
+    1098727
+   ]
+  },
+  {
+   "id": "w965803",
+   "target_codes": [
+    965803
+   ]
+  },
+  {
+   "id": "w976451",
+   "target_codes": [
+    976451
+   ]
+  },
+  {
+   "id": "w1105766",
+   "target_codes": [
+    1105766
+   ]
+  },
+  {
+   "id": "w1105768",
+   "target_codes": [
+    1105768
+   ]
+  },
+  {
+   "id": "w1541967",
+   "target_codes": [
+    1541967
+   ]
+  },
+  {
+   "id": "w789826",
+   "target_codes": [
+    789826
+   ]
+  },
+  {
+   "id": "w1070624",
+   "target_codes": [
+    1070624
+   ]
+  },
+  {
+   "id": "w805013",
+   "target_codes": [
+    805013
+   ]
+  },
+  {
+   "id": "w805012",
+   "target_codes": [
+    805012
+   ]
+  },
+  {
+   "id": "w1070628",
+   "target_codes": [
+    1070628
+   ]
+  },
+  {
+   "id": "w1503831",
+   "target_codes": [
+    1503831
+   ]
+  },
+  {
+   "id": "w642334",
+   "target_codes": [
+    642334
+   ]
+  },
+  {
+   "id": "w753222",
+   "target_codes": [
+    753222
+   ]
+  },
+  {
+   "id": "w903733",
+   "target_codes": [
+    903733
+   ]
+  },
+  {
+   "id": "w1130452",
+   "target_codes": [
+    1130452
+   ]
+  },
+  {
+   "id": "w642339",
+   "target_codes": [
+    642339
+   ]
+  },
+  {
+   "id": "w1130456",
+   "target_codes": [
+    1130456
+   ]
+  },
+  {
+   "id": "w645939",
+   "target_codes": [
+    645939
+   ]
+  },
+  {
+   "id": "w861116",
+   "target_codes": [
+    861116
+   ]
+  },
+  {
+   "id": "w903827",
+   "target_codes": [
+    903827
+   ]
+  },
+  {
+   "id": "w967903",
+   "target_codes": [
+    967903
+   ]
+  },
+  {
+   "id": "w967924",
+   "target_codes": [
+    967924
+   ]
+  },
+  {
+   "id": "w1070648",
+   "target_codes": [
+    1070648
+   ]
+  },
+  {
+   "id": "w814915",
+   "target_codes": [
+    814915
+   ]
+  },
+  {
+   "id": "w967929",
+   "target_codes": [
+    967929
+   ]
+  },
+  {
+   "id": "w1070373",
+   "target_codes": [
+    1070373
+   ]
+  },
+  {
+   "id": "w1495479",
+   "target_codes": [
+    1495479
+   ]
+  },
+  {
+   "id": "w642347",
+   "target_codes": [
+    642347
+   ]
+  },
+  {
+   "id": "w753380",
+   "target_codes": [
+    753380
+   ]
+  },
+  {
+   "id": "w967938",
+   "target_codes": [
+    967938,
+    967939
+   ]
+  },
+  {
+   "id": "w1495449",
+   "target_codes": [
+    1495449
+   ]
+  },
+  {
+   "id": "w1067529",
+   "target_codes": [
+    1067529
+   ]
+  },
+  {
+   "id": "w1130461",
+   "target_codes": [
+    1130461
+   ]
+  },
+  {
+   "id": "w967947",
+   "target_codes": [
+    967947
+   ]
+  },
+  {
+   "id": "w981213",
+   "target_codes": [
+    981213
+   ]
+  },
+  {
+   "id": "w776870",
+   "target_codes": [
+    776870
+   ]
+  },
+  {
+   "id": "w967972",
+   "target_codes": [
+    967972
+   ]
+  },
+  {
+   "id": "w921958",
+   "target_codes": [
+    921958
+   ]
+  },
+  {
+   "id": "w879379",
+   "target_codes": [
+    879379
+   ]
+  },
+  {
+   "id": "w1066815",
+   "target_codes": [
+    1066815,
+    1105195
+   ]
+  },
+  {
+   "id": "w1101191",
+   "target_codes": [
+    1101191
+   ]
+  },
+  {
+   "id": "w1066816",
+   "target_codes": [
+    1066816
+   ]
+  },
+  {
+   "id": "w1105203",
+   "target_codes": [
+    1105203
+   ]
+  },
+  {
+   "id": "w845372",
+   "target_codes": [
+    845372
+   ]
+  },
+  {
+   "id": "w936539",
+   "target_codes": [
+    936539
+   ]
+  },
+  {
+   "id": "w968000",
+   "target_codes": [
+    968000
+   ]
+  },
+  {
+   "id": "w977329",
+   "target_codes": [
+    977329
+   ]
+  },
+  {
+   "id": "w902889",
+   "target_codes": [
+    902889
+   ]
+  },
+  {
+   "id": "w720374",
+   "target_codes": [
+    720374
+   ]
+  },
+  {
+   "id": "w1070652",
+   "target_codes": [
+    1070652
+   ]
+  },
+  {
+   "id": "w1128619",
+   "target_codes": [
+    1128619
+   ]
+  },
+  {
+   "id": "w753235",
+   "target_codes": [
+    753235
+   ]
+  },
+  {
+   "id": "w645914",
+   "target_codes": [
+    645914
+   ]
+  },
+  {
+   "id": "w773781",
+   "target_codes": [
+    773781
+   ]
+  },
+  {
+   "id": "w773783",
+   "target_codes": [
+    773783
+   ]
+  },
+  {
+   "id": "w814557",
+   "target_codes": [
+    814557
+   ]
+  },
+  {
+   "id": "w1068212",
+   "target_codes": [
+    1068212
+   ]
+  },
+  {
+   "id": "w968446",
+   "target_codes": [
+    968446
+   ]
+  },
+  {
+   "id": "w968454",
+   "target_codes": [
+    968454,
+    1128161
+   ]
+  },
+  {
+   "id": "w1018194",
+   "target_codes": [
+    1018194
+   ]
+  },
+  {
+   "id": "w1070653",
+   "target_codes": [
+    1070653
+   ]
+  },
+  {
+   "id": "w974597",
+   "target_codes": [
+    974597
+   ]
+  },
+  {
+   "id": "w1277593",
+   "target_codes": [
+    1277593
+   ]
+  },
+  {
+   "id": "w968525",
+   "target_codes": [
+    968525
+   ]
+  },
+  {
+   "id": "w703061",
+   "target_codes": [
+    703061,
+    703062
+   ]
+  },
+  {
+   "id": "w738046",
+   "target_codes": [
+    738046
+   ]
+  },
+  {
+   "id": "w968557",
+   "target_codes": [
+    968557
+   ]
+  },
+  {
+   "id": "w747772",
+   "target_codes": [
+    747772
+   ]
+  },
+  {
+   "id": "w747774",
+   "target_codes": [
+    747774
+   ]
+  },
+  {
+   "id": "w747776",
+   "target_codes": [
+    747776
+   ]
+  },
+  {
+   "id": "w755364",
+   "target_codes": [
+    755364
+   ]
+  },
+  {
+   "id": "w835217",
+   "target_codes": [
+    835217
+   ]
+  },
+  {
+   "id": "w880142",
+   "target_codes": [
+    880142
+   ]
+  },
+  {
+   "id": "w776874",
+   "target_codes": [
+    776874
+   ]
+  },
+  {
+   "id": "w882123",
+   "target_codes": [
+    882123
+   ]
+  },
+  {
+   "id": "w820463",
+   "target_codes": [
+    820463
+   ]
+  },
+  {
+   "id": "w753312",
+   "target_codes": [
+    753312
+   ]
+  },
+  {
+   "id": "w1565332",
+   "target_codes": [
+    1565332
+   ]
+  },
+  {
+   "id": "w854435",
+   "target_codes": [
+    854435
+   ]
+  },
+  {
+   "id": "w1130151",
+   "target_codes": [
+    1130151
+   ]
+  },
+  {
+   "id": "w781807",
+   "target_codes": [
+    781807
+   ]
+  },
+  {
+   "id": "w776876",
+   "target_codes": [
+    776876
+   ]
+  },
+  {
+   "id": "w902908",
+   "target_codes": [
+    902908
+   ]
+  },
+  {
+   "id": "w757483",
+   "target_codes": [
+    757483
+   ]
+  },
+  {
+   "id": "w672573",
+   "target_codes": [
+    672573
+   ]
+  },
+  {
+   "id": "w968634",
+   "target_codes": [
+    968634
+   ]
+  },
+  {
+   "id": "w642352",
+   "target_codes": [
+    642352
+   ]
+  },
+  {
+   "id": "w921950",
+   "target_codes": [
+    921950
+   ]
+  },
+  {
+   "id": "w911435",
+   "target_codes": [
+    911435
+   ]
+  },
+  {
+   "id": "w911433",
+   "target_codes": [
+    911433
+   ]
+  },
+  {
+   "id": "w703098",
+   "target_codes": [
+    703098
+   ]
+  },
+  {
+   "id": "w936573",
+   "target_codes": [
+    936573
+   ]
+  },
+  {
+   "id": "w1132876",
+   "target_codes": [
+    1132876
+   ]
+  },
+  {
+   "id": "w902055",
+   "target_codes": [
+    902055
+   ]
+  },
+  {
+   "id": "w970270",
+   "target_codes": [
+    970270
+   ]
+  },
+  {
+   "id": "w970274",
+   "target_codes": [
+    970274
+   ]
+  },
+  {
+   "id": "w753377",
+   "target_codes": [
+    753377
+   ]
+  },
+  {
+   "id": "w972770",
+   "target_codes": [
+    972770
+   ]
+  },
+  {
+   "id": "w1099234",
+   "target_codes": [
+    1099234
+   ]
+  },
+  {
+   "id": "w972780",
+   "target_codes": [
+    972780
+   ]
+  },
+  {
+   "id": "w1279864",
+   "target_codes": [
+    1279864
+   ]
+  },
+  {
+   "id": "w974249",
+   "target_codes": [
+    974249
+   ]
+  },
+  {
+   "id": "w1541774",
+   "target_codes": [
+    1541774
+   ]
+  },
+  {
+   "id": "w772297",
+   "target_codes": [
+    772297
+   ]
+  },
+  {
+   "id": "w1102479",
+   "target_codes": [
+    1102479
+   ]
+  },
+  {
+   "id": "w1172567",
+   "target_codes": [
+    1172567
+   ]
+  },
+  {
+   "id": "w972786",
+   "target_codes": [
+    972786
+   ]
+  },
+  {
+   "id": "w665346",
+   "target_codes": [
+    665346
+   ]
+  },
+  {
+   "id": "w703378",
+   "target_codes": [
+    703378
+   ]
+  },
+  {
+   "id": "w972797",
+   "target_codes": [
+    972797
+   ]
+  },
+  {
+   "id": "w703375",
+   "target_codes": [
+    703375
+   ]
+  },
+  {
+   "id": "w1577205",
+   "target_codes": [
+    1577205
+   ]
+  },
+  {
+   "id": "w926471",
+   "target_codes": [
+    926471
+   ]
+  },
+  {
+   "id": "w994806",
+   "target_codes": [
+    994806
+   ]
+  },
+  {
+   "id": "w659500",
+   "target_codes": [
+    659500
+   ]
+  },
+  {
+   "id": "w659490",
+   "target_codes": [
+    659490
+   ]
+  },
+  {
+   "id": "w903009",
+   "target_codes": [
+    903009
+   ]
+  },
+  {
+   "id": "w946792",
+   "target_codes": [
+    946792
+   ]
+  },
+  {
+   "id": "w820464",
+   "target_codes": [
+    820464
+   ]
+  },
+  {
+   "id": "w1065891",
+   "target_codes": [
+    1065891
+   ]
+  },
+  {
+   "id": "w805014",
+   "target_codes": [
+    805014
+   ]
+  },
+  {
+   "id": "w1069321",
+   "target_codes": [
+    1069321
+   ]
+  },
+  {
+   "id": "w1070658",
+   "target_codes": [
+    1070658,
+    1172700
+   ]
+  },
+  {
+   "id": "w1480624",
+   "target_codes": [
+    1480624
+   ]
+  },
+  {
+   "id": "w645917",
+   "target_codes": [
+    645917
+   ]
+  },
+  {
+   "id": "w1070660",
+   "target_codes": [
+    1070660
+   ]
+  },
+  {
+   "id": "w845369",
+   "target_codes": [
+    845369
+   ]
+  },
+  {
+   "id": "w665359",
+   "target_codes": [
+    665359
+   ]
+  },
+  {
+   "id": "w665362",
+   "target_codes": [
+    665362
+   ]
+  },
+  {
+   "id": "w1130152",
+   "target_codes": [
+    1130152
+   ]
+  },
+  {
+   "id": "w641062",
+   "target_codes": [
+    641062
+   ]
+  },
+  {
+   "id": "w641063",
+   "target_codes": [
+    641063
+   ]
+  },
+  {
+   "id": "w1368658",
+   "target_codes": [
+    1368658
+   ]
+  },
+  {
+   "id": "w665960",
+   "target_codes": [
+    665960
+   ]
+  },
+  {
+   "id": "w1101196",
+   "target_codes": [
+    1101196
+   ]
+  },
+  {
+   "id": "w1101197",
+   "target_codes": [
+    1101197
+   ]
+  },
+  {
+   "id": "w1100023",
+   "target_codes": [
+    1100023
+   ]
+  },
+  {
+   "id": "w936633",
+   "target_codes": [
+    936633
+   ]
+  },
+  {
+   "id": "w648132",
+   "target_codes": [
+    648132
+   ]
+  },
+  {
+   "id": "w753745",
+   "target_codes": [
+    753745
+   ]
+  },
+  {
+   "id": "w810963",
+   "target_codes": [
+    810963
+   ]
+  },
+  {
+   "id": "w973194",
+   "target_codes": [
+    973194
+   ]
+  },
+  {
+   "id": "w1017805",
+   "target_codes": [
+    1017805
+   ]
+  },
+  {
+   "id": "w642367",
+   "target_codes": [
+    642367
+   ]
+  },
+  {
+   "id": "w641070",
+   "target_codes": [
+    641070
+   ]
+  },
+  {
+   "id": "w957063",
+   "target_codes": [
+    957063
+   ]
+  },
+  {
+   "id": "w641073",
+   "target_codes": [
+    641073
+   ]
+  },
+  {
+   "id": "w666349",
+   "target_codes": [
+    666349
+   ]
+  },
+  {
+   "id": "w1474930",
+   "target_codes": [
+    1474930
+   ]
+  },
+  {
+   "id": "w901527",
+   "target_codes": [
+    901527
+   ]
+  },
+  {
+   "id": "w957079",
+   "target_codes": [
+    957079
+   ]
+  },
+  {
+   "id": "w650485",
+   "target_codes": [
+    650485
+   ]
+  },
+  {
+   "id": "w647078",
+   "target_codes": [
+    647078
+   ]
+  },
+  {
+   "id": "w845730",
+   "target_codes": [
+    845730
+   ]
+  },
+  {
+   "id": "w966114",
+   "target_codes": [
+    966114
+   ]
+  },
+  {
+   "id": "w758889",
+   "target_codes": [
+    758889
+   ]
+  },
+  {
+   "id": "w641075",
+   "target_codes": [
+    641075
+   ]
+  },
+  {
+   "id": "w641076",
+   "target_codes": [
+    641076
+   ]
+  },
+  {
+   "id": "w966158",
+   "target_codes": [
+    966158
+   ]
+  },
+  {
+   "id": "w753381",
+   "target_codes": [
+    753381
+   ]
+  },
+  {
+   "id": "w793239",
+   "target_codes": [
+    793239
+   ]
+  },
+  {
+   "id": "w966204",
+   "target_codes": [
+    966204
+   ]
+  },
+  {
+   "id": "w794192",
+   "target_codes": [
+    794192
+   ]
+  },
+  {
+   "id": "w641084",
+   "target_codes": [
+    641084
+   ]
+  },
+  {
+   "id": "w641086",
+   "target_codes": [
+    641086
+   ]
+  },
+  {
+   "id": "w648868",
+   "target_codes": [
+    648868
+   ]
+  },
+  {
+   "id": "w784754",
+   "target_codes": [
+    784754
+   ]
+  },
+  {
+   "id": "w1288546",
+   "target_codes": [
+    1288546
+   ]
+  },
+  {
+   "id": "w966246",
+   "target_codes": [
+    966246
+   ]
+  },
+  {
+   "id": "w793497",
+   "target_codes": [
+    793497
+   ]
+  },
+  {
+   "id": "w757356",
+   "target_codes": [
+    757356
+   ]
+  },
+  {
+   "id": "w638226",
+   "target_codes": [
+    638226
+   ]
+  },
+  {
+   "id": "w663257",
+   "target_codes": [
+    663257
+   ]
+  },
+  {
+   "id": "w647823",
+   "target_codes": [
+    647823
+   ]
+  },
+  {
+   "id": "w1508498",
+   "target_codes": [
+    1508498
+   ]
+  },
+  {
+   "id": "w1508497",
+   "target_codes": [
+    1508497
+   ]
+  },
+  {
+   "id": "w642699",
+   "target_codes": [
+    642699
+   ]
+  },
+  {
+   "id": "w966299",
+   "target_codes": [
+    966299
+   ]
+  },
+  {
+   "id": "w903553",
+   "target_codes": [
+    903553
+   ]
+  },
+  {
+   "id": "w902496",
+   "target_codes": [
+    902496
+   ]
+  },
+  {
+   "id": "w1395390",
+   "target_codes": [
+    1395390
+   ]
+  },
+  {
+   "id": "w1434662",
+   "target_codes": [
+    1434662
+   ]
+  },
+  {
+   "id": "w793507",
+   "target_codes": [
+    793507
+   ]
+  },
+  {
+   "id": "w810940",
+   "target_codes": [
+    810940
+   ]
+  },
+  {
+   "id": "w794305",
+   "target_codes": [
+    794305
+   ]
+  },
+  {
+   "id": "w1433824",
+   "target_codes": [
+    1433824
+   ]
+  },
+  {
+   "id": "w666119",
+   "target_codes": [
+    666119
+   ]
+  },
+  {
+   "id": "w800636",
+   "target_codes": [
+    800636
+   ]
+  },
+  {
+   "id": "w630233",
+   "target_codes": [
+    630233
+   ]
+  },
+  {
+   "id": "w630234",
+   "target_codes": [
+    630234
+   ]
+  }
+ ]
+}
