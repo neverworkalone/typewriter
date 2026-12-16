@@ -1675,7 +1675,6 @@
 {"id":"w79347","sid":"w79347-s1","tid":"w444573","tsid":"w444573-s1","tp":"association","rv":4,"ver":1,"fm":["상환"],"rfm":[]}
 {"id":"w79347","sid":"w79347-s1","tid":"w478896","tsid":"w478896-s1","tp":"association","rv":5,"ver":1,"fm":["전세"],"rfm":[]}
 {"id":"w79347","sid":"w79347-s1","tid":"w471379","tsid":"w471379-s1","tp":"association","rv":4,"ver":1,"fm":["임차"],"rfm":[]}
-{"id":"w79347","sid":"w79347-s1","tid":"w470721","tsid":"w470721-s1","tp":"association","rv":4,"ver":1,"fm":["임대차"],"rfm":[]}
 {"id":"w79347","sid":"w79347-s1","tid":"w438105","tsid":"w438105-s1","tp":"association","rv":3,"ver":1,"fm":["빌리다"],"rfm":[]}
 {"id":"w79347","sid":"w79347-s1","tid":"w422667","tsid":"w422667-s1","tp":"association","rv":4,"ver":1,"fm":["리스"],"rfm":[]}
 {"id":"w79355","sid":"w79355-s1","tid":"w32603","tsid":"w32603-s1","tp":"association","rv":5,"ver":1,"fm":["관등"],"rfm":[]}
@@ -1809,7 +1808,6 @@
 {"id":"w79386","sid":"w79386-s2","tid":"w535481","tsid":"w535481-s1","tp":"near","rv":2,"ver":1,"fm":["대여되다"],"rfm":[]}
 {"id":"w79386","sid":"w79386-s2","tid":"w271088","tsid":"w271088-s1","tp":"near","rv":3,"ver":1,"fm":["임대되다"],"rfm":[]}
 {"id":"w79386","sid":"w79386-s2","tt":"빌려지다","tp":"near","rv":3}
-{"id":"w79386","sid":"w79386-s2","tid":"w470721","tsid":"w470721-s1","tp":"association","rv":4,"ver":1,"fm":["임대차"],"rfm":[]}
 {"id":"w79386","sid":"w79386-s2","tid":"w131067","tsid":"w131067-s1","tp":"association","rv":4,"ver":1,"fm":["반환되다"],"rfm":[]}
 {"id":"w79389","sid":"w79389-s1","tid":"w411842","tsid":"w411842-s1","tp":"association","rv":3,"ver":1,"fm":["대통령"],"rfm":[]}
 {"id":"w79389","sid":"w79389-s1","tid":"w496026","tsid":"w496026-s1","tp":"association","rv":3,"ver":1,"fm":["통치"],"rfm":[]}
@@ -2381,7 +2379,7 @@
 {"id":"w79583","sid":"w79583-s1","tid":"w359132","tsid":"w359132-s2","tp":"association","rv":3,"ver":1,"fm":["폐장"],"rfm":[]}
 {"id":"w79583","sid":"w79583-s1","tid":"w484960","tsid":"w484960-s2","tp":"association","rv":5,"ver":1,"fm":["주식"],"rfm":[]}
 {"id":"w79583","sid":"w79583-s1","tid":"w484962","tsid":"w484962-s1","tp":"association","rv":4,"ver":1,"fm":["주식 거래"],"rfm":[]}
-{"id":"w79583","sid":"w79583-s1","tid":"w471518","tsid":"w471518-s2","tp":"near","rv":2,"ver":1,"fm":["입회"],"rfm":[]}
+{"id":"w79583","sid":"w79583-s1","tid":"w471518","tsid":"w471518-s2","tp":"association","rv":2,"ver":1,"fm":["입회"],"rfm":[]}
 {"id":"w79583","sid":"w79583-s1","tt":"폐장식","tp":"scene","rv":5}
 {"id":"w79583","sid":"w79583-s1","tid":"w515385","tsid":"w515385-s1","tp":"scene","rv":5,"ver":1,"fm":["증시"],"rfm":[]}
 {"id":"w79583","sid":"w79583-s1","tt":"거래장","tp":"scene","rv":5}
@@ -2478,7 +2476,6 @@
 {"id":"w79603","sid":"w79603-s2","tid":"w408811","tsid":"w408811-s1","tp":"association","rv":6,"ver":1,"fm":["논문"],"rfm":[]}
 {"id":"w79603","sid":"w79603-s2","tt":"문명론","tp":"association","rv":6}
 {"id":"w79603","sid":"w79603-s2","tid":"w446427","tsid":"w446427-s1","tp":"association","rv":6,"ver":1,"fm":["석학"],"rfm":[]}
-{"id":"w79603","sid":"w79603-s2","tid":"w471607","tsid":"w471607-s1","tp":"association","rv":5,"ver":1,"fm":["이론"],"rfm":[]}
 {"id":"w79603","sid":"w79603-s2","tt":"담론장","tp":"scene","rv":7}
 {"id":"w79604","sid":"w79604-s1","tid":"w495312","tsid":"w495312-s1","tp":"near","rv":2,"ver":1,"fm":["토의하다"],"rfm":[]}
 {"id":"w79604","sid":"w79604-s1","tid":"w508703","tsid":"w508703-s1","tp":"scene","rv":7,"ver":1,"fm":["회의장"],"rfm":[]}
