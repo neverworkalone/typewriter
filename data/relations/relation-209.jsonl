@@ -1025,7 +1025,7 @@
 {"id":"w271558","sid":"w271558-s1","tid":"w496616","tsid":"w496616-s2","tp":"association","rv":5,"ver":1,"fm":["통계"],"rfm":[]}
 {"id":"w271558","sid":"w271558-s1","tid":"w272924","tsid":"w272924-s1","tp":"near","rv":1,"ver":1,"fm":["인원수"],"rfm":[]}
 {"id":"w271558","sid":"w271558-s1","tid":"w476842","tsid":"w476842-s1","tp":"association","rv":4,"ver":1,"fm":["정원"],"rfm":[]}
-{"id":"w271558","sid":"w271558-s1","tid":"w473853","tsid":"w473853-s1","tp":"association","rv":4,"ver":1,"fm":["인구"],"rfm":[]}
+{"id":"w271558","sid":"w271558-s1","tid":"w473853","tsid":"w473853-s1","tp":"near","rv":4,"ver":1,"fm":["인구"],"rfm":[]}
 {"id":"w271558","sid":"w271558-s1","tid":"w477958","tsid":"w477958-s1","tp":"association","rv":5,"ver":1,"fm":["점호"],"rfm":[]}
 {"id":"w271559","sid":"w271559-s1","tid":"w479668","tsid":"w479668-s1","tp":"association","rv":3,"ver":1,"fm":["장수"],"rfm":[]}
 {"id":"w271559","sid":"w271559-s1","tid":"w265370","tsid":"w265370-s1","tp":"association","rv":6,"ver":1,"fm":["인자"],"rfm":[]}
@@ -1187,7 +1187,6 @@
 {"id":"w271597","sid":"w271597-s1","tid":"w412980","tsid":"w412980-s1","tp":"association","rv":3,"ver":1,"fm":["단점"],"rfm":[]}
 {"id":"w271597","sid":"w271597-s1","tid":"w467836","tsid":"w467836-s1","tp":"association","rv":4,"ver":1,"fm":["이점"],"rfm":[]}
 {"id":"w271597","sid":"w271597-s1","tid":"w453441","tsid":"w453441-s1","tp":"association","rv":5,"ver":1,"fm":["약점"],"rfm":[]}
-{"id":"w271597","sid":"w271597-s1","tid":"w473926","tsid":"w473926-s1","tp":"association","rv":7,"ver":1,"fm":["저울"],"rfm":[]}
 {"id":"w271597","sid":"w271597-s1","tid":"w500681","tsid":"w500681-s2","tp":"association","rv":6,"ver":1,"fm":["평가"],"rfm":[]}
 {"id":"w271598","sid":"w271598-s1","tid":"w469307","tsid":"w469307-s1","tp":"association","rv":4,"ver":1,"fm":["이완"],"rfm":[]}
 {"id":"w271598","sid":"w271598-s1","tid":"w506124","tsid":"w506124-s1","tp":"association","rv":3,"ver":1,"fm":["활시위"],"rfm":[]}
@@ -1941,12 +1940,10 @@
 {"id":"w271807","sid":"w271807-s1","tt":"눈붙임","tp":"near","rv":2}
 {"id":"w271811","sid":"w271811-s1","tid":"w278528","tsid":"w278528-s1","tp":"association","rv":5,"ver":1,"fm":["자평"],"rfm":[]}
 {"id":"w271811","sid":"w271811-s1","tid":"w433614","tsid":"w433614-s1","tp":"near","rv":3,"ver":1,"fm":["비교"],"rfm":[]}
-{"id":"w271811","sid":"w271811-s1","tid":"w473926","tsid":"w473926-s1","tp":"association","rv":7,"ver":1,"fm":["저울"],"rfm":[]}
 {"id":"w271812","sid":"w271812-s1","tid":"w392108","tsid":"w392108-s1","tp":"near","rv":3,"ver":1,"fm":["견주다"],"rfm":[]}
 {"id":"w271812","sid":"w271812-s1","tid":"w153326","tsid":"w153326-s1","tp":"near","rv":2,"ver":1,"fm":["비교하다"],"rfm":[]}
 {"id":"w271812","sid":"w271812-s1","tid":"w278529","tsid":"w278529-s1","tp":"association","rv":5,"ver":1,"fm":["자평하다"],"rfm":[]}
 {"id":"w271812","sid":"w271812-s1","tt":"부러움","tp":"mood","rv":7}
-{"id":"w271812","sid":"w271812-s1","tid":"w473926","tsid":"w473926-s1","tp":"association","rv":6,"ver":1,"fm":["저울"],"rfm":[]}
 {"id":"w271814","sid":"w271814-s1","tt":"하심","tp":"near","rv":2}
 {"id":"w271814","sid":"w271814-s1","tid":"w163493","tsid":"w163493-s1","tp":"near","rv":2,"ver":1,"fm":["비하"],"rfm":[]}
 {"id":"w271814","sid":"w271814-s2","tid":"w110479","tsid":"w110479-s2","tp":"association","rv":5,"ver":1,"fm":["말단"],"rfm":[]}
@@ -2499,7 +2496,6 @@
 {"id":"w271980","sid":"w271980-s1","tid":"w34658","tsid":"w34658-s1","tp":"near","rv":2,"ver":1,"fm":["교대하다"],"rfm":[]}
 {"id":"w271980","sid":"w271980-s1","tt":"번걸이하다","tp":"near","rv":3}
 {"id":"w271980","sid":"w271980-s1","tt":"당직표","tp":"association","rv":5}
-{"id":"w271980","sid":"w271980-s1","tid":"w473016","tsid":"w473016-s2","tp":"association","rv":5,"ver":1,"fm":["일직"],"rfm":[]}
 {"id":"w271982","sid":"w271982-s1","tid":"w471220","tsid":"w471220-s1","tp":"association","rv":3,"ver":1,"fm":["입김"],"rfm":[]}
 {"id":"w271982","sid":"w271982-s1","tid":"w471103","tsid":"w471103-s1","tp":"association","rv":4,"ver":1,"fm":["입술"],"rfm":[]}
 {"id":"w271982","sid":"w271982-s1","tid":"w475253","tsid":"w475253-s1","tp":"scene","rv":6,"ver":1,"fm":["장난"],"rfm":[]}
