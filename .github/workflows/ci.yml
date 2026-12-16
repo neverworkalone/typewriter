@@ -22,15 +22,16 @@ jobs:
       PULL_REQUEST_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
 
     steps:
-      - name: Check out CI scripts only
+      - name: Check out CI bootstrap files
         uses: actions/checkout@v7
         with:
           fetch-depth: 0
           filter: blob:none # full commit/tree history for the diff gates, blobs fetched on demand (#3801)
-          # Bootstrap only the CI code (#5807). Pure data PRs read no data blob; every other PR restores the full working tree below before any other check.
+          # Bootstrap the CI scripts and their Canonical registry. Pure data PRs read no data/ blobs (#5807).
           sparse-checkout: |
             /.github/
             /scripts/
+            /config/canonical-dictionaries.json
           sparse-checkout-cone-mode: false
 
       - name: Set up Node.js
