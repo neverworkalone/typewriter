@@ -348,7 +348,6 @@
 {"id":"w18611","sid":"w18611-s1","tid":"w392235","tsid":"w392235-s1","tp":"association","rv":4,"ver":1,"fm":["계급"],"rfm":[]}
 {"id":"w18611","sid":"w18611-s1","tid":"w485268","tsid":"w485268-s1","tp":"association","rv":4,"ver":1,"fm":["직위"],"rfm":[]}
 {"id":"w18611","sid":"w18611-s1","tid":"w516180","tsid":"w516180-s1","tp":"association","rv":5,"ver":1,"fm":["고위직"],"rfm":[]}
-{"id":"w18611","sid":"w18611-s1","tid":"w488627","tsid":"w488627-s1","tp":"association","rv":4,"ver":1,"fm":["직급"],"rfm":[]}
 {"id":"w18611","sid":"w18611-s1","tid":"w247892","tsid":"w247892-s1","tp":"association","rv":6,"ver":1,"fm":["위신"],"rfm":[]}
 {"id":"w18611","sid":"w18611-s1","tt":"인사발령","tp":"action","rv":6}
 {"id":"w18611","sid":"w18611-s1","tid":"w488140","tsid":"w488140-s1","tp":"association","rv":3,"ver":1,"fm":["지위"],"rfm":[]}
@@ -1827,13 +1826,11 @@
 {"id":"w18983","sid":"w18983-s2","tid":"w401711","tsid":"w401711-s1","tp":"near","rv":3,"ver":1,"fm":["금지하다"],"rfm":[]}
 {"id":"w18983","sid":"w18983-s2","tid":"w395471","tsid":"w395471-s2","tp":"association","rv":4,"ver":1,"fm":["계율"],"rfm":[]}
 {"id":"w18983","sid":"w18983-s2","tid":"w259783","tsid":"w259783-s1","tp":"association","rv":5,"ver":1,"fm":["윤리"],"rfm":[]}
-{"id":"w18985","sid":"w18985-s1","tid":"w488627","tsid":"w488627-s1","tp":"association","rv":3,"ver":1,"fm":["직급"],"rfm":[]}
 {"id":"w18985","sid":"w18985-s1","tid":"w470464","tsid":"w470464-s2","tp":"association","rv":3,"ver":1,"fm":["위계"],"rfm":[]}
 {"id":"w18985","sid":"w18985-s2","tid":"w169325","tsid":"w169325-s1","tp":"association","rv":3,"ver":1,"fm":["사회계층"],"rfm":[]}
 {"id":"w18985","sid":"w18985-s2","tid":"w20248","tsid":"w20248-s1","tp":"association","rv":3,"ver":1,"fm":["계급사회"],"rfm":[]}
 {"id":"w18985","sid":"w18985-s2","tid":"w436911","tsid":"w436911-s1","tp":"association","rv":3,"ver":1,"fm":["불평등"],"rfm":[]}
 {"id":"w18985","sid":"w18985-s2","tid":"w20202","tsid":"w20202-s1","tp":"association","rv":3,"ver":1,"fm":["계층화"],"rfm":[]}
-{"id":"w18985","sid":"w18985-s3","tid":"w488627","tsid":"w488627-s1","tp":"association","rv":4,"ver":1,"fm":["직급"],"rfm":[]}
 {"id":"w18985","sid":"w18985-s3","tid":"w488140","tsid":"w488140-s1","tp":"association","rv":4,"ver":1,"fm":["지위"],"rfm":[]}
 {"id":"w18985","sid":"w18985-s3","tt":"위계적","tp":"near","rv":3}
 {"id":"w18985","sid":"w18985-s3","tt":"서열적","tp":"near","rv":3}
@@ -2196,8 +2193,6 @@
 {"id":"w19087","sid":"w19087-s2","tid":"w507210","tsid":"w507210-s1","tp":"association","rv":5,"ver":1,"fm":["회피하다"],"rfm":[]}
 {"id":"w19088","sid":"w19088-s1","tt":"산업지대","tp":"scene","rv":7}
 {"id":"w19088","sid":"w19088-s1","tt":"기적소리","tp":"sensory","rv":7}
-{"id":"w19089","sid":"w19089-s1","tid":"w488436","tsid":"w488436-s1","tp":"association","rv":4,"ver":1,"fm":["직인"],"rfm":[]}
-{"id":"w19090","sid":"w19090-s1","tid":"w488436","tsid":"w488436-s1","tp":"association","rv":4,"ver":1,"fm":["직인"],"rfm":[]}
 {"id":"w19090","sid":"w19090-s1","tid":"w306671","tsid":"w306671-s1","tp":"association","rv":6,"ver":1,"fm":["증서"],"rfm":[]}
 {"id":"w19090","sid":"w19090-s1","tt":"인치다","tp":"near","rv":2}
 {"id":"w19092","sid":"w19092-s1","tt":"경악시키다","tp":"near","rv":3}
@@ -2505,7 +2500,7 @@
 {"id":"w19161","sid":"w19161-s2","tid":"w113501","tsid":"w113501-s1","tp":"association","rv":4,"ver":1,"fm":["매도"],"rfm":[]}
 {"id":"w19161","sid":"w19161-s2","tid":"w505967","tsid":"w505967-s1","tp":"association","rv":5,"ver":1,"fm":["현금"],"rfm":[]}
 {"id":"w19161","sid":"w19161-s2","tid":"w484960","tsid":"w484960-s2","tp":"association","rv":5,"ver":1,"fm":["주식"],"rfm":[]}
-{"id":"w19161","sid":"w19161-s2","tid":"w489053","tsid":"w489053-s6","tp":"association","rv":7,"ver":1,"fm":["카드"],"rfm":[]}
+{"id":"w19161","sid":"w19161-s2","tid":"w489053","tsid":"w489053-s6","tp":"association","rv":4,"ver":1,"fm":["카드"],"rfm":[]}
 {"id":"w19162","sid":"w19162-s1","tid":"w216529","tsid":"w216529-s2","tp":"association","rv":2,"ver":1,"fm":["안거"],"rfm":[]}
 {"id":"w19162","sid":"w19162-s1","tid":"w438263","tsid":"w438263-s1","tp":"scene","rv":4,"ver":1,"fm":["사찰"],"rfm":[]}
 {"id":"w19162","sid":"w19162-s1","tid":"w362839","tsid":"w362839-s1","tp":"association","rv":3,"ver":1,"fm":["하안거"],"rfm":[]}
@@ -2961,7 +2956,6 @@
 {"id":"w19252","sid":"w19252-s2","tid":"w439567","tsid":"w439567-s1","tp":"association","rv":5,"ver":1,"fm":["사형"],"rfm":[]}
 {"id":"w19252","sid":"w19252-s2","tid":"w318368","tsid":"w318368-s2","tp":"near","rv":3,"ver":1,"fm":["집행"],"rfm":[]}
 {"id":"w19252","sid":"w19252-s2","tid":"w320513","tsid":"w320513-s1","tp":"near","rv":3,"ver":1,"fm":["처벌"],"rfm":[]}
-{"id":"w19252","sid":"w19252-s2","tid":"w488466","tsid":"w488466-s1","tp":"association","rv":5,"ver":1,"fm":["징역"],"rfm":[]}
 {"id":"w19252","sid":"w19252-s2","tid":"w483138","tsid":"w483138-s4","tp":"association","rv":3,"ver":1,"fm":["죄인"],"rfm":[]}
 {"id":"w19252","sid":"w19252-s2","tid":"w199805","tsid":"w199805-s1","tp":"association","rv":3,"ver":1,"fm":["수형자"],"rfm":[]}
 {"id":"w19252","sid":"w19252-s2","tid":"w369410","tsid":"w369410-s1","tp":"association","rv":7,"ver":1,"fm":["형리"],"rfm":[]}
