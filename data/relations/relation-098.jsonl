@@ -842,7 +842,6 @@
 {"id":"w133657","sid":"w133657-s1","tt":"루어","tp":"association","rv":5}
 {"id":"w133657","sid":"w133657-s1","tid":"w302658","tsid":"w302658-s1","tp":"association","rv":4,"ver":1,"fm":["조과"],"rfm":[]}
 {"id":"w133657","sid":"w133657-s1","tid":"w419992","tsid":"w419992-s2","tp":"association","rv":6,"ver":1,"fm":["만선"],"rfm":[]}
-{"id":"w133657","sid":"w133657-s1","tid":"w482230","tsid":"w482230-s1","tp":"association","rv":5,"ver":1,"fm":["조류"],"rfm":[]}
 {"id":"w133662","sid":"w133662-s1","tid":"w515329","tsid":"w515329-s1","tp":"association","rv":5,"ver":1,"fm":["조직폭력배"],"rfm":[]}
 {"id":"w133662","sid":"w133662-s1","tid":"w304080","tsid":"w304080-s1","tp":"near","rv":3,"ver":1,"fm":["졸개"],"rfm":[]}
 {"id":"w133662","sid":"w133662-s1","tid":"w455514","tsid":"w455514-s1","tp":"near","rv":5,"ver":1,"fm":["심부름꾼"],"rfm":[]}
@@ -1155,12 +1154,10 @@
 {"id":"w133764","sid":"w133764-s1","tid":"w454011","tsid":"w454011-s2","tp":"association","rv":5,"ver":1,"fm":["역류"],"rfm":[]}
 {"id":"w133764","sid":"w133764-s1","tid":"w368063","tsid":"w368063-s1","tp":"association","rv":3,"ver":1,"fm":["항해"],"rfm":[]}
 {"id":"w133764","sid":"w133764-s1","tid":"w234971","tsid":"w234971-s1","tp":"near","rv":3,"ver":1,"fm":["역항"],"rfm":[]}
-{"id":"w133764","sid":"w133764-s1","tid":"w482230","tsid":"w482230-s1","tp":"association","rv":5,"ver":1,"fm":["조류"],"rfm":[]}
 {"id":"w133764","sid":"w133764-s1","tid":"w299195","tsid":"w299195-s1","tp":"association","rv":5,"ver":1,"fm":["조타"],"rfm":[]}
 {"id":"w133765","sid":"w133765-s1","tid":"w231988","tsid":"w231988-s2","tp":"association","rv":5,"ver":1,"fm":["역류하다"],"rfm":[]}
 {"id":"w133765","sid":"w133765-s1","tid":"w234978","tsid":"w234978-s3","tp":"near","rv":3,"ver":1,"fm":["역행하다"],"rfm":[]}
 {"id":"w133765","sid":"w133765-s1","tid":"w234972","tsid":"w234972-s1","tp":"near","rv":2,"ver":1,"fm":["역항하다"],"rfm":[]}
-{"id":"w133765","sid":"w133765-s1","tid":"w482230","tsid":"w482230-s1","tp":"association","rv":5,"ver":1,"fm":["조류"],"rfm":[]}
 {"id":"w133765","sid":"w133765-s1","tid":"w367737","tsid":"w367737-s1","tp":"scene","rv":5,"ver":1,"fm":["항로"],"rfm":[]}
 {"id":"w133765","sid":"w133765-s1","tid":"w503349","tsid":"w503349-s1","tp":"action","rv":5,"ver":1,"fm":["항해하다"],"rfm":[]}
 {"id":"w133766","sid":"w133766-s1","tid":"w135477","tsid":"w135477-s1","tp":"near","rv":2,"ver":1,"fm":["방공"],"rfm":[]}
@@ -3344,7 +3341,7 @@
 {"id":"w134299","sid":"w134299-s1","tid":"w420583","tsid":"w420583-s1","tp":"association","rv":4,"ver":1,"fm":["막걸리"],"rfm":[]}
 {"id":"w134299","sid":"w134299-s1","tid":"w70176","tsid":"w70176-s1","tp":"sensory","rv":4,"ver":1,"fm":["누룩"],"rfm":[]}
 {"id":"w134299","sid":"w134299-s1","tid":"w230826","tsid":"w230826-s1","tp":"scene","rv":5,"ver":1,"fm":["양조장"],"rfm":[]}
-{"id":"w134299","sid":"w134299-s1","tid":"w483085","tsid":"w483085-s1","tp":"association","rv":4,"ver":1,"fm":["주모"],"rfm":[]}
+{"id":"w134299","sid":"w134299-s1","tid":"w483085","tsid":"w483085-s1","tp":"sensory","rv":4,"ver":1,"fm":["주모"],"rfm":[]}
 {"id":"w134299","sid":"w134299-s1","tt":"달큰함","tp":"sensory","rv":5}
 {"id":"w134299","sid":"w134299-s1","tid":"w516715","tsid":"w516715-s1","tp":"association","rv":4,"ver":1,"fm":["전통주"],"rfm":[]}
 {"id":"w134299","sid":"w134299-s1","tt":"발효통","tp":"scene","rv":4}
@@ -3388,7 +3385,6 @@
 {"id":"w134300","sid":"w134300-s3","tid":"w508133","tsid":"w508133-s5","tp":"near","rv":4,"ver":1,"fm":["확"],"rfm":[]}
 {"id":"w134301","sid":"w134301-s1","tid":"w385584","tsid":"w385584-s1","tp":"association","rv":5,"ver":1,"fm":["효모"],"rfm":[]}
 {"id":"w134301","sid":"w134301-s1","tid":"w199376","tsid":"w199376-s2","tp":"sensory","rv":5,"ver":1,"fm":["숙성"],"rfm":[]}
-{"id":"w134301","sid":"w134301-s1","tid":"w483085","tsid":"w483085-s1","tp":"association","rv":6,"ver":1,"fm":["주모"],"rfm":[]}
 {"id":"w134301","sid":"w134301-s1","tt":"달큰함","tp":"sensory","rv":7}
 {"id":"w134301","sid":"w134301-s1","tt":"발효통","tp":"scene","rv":5}
 {"id":"w134301","sid":"w134301-s2","tt":"빨랫솥","tp":"association","rv":2}
@@ -3521,7 +3517,7 @@
 {"id":"w134314","sid":"w134314-s2","tid":"w507021","tsid":"w507021-s1","tp":"association","rv":4,"ver":1,"fm":["혀끝"],"rfm":[]}
 {"id":"w134314","sid":"w134314-s3","tid":"w176623","tsid":"w176623-s1","tp":"near","rv":3,"ver":1,"fm":["생글"],"rfm":[]}
 {"id":"w134314","sid":"w134314-s3","tt":"쑥스러움","tp":"mood","rv":6}
-{"id":"w134314","sid":"w134314-s4","tid":"w482937","tsid":"w482937-s1","tp":"association","rv":6,"ver":1,"fm":["지느러미"],"rfm":[]}
+{"id":"w134314","sid":"w134314-s4","tid":"w482937","tsid":"w482937-s1","tp":"sensory","rv":6,"ver":1,"fm":["지느러미"],"rfm":[]}
 {"id":"w134314","sid":"w134314-s4","tid":"w146446","tsid":"w146446-s1","tp":"association","rv":6,"ver":1,"fm":["볏"],"rfm":[]}
 {"id":"w134314","sid":"w134314-s4","tid":"w87687","tsid":"w87687-s1","tp":"near","rv":4,"ver":1,"fm":["돌기"],"rfm":[]}
 {"id":"w134314","sid":"w134314-s4","tid":"w485019","tsid":"w485019-s1","tp":"association","rv":6,"ver":1,"fm":["죽순"],"rfm":[]}
@@ -4681,7 +4677,6 @@
 {"id":"w134680","sid":"w134680-s1","tt":"부러움","tp":"mood","rv":6}
 {"id":"w134681","sid":"w134681-s1","tid":"w515319","tsid":"w515319-s1","tp":"near","rv":2,"ver":1,"fm":["제모"],"rfm":[]}
 {"id":"w134681","sid":"w134681-s1","tid":"w494998","tsid":"w494998-s1","tp":"association","rv":3,"ver":1,"fm":["털"],"rfm":[]}
-{"id":"w134681","sid":"w134681-s1","tid":"w482049","tsid":"w482049-s1","tp":"association","rv":3,"ver":1,"fm":["족집게"],"rfm":[]}
 {"id":"w134681","sid":"w134681-s1","tt":"왁싱","tp":"association","rv":4}
 {"id":"w134681","sid":"w134681-s1","tt":"따가움","tp":"sensory","rv":5}
 {"id":"w134681","sid":"w134681-s1","tt":"제모기","tp":"association","rv":4}
@@ -4878,7 +4873,6 @@
 {"id":"w134710","sid":"w134710-s1","tid":"w123269","tsid":"w123269-s2","tp":"association","rv":4,"ver":1,"fm":["물길"],"rfm":[]}
 {"id":"w134710","sid":"w134710-s1","tid":"w354223","tsid":"w354223-s1","tp":"scene","rv":5,"ver":1,"fm":["포구"],"rfm":[]}
 {"id":"w134710","sid":"w134710-s1","tid":"w459908","tsid":"w459908-s1","tp":"scene","rv":5,"ver":1,"fm":["여울목"],"rfm":[]}
-{"id":"w134710","sid":"w134710-s1","tid":"w482230","tsid":"w482230-s1","tp":"sensory","rv":6,"ver":1,"fm":["조류"],"rfm":[]}
 {"id":"w134710","sid":"w134710-s1","tt":"포인트","tp":"near","rv":5}
 {"id":"w134710","sid":"w134710-s1","tid":"w138263","tsid":"w138263-s1","tp":"association","rv":5,"ver":1,"fm":["뱃길"],"rfm":[]}
 {"id":"w134710","sid":"w134710-s1","tid":"w405003","tsid":"w405003-s1","tp":"scene","rv":5,"ver":1,"fm":["나루"],"rfm":[]}
