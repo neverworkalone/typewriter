@@ -129,7 +129,6 @@
 {"id":"w176510","sid":"w176510-s2","tid":"w433810","tsid":"w433810-s1","tp":"association","rv":4,"ver":1,"fm":["병력"],"rfm":[]}
 {"id":"w176510","sid":"w176510-s2","tid":"w396841","tsid":"w396841-s1","tp":"association","rv":5,"ver":1,"fm":["군세"],"rfm":[]}
 {"id":"w176510","sid":"w176510-s2","tid":"w479669","tsid":"w479669-s1","tp":"association","rv":4,"ver":1,"fm":["장수"],"rfm":[]}
-{"id":"w176510","sid":"w176510-s2","tid":"w487672","tsid":"w487672-s1","tp":"association","rv":5,"ver":1,"fm":["창검"],"rfm":[]}
 {"id":"w176510","sid":"w176510-s2","tid":"w481547","tsid":"w481547-s1","tp":"scene","rv":4,"ver":1,"fm":["전장"],"rfm":[]}
 {"id":"w176510","sid":"w176510-s2","tid":"w507169","tsid":"w507169-s1","tp":"association","rv":5,"ver":1,"fm":["호령"],"rfm":[]}
 {"id":"w176510","sid":"w176510-s2","tid":"w487833","tsid":"w487833-s1","tp":"association","rv":4,"ver":1,"fm":["진군"],"rfm":[]}
@@ -575,7 +574,6 @@
 {"id":"w176696","sid":"w176696-s3","tid":"w188893","tsid":"w188893-s1","tp":"association","rv":4,"ver":1,"fm":["수"],"rfm":[]}
 {"id":"w176706","sid":"w176706-s1","tid":"w176508","tsid":"w176508-s1","tp":"near","rv":3,"ver":1,"fm":["살포"],"rfm":[]}
 {"id":"w176706","sid":"w176706-s1","tid":"w463964","tsid":"w463964-s1","tp":"association","rv":5,"ver":1,"fm":["오염"],"rfm":[]}
-{"id":"w176706","sid":"w176706-s1","tid":"w486906","tsid":"w486906-s1","tp":"association","rv":4,"ver":1,"fm":["중독"],"rfm":[]}
 {"id":"w176706","sid":"w176706-s1","tid":"w416496","tsid":"w416496-s1","tp":"association","rv":4,"ver":1,"fm":["독약"],"rfm":[]}
 {"id":"w176706","sid":"w176706-s1","tid":"w415841","tsid":"w415841-s1","tp":"association","rv":4,"ver":1,"fm":["독성"],"rfm":[]}
 {"id":"w176706","sid":"w176706-s1","tid":"w415796","tsid":"w415796-s1","tp":"association","rv":6,"ver":1,"fm":["독기"],"rfm":[]}
@@ -583,7 +581,6 @@
 {"id":"w176707","sid":"w176707-s1","tid":"w441164","tsid":"w441164-s1","tp":"near","rv":4,"ver":1,"fm":["살포하다"],"rfm":[]}
 {"id":"w176707","sid":"w176707-s1","tid":"w438307","tsid":"w438307-s2","tp":"near","rv":4,"ver":1,"fm":["뿌리다"],"rfm":[]}
 {"id":"w176707","sid":"w176707-s1","tid":"w67706","tsid":"w67706-s1","tp":"association","rv":5,"ver":1,"fm":["농약"],"rfm":[]}
-{"id":"w176707","sid":"w176707-s1","tid":"w486906","tsid":"w486906-s1","tp":"association","rv":5,"ver":1,"fm":["중독"],"rfm":[]}
 {"id":"w176707","sid":"w176707-s1","tid":"w496781","tsid":"w496781-s1","tp":"association","rv":6,"ver":1,"fm":["토양오염"],"rfm":[]}
 {"id":"w176708","sid":"w176708-s1","tid":"w411379","tsid":"w411379-s1","tp":"association","rv":4,"ver":1,"fm":["대립"],"rfm":[]}
 {"id":"w176708","sid":"w176708-s1","tid":"w425928","tsid":"w425928-s2","tp":"association","rv":4,"ver":1,"fm":["모순"],"rfm":[]}
@@ -950,7 +947,7 @@
 {"id":"w176844","sid":"w176844-s1","tid":"w488420","tsid":"w488420-s1","tp":"sensory","rv":6,"ver":1,"fm":["창가"],"rfm":[]}
 {"id":"w176844","sid":"w176844-s1","tid":"w468791","tsid":"w468791-s1","tp":"sensory","rv":5,"ver":1,"fm":["원시림"],"rfm":[]}
 {"id":"w176844","sid":"w176844-s1","tid":"w446810","tsid":"w446810-s1","tp":"scene","rv":7,"ver":1,"fm":["수양버들"],"rfm":[]}
-{"id":"w176844","sid":"w176844-s1","tid":"w487462","tsid":"w487462-s1","tp":"association","rv":5,"ver":1,"fm":["지빠귀"],"rfm":[]}
+{"id":"w176844","sid":"w176844-s1","tid":"w487462","tsid":"w487462-s1","tp":"sensory","rv":4,"ver":1,"fm":["지빠귀"],"rfm":[]}
 {"id":"w176844","sid":"w176844-s1","tid":"w440506","tsid":"w440506-s1","tp":"sensory","rv":4,"ver":1,"fm":["산속"],"rfm":[]}
 {"id":"w176854","sid":"w176854-s1","tid":"w494240","tsid":"w494240-s1","tp":"near","rv":2,"ver":1,"fm":["창틀"],"rfm":[]}
 {"id":"w176854","sid":"w176854-s1","tid":"w328102","tsid":"w328102-s1","tp":"association","rv":3,"ver":1,"fm":["창문"],"rfm":[]}
@@ -1214,7 +1211,6 @@
 {"id":"w177004","sid":"w177004-s1","tt":"아직은","tp":"near","rv":3}
 {"id":"w177006","sid":"w177006-s1","tt":"변제금","tp":"near","rv":1}
 {"id":"w177006","sid":"w177006-s1","tt":"빚갚음","tp":"association","rv":4}
-{"id":"w177006","sid":"w177006-s1","tid":"w486937","tsid":"w486937-s1","tp":"association","rv":5,"ver":1,"fm":["채무자"],"rfm":[]}
 {"id":"w177006","sid":"w177006-s2","tid":"w435922","tsid":"w435922-s2","tp":"association","rv":4,"ver":1,"fm":["변상"],"rfm":[]}
 {"id":"w177006","sid":"w177006-s2","tid":"w515577","tsid":"w515577-s1","tp":"association","rv":4,"ver":1,"fm":["합의금"],"rfm":[]}
 {"id":"w177006","sid":"w177006-s2","tid":"w195940","tsid":"w195940-s1","tp":"near","rv":4,"ver":1,"fm":["손해배상"],"rfm":[]}
@@ -1399,7 +1395,6 @@
 {"id":"w177095","sid":"w177095-s1","tid":"w400492","tsid":"w400492-s1","tp":"scene","rv":4,"ver":1,"fm":["굿판"],"rfm":[]}
 {"id":"w177096","sid":"w177096-s1","tid":"w388541","tsid":"w388541-s1","tp":"near","rv":2,"ver":1,"fm":["흡수되다"],"rfm":[]}
 {"id":"w177096","sid":"w177096-s1","tt":"받아들여지다","tp":"near","rv":1}
-{"id":"w177096","sid":"w177096-s2","tid":"w487441","tsid":"w487441-s2","tp":"association","rv":3,"ver":1,"fm":["중생"],"rfm":[]}
 {"id":"w177096","sid":"w177096-s2","tt":"감싸다","tp":"action","rv":5}
 {"id":"w177096","sid":"w177096-s3","tid":"w508847","tsid":"w508847-s4","tp":"near","rv":2,"ver":1,"fm":["흡수"],"rfm":[]}
 {"id":"w177096","sid":"w177096-s3","tid":"w163429","tsid":"w163429-s1","tp":"association","rv":5,"ver":1,"fm":["비타민"],"rfm":[]}
