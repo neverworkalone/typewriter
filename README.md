@@ -111,7 +111,7 @@ validation, regression and unit tests, a database-free extension UI build, and
 the static Pages artifact checks. It is equivalent to `pnpm run ci:normal` and
 does not build the current Canonical SQLite databases. A PR that changes the
 registered SQL schema owner runs the separate `pnpm run ci:schema` gate, which
-builds and validates the Full/Lite product databases. The regular product build
+checks the Full/Lite build paths on a small fixture. The regular product build
 and package commands still create and validate distributable extension files.
 For the clean-checkout release candidate flow, install Chrome for Testing
 and run `pnpm run validate:release`; see [Build and reproducibility](docs/build.md).
