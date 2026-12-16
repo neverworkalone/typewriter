@@ -2463,7 +2463,7 @@
 {"id":"w2580","sid":"w2580-s2","tt":"데이트레이딩","tp":"association","rv":4}
 {"id":"w2580","sid":"w2580-s2","tid":"w303120","tsid":"w303120-s1","tp":"scene","rv":2,"ver":1,"fm":["주식 시장"],"rfm":["가수요"]}
 {"id":"w2580","sid":"w2580-s2","tid":"w424097","tsid":"w424097-s1","tp":"association","rv":4,"ver":1,"fm":["매수"],"rfm":["가수요"]}
-{"id":"w2580","sid":"w2580-s2","tid":"w481676","tsid":"w481676-s1","tp":"scene","rv":4,"ver":1,"fm":["증권거래소"],"rfm":["가수요"]}
+{"id":"w2580","sid":"w2580-s2","tid":"w481676","tsid":"w481676-s1","tp":"association","rv":4,"ver":1,"fm":["증권거래소"],"rfm":["가수요"]}
 {"id":"w2580","sid":"w2580-s2","tt":"급등락","tp":"association","rv":4}
 {"id":"w2580","sid":"w2580-s2","tt":"불안장세","tp":"scene","rv":4}
 {"id":"w2583","sid":"w2583-s1","tid":"w196363","tsid":"w196363-s1","tp":"near","rv":1,"ver":1,"fm":["숙부"],"rfm":["가숙"]}
@@ -3178,7 +3178,6 @@
 {"id":"w2816","sid":"w2816-s1","tid":"w333458","tsid":"w333458-s1","tp":"association","rv":4,"ver":1,"fm":["추정되다"],"rfm":["가정되다"]}
 {"id":"w2816","sid":"w2816-s1","tt":"의제되다","tp":"near","rv":3}
 {"id":"w2816","sid":"w2816-s1","tid":"w497425","tsid":"w497425-s2","tp":"association","rv":4,"ver":1,"fm":["추정"],"rfm":["가정되다"]}
-{"id":"w2816","sid":"w2816-s2","tid":"w480917","tsid":"w480917-s2","tp":"near","rv":3,"ver":1,"fm":["전제"],"rfm":[]}
 {"id":"w2816","sid":"w2816-s2","tid":"w493941","tsid":"w493941-s2","tp":"association","rv":3,"ver":1,"fm":["추론"],"rfm":[]}
 {"id":"w2816","sid":"w2816-s2","tid":"w289131","tsid":"w289131-s2","tp":"near","rv":1,"ver":1,"fm":["전제되다"],"rfm":[]}
 {"id":"w2816","sid":"w2816-s2","tid":"w483122","tsid":"w483122-s7","tp":"association","rv":5,"ver":1,"fm":["증명"],"rfm":["가정되다"]}
@@ -3186,7 +3185,6 @@
 {"id":"w2816","sid":"w2816-s2","tid":"w477384","tsid":"w477384-s2","tp":"association","rv":3,"ver":1,"fm":["전건"],"rfm":["가정되다"]}
 {"id":"w2816","sid":"w2816-s3","tid":"w296087","tsid":"w296087-s1","tp":"association","rv":3,"ver":1,"fm":["정리"],"rfm":["가정되다"]}
 {"id":"w2816","sid":"w2816-s3","tid":"w483122","tsid":"w483122-s7","tp":"association","rv":3,"ver":1,"fm":["증명"],"rfm":[]}
-{"id":"w2816","sid":"w2816-s3","tid":"w480917","tsid":"w480917-s2","tp":"association","rv":3,"ver":1,"fm":["전제"],"rfm":[]}
 {"id":"w2817","sid":"w2817-s1","tid":"w439388","tsid":"w439388-s1","tp":"near","rv":3,"ver":1,"fm":["상정"],"rfm":["가정적"]}
 {"id":"w2817","sid":"w2817-s1","tid":"w383034","tsid":"w383034-s1","tp":"near","rv":1,"ver":1,"fm":["가상"],"rfm":["가정적"]}
 {"id":"w2817","sid":"w2817-s1","tid":"w388587","tsid":"w388587-s1","tp":"association","rv":4,"ver":1,"fm":["가령"],"rfm":["가정적"]}
@@ -3201,7 +3199,6 @@
 {"id":"w2817","sid":"w2817-s2","tt":"가정된","tp":"near","rv":2}
 {"id":"w2817","sid":"w2817-s2","tt":"의제적","tp":"association","rv":5}
 {"id":"w2817","sid":"w2817-s2","tt":"가정한","tp":"near","rv":2}
-{"id":"w2817","sid":"w2817-s2","tid":"w480917","tsid":"w480917-s2","tp":"association","rv":4,"ver":1,"fm":["전제"],"rfm":["가정적"]}
 {"id":"w2824","sid":"w2824-s1","tid":"w218871","tsid":"w218871-s1","tp":"near","rv":1,"ver":1,"fm":["악몽"],"rfm":["가위"]}
 {"id":"w2824","sid":"w2824-s1","tid":"w507498","tsid":"w507498-s1","tp":"near","rv":3,"ver":1,"fm":["흉몽"],"rfm":["가위"]}
 {"id":"w2824","sid":"w2824-s1","tid":"w400886","tsid":"w400886-s1","tp":"association","rv":5,"ver":1,"fm":["귀신"],"rfm":["가위"]}
