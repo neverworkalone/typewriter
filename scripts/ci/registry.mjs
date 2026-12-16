@@ -149,6 +149,20 @@ const RAW_CI_CATEGORIES = Object.freeze({
         'scripts/validate/licensed-source.mjs',
         'src/domain/search-session.js',
       ]),
+      affectedTestCheck('tests/canonical-shards.test.mjs', 'Test Canonical shard names across dictionaries, shard-number and ID uniqueness', [
+        'config/canonical-dictionaries.json',
+        'schema/canonical-record.schema.json',
+        'scripts/build/authored-relations.mjs',
+        'scripts/lib/canonical-shards.mjs',
+        'scripts/relation/admission.mjs',
+        'scripts/relation/d1-cli.mjs',
+        'scripts/relation/refine/core.mjs',
+        'scripts/relation/relink-cli.mjs',
+        'scripts/relation/verify-cli.mjs',
+        'scripts/validate/canonical-jsonl.mjs',
+        'scripts/validate/dataset-integrity.mjs',
+        'scripts/validate/licensed-source.mjs',
+      ]),
       affectedTestCheck('tests/validate-dataset-integrity.test.mjs', 'Test dataset validator', [
         'scripts/validate/canonical-jsonl.mjs',
         'scripts/validate/dataset-integrity.mjs',
@@ -354,6 +368,7 @@ const RAW_CI_CATEGORIES = Object.freeze({
       {
         ...affectedTestCheck('scripts/relation/d4-cli.test.mjs', 'Test D4 Link Repair CLI, atomic conversions and S5 replay', [
           'scripts/relation/d4-cli.mjs',
+          'scripts/lib/canonical-shards.mjs',
           'scripts/relation/refine/rules/d4.mjs',
           'scripts/inflection/surface-form-projection.mjs',
           'scripts/relation/refine/drop-cli.mjs',

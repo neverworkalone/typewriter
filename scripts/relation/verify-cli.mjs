@@ -8,20 +8,20 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import {
   AdmissionVerifyError,
-  assertShard,
   loadAllCanonical,
   loadShard,
   loadShardTouchingRelations,
   shardSenseIds,
   verifyRelationIntegrity,
 } from './admission.mjs';
+import { assertRegisteredCanonicalShard } from '../lib/canonical-shards.mjs';
 
 const REPOSITORY_DIRECTORY = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
 export const USAGE = `usage:
   node scripts/relation/verify-cli.mjs --shard 001[,002...] [--json]`;
 
-function parseArgs(argv) {
+function parseArgs(argv, root) {
   const options = { shards: null, json: false };
   for (let index = 0; index < argv.length; index += 1) {
     const flag = argv[index];
@@ -34,18 +34,20 @@ function parseArgs(argv) {
     }
   }
   if (options.shards === null) throw new Error(USAGE);
-  for (const shard of options.shards) assertShard(shard);
+  // Any shard with a registered Canonical file (#13351): integrity holds for every dictionary, not only the S/D line range.
+  for (const shard of options.shards) assertRegisteredCanonicalShard(root, shard);
   if (new Set(options.shards).size !== options.shards.length) throw new Error(`duplicate shard\n${USAGE}`);
   return options;
 }
 
 /** Verify each shard's approved Relations against Canonical; returns one `relation-integrity` payload per shard. */
 export async function run(argv, { root = REPOSITORY_DIRECTORY } = {}) {
-  const options = parseArgs(argv);
+  const options = parseArgs(argv, root);
   const allCanonical = await loadAllCanonical(root);   // one Canonical load for every shard of the run
   const results = [];
   for (const shard of options.shards) {
-    const { canonicalRows, index } = await loadShard(shard, root, { candidates: false, allCanonical });
+    const { canonicalRows, index } = await loadShard(shard, root, { candidates: false, allCanonical,
+      checkShard: (key) => assertRegisteredCanonicalShard(root, key) });
     const payload = await verifyRelationIntegrity({ shard, root, canonicalRows, index,
       otherRelationRows: await loadShardTouchingRelations(root, { exceptShard: shard, senseIds: shardSenseIds(canonicalRows) }) });
     console.log(options.json ? JSON.stringify(payload)

@@ -6,8 +6,15 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { TextDecoder } from 'node:util';
 
+import { CANONICAL_SOURCES, canonicalShardFiles, parseCanonicalShardName } from '../lib/canonical-shards.mjs';
+
 const require = createRequire(import.meta.url);
 const CANONICAL_SCHEMA = require('../../schema/canonical-record.schema.json');
+
+// The schema's `source` values are the registered dictionaries' (#13351): a dictionary is added in both places at once.
+if (JSON.stringify(CANONICAL_SCHEMA.properties.source.enum) !== JSON.stringify(CANONICAL_SOURCES)) {
+  throw new Error('schema/canonical-record.schema.json source enum must equal the sources of config/canonical-dictionaries.json');
+}
 
 const SCRIPT_DIRECTORY = path.dirname(fileURLToPath(import.meta.url));
 export const DEFAULT_CANONICAL_DIRECTORY = path.resolve(
@@ -492,7 +499,23 @@ export async function readCanonicalRecords(
     throw error;
   }
 
-  files.sort((left, right) => (left < right ? -1 : left > right ? 1 : 0));
+  // Registered shard files (`<dictionary>-NNNN.jsonl`) directly in the directory come first, in shard-number order, and
+  // a number may name only one of them (#13351); any other file follows by path.
+  const root = path.resolve(directory);
+  const shardOf = (filePath) => (path.dirname(path.resolve(filePath)) === root
+    ? parseCanonicalShardName(path.basename(filePath)) : null);
+  try {
+    canonicalShardFiles(files.filter(shardOf).map((filePath) => path.basename(filePath)));
+  } catch (error) {
+    throw new ValidationError(`${displayPath(directory)}: ${error.message}`, 'DUPLICATE_SHARD_NUMBER');
+  }
+  files.sort((left, right) => {
+    const leftShard = shardOf(left);
+    const rightShard = shardOf(right);
+    if (leftShard && rightShard) return leftShard.number - rightShard.number;
+    if (leftShard || rightShard) return leftShard ? -1 : 1;
+    return left < right ? -1 : left > right ? 1 : 0;
+  });
 
   const digest = createHash('sha256');
   const records = [];

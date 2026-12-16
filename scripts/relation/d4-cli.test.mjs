@@ -13,6 +13,7 @@ import { AdmissionVerifyError } from './admission.mjs';
 import { run } from './d4-cli.mjs';
 import { RefineInputError } from './refine/core.mjs';
 import { parseRelationJsonl, serializeRelationJsonl } from './persisted-jsonl.mjs';
+import { loadCanonical } from './polish-cli.mjs';
 
 const jsonl = (rows) => rows.map((row) => JSON.stringify(row)).join('\n') + (rows.length ? '\n' : '');
 const quiet = async (callback) => {
@@ -250,4 +251,15 @@ test('an S5 edit of a text row D4 converted is carried to its ID Link', async (t
 
   ({ rows: now } = await race(t, { ours: [ID, ROWS.kept], theirs: d4, dryRun: false }));
   assert.deepEqual(await now(), [ID, ROWS.kept].map(label).sort(), 'an S5 drop of the row drops its link');
+});
+
+test('D4 lookup and the shared Canonical load include another dictionary\'s shard (#13351)', async (t) => {
+  const root = await repository(t);
+  await writeFile(path.join(root, 'data/canonical/opendict-0429.jsonl'),
+    jsonl([record('w616531', '멍때리다', ['verb'], ['정신을 놓고 가만히 있다.'], { source: 'opendict' })]));
+  const lookup = await cli(root, 'lookup', '--text', '멍때리다');
+  assert.equal(lookup, 'Q\t멍때리다\nC\td\tw616531-s1\t멍때리다\tverb\t정신을 놓고 가만히 있다.\n');
+  const { shardOfSense, rowsByShard } = await loadCanonical(root);
+  assert.equal(shardOfSense.get('w616531-s1'), '429');
+  assert.deepEqual([...rowsByShard.keys()], ['001', '002', '429']);
 });

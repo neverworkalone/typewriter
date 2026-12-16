@@ -289,6 +289,11 @@ async function createDisposableCliRepository(files) {
       SCHEMA_PATH,
       path.join(repositoryPath, 'schema/canonical-record.schema.json'),
     );
+    // The validator reads the dictionary registry through its shard-name module (#13351).
+    for (const relative of ['scripts/lib/canonical-shards.mjs', 'config/canonical-dictionaries.json']) {
+      await mkdir(path.dirname(path.join(repositoryPath, relative)), { recursive: true });
+      await copyFile(path.join(REPOSITORY_DIRECTORY, relative), path.join(repositoryPath, relative));
+    }
 
     for (const [filename, contents] of Object.entries(files)) {
       await writeFile(path.join(canonicalDirectory, filename), contents);

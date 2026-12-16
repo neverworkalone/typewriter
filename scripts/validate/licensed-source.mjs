@@ -1,15 +1,19 @@
+import { CANONICAL_SOURCES } from '../lib/canonical-shards.mjs';
+
 /**
  * Records converted deterministically from an official, licensed dictionary
- * (표준국어대사전) carry `source: "stdict"`. Their definitions are source text,
- * not Typewriter-authored lexical candidates, so authoring-time semantic review
- * and editorial gloss heuristics do not apply to them. Structural, identity,
- * relation and surface-form checks still do. The marker is on the record, not
- * on a file name, so every flow that handles plain records agrees on it.
+ * (표준국어대사전 `stdict`, 우리말샘 `opendict`, ...) carry that dictionary's
+ * `source` value from config/canonical-dictionaries.json (#13351). Their
+ * definitions are source text, not Typewriter-authored lexical candidates, so
+ * authoring-time semantic review and editorial gloss heuristics do not apply to
+ * them. Structural, identity, relation and surface-form checks still do. The
+ * marker is on the record, not on a file name, so every flow that handles plain
+ * records agrees on it.
  */
-export const LICENSED_SOURCE_MARKER = 'stdict';
+export const LICENSED_SOURCES = CANONICAL_SOURCES;
 
 export function isLicensedSourceRecord(record) {
-  return record?.source === LICENSED_SOURCE_MARKER;
+  return LICENSED_SOURCES.includes(record?.source);
 }
 
 export function isLicensedSourceRecordInfo(recordInfo) {
