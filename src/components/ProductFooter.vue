@@ -4,17 +4,25 @@ defineProps({
     type: Boolean,
     default: false,
   },
+  wide: {
+    type: Boolean,
+    default: false,
+  },
   settingsHref: {
     type: String,
     default: 'options.html',
   },
+  showTabLink: {
+    type: Boolean,
+    default: false,
+  },
 });
 
-defineEmits(['open-settings']);
+defineEmits(['open-settings', 'open-tab']);
 </script>
 
 <template>
-  <div class="product-footer-wrap" :class="{ 'is-compact': compact }">
+  <div class="product-footer-wrap" :class="{ 'is-compact': compact, 'is-wide': wide }">
     <div class="footer-divider" aria-hidden="true"></div>
     <footer class="product-footer">
       <span>Typewriter</span>
@@ -23,6 +31,13 @@ defineEmits(['open-settings']);
         data-settings-link
         @click.prevent="$emit('open-settings')"
       >설정</a>
+      <a
+        v-if="showTabLink"
+        href="tab.html"
+        target="_blank"
+        data-tab-link
+        @click.prevent="$emit('open-tab')"
+      >크게 보기 ↗</a>
     </footer>
   </div>
 </template>
@@ -36,7 +51,7 @@ defineEmits(['open-settings']);
 .footer-divider {
   width: 100%;
   height: 1px;
-  background: #d8d3cf;
+  background: var(--tw-color-footer-divider);
 }
 
 .product-footer {
@@ -48,20 +63,20 @@ defineEmits(['open-settings']);
   align-items: center;
   justify-content: flex-end;
   overflow: hidden;
-  color: #77716b;
+  color: var(--tw-color-text-muted);
   font-size: 12px;
   line-height: normal;
   white-space: nowrap;
 }
 
 .product-footer a {
-  color: #e5534b;
+  color: var(--tw-color-accent);
   font-weight: 700;
   text-decoration: none;
 }
 
 .product-footer a:focus-visible {
-  outline: 2px solid #7e433e;
+  outline: 2px solid var(--tw-color-accent-text);
   outline-offset: 2px;
   border-radius: 2px;
 }
@@ -71,5 +86,19 @@ defineEmits(['open-settings']);
   padding-right: 10.5px;
   gap: 10.5px;
   font-size: 10.5px;
+}
+.product-footer-wrap.is-wide {
+  display: flex;
+  flex-direction: column;
+}
+
+.product-footer-wrap.is-wide .product-footer {
+  height: 40px;
+  padding-right: 12px;
+  font-size: 13px;
+}
+
+.product-footer-wrap.is-wide .product-footer a {
+  color: var(--tw-color-link-strong, var(--tw-color-accent));
 }
 </style>

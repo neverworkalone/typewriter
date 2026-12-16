@@ -7,6 +7,7 @@ export const BACKGROUND_PRESETS = Object.freeze([
   Object.freeze({ key: 'old-book', label: '고서', color: '#f3ede2' }),
   Object.freeze({ key: 'leaf', label: '잎새', color: '#f0f3ed' }),
   Object.freeze({ key: 'moonlight', label: '달빛', color: '#f2f0f4' }),
+  Object.freeze({ key: 'starry-night', label: '별밤', color: '#202124', textColor: '#e8eaed' }),
 ]);
 
 export const DEFAULT_BACKGROUND_PRESET = BACKGROUND_PRESETS[0].key;
@@ -182,6 +183,32 @@ export function createSettingsStore({ storage, fallbackStorage } = {}) {
         writeFallbackStorage(fallback, settings);
       }
       return settings;
+    },
+
+    // A long-lived surface (tab.html) follows settings saved elsewhere without a reload (#13380).
+    subscribe(listener) {
+      if (typeof listener !== 'function') return () => {};
+
+      if (extensionStorage) {
+        const onChanged = globalThis.chrome?.storage?.onChanged;
+        if (typeof onChanged?.addListener !== 'function') return () => {};
+
+        const handleChange = (changes, areaName) => {
+          if (areaName !== 'local' || !changes?.[SETTINGS_STORAGE_KEY]) return;
+          listener(normalizeSettings(changes[SETTINGS_STORAGE_KEY].newValue));
+        };
+        onChanged.addListener(handleChange);
+        return () => onChanged.removeListener?.(handleChange);
+      }
+
+      if (typeof globalThis.addEventListener !== 'function') return () => {};
+
+      const handleStorage = (event) => {
+        if (event.key !== SETTINGS_STORAGE_KEY) return;
+        listener(normalizeSettings(readFallbackStorage(fallback)));
+      };
+      globalThis.addEventListener('storage', handleStorage);
+      return () => globalThis.removeEventListener('storage', handleStorage);
     },
   };
 }

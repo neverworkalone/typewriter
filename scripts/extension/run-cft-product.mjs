@@ -1315,12 +1315,12 @@ export async function runCftProduct({
     await evaluate(
       connection,
       options.sessionId,
-      'document.querySelector("[data-background-preset-key=\\"fog\\"]")?.click()',
+      'document.querySelector("[data-background-preset-key=\\"starry-night\\"]")?.click()',
     );
     await waitForCondition(
       connection,
       options.sessionId,
-      'document.querySelector(".preview-panel [data-group-id=\\"texture\\"]") !== null && document.querySelector(".preview-panel [data-group-id=\\"association\\"]") !== null && document.querySelector(".preview-panel [data-group-id=\\"definition\\"]") === null && document.querySelector(".preview-panel [data-group-id=\\"synonyms\\"]") === null && getComputedStyle(document.querySelector(".preview-panel [data-dictionary-panel]")).backgroundColor === "rgb(241, 244, 246)"',
+      'document.querySelector(".preview-panel [data-group-id=\\"texture\\"]") !== null && document.querySelector(".preview-panel [data-group-id=\\"association\\"]") !== null && document.querySelector(".preview-panel [data-group-id=\\"definition\\"]") === null && document.querySelector(".preview-panel [data-group-id=\\"synonyms\\"]") === null && getComputedStyle(document.querySelector(".preview-panel [data-dictionary-panel]")).backgroundColor === "rgb(32, 33, 36)"',
     );
     const optionsPreview = await evaluate(connection, options.sessionId, [
       '(() => {',
@@ -1339,6 +1339,8 @@ export async function runCftProduct({
       '    footerPaddingRight: getComputedStyle(footer).paddingRight,',
       '    backgroundPreset: panel.dataset.backgroundPreset || "",',
       '    backgroundColor: getComputedStyle(panel).backgroundColor,',
+      '    textColor: getComputedStyle(panel.querySelector(".dictionary-result")).color,',
+      '    inputBackground: getComputedStyle(panel.querySelector(".search-input")).backgroundColor,',
       '  };',
       '})() ',
     ].join('\n'));
@@ -1399,6 +1401,8 @@ export async function runCftProduct({
       '  visibleGroups: [...document.querySelectorAll("[data-group-id]")].map((node) => node.dataset.groupId),',
       '  backgroundPreset: document.querySelector("[data-dictionary-panel]")?.dataset.backgroundPreset || "",',
       '  backgroundColor: getComputedStyle(document.querySelector("[data-dictionary-panel]")).backgroundColor,',
+      '  textColor: getComputedStyle(document.querySelector(".dictionary-result")).color,',
+      '  searchButtonColor: getComputedStyle(document.querySelector(".search-button")).backgroundColor,',
       '}))() ',
     ].join('\n'));
     const optionsVersion = await evaluate(connection, options.sessionId, [
@@ -1561,8 +1565,10 @@ export async function runCftProduct({
       || optionsPreview.panelFooterBottomGap > 8
       || optionsPreview.footerHeight !== '17.5px'
       || optionsPreview.footerPaddingRight !== '10.5px'
-      || optionsPreview.backgroundPreset !== 'fog'
-      || optionsPreview.backgroundColor !== 'rgb(241, 244, 246)'
+      || optionsPreview.backgroundPreset !== 'starry-night'
+      || optionsPreview.backgroundColor !== 'rgb(32, 33, 36)'
+      || optionsPreview.textColor !== 'rgb(232, 234, 237)'
+      || optionsPreview.inputBackground !== 'rgb(48, 49, 52)'
     ) {
       throw new Error('Options preview sizing CFT assertions failed: ' + JSON.stringify(optionsPreview));
     }
@@ -1570,7 +1576,7 @@ export async function runCftProduct({
       JSON.stringify(optionsDefault.switches) !== JSON.stringify(['true', 'true', 'false', 'true', 'false'])
       || optionsDefault.previewRecord !== 'preview-w006'
       || optionsDefault.hasAntonymByDefault
-      || optionsDefault.backgroundPresetCount !== 6
+      || optionsDefault.backgroundPresetCount !== 7
       || optionsDefault.selectedBackgroundPreset !== 'manuscript'
       || optionsDefault.previewBackground !== 'rgb(246, 243, 238)'
     ) {
@@ -1581,8 +1587,8 @@ export async function runCftProduct({
       || !optionsReloaded.synonymsDisabled
       || !optionsReloaded.textureEnabled
       || !optionsReloaded.associationEnabled
-      || optionsReloaded.selectedBackgroundPreset !== 'fog'
-      || optionsReloaded.previewBackground !== 'rgb(241, 244, 246)'
+      || optionsReloaded.selectedBackgroundPreset !== 'starry-night'
+      || optionsReloaded.previewBackground !== 'rgb(32, 33, 36)'
       || optionsReloaded.hasDefinitionAfterReload
       || optionsReloaded.hasSynonymsAfterReload
       || !optionsReloaded.hasTextureAfterReload
@@ -1593,8 +1599,10 @@ export async function runCftProduct({
     if (
       popupSettingsResult.recordId !== 'w004'
       || JSON.stringify(popupSettingsResult.visibleGroups) !== JSON.stringify(['texture', 'association'])
-      || popupSettingsResult.backgroundPreset !== 'fog'
-      || popupSettingsResult.backgroundColor !== 'rgb(241, 244, 246)'
+      || popupSettingsResult.backgroundPreset !== 'starry-night'
+      || popupSettingsResult.backgroundColor !== 'rgb(32, 33, 36)'
+      || popupSettingsResult.textColor !== 'rgb(232, 234, 237)'
+      || popupSettingsResult.searchButtonColor !== 'rgb(229, 139, 139)'
     ) {
       throw new Error('Popup settings reflection CFT assertions failed: ' + JSON.stringify(popupSettingsResult));
     }

@@ -1,5 +1,5 @@
 <script setup>
-import { computed, nextTick, ref, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 
 import { expandExactSearchCandidates, firstSentence } from '../domain/exact-search-candidates.js';
 import { SEARCH_MODES, SEARCH_STATUS } from '../domain/search-state.js';
@@ -46,6 +46,15 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
+  // tab.html: page-width layout with a sticky search bar and browser page scroll (#13380).
+  wide: {
+    type: Boolean,
+    default: false,
+  },
+  showTabLink: {
+    type: Boolean,
+    default: false,
+  },
   settingsHref: {
     type: String,
     default: 'options.html',
@@ -80,6 +89,7 @@ const emit = defineEmits([
   'back',
   'retry',
   'open-settings',
+  'open-tab',
   'select-candidate',
   'relation-page',
 ]);
@@ -100,6 +110,24 @@ const isReady = computed(() => (
 const isInitialLoading = computed(() => (
   props.status === SEARCH_STATUS.loading && props.records.length === 0
 ));
+const isStart = computed(() => props.status === SEARCH_STATUS.idle || isInitialLoading.value);
+const isScrolled = ref(false);
+
+function updateScrolled() {
+  isScrolled.value = window.scrollY > 0;
+}
+
+onMounted(() => {
+  if (!props.wide || typeof window === 'undefined') return;
+  window.addEventListener('scroll', updateScrolled, { passive: true });
+  updateScrolled();
+});
+
+onBeforeUnmount(() => {
+  if (typeof window === 'undefined') return;
+  window.removeEventListener('scroll', updateScrolled);
+});
+
 const isRelationTarget = computed(() => isReady.value && props.mode === 'relation-target');
 const showBack = computed(() => (
   props.interactive
@@ -353,6 +381,9 @@ defineExpose({ focusSearch });
     :class="[
       {
         'is-compact': compact,
+        'is-wide': wide,
+        'is-start': wide && isStart,
+        'is-scrolled': wide && isScrolled,
         'has-results': isReady,
         'is-relation-target': isRelationTarget,
       },
@@ -363,17 +394,22 @@ defineExpose({ focusSearch });
     :style="{ '--dictionary-panel-background': backgroundPreset.color }"
     data-dictionary-panel
   >
-    <SearchBar
-      ref="searchBar"
-      :model-value="query"
-      :compact="compact"
-      :autofocus="autofocus"
-      :readonly="!interactive"
-      @update:model-value="emit('update:query', $event)"
-      @submit="emit('submit', $event)"
-      @clear="emit('clear')"
-      @navigate-candidates="handleSearchBarNavigation"
-    />
+    <div class="dictionary-search-region">
+      <h1 v-if="wide && isStart" class="tab-logo"><span>T</span>ypewriter</h1>
+      <SearchBar
+        ref="searchBar"
+        :model-value="query"
+        :compact="compact"
+        :wide="wide"
+        :hero="isStart"
+        :autofocus="autofocus"
+        :readonly="!interactive"
+        @update:model-value="emit('update:query', $event)"
+        @submit="emit('submit', $event)"
+        @clear="emit('clear')"
+        @navigate-candidates="handleSearchBarNavigation"
+      />
+    </div>
 
     <div v-if="isReady" class="dictionary-scroll-region">
       <DictionaryResult
@@ -383,6 +419,7 @@ defineExpose({ focusSearch });
         :record="record"
         :settings="settings"
         :compact="compact"
+        :wide="wide"
         :interactive="interactive"
         :show-back="showBack"
         :candidate-options="candidateOptions"
@@ -401,8 +438,11 @@ defineExpose({ focusSearch });
       />
       <ProductFooter
         :compact="compact"
+        :wide="wide"
         :settings-href="settingsHref"
+        :show-tab-link="showTabLink"
         @open-settings="emit('open-settings')"
+        @open-tab="emit('open-tab')"
       />
     </div>
 
@@ -413,8 +453,11 @@ defineExpose({ focusSearch });
     >
       <ProductFooter
         :compact="compact"
+        :wide="wide"
         :settings-href="settingsHref"
+        :show-tab-link="showTabLink"
         @open-settings="emit('open-settings')"
+        @open-tab="emit('open-tab')"
       />
     </div>
 
@@ -442,8 +485,11 @@ defineExpose({ focusSearch });
       >다시 시도</button>
       <ProductFooter
         :compact="compact"
+        :wide="wide"
         :settings-href="settingsHref"
+        :show-tab-link="showTabLink"
         @open-settings="emit('open-settings')"
+        @open-tab="emit('open-tab')"
       />
     </div>
   </section>
@@ -451,6 +497,23 @@ defineExpose({ focusSearch });
 
 <style scoped>
 .dictionary-panel {
+  --tw-color-text: #2b2927;
+  --tw-color-text-secondary: #5f5955;
+  --tw-color-text-muted: #77716b;
+  --tw-color-text-faint: #968f89;
+  --tw-color-surface: #fff;
+  --tw-color-panel-border: #e1ddda;
+  --tw-color-border: #e1ddda;
+  --tw-color-divider: #e1ddda;
+  --tw-color-footer-divider: #d8d3cf;
+  --tw-color-hover: rgba(126, 67, 62, 0.08);
+  --tw-color-accent: #e5534b;
+  --tw-color-on-accent: #fff;
+  --tw-color-accent-text: #7e433e;
+  --tw-color-page-glyph: #f2e8e4;
+  --tw-color-page-glyph-hover: #e8d6d0;
+  --tw-color-page-glyph-text: #8e5b54;
+
   display: flex;
   width: 480px;
   max-width: 100vw;
@@ -458,9 +521,34 @@ defineExpose({ focusSearch });
   gap: 8px;
   padding: 10px 10px 8px;
   overflow: hidden;
-  border: 1px solid #e1ddda;
+  border: 1px solid var(--tw-color-panel-border);
   background: var(--dictionary-panel-background, #f6f3ee);
   box-shadow: 0 4px 14px rgba(26, 36, 51, 0.12);
+}
+
+.dictionary-panel[data-background-preset="starry-night"] {
+  --tw-color-text: #e8eaed;
+  --tw-color-text-secondary: #bdc1c6;
+  --tw-color-text-muted: #9aa0a6;
+  --tw-color-text-faint: #5f6368;
+  --tw-color-surface: #303134;
+  --tw-color-panel-border: #202124;
+  --tw-color-border: #5f6368;
+  --tw-color-divider: #3c4043;
+  --tw-color-footer-divider: #3c4043;
+  --tw-color-hover: #3c4043;
+  --tw-color-accent: #e58b8b;
+  --tw-color-on-accent: #202124;
+  --tw-color-accent-text: #e58b8b;
+  --tw-color-page-glyph: #3c4043;
+  --tw-color-page-glyph-hover: #5f6368;
+  --tw-color-page-glyph-text: #e58b8b;
+
+  color-scheme: dark;
+}
+
+.dictionary-search-region {
+  display: contents;
 }
 
 .dictionary-scroll-region {
@@ -471,7 +559,7 @@ defineExpose({ focusSearch });
   gap: 8px;
   padding: 8px 4px 0;
   overflow-y: auto;
-  scrollbar-color: #968f89 transparent;
+  scrollbar-color: var(--tw-color-text-faint) transparent;
   scrollbar-width: thin;
 }
 
@@ -485,16 +573,16 @@ defineExpose({ focusSearch });
 
 .dictionary-scroll-region::-webkit-scrollbar-thumb {
   border-radius: 999px;
-  background: #968f89;
+  background: var(--tw-color-text-faint);
 }
 
 .dictionary-scroll-region :deep(.dictionary-result + .dictionary-result) {
   padding-top: 12px;
-  border-top: 1px solid #e1ddda;
+  border-top: 1px solid var(--tw-color-divider);
 }
 
 .retry-button:focus-visible {
-  outline: 2px solid #7e433e;
+  outline: 2px solid var(--tw-color-accent-text);
   outline-offset: 2px;
   border-radius: 3px;
 }
@@ -530,12 +618,12 @@ defineExpose({ focusSearch });
   display: flex;
   flex-direction: column;
   gap: 4px;
-  color: #77716b;
+  color: var(--tw-color-text-muted);
   text-align: center;
 }
 
 .state-copy strong {
-  color: #5f5955;
+  color: var(--tw-color-text-secondary);
   font-size: 14px;
 }
 
@@ -548,10 +636,10 @@ defineExpose({ focusSearch });
   align-self: center;
   min-height: 28px;
   padding: 4px 12px;
-  border: 1px solid #e5534b;
+  border: 1px solid var(--tw-color-accent);
   border-radius: 6px;
-  background: #fff;
-  color: #7e433e;
+  background: var(--tw-color-surface);
+  color: var(--tw-color-accent-text);
   cursor: pointer;
   font: inherit;
   font-size: 12px;
@@ -596,5 +684,124 @@ defineExpose({ focusSearch });
 
 .dictionary-panel.is-compact .dictionary-scroll-region::-webkit-scrollbar {
   display: none;
+}
+
+/* tab.html (#13380): no popup card, fixed width or result height limit; the page scrolls. */
+.dictionary-panel.is-wide {
+  --tw-color-input-border: #c1b9b0;
+  --tw-color-link-strong: #c73f38;
+
+  width: 100%;
+  max-width: none;
+  min-height: 100vh;
+  gap: 0;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  box-shadow: none;
+}
+
+.dictionary-panel.is-wide[data-background-preset="starry-night"] {
+  --tw-color-input-border: #5f6368;
+  --tw-color-link-strong: #e58b8b;
+}
+
+.dictionary-panel.is-wide .dictionary-search-region {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--tw-color-divider);
+  background: var(--dictionary-panel-background, #f6f3ee);
+  transition: box-shadow 120ms ease;
+}
+
+.dictionary-panel.is-wide.is-scrolled .dictionary-search-region {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.dictionary-panel.is-wide .dictionary-search-region > .search-row {
+  max-width: 480px;
+}
+
+.dictionary-panel.is-wide.is-start .dictionary-search-region {
+  position: static;
+  padding: max(32px, calc(100vh / 3 - 112px)) 24px 0;
+  border-bottom: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.dictionary-panel.is-wide.is-start .dictionary-search-region > .search-row {
+  max-width: 560px;
+}
+
+.tab-logo {
+  margin: 0 0 28px;
+  color: var(--tw-color-text);
+  font-size: 48px;
+  font-weight: 700;
+  line-height: 56px;
+  white-space: nowrap;
+}
+
+.tab-logo span {
+  color: var(--tw-color-accent);
+}
+
+.dictionary-panel.is-wide .dictionary-scroll-region,
+.dictionary-panel.is-wide .dictionary-empty-region,
+.dictionary-panel.is-wide .dictionary-state-region {
+  width: 100%;
+  max-width: 768px;
+  margin: 0 auto;
+  padding: 32px 24px;
+}
+
+.dictionary-panel.is-wide .dictionary-scroll-region {
+  max-height: none;
+  gap: 24px;
+  overflow: visible;
+}
+
+.dictionary-panel.is-wide .dictionary-scroll-region :deep(.dictionary-result + .dictionary-result) {
+  padding-top: 24px;
+}
+
+.dictionary-panel.is-wide .dictionary-empty-region {
+  flex: 1 1 auto;
+  justify-content: flex-end;
+  gap: 0;
+}
+
+.dictionary-panel.is-wide .dictionary-state-region,
+.dictionary-panel.is-wide .dictionary-state-region.is-empty {
+  min-height: 0;
+  justify-content: flex-start;
+  gap: 24px;
+}
+
+.dictionary-panel.is-wide .dictionary-state-region .state-copy {
+  flex: 0 0 auto;
+  gap: 8px;
+  padding: 48px 0 24px;
+}
+
+.dictionary-panel.is-wide .state-copy strong {
+  font-size: 18px;
+}
+
+.dictionary-panel.is-wide .state-copy span,
+.dictionary-panel.is-wide .retry-button {
+  font-size: 14px;
+  line-height: 22px;
+}
+
+.dictionary-panel.is-wide .retry-button {
+  min-height: 36px;
+  padding: 6px 16px;
 }
 </style>

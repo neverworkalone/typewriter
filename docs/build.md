@@ -246,7 +246,7 @@ The Chrome extension release version is read only from
 which remains `1.0.0`.
 
 The package contains only the MV3 product surface: `manifest.json`, `popup.html`,
-`options.html`, Vite assets/chunks, the current generated `dictionary.sqlite`, the
+`options.html`, `tab.html`, Vite assets/chunks, the current generated `dictionary.sqlite`, the
 SQLite worker/contract/validation/protocol/query adapter, the pinned SQLite
 JavaScript/WASM runtime, icons and `logo.png`, `release-info.json`, and the
 `Apache-2.0.txt` and `THIRD-PARTY-NOTICES.txt` files required for bundled software.

@@ -756,6 +756,7 @@ export function validatePackageDirectory({
   expectedFiles.add('manifest.json');
   expectedFiles.add('popup.html');
   expectedFiles.add('options.html');
+  expectedFiles.add('tab.html');
   for (const file of collectManifestFiles(manifest)) expectedFiles.add(file);
   addBuildFiles(expectedFiles, packageDir, actualFiles);
 

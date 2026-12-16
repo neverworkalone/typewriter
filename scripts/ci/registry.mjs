@@ -540,6 +540,7 @@ const RAW_CI_CATEGORIES = Object.freeze({
     checks: [
       affectedTestCheck('scripts/ci/relation-merge-check.test.mjs', 'Test integration Relation change detection', [
         '.github/workflows/ci.yml',
+        'scripts/ci/changed-files.mjs',
         'scripts/ci/relation-merge-check.mjs',
       ]),
       affectedTestCheck(

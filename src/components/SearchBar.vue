@@ -10,6 +10,14 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
+  wide: {
+    type: Boolean,
+    default: false,
+  },
+  hero: {
+    type: Boolean,
+    default: false,
+  },
   autofocus: {
     type: Boolean,
     default: false,
@@ -112,7 +120,7 @@ defineExpose({ focus });
 <template>
   <form
     class="search-row"
-    :class="{ 'is-compact': compact }"
+    :class="{ 'is-compact': compact, 'is-wide': wide, 'is-hero': wide && hero }"
     role="search"
     @submit.prevent="submit"
   >
@@ -178,16 +186,16 @@ defineExpose({ focus });
   height: 36px;
   padding: 0 36px 0 12px;
   overflow: hidden;
-  border: 1px solid #e5534b;
+  border: 1px solid var(--tw-color-accent);
   border-radius: 8px;
   outline: none;
-  background: #fff;
-  color: #2b2927;
+  background: var(--tw-color-surface);
+  color: var(--tw-color-text);
   font-size: 14px;
 }
 
 .search-input::placeholder {
-  color: #77716b;
+  color: var(--tw-color-text-muted);
   opacity: 1;
 }
 
@@ -210,23 +218,23 @@ defineExpose({ focus });
   border: 0;
   border-radius: 50%;
   background: transparent;
-  color: #7e433e;
+  color: var(--tw-color-accent-text);
   cursor: pointer;
   font-size: 21px;
   line-height: 1;
 }
 
 .search-clear-button:hover {
-  background: rgba(126, 67, 62, 0.08);
+  background: var(--tw-color-hover);
 }
 
 .search-clear-button:focus-visible {
-  outline: 2px solid #7e433e;
+  outline: 2px solid var(--tw-color-accent-text);
   outline-offset: 1px;
 }
 
 .search-button:focus-visible {
-  outline: 2px solid #7e433e;
+  outline: 2px solid var(--tw-color-accent-text);
   outline-offset: 2px;
 }
 
@@ -237,8 +245,8 @@ defineExpose({ focus });
   padding: 0;
   border: 0;
   border-radius: 8px;
-  background: #e5534b;
-  color: #fff;
+  background: var(--tw-color-accent);
+  color: var(--tw-color-on-accent);
   cursor: pointer;
   font-size: 14px;
   font-weight: 700;
@@ -276,5 +284,58 @@ defineExpose({ focus });
 .search-row.is-compact .search-button {
   flex-basis: 63px;
   width: 63px;
+}
+.search-row.is-wide {
+  height: 48px;
+}
+
+.search-row.is-wide .search-input,
+.search-row.is-wide .search-button {
+  height: 48px;
+}
+
+.search-row.is-wide .search-input {
+  padding: 0 44px 0 16px;
+  border-color: var(--tw-color-input-border, var(--tw-color-accent));
+  font-size: 18px;
+}
+
+.search-row.is-wide .search-input:focus,
+.search-row.is-wide .search-input:focus-visible {
+  border-color: var(--tw-color-accent);
+}
+
+.search-row.is-wide .search-clear-button {
+  right: 10px;
+  width: 28px;
+  height: 28px;
+  font-size: 26px;
+}
+
+.search-row.is-wide .search-button {
+  flex-basis: 88px;
+  width: 88px;
+  background: var(--tw-color-link-strong, var(--tw-color-accent));
+  font-size: 16px;
+}
+
+.search-row.is-hero,
+.search-row.is-hero .search-input,
+.search-row.is-hero .search-button {
+  height: 56px;
+}
+
+.search-row.is-hero .search-input {
+  box-shadow: 0 1px 4px rgba(43, 41, 39, 0.08);
+}
+
+.search-row.is-hero .search-input:focus,
+.search-row.is-hero .search-input:focus-visible {
+  box-shadow: 0 1px 4px rgba(43, 41, 39, 0.08);
+}
+
+.search-row.is-hero .search-button {
+  flex-basis: 96px;
+  width: 96px;
 }
 </style>
