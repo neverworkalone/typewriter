@@ -315,10 +315,8 @@
 {"id":"w10570","sid":"w10570-s1","tid":"w371401","tsid":"w371401-s1","tp":"association","rv":5,"ver":1,"fm":["현관문"],"rfm":[]}
 {"id":"w10570","sid":"w10570-s1","tid":"w80263","tsid":"w80263-s1","tp":"scene","rv":6,"ver":1,"fm":["대문간"],"rfm":[]}
 {"id":"w10571","sid":"w10571-s1","tid":"w343295","tsid":"w343295-s1","tp":"association","rv":4,"ver":1,"fm":["통상"],"rfm":[]}
-{"id":"w10571","sid":"w10571-s1","tid":"w505832","tsid":"w505832-s1","tp":"scene","rv":4,"ver":1,"fm":["항만"],"rfm":[]}
 {"id":"w10571","sid":"w10571-s1","tt":"항만노동자","tp":"association","rv":6}
 {"id":"w10571","sid":"w10571-s2","tt":"신공항","tp":"scene","rv":4}
-{"id":"w10571","sid":"w10571-s2","tid":"w505832","tsid":"w505832-s1","tp":"scene","rv":4,"ver":1,"fm":["항만"],"rfm":[]}
 {"id":"w10571","sid":"w10571-s2","tid":"w308685","tsid":"w308685-s1","tp":"association","rv":5,"ver":1,"fm":["준공"],"rfm":[]}
 {"id":"w10571","sid":"w10571-s2","tt":"개항식","tp":"scene","rv":4}
 {"id":"w10571","sid":"w10571-s2","tt":"여객터미널","tp":"scene","rv":6}
@@ -1924,7 +1922,6 @@
 {"id":"w10947","sid":"w10947-s1","tt":"신품종","tp":"association","rv":5}
 {"id":"w10947","sid":"w10947-s1","tt":"설계변경","tp":"action","rv":6}
 {"id":"w10947","sid":"w10947-s1","tt":"새모델","tp":"association","rv":7}
-{"id":"w10947","sid":"w10947-s1","tid":"w506290","tsid":"w506290-s2","tp":"association","rv":5,"ver":1,"fm":["품종"],"rfm":[]}
 {"id":"w10948","sid":"w10948-s1","tid":"w494041","tsid":"w494041-s2","tp":"association","rv":3,"ver":1,"fm":["측량"],"rfm":[]}
 {"id":"w10948","sid":"w10948-s1","tid":"w349081","tsid":"w349081-s2","tp":"association","rv":5,"ver":1,"fm":["토지"],"rfm":[]}
 {"id":"w10948","sid":"w10948-s1","tt":"재측량","tp":"near","rv":1}
@@ -2151,7 +2148,6 @@
 {"id":"w11022","sid":"w11022-s1","tid":"w483984","tsid":"w483984-s1","tp":"near","rv":3,"ver":1,"fm":["정병"],"rfm":[]}
 {"id":"w11022","sid":"w11022-s1","tid":"w487833","tsid":"w487833-s1","tp":"scene","rv":4,"ver":1,"fm":["진군"],"rfm":[]}
 {"id":"w11022","sid":"w11022-s1","tid":"w478977","tsid":"w478977-s1","tp":"scene","rv":4,"ver":1,"fm":["전투"],"rfm":[]}
-{"id":"w11022","sid":"w11022-s1","tid":"w505400","tsid":"w505400-s2","tp":"scene","rv":5,"ver":1,"fm":["행군"],"rfm":[]}
 {"id":"w11022","sid":"w11022-s1","tid":"w478646","tsid":"w478646-s1","tp":"association","rv":5,"ver":1,"fm":["전투부대"],"rfm":[]}
 {"id":"w11022","sid":"w11022-s2","tid":"w458689","tsid":"w458689-s1","tp":"association","rv":4,"ver":1,"fm":["오기"],"rfm":[]}
 {"id":"w11022","sid":"w11022-s2","tid":"w271711","tsid":"w271711-s1","tp":"association","rv":4,"ver":1,"fm":["인내"],"rfm":[]}
@@ -2775,7 +2771,7 @@
 {"id":"w11193","sid":"w11193-s1","tid":"w40279","tsid":"w40279-s1","tp":"association","rv":4,"ver":1,"fm":["군가"],"rfm":[]}
 {"id":"w11193","sid":"w11193-s1","tid":"w508859","tsid":"w508859-s1","tp":"sensory","rv":4,"ver":1,"fm":["환호성"],"rfm":[]}
 {"id":"w11193","sid":"w11193-s1","tid":"w499382","tsid":"w499382-s2","tp":"sensory","rv":5,"ver":1,"fm":["팡파르"],"rfm":[]}
-{"id":"w11193","sid":"w11193-s1","tid":"w505981","tsid":"w505981-s1","tp":"sensory","rv":5,"ver":1,"fm":["행진곡"],"rfm":[]}
+{"id":"w11193","sid":"w11193-s1","tid":"w505981","tsid":"w505981-s1","tp":"association","rv":5,"ver":1,"fm":["행진곡"],"rfm":[]}
 {"id":"w11193","sid":"w11193-s1","tid":"w205110","tsid":"w205110-s1","tp":"association","rv":5,"ver":1,"fm":["승전보"],"rfm":[]}
 {"id":"w11193","sid":"w11193-s1","tid":"w392046","tsid":"w392046-s1","tp":"scene","rv":3,"ver":1,"fm":["개선식"],"rfm":[]}
 {"id":"w11193","sid":"w11193-s1","tid":"w476896","tsid":"w476896-s1","tp":"association","rv":4,"ver":1,"fm":["전승"],"rfm":[]}
