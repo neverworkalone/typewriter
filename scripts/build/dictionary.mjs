@@ -1,7 +1,9 @@
 import { mkdir, rm } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createDictionaryProgress, progressStage } from './dictionary-progress.mjs';
+import {
+  createDictionaryProgress, progressCounter, progressStage, progressSteps,
+} from './dictionary-progress.mjs';
 import { DatabaseSync } from 'node:sqlite';
 
 import {
@@ -242,22 +244,6 @@ function storedMeanings(meaningLayer, model) {
     .sort((left, right) => compareMeaningIds(left.id, right.id));
 }
 
-const PROGRESS_INTERVAL = 5000;
-
-/** Counts one insert phase, reporting every PROGRESS_INTERVAL rows and once at the end. */
-function progressCounter(reportProgress, label, total) {
-  let count = 0;
-  return {
-    tick() {
-      count += 1;
-      if (count % PROGRESS_INTERVAL === 0) reportProgress(label, count, total);
-    },
-    done() {
-      if (count === 0 || count % PROGRESS_INTERVAL !== 0) reportProgress(label, count, total);
-    },
-  };
-}
-
 function insertModel(database, model, metadata, surfaceFormRows, meaningLayer, reportProgress) {
   const insertMetadata = database.prepare(
     'INSERT INTO metadata (key, value) VALUES (?, ?)',
@@ -479,7 +465,9 @@ function insertModel(database, model, metadata, surfaceFormRows, meaningLayer, r
   progress.done();
 }
 
-export function verifyDatabase(database, { includeSource = false } = {}) {
+export function verifyDatabase(database, { includeSource = false, onProgress } = {}) {
+  const step = progressSteps(onProgress, ['foreign key check', 'integrity check', 'integrity queries']);
+  step();
   const foreignKeyErrors = database.prepare('PRAGMA foreign_key_check').all();
   if (foreignKeyErrors.length > 0) {
     throw new BuildError(
@@ -488,6 +476,7 @@ export function verifyDatabase(database, { includeSource = false } = {}) {
     );
   }
 
+  step();
   const integrity = database.prepare('PRAGMA integrity_check').get();
   if (!integrity || integrity.integrity_check !== 'ok') {
     throw new BuildError(
@@ -496,6 +485,7 @@ export function verifyDatabase(database, { includeSource = false } = {}) {
     );
   }
 
+  step();
   const queries = includeSource
     ? { ...MEANING_INTEGRITY_QUERIES, ...MEANING_SOURCE_INTEGRITY_QUERIES }
     : MEANING_INTEGRITY_QUERIES;
@@ -625,7 +615,7 @@ export async function buildDictionary({
     database.exec('COMMIT;');
     finishStage();
     finishStage = progressStage(onProgress, 'Full database verification');
-    verifyDatabase(database, { includeSource: true });
+    verifyDatabase(database, { includeSource: true, onProgress });
     if (meaningLayer.projected) {
       assertRecordMeaningCoverage(database, (name, count) => {
         throw new BuildError(`record meaning coverage check ${name} found ${count} violation(s)`, 'RECORD_MEANING_COVERAGE');
@@ -677,9 +667,13 @@ export async function buildDictionary({
 }
 
 export async function main() {
+  const onProgress = createDictionaryProgress();
   const summary = await buildDictionary({
     allowDirty: process.argv.includes('--allow-dirty'),
-    onProgress: createDictionaryProgress(),
+    onProgress,
+  }).catch((error) => {
+    onProgress.fail();
+    throw error;
   });
   console.log(
     `Built : ${summary.recordCount} record(s) / ${summary.senseCount} sense(s) / ${summary.relationCount} relation(s).`,

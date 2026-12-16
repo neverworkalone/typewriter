@@ -106,6 +106,9 @@ export function createProductRuntimeAssets({
       outputPath,
       allowDirty,
       onProgress,
+    }).catch((error) => {
+      onProgress.fail();
+      throw error;
     });
     const { metadata } = summary;
     console.log(

@@ -25,6 +25,7 @@ import {
 import { validatePackedStorage } from '../../src/runtime/dictionary-validation.js';
 import { BuildError, verifyDatabase } from './dictionary.mjs';
 import { LITE_OPTIMIZATION } from './dictionary-config.mjs';
+import { emitProgress, progressCounter, progressSteps } from './dictionary-progress.mjs';
 import { SQLITE_SCHEMA_SQL, SQLITE_SCHEMA_VERSION } from './sqlite-schema.mjs';
 
 /** Product tables the Lite database carries, with the primary-key order that keeps the output deterministic. */
@@ -176,8 +177,12 @@ export function openDictionaryOfKind(databasePath, expectedKind, label = databas
  * (kind, schema version, FK/integrity and source-bound projection checks); only the product tables are copied, and
  * all metadata -- including source_revision, canonical_revision and worktree_state -- is inherited unchanged except
  * for the database kind. A failed extraction leaves no output file.
+ *
+ * `verifyInput: false` skips the Full verification and is only for a caller that has just verified this same file.
  */
-export async function extractLiteDictionary({ fullPath, litePath, optimization = LITE_OPTIMIZATION }) {
+export async function extractLiteDictionary({
+  fullPath, litePath, optimization = LITE_OPTIMIZATION, verifyInput = true, onProgress,
+}) {
   const layout = resolveLayout(optimization);
   const resolvedFull = path.resolve(fullPath);
   const resolvedLite = path.resolve(litePath);
@@ -200,10 +205,13 @@ export async function extractLiteDictionary({ fullPath, litePath, optimization =
       );
     }
     full.exec('PRAGMA foreign_keys = ON;');
-    verifyDatabase(full, { includeSource: true });
+    if (verifyInput) verifyDatabase(full, { includeSource: true, onProgress });
     full.close();
     full = undefined;
 
+    const packing = layout.idCompression || layout.textCompression;
+    const step = progressSteps(onProgress, ['table copy', ...(packing ? ['relation packing'] : []), 'Lite verification', 'VACUUM']);
+    step();
     lite = new DatabaseSync(resolvedLite);
     lite.exec('PRAGMA foreign_keys = ON;');
     lite.exec(`PRAGMA user_version = ${Number.parseInt(SQLITE_SCHEMA_VERSION, 10)};`);
@@ -227,19 +235,24 @@ export async function extractLiteDictionary({ fullPath, litePath, optimization =
       lite.exec(`INSERT INTO main.meaning_text_relations (${TEXT_RELATION_COLUMNS}) SELECT ${TEXT_RELATION_COLUMNS}
         FROM full_source.meaning_text_relations ORDER BY source_meaning_id, position;`);
     }
-    if (layout.idCompression || layout.textCompression) assertCanonicalMeaningIds(lite);
+    if (packing) {
+      step();
+      assertCanonicalMeaningIds(lite);
+    }
     if (layout.idCompression) packAuthoredRelations(lite);
     if (layout.textCompression) packTextRelations(lite);
     lite.exec('COMMIT;');
     lite.exec('DETACH DATABASE full_source;');
+    step();
     verifyDatabase(lite);
     validatePackedStorage(lite, layout);
     assertDatabaseKind(lite, DATABASE_KINDS.lite, 'Extracted Lite dictionary');
     // Bulk inserts leave partially filled pages (~5% of the file at release scale); repack deterministically.
+    step();
     lite.exec('VACUUM;');
     lite.close();
     lite = undefined;
-    verifyLiteExtraction({ fullPath: resolvedFull, litePath: resolvedLite });
+    verifyLiteExtraction({ fullPath: resolvedFull, litePath: resolvedLite, onProgress });
   } catch (error) {
     for (const database of [full, lite]) {
       if (!database) continue;
@@ -258,15 +271,28 @@ export async function extractLiteDictionary({ fullPath, litePath, optimization =
   return { fullPath: resolvedFull, litePath: resolvedLite };
 }
 
-function tableDigest(database, table, columns, order, skipKeys, where = '1') {
+/** A row counter for one comparison pass; its denominator is the row count of the very rows the pass reads. */
+function comparisonCounter(onProgress, database, label, table, where = '1') {
+  if (!onProgress) return undefined;
+  const total = Number(database.prepare(`SELECT COUNT(*) AS count FROM ${table} WHERE ${where}`).get().count);
+  return progressCounter(
+    (stage, count) => emitProgress(onProgress, { type: 'count', stage, count, total }),
+    `Lite comparison ${label}`,
+    total,
+  );
+}
+
+function tableDigest(database, table, columns, order, { skipKeys, where = '1', progress } = {}) {
   const hash = createHash('sha256');
   let rows = 0;
   for (const row of database.prepare(`SELECT ${columns} FROM ${table} WHERE ${where} ORDER BY ${order}`).iterate()) {
+    progress?.tick();
     if (skipKeys && skipKeys.has(row.key)) continue;
     hash.update(JSON.stringify(Object.values(row)));
     hash.update('\n');
     rows += 1;
   }
+  progress?.done();
   return { rows, sha256: hash.digest('hex') };
 }
 
@@ -279,7 +305,7 @@ function equalDigests(left, right) {
 }
 
 /** Decode every packed authored list and compare it, field by field, with the Full rows of the same source. */
-function compareAuthoredRelations(full, lite) {
+function compareAuthoredRelations(full, lite, progress) {
   const fullRows = full.prepare(`SELECT ${RELATION_COLUMNS} FROM meaning_relations
     WHERE source_meaning_id = ? AND origin IN (${AUTHORED_ORIGINS_SQL}) ORDER BY position`);
   let rows = 0;
@@ -296,14 +322,16 @@ function compareAuthoredRelations(full, lite) {
       }
     });
     rows += decoded.length;
+    progress?.tick(decoded.length);
   }
+  progress?.done();
   const total = full.prepare(`SELECT COUNT(*) AS count FROM meaning_relations WHERE origin IN (${AUTHORED_ORIGINS_SQL})`).get().count;
   if (rows !== total) throw mismatch('packed relations');
   return rows;
 }
 
 /** Restore the text pool and every packed text relation and compare them with the Full text relations. */
-function compareTextRelations(full, lite) {
+function compareTextRelations(full, lite, progress) {
   const pool = new Map(lite.prepare('SELECT id, text FROM text_pool').all().map(({ id, text }) => [id, text]));
   const distinct = full.prepare('SELECT COUNT(DISTINCT text) AS count FROM meaning_text_relations').get().count;
   if (pool.size !== distinct) throw mismatch('text pool');
@@ -321,7 +349,9 @@ function compareTextRelations(full, lite) {
       }
     });
     rows += decoded.length;
+    progress?.tick(decoded.length);
   }
+  progress?.done();
   if (rows !== full.prepare('SELECT COUNT(*) AS count FROM meaning_text_relations').get().count) throw mismatch('packed text relations');
   return rows;
 }
@@ -333,7 +363,7 @@ function compareTextRelations(full, lite) {
  * origin and note, and every text pool entry and text relation is restored. The same checks run for all four layouts;
  * nothing is skipped because a layout does not use a table. Streams rows, so it stays memory-light at release scale.
  */
-export function verifyLiteExtraction({ fullPath, litePath }) {
+export function verifyLiteExtraction({ fullPath, litePath, onProgress }) {
   const full = openDictionaryOfKind(path.resolve(fullPath), DATABASE_KINDS.full, 'Full dictionary');
   try {
     const lite = openDictionaryOfKind(path.resolve(litePath), DATABASE_KINDS.lite, 'Lite dictionary');
@@ -345,26 +375,45 @@ export function verifyLiteExtraction({ fullPath, litePath }) {
       const digests = {};
       for (const [table, columns, order] of LITE_TABLE_COPIES) {
         const skipKeys = table === 'metadata' ? LITE_ONLY_METADATA_KEYS : undefined;
-        const fullDigest = tableDigest(full, table, columns, order, skipKeys);
-        if (!equalDigests(fullDigest, tableDigest(lite, table, columns, order, skipKeys))) throw mismatch(table);
+        const fullDigest = tableDigest(full, table, columns, order, {
+          skipKeys, progress: comparisonCounter(onProgress, full, `${table} (Full)`, table),
+        });
+        const liteDigest = tableDigest(lite, table, columns, order, {
+          skipKeys, progress: comparisonCounter(onProgress, lite, `${table} (Lite)`, table),
+        });
+        if (!equalDigests(fullDigest, liteDigest)) throw mismatch(table);
         digests[table] = fullDigest;
       }
 
       const plainWhere = layout.idCompression ? `origin NOT IN (${AUTHORED_ORIGINS_SQL})` : '1';
-      const fullPlain = tableDigest(full, 'meaning_relations', RELATION_COLUMNS, 'source_meaning_id, position', undefined, plainWhere);
-      if (!equalDigests(fullPlain, tableDigest(lite, 'meaning_relations', RELATION_COLUMNS, 'source_meaning_id, position'))) throw mismatch('meaning_relations');
+      const fullPlain = tableDigest(full, 'meaning_relations', RELATION_COLUMNS, 'source_meaning_id, position', {
+        where: plainWhere, progress: comparisonCounter(onProgress, full, 'meaning_relations (Full)', 'meaning_relations', plainWhere),
+      });
+      const litePlain = tableDigest(lite, 'meaning_relations', RELATION_COLUMNS, 'source_meaning_id, position', {
+        progress: comparisonCounter(onProgress, lite, 'meaning_relations (Lite)', 'meaning_relations'),
+      });
+      if (!equalDigests(fullPlain, litePlain)) throw mismatch('meaning_relations');
       const packed = validatePackedStorage(lite, layout);
-      const packedRelations = layout.idCompression ? compareAuthoredRelations(full, lite) : 0;
+      const packedRelations = layout.idCompression
+        ? compareAuthoredRelations(full, lite, comparisonCounter(
+          onProgress, full, 'packed relations', 'meaning_relations', `origin IN (${AUTHORED_ORIGINS_SQL})`,
+        ))
+        : 0;
       if (packedRelations !== packed.idRelations) throw mismatch('packed relations');
       digests.meaning_relations = { rows: fullPlain.rows + packedRelations };
 
       if (layout.textCompression) {
-        const textRelations = compareTextRelations(full, lite);
+        const textRelations = compareTextRelations(full, lite, comparisonCounter(onProgress, full, 'packed text relations', 'meaning_text_relations'));
         if (textRelations !== packed.textRelations) throw mismatch('packed text relations');
         digests.meaning_text_relations = { rows: textRelations };
       } else {
-        const fullText = tableDigest(full, 'meaning_text_relations', TEXT_RELATION_COLUMNS, 'source_meaning_id, position');
-        if (!equalDigests(fullText, tableDigest(lite, 'meaning_text_relations', TEXT_RELATION_COLUMNS, 'source_meaning_id, position'))) throw mismatch('meaning_text_relations');
+        const fullText = tableDigest(full, 'meaning_text_relations', TEXT_RELATION_COLUMNS, 'source_meaning_id, position', {
+          progress: comparisonCounter(onProgress, full, 'meaning_text_relations (Full)', 'meaning_text_relations'),
+        });
+        const liteText = tableDigest(lite, 'meaning_text_relations', TEXT_RELATION_COLUMNS, 'source_meaning_id, position', {
+          progress: comparisonCounter(onProgress, lite, 'meaning_text_relations (Lite)', 'meaning_text_relations'),
+        });
+        if (!equalDigests(fullText, liteText)) throw mismatch('meaning_text_relations');
         digests.meaning_text_relations = fullText;
       }
       return digests;

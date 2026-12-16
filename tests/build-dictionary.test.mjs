@@ -49,7 +49,7 @@ test('builds a read-only SQLite dictionary with representative lookups', async (
     });
 
     // A fixture without approved Relations or a meaning layer reports no relation sub-stage.
-    assert.deepEqual(events.filter(({ type }) => type !== 'count').map(({ type }) => type), ['start', 'complete', 'start', 'complete', 'start', 'complete', 'start', 'complete']);
+    assert.deepEqual(events.filter(({ type }) => type === 'start' || type === 'complete').map(({ type }) => type), ['start', 'complete', 'start', 'complete', 'start', 'complete', 'start', 'complete']);
     assert.deepEqual(events.find(({ type }) => type === 'count'), { type: 'count', stage: 'Full SQLite records', count: 6, total: 6 });
     // Every insert phase after the records reports a final count, then the commit is announced before the stage completes.
     const writeEnd = events.findIndex(({ type, stage }) => type === 'complete' && stage === 'Full SQLite writing');
@@ -93,7 +93,17 @@ test('builds a read-only SQLite dictionary with representative lookups', async (
 
     // The Lite product database is extracted from the verified Full database and ships no source layer.
     const litePath = path.join(outputDirectory, 'lite.sqlite');
-    await extractLiteDictionary({ fullPath: outputPath, litePath, optimization: PLAIN_LAYOUT });
+    const liteEvents = [];
+    await extractLiteDictionary({
+      fullPath: outputPath,
+      litePath,
+      optimization: PLAIN_LAYOUT,
+      verifyInput: false,
+      onProgress: (event) => { liteEvents.push(event); throw new Error('logging failure'); },
+    });
+    // The skipped input verification adds no steps; comparison counts end at the real row count.
+    assert.deepEqual(liteEvents.filter(({ type }) => type === 'step').map(({ step }) => step), ['table copy', 'Lite verification', 'VACUUM']);
+    assert.ok(liteEvents.some(({ stage, count, total }) => stage === 'Lite comparison records (Full)' && count === 6 && total === 6));
     const database = new DatabaseSync(litePath, { readOnly: true });
     try {
       assert.equal(countRows(database, 'records'), 6);
@@ -338,7 +348,13 @@ test('dictionary progress uses one updating TTY line and concise non-TTY output'
     progress({ type: 'count', stage: 'Full SQLite authored sources', count: 7 });
     progress({ type: 'count', stage: 'Full SQLite commit' });
     progress({ type: 'complete', stage: 'Full SQLite writing', elapsedMs: 1000 });
+    progress({ type: 'start', stage: 'Lite extraction' });
+    progress({ type: 'step', step: 'table copy', index: 1, total: 4 });
+    progress.fail();
     assert.match(output, /completed \(1\.0s; Full SQLite records: 6000 \/ 6000\)/);
+    assert.match(output, /Lite extraction: failed \(/);
+    assert.equal(output.includes('started'), false);
+    assert.equal(output.includes('table copy (1 / 4)'), isTTY);
     assert.equal(output.includes('meaning relations: 3 / 10'), isTTY);
     assert.equal(output.includes('authored sources: 7'), isTTY);
     assert.equal(output.includes('commit: in progress'), isTTY);
