@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   reopen-task:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
     steps:
       - name: Reopen Task issues silently
         shell: bash
