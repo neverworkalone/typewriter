@@ -656,7 +656,7 @@ class World:
         self.sup = self.make_sup()
         self.sup_runner_ok()
 
-    parallel_s3 = False   # the serial refinement path stays covered; test_issue_3149 turns the parallel path on
+    parallel_s3 = False   # tests run the serial refinement path
     intake = False        # autonomous ERROR intake (#3349) is off here so legacy tests keep observing their plain ERROR
 
     def make_sup(self):
