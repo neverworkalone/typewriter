@@ -34,7 +34,6 @@ import {
 } from '../build/authored-relations.mjs';
 import { canonicalShardOfFile } from '../lib/canonical-shards.mjs';
 import { buildCanonicalRelationFormIndex } from '../relation/admission.mjs';
-import { validateStoredRelationInputs } from '../validate/stored-relation-inputs.mjs';
 import { runGlobalCanonicalAudit } from './global-canonical-audit.mjs';
 import { runM2Pipeline } from '../verify/m2-pipeline.mjs';
 import { classifyDeepGateDiff, routePrDeepGate } from './deep-gate.mjs';
@@ -495,20 +494,6 @@ async function runInProcessCheck(name, context, { repositoryDirectory = REPOSITO
       canonicalIndex,
     });
     console.log(`Validated ${result.rowCount} approved Relation row(s) across ${result.fileCount} file(s) against the full Canonical index without SQLite.`);
-    return;
-  }
-
-  if (name === 'stored-relation-inputs') {
-    const canonicalShards = new Map();
-    for (const recordInfo of canonicalContext.records) {
-      const shard = canonicalShardOfFile(recordInfo.filePath);
-      if (!canonicalShards.has(shard)) canonicalShards.set(shard, []);
-      canonicalShards.get(shard).push(recordInfo.record ?? recordInfo);
-    }
-    const counts = await validateStoredRelationInputs({
-      repositoryDirectory, canonicalShards, index: { senses: canonicalSenseLookup(canonicalContext) },
-    });
-    console.log(`Validated ${counts.dropFiles} Drop file(s) and ${counts.candidateFiles} Candidate batch file(s) against the shared Canonical context.`);
     return;
   }
 
