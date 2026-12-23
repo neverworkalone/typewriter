@@ -32,7 +32,6 @@ import {
   listApprovedRelationFiles,
   validateApprovedRelationRows,
 } from '../build/authored-relations.mjs';
-import { canonicalShardOfFile } from '../lib/canonical-shards.mjs';
 import { buildCanonicalRelationFormIndex } from '../relation/admission.mjs';
 import { runGlobalCanonicalAudit } from './global-canonical-audit.mjs';
 import { runM2Pipeline } from '../verify/m2-pipeline.mjs';
