@@ -13,7 +13,7 @@ jobs:
   validate:
     name: Validate and test Typewriter
     if: ${{ github.event_name == 'pull_request' || github.event_name == 'merge_group' }}
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-slim
     env:
       EVENT_NAME: ${{ github.event_name }}
       INTEGRATION_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}

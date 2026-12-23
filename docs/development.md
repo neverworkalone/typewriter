@@ -216,9 +216,8 @@ contract. It opens and fetches no data blob, installs no dependencies and runs n
 build. It is change-scope evidence only. Data contents belong to the official production CLI, the independent PR
 review and Deep CI, so a data defect can sit on `master` until the next Deep CI run.
 Deep CI checks all stored data from one checkout and one Canonical context: `approved-relations` owns every Relation
-file (UTF-8, JSONL, fields, ID binding, self-reference, duplicates and reverse duplicates) and
-`stored-relation-inputs` owns every Drop file and Candidate batch. Merged Candidates are checked without the later
-source-lemma containment rule. A mix of lanes, any other path, a
+file (UTF-8, JSONL, fields, ID binding, self-reference, duplicates and reverse duplicates). Stored Drop files and
+the frozen Stage 1 Candidate batches are no longer swept (#13995). A mix of lanes, any other path, a
 deletion or a rename keeps the ordinary gates above.
 
 The PR job first checks out only `.github/` and `scripts/` from a blob-less clone with full commit history, so the

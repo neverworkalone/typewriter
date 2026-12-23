@@ -64,7 +64,7 @@ function readCanonicalNames(root) {
 /**
  * A resolver from shard `SSS` to its Canonical file path under `root`, built from one listing of data/canonical: the
  * registered file that holds that number. When no file holds it yet, the first registered dictionary's name is returned
- * so callers report the usual missing-file error. Callers that resolve many shards (stored-relation-inputs) build one.
+ * so callers report the usual missing-file error. Callers that resolve many shards build one.
  */
 export function canonicalShardPathResolver(root) {
   const directory = path.join(root, 'data/canonical');
