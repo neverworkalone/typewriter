@@ -33,7 +33,7 @@
 {"id":"w64500","sid":"w64500-s1","tid":"w331167","tsid":"w331167-s1","tp":"sensory","rv":3,"ver":1,"fm":["추위"],"rfm":[]}
 {"id":"w64500","sid":"w64500-s2","tid":"w431027","tsid":"w431027-s1","tp":"association","rv":6,"ver":1,"fm":["배앓이"],"rfm":[]}
 {"id":"w64500","sid":"w64500-s2","tt":"핫팩","tp":"association","rv":6}
-{"id":"w64500","sid":"w64500-s2","tid":"w212039","tsid":"w212039-s1","tp":"association","rv":3,"ver":1,"fm":["아랫배"],"rfm":[]}
+{"id":"w64500","sid":"w64500-s2","tid":"w212039","tsid":"w212039-s1","tp":"association","rv":3,"ver":1,"fm":["아랫배"],"rfm":[],"hd":"r"}
 {"id":"w64500","sid":"w64500-s3","tid":"w503250","tsid":"w503250-s1","tp":"association","rv":3,"ver":1,"fm":["한약"],"rfm":[]}
 {"id":"w64500","sid":"w64500-s3","tid":"w367659","tsid":"w367659-s1","tp":"association","rv":5,"ver":1,"fm":["한방"],"rfm":[]}
 {"id":"w64500","sid":"w64500-s3","tid":"w316287","tsid":"w316287-s1","tp":"association","rv":5,"ver":1,"fm":["처방"],"rfm":[]}
@@ -2125,12 +2125,10 @@
 {"id":"w65343","sid":"w65343-s2","tid":"w391250","tsid":"w391250-s1","tp":"scene","rv":7,"ver":1,"fm":["고분고분"],"rfm":[]}
 {"id":"w65352","sid":"w65352-s1","tid":"w411033","tsid":"w411033-s1","tp":"near","rv":2,"ver":1,"fm":["너부죽하다"],"rfm":[]}
 {"id":"w65352","sid":"w65352-s1","tid":"w89836","tsid":"w89836-s1","tp":"association","rv":4,"ver":1,"fm":["돌판"],"rfm":[]}
-{"id":"w65356","sid":"w65356-s1","tid":"w65355","tsid":"w65355-s1","tp":"near","rv":1,"ver":1,"fm":["네까짓"],"rfm":[]}
 {"id":"w65356","sid":"w65356-s1","tid":"w65357","tsid":"w65357-s1","tp":"near","rv":1,"ver":1,"fm":["네깟"],"rfm":["네깐"]}
 {"id":"w65356","sid":"w65356-s1","tid":"w15239","tsid":"w15239-s1","tp":"association","rv":7,"ver":1,"fm":["건방지다"],"rfm":[]}
 {"id":"w65356","sid":"w65356-s1","tid":"w470569","tsid":"w470569-s3","tp":"association","rv":5,"ver":1,"fm":["이놈"],"rfm":[]}
 {"id":"w65356","sid":"w65356-s1","tid":"w501500","tsid":"w501500-s1","tp":"association","rv":5,"ver":1,"fm":["하대"],"rfm":[]}
-{"id":"w65357","sid":"w65357-s1","tid":"w65355","tsid":"w65355-s1","tp":"near","rv":1,"ver":1,"fm":["네까짓"],"rfm":[]}
 {"id":"w65357","sid":"w65357-s1","tid":"w121231","tsid":"w121231-s2","tp":"association","rv":4,"ver":1,"fm":["무시"],"rfm":[]}
 {"id":"w65357","sid":"w65357-s1","tid":"w405782","tsid":"w405782-s1","tp":"association","rv":4,"ver":1,"fm":["낮춤말"],"rfm":[]}
 {"id":"w65357","sid":"w65357-s1","tid":"w65409","tsid":"w65409-s1","tp":"association","rv":4,"ver":1,"fm":["네놈"],"rfm":[]}
@@ -4231,7 +4229,7 @@
 {"id":"w65392","sid":"w65392-s1","tid":"w65342","tsid":"w65342-s1","tp":"near","rv":1,"by":"p"}
 {"id":"w65342","sid":"w65342-s2","tid":"w65343","tsid":"w65343-s2","tp":"near","rv":1,"by":"p"}
 {"id":"w65392","sid":"w65392-s2","tid":"w65342","tsid":"w65342-s2","tp":"near","rv":1,"by":"p"}
-{"id":"w65356","sid":"w65356-s1","tid":"w65409","tsid":"w65409-s1","tp":"association","rv":4,"by":"p"}
+{"id":"w65356","sid":"w65356-s1","tid":"w65409","tsid":"w65409-s1","tp":"association","rv":4,"by":"p","hd":"r"}
 {"id":"w65413","sid":"w65413-s2","tid":"w93959","tsid":"w93959-s1","tp":"near","rv":3,"by":"p"}
 {"id":"w65466","sid":"w65466-s1","tid":"w65516","tsid":"w65516-s1","tp":"near","rv":1,"by":"p"}
 {"id":"w65474","sid":"w65474-s1","tid":"w65476","tsid":"w65476-s1","tp":"near","rv":1,"by":"p"}
@@ -4328,7 +4326,7 @@
 {"id":"w66039","sid":"w66039-s1","tid":"w119885","tsid":"w119885-s3","tp":"sensory","rv":6,"by":"p"}
 {"id":"w66037","sid":"w66037-s1","tid":"w121874","tsid":"w121874-s1","tp":"near","rv":3,"by":"p"}
 {"id":"w65108","sid":"w65108-s1","tid":"w122692","tsid":"w122692-s1","tp":"sensory","rv":5,"by":"p"}
-{"id":"w65502","sid":"w65502-s1","tid":"w126426","tsid":"w126426-s1","tp":"near","rv":2,"by":"p"}
+{"id":"w65502","sid":"w65502-s1","tid":"w126426","tsid":"w126426-s1","tp":"near","rv":2,"by":"p","hd":"r"}
 {"id":"w64516","sid":"w64516-s1","tid":"w126841","tsid":"w126841-s2","tp":"near","rv":4,"by":"p"}
 {"id":"w66037","sid":"w66037-s1","tid":"w143229","tsid":"w143229-s1","tp":"near","rv":3,"by":"p"}
 {"id":"w65702","sid":"w65702-s1","tid":"w145903","tsid":"w145903-s1","tp":"association","rv":5,"by":"p"}

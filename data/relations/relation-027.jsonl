@@ -1725,7 +1725,7 @@
 {"id":"w32615","sid":"w32615-s3","tid":"w32379","tsid":"w32379-s1","tp":"association","rv":4,"ver":1,"fm":["관리"],"rfm":[]}
 {"id":"w32615","sid":"w32615-s3","tid":"w506085","tsid":"w506085-s3","tp":"association","rv":4,"ver":1,"fm":["행정"],"rfm":[]}
 {"id":"w32615","sid":"w32615-s3","tid":"w30279","tsid":"w30279-s1","tp":"association","rv":5,"ver":1,"fm":["공직"],"rfm":[]}
-{"id":"w32615","sid":"w32615-s4","tid":"w501008","tsid":"w501008-s1","tp":"association","rv":4,"ver":1,"fm":["형식주의"],"rfm":[]}
+{"id":"w32615","sid":"w32615-s4","tid":"w501008","tsid":"w501008-s1","tp":"association","rv":4,"ver":1,"fm":["형식주의"],"rfm":[],"hd":"r"}
 {"id":"w32615","sid":"w32615-s4","tt":"절차주의적","tp":"near","rv":4}
 {"id":"w32615","sid":"w32615-s4","tt":"문서주의","tp":"association","rv":5}
 {"id":"w32615","sid":"w32615-s4","tt":"위계적인","tp":"near","rv":5}
@@ -1757,7 +1757,7 @@
 {"id":"w32618","sid":"w32618-s1","tid":"w497629","tsid":"w497629-s3","tp":"association","rv":5,"ver":1,"fm":["틀"],"rfm":[]}
 {"id":"w32618","sid":"w32618-s1","tid":"w515814","tsid":"w515814-s1","tp":"association","rv":4,"ver":1,"fm":["상명하복"],"rfm":[]}
 {"id":"w32618","sid":"w32618-s1","tid":"w399018","tsid":"w399018-s1","tp":"near","rv":3,"ver":1,"fm":["관료주의"],"rfm":[]}
-{"id":"w32618","sid":"w32618-s1","tid":"w501008","tsid":"w501008-s1","tp":"association","rv":4,"ver":1,"fm":["형식주의"],"rfm":[]}
+{"id":"w32618","sid":"w32618-s1","tid":"w501008","tsid":"w501008-s1","tp":"association","rv":4,"ver":1,"fm":["형식주의"],"rfm":[],"hd":"r"}
 {"id":"w32618","sid":"w32618-s1","tid":"w40755","tsid":"w40755-s1","tp":"association","rv":4,"ver":1,"fm":["권위주의"],"rfm":[]}
 {"id":"w32618","sid":"w32618-s1","tt":"문서주의","tp":"association","rv":4}
 {"id":"w32618","sid":"w32618-s1","tid":"w535925","tsid":"w535925-s1","tp":"association","rv":4,"ver":1,"fm":["획일성"],"rfm":[]}
@@ -1878,7 +1878,7 @@
 {"id":"w32670","sid":"w32670-s2","tid":"w33392","tsid":"w33392-s1","tp":"scene","rv":3,"ver":1,"fm":["관광지"],"rfm":[]}
 {"id":"w32670","sid":"w32670-s2","tid":"w230089","tsid":"w230089-s1","tp":"association","rv":6,"ver":1,"fm":["여행기"],"rfm":[]}
 {"id":"w32670","sid":"w32670-s2","tid":"w397964","tsid":"w397964-s1","tp":"sensory","rv":4,"ver":1,"fm":["경치"],"rfm":[]}
-{"id":"w32670","sid":"w32670-s2","tid":"w358115","tsid":"w358115-s2","tp":"association","rv":5,"ver":1,"fm":["풍물"],"rfm":[]}
+{"id":"w32670","sid":"w32670-s2","tid":"w358115","tsid":"w358115-s2","tp":"association","rv":5,"ver":1,"fm":["풍물"],"rfm":[],"hd":"r"}
 {"id":"w32670","sid":"w32670-s2","tid":"w35011","tsid":"w35011-s1","tp":"near","rv":3,"ver":1,"fm":["구경하다"],"rfm":[]}
 {"id":"w32670","sid":"w32670-s2","tid":"w419845","tsid":"w419845-s1","tp":"action","rv":4,"ver":1,"fm":["둘러보다"],"rfm":[]}
 {"id":"w32670","sid":"w32670-s2","tid":"w229524","tsid":"w229524-s1","tp":"near","rv":3,"ver":1,"fm":["여행하다"],"rfm":[]}
@@ -3043,11 +3043,11 @@
 {"id":"w32602","sid":"w32602-s1","tid":"w6861","tsid":"w6861-s1","tp":"near","rv":2,"by":"p"}
 {"id":"w32612","sid":"w32612-s1","tid":"w394884","tsid":"w394884-s1","tp":"near","rv":1,"by":"p"}
 {"id":"w32615","sid":"w32615-s2","tid":"w32622","tsid":"w32622-s1","tp":"near","rv":1,"by":"p"}
-{"id":"w32615","sid":"w32615-s2","tid":"w501008","tsid":"w501008-s1","tp":"near","rv":3,"by":"p"}
+{"id":"w32615","sid":"w32615-s2","tid":"w501008","tsid":"w501008-s1","tp":"near","rv":3,"by":"p","hd":"r"}
 {"id":"w32615","sid":"w32615-s2","tid":"w506703","tsid":"w506703-s1","tp":"association","rv":4,"by":"p"}
 {"id":"w32615","sid":"w32615-s4","tid":"w32622","tsid":"w32622-s2","tp":"near","rv":3,"by":"p"}
 {"id":"w32615","sid":"w32615-s4","tid":"w41399","tsid":"w41399-s2","tp":"association","rv":5,"by":"p"}
-{"id":"w32622","sid":"w32622-s1","tid":"w501008","tsid":"w501008-s1","tp":"near","rv":3,"by":"p"}
+{"id":"w32622","sid":"w32622-s1","tid":"w501008","tsid":"w501008-s1","tp":"near","rv":3,"by":"p","hd":"r"}
 {"id":"w32622","sid":"w32622-s2","tid":"w392221","tsid":"w392221-s2","tp":"near","rv":3,"by":"p"}
 {"id":"w32628","sid":"w32628-s1","tid":"w378465","tsid":"w378465-s1","tp":"association","rv":5,"by":"p"}
 {"id":"w32628","sid":"w32628-s1","tid":"w487347","tsid":"w487347-s2","tp":"near","rv":4,"by":"p"}
