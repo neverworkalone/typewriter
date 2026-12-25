@@ -964,7 +964,6 @@
 {"id":"w42864","sid":"w42864-s1","tid":"w318370","tsid":"w318370-s1","tp":"action","rv":6,"ver":1,"fm":["집행하다"],"rfm":[]}
 {"id":"w42864","sid":"w42864-s1","tt":"점검표","tp":"association","rv":7}
 {"id":"w42866","sid":"w42866-s1","tid":"w55671","tsid":"w55671-s1","tp":"association","rv":5,"ver":1,"fm":["꾀병"],"rfm":[]}
-{"id":"w42866","sid":"w42866-s1","tid":"w118113","tsid":"w118113-s1","tp":"near","rv":2,"ver":1,"fm":["모면"],"rfm":[]}
 {"id":"w42866","sid":"w42866-s1","tid":"w362799","tsid":"w362799-s1","tp":"association","rv":3,"ver":1,"fm":["핑계"],"rfm":[]}
 {"id":"w42866","sid":"w42866-s1","tid":"w86760","tsid":"w86760-s1","tp":"near","rv":1,"ver":1,"fm":["도피"],"rfm":[]}
 {"id":"w42866","sid":"w42866-s1","tid":"w146346","tsid":"w146346-s1","tp":"association","rv":4,"ver":1,"fm":["변명"],"rfm":[]}
@@ -2052,7 +2051,7 @@
 {"id":"w43198","sid":"w43198-s2","tid":"w242947","tsid":"w242947-s1","tp":"scene","rv":5,"ver":1,"fm":["외따로"],"rfm":[]}
 {"id":"w43198","sid":"w43198-s2","tid":"w172722","tsid":"w172722-s1","tp":"scene","rv":6,"ver":1,"fm":["산골짜기"],"rfm":[]}
 {"id":"w43199","sid":"w43199-s1","tid":"w407999","tsid":"w407999-s1","tp":"near","rv":2,"ver":1,"fm":["기울다"],"rfm":[]}
-{"id":"w43199","sid":"w43199-s1","tid":"w118460","tsid":"w118460-s1","tp":"association","rv":5,"ver":1,"fm":["모서리"],"rfm":[]}
+{"id":"w43199","sid":"w43199-s1","tid":"w118460","tsid":"w118460-s1","tp":"association","rv":5,"ver":1,"fm":["모서리"],"rfm":[],"hd":"r"}
 {"id":"w43199","sid":"w43199-s1","tid":"w437799","tsid":"w437799-s1","tp":"near","rv":3,"ver":1,"fm":["삐뚤다"],"rfm":[],"hd":"f"}
 {"id":"w43199","sid":"w43199-s1","tid":"w439079","tsid":"w439079-s1","tp":"near","rv":3,"ver":1,"fm":["비스듬하다"],"rfm":[]}
 {"id":"w43199","sid":"w43199-s1","tid":"w436915","tsid":"w436915-s1","tp":"near","rv":2,"ver":1,"fm":["비뚤어지다"],"rfm":[]}
@@ -2837,11 +2836,11 @@
 {"id":"w43487","sid":"w43487-s1","tid":"w7423","tsid":"w7423-s1","tp":"near","rv":3,"ver":1,"fm":["갈고닦다"],"rfm":[]}
 {"id":"w43487","sid":"w43487-s1","tid":"w474823","tsid":"w474823-s1","tp":"association","rv":6,"ver":1,"fm":["자습"],"rfm":[]}
 {"id":"w43488","sid":"w43488-s1","tid":"w86760","tsid":"w86760-s1","tp":"near","rv":3,"ver":1,"fm":["도피"],"rfm":[]}
-{"id":"w43488","sid":"w43488-s1","tid":"w118113","tsid":"w118113-s1","tp":"near","rv":4,"ver":1,"fm":["모면"],"rfm":[]}
+{"id":"w43488","sid":"w43488-s1","tid":"w118113","tsid":"w118113-s1","tp":"near","rv":4,"ver":1,"fm":["모면"],"rfm":[],"hd":"r"}
 {"id":"w43488","sid":"w43488-s1","tid":"w378263","tsid":"w378263-s1","tp":"association","rv":3,"ver":1,"fm":["회피책"],"rfm":[]}
 {"id":"w43488","sid":"w43488-s1","tid":"w501714","tsid":"w501714-s1","tp":"association","rv":5,"ver":1,"fm":["피하다"],"rfm":[]}
 {"id":"w43488","sid":"w43488-s1","tid":"w497405","tsid":"w497405-s2","tp":"association","rv":5,"ver":1,"fm":["출구"],"rfm":[]}
-{"id":"w43489","sid":"w43489-s1","tid":"w117999","tsid":"w117999-s1","tp":"near","rv":3,"ver":1,"fm":["모면하다"],"rfm":[]}
+{"id":"w43489","sid":"w43489-s1","tid":"w117999","tsid":"w117999-s1","tp":"near","rv":3,"ver":1,"fm":["모면하다"],"rfm":[],"hd":"r"}
 {"id":"w43489","sid":"w43489-s1","tid":"w86761","tsid":"w86761-s1","tp":"near","rv":4,"ver":1,"fm":["도피하다"],"rfm":[]}
 {"id":"w43489","sid":"w43489-s1","tid":"w39453","tsid":"w39453-s2","tp":"action","rv":5,"ver":1,"fm":["궁리하다"],"rfm":[]}
 {"id":"w43493","sid":"w43493-s1","tid":"w506086","tsid":"w506086-s1","tp":"association","rv":4,"ver":1,"fm":["평형"],"rfm":[]}
@@ -4052,7 +4051,6 @@
 {"id":"w43699","sid":"w43699-s2","tt":"허나","tp":"near","rv":3,"by":"p"}
 {"id":"w43771","sid":"w43771-s1","tt":"집례하다","tp":"action","rv":4,"by":"p"}
 {"id":"w43801","sid":"w43801-s1","tt":"좌탈입망","tp":"association","rv":5,"by":"p"}
-{"id":"w43603","sid":"w43603-s2","tid":"w118460","tsid":"w118460-s1","tp":"association","rv":3,"by":"p","hd":"f"}
 {"id":"w43731","sid":"w43731-s1","tid":"w12806","tsid":"w12806-s1","tp":"association","rv":3,"by":"p","hd":"r"}
 {"id":"w42702","sid":"w42702-s1","tid":"w141757","tsid":"w141757-s1","tp":"sensory","rv":5,"by":"p","hd":"f"}
 {"id":"w42832","sid":"w42832-s1","tid":"w152904","tsid":"w152904-s1","tp":"mood","rv":5,"by":"p"}
