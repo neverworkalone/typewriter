@@ -218,7 +218,7 @@
 {"id":"w455443","sid":"w455443-s1","tid":"w456443","tsid":"w456443-s1","tp":"association","rv":5,"ver":1,"fm":["아이"],"rfm":[]}
 {"id":"w455443","sid":"w455443-s1","tid":"w468660","tsid":"w468660-s1","tp":"association","rv":5,"ver":1,"fm":["위로"],"rfm":[]}
 {"id":"w455443","sid":"w455443-s1","tid":"w391375","tsid":"w391375-s1","tp":"action","rv":5,"ver":1,"fm":["감싸다"],"rfm":[]}
-{"id":"w455443","sid":"w455443-s1","tid":"w76847","tsid":"w76847-s1","tp":"action","rv":6,"ver":1,"fm":["달래다"],"rfm":[]}
+{"id":"w455443","sid":"w455443-s1","tid":"w76847","tsid":"w76847-s1","tp":"action","rv":6,"ver":1,"fm":["달래다"],"rfm":[],"hd":"r"}
 {"id":"w455443","sid":"w455443-s1","tid":"w406362","tsid":"w406362-s1","tp":"action","rv":5,"ver":1,"fm":["기대다"],"rfm":[]}
 {"id":"w455444","sid":"w455444-s1","tid":"w498421","tsid":"w498421-s3","tp":"association","rv":3,"ver":1,"fm":["품"],"rfm":[]}
 {"id":"w455444","sid":"w455444-s1","tid":"w499901","tsid":"w499901-s1","tp":"action","rv":4,"ver":1,"fm":["품다"],"rfm":[]}
@@ -4474,8 +4474,8 @@
 {"id":"w456208","sid":"w456208-s1","tid":"w94605","tsid":"w94605-s1","tp":"sensory","rv":3,"by":"p"}
 {"id":"w456211","sid":"w456211-s1","tid":"w70094","tsid":"w70094-s1","tp":"near","rv":1,"by":"p"}
 {"id":"w456220","sid":"w456220-s1","tid":"w488934","tsid":"w488934-s1","tp":"near","rv":1,"by":"p"}
-{"id":"w456225","sid":"w456225-s1","tid":"w76847","tsid":"w76847-s1","tp":"action","rv":4,"by":"p"}
-{"id":"w456225","sid":"w456225-s2","tid":"w76847","tsid":"w76847-s1","tp":"action","rv":5,"by":"p"}
+{"id":"w456225","sid":"w456225-s1","tid":"w76847","tsid":"w76847-s1","tp":"action","rv":4,"by":"p","hd":"r"}
+{"id":"w456225","sid":"w456225-s2","tid":"w76847","tsid":"w76847-s1","tp":"action","rv":5,"by":"p","hd":"r"}
 {"id":"w456227","sid":"w456227-s2","tid":"w456734","tsid":"w456734-s1","tp":"near","rv":3,"by":"p"}
 {"id":"w456227","sid":"w456227-s4","tid":"w456570","tsid":"w456570-s1","tp":"near","rv":2,"by":"p"}
 {"id":"w456227","sid":"w456227-s4","tid":"w504765","tsid":"w504765-s1","tp":"association","rv":4,"by":"p"}

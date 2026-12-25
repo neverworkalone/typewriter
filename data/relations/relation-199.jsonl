@@ -1532,7 +1532,7 @@
 {"id":"w260177","sid":"w260177-s1","tid":"w402860","tsid":"w402860-s2","tp":"association","rv":5,"ver":1,"fm":["기차"],"rfm":[]}
 {"id":"w260184","sid":"w260184-s1","tid":"w413863","tsid":"w413863-s1","tp":"association","rv":3,"ver":1,"fm":["달"],"rfm":[]}
 {"id":"w260185","sid":"w260185-s1","tid":"w424333","tsid":"w424333-s1","tp":"association","rv":3,"ver":1,"fm":["무지개"],"rfm":[]}
-{"id":"w260185","sid":"w260185-s1","tid":"w77317","tsid":"w77317-s1","tp":"association","rv":3,"ver":1,"fm":["달빛"],"rfm":[]}
+{"id":"w260185","sid":"w260185-s1","tid":"w77317","tsid":"w77317-s1","tp":"association","rv":3,"ver":1,"fm":["달빛"],"rfm":[],"hd":"r"}
 {"id":"w260185","sid":"w260185-s1","tid":"w134572","tsid":"w134572-s1","tp":"scene","rv":4,"ver":1,"fm":["밤하늘"],"rfm":[]}
 {"id":"w260185","sid":"w260185-s1","tid":"w453999","tsid":"w453999-s1","tp":"scene","rv":6,"ver":1,"fm":["야경"],"rfm":[]}
 {"id":"w260185","sid":"w260185-s1","tid":"w256520","tsid":"w256520-s1","tp":"sensory","rv":4,"ver":1,"fm":["은백색"],"rfm":[]}
@@ -3072,8 +3072,8 @@
 {"id":"w259874","sid":"w259874-s1","tid":"w484329","tsid":"w484329-s1","tp":"sensory","rv":5,"by":"p"}
 {"id":"w259876","sid":"w259876-s1","tid":"w264459","tsid":"w264459-s1","tp":"near","rv":1,"by":"p"}
 {"id":"w259881","sid":"w259881-s2","tid":"w396565","tsid":"w396565-s1","tp":"sensory","rv":3,"by":"p"}
-{"id":"w259881","sid":"w259881-s2","tid":"w77317","tsid":"w77317-s1","tp":"sensory","rv":2,"by":"p"}
-{"id":"w259881","sid":"w259881-s2","tid":"w77432","tsid":"w77432-s1","tp":"near","rv":1,"by":"p"}
+{"id":"w259881","sid":"w259881-s2","tid":"w77317","tsid":"w77317-s1","tp":"sensory","rv":2,"by":"p","hd":"r"}
+{"id":"w259881","sid":"w259881-s2","tid":"w77432","tsid":"w77432-s1","tp":"near","rv":1,"by":"p","hd":"r"}
 {"id":"w259887","sid":"w259887-s1","tid":"w413056","tsid":"w413056-s1","tp":"near","rv":3,"by":"p"}
 {"id":"w259904","sid":"w259904-s1","tid":"w312940","tsid":"w312940-s1","tp":"mood","rv":5,"by":"p"}
 {"id":"w259913","sid":"w259913-s1","tid":"w280480","tsid":"w280480-s1","tp":"near","rv":3,"by":"p"}
