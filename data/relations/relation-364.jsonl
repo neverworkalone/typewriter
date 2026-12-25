@@ -544,7 +544,7 @@
 {"id":"w461492","sid":"w461492-s1","tt":"뒷걸음질","tp":"action","rv":6}
 {"id":"w461496","sid":"w461496-s1","tid":"w390169","tsid":"w390169-s1","tp":"association","rv":4,"ver":1,"fm":["가족"],"rfm":[]}
 {"id":"w461496","sid":"w461496-s1","tid":"w144911","tsid":"w144911-s1","tp":"association","rv":5,"ver":1,"fm":["보호자"],"rfm":[]}
-{"id":"w461496","sid":"w461496-s1","tid":"w23962","tsid":"w23962-s1","tp":"association","rv":5,"ver":1,"fm":["고아"],"rfm":[]}
+{"id":"w461496","sid":"w461496-s1","tid":"w23962","tsid":"w23962-s1","tp":"association","rv":5,"ver":1,"fm":["고아"],"rfm":[],"hd":"r"}
 {"id":"w461496","sid":"w461496-s1","tid":"w460545","tsid":"w460545-s3","tp":"association","rv":4,"ver":1,"fm":["어머니"],"rfm":[]}
 {"id":"w461496","sid":"w461496-s1","tid":"w506189","tsid":"w506189-s1","tp":"association","rv":5,"ver":1,"fm":["혈연"],"rfm":[]}
 {"id":"w461496","sid":"w461496-s1","tid":"w227045","tsid":"w227045-s1","tp":"association","rv":4,"ver":1,"fm":["양육"],"rfm":[]}
@@ -3614,7 +3614,7 @@
 {"id":"w462400","sid":"w462400-s1","tid":"w499093","tsid":"w499093-s1","tp":"sensory","rv":6,"ver":1,"fm":["파도"],"rfm":[]}
 {"id":"w462400","sid":"w462400-s1","tid":"w138263","tsid":"w138263-s1","tp":"scene","rv":7,"ver":1,"fm":["뱃길"],"rfm":[]}
 {"id":"w462400","sid":"w462400-s1","tid":"w502506","tsid":"w502506-s1","tp":"sensory","rv":6,"ver":1,"fm":["해무"],"rfm":[]}
-{"id":"w462400","sid":"w462400-s1","tid":"w23543","tsid":"w23543-s1","tp":"mood","rv":4,"ver":1,"fm":["고독"],"rfm":[]}
+{"id":"w462400","sid":"w462400-s1","tid":"w23543","tsid":"w23543-s1","tp":"mood","rv":4,"ver":1,"fm":["고독"],"rfm":[],"hd":"r"}
 {"id":"w462400","sid":"w462400-s1","tid":"w193376","tsid":"w193376-s1","tp":"scene","rv":6,"ver":1,"fm":["수평선"],"rfm":[]}
 {"id":"w462400","sid":"w462400-s1","tid":"w495639","tsid":"w495639-s1","tp":"scene","rv":5,"ver":1,"fm":["한적하다"],"rfm":[]}
 {"id":"w462400","sid":"w462400-s1","tid":"w505619","tsid":"w505619-s1","tp":"scene","rv":8,"ver":1,"fm":["해적"],"rfm":[]}
@@ -4306,7 +4306,6 @@
 {"id":"w461510","sid":"w461510-s2","tid":"w231355","tsid":"w231355-s1","tp":"association","rv":4,"by":"p"}
 {"id":"w462229","sid":"w462229-s3","tid":"w231355","tsid":"w231355-s1","tp":"action","rv":4,"by":"p"}
 {"id":"w462529","sid":"w462529-s2","tid":"w231355","tsid":"w231355-s1","tp":"action","rv":5,"by":"p"}
-{"id":"w461859","sid":"w461859-s2","tid":"w23139","tsid":"w23139-s1","tp":"scene","rv":4,"by":"p"}
 {"id":"w461472","sid":"w461472-s1","tid":"w231501","tsid":"w231501-s1","tp":"near","rv":2,"by":"p"}
 {"id":"w462505","sid":"w462505-s1","tid":"w231928","tsid":"w231928-s1","tp":"near","rv":2,"by":"p"}
 {"id":"w462552","sid":"w462552-s1","tid":"w231962","tsid":"w231962-s1","tp":"near","rv":3,"by":"p"}
