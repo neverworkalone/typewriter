@@ -426,7 +426,7 @@
 {"id":"w479891","sid":"w479891-s1","tid":"w171852","tsid":"w171852-s1","tp":"association","rv":5,"ver":1,"fm":["사명"],"rfm":[]}
 {"id":"w479891","sid":"w479891-s1","tid":"w465327","tsid":"w465327-s2","tp":"association","rv":6,"ver":1,"fm":["운동"],"rfm":[]}
 {"id":"w479891","sid":"w479891-s2","tid":"w488039","tsid":"w488039-s1","tp":"association","rv":3,"ver":1,"fm":["직업"],"rfm":[]}
-{"id":"w479891","sid":"w479891-s2","tid":"w175470","tsid":"w175470-s1","tp":"association","rv":4,"ver":1,"fm":["생업"],"rfm":[]}
+{"id":"w479891","sid":"w479891-s2","tid":"w175470","tsid":"w175470-s1","tp":"association","rv":4,"ver":1,"fm":["생업"],"rfm":[],"hd":"r"}
 {"id":"w479891","sid":"w479891-s2","tid":"w471874","tsid":"w471874-s1","tp":"near","rv":1,"ver":1,"fm":["일삼다"],"rfm":[]}
 {"id":"w479891","sid":"w479891-s2","tid":"w265834","tsid":"w265834-s1","tp":"scene","rv":5,"ver":1,"fm":["일터"],"rfm":[]}
 {"id":"w479891","sid":"w479891-s3","tid":"w425451","tsid":"w425451-s1","tp":"near","rv":2,"ver":1,"fm":["모시다"],"rfm":[]}
@@ -3523,9 +3523,8 @@
 {"id":"w480681","sid":"w480681-s2","tid":"w170570","tsid":"w170570-s2","tp":"near","rv":4,"by":"p"}
 {"id":"w479972","sid":"w479972-s1","tid":"w171429","tsid":"w171429-s2","tp":"near","rv":3,"by":"p","hd":"r"}
 {"id":"w479988","sid":"w479988-s1","tid":"w174855","tsid":"w174855-s1","tp":"sensory","rv":2,"by":"p"}
-{"id":"w480450","sid":"w480450-s1","tid":"w175470","tsid":"w175470-s1","tp":"association","rv":3,"by":"p"}
 {"id":"w479793","sid":"w479793-s1","tid":"w176144","tsid":"w176144-s1","tp":"action","rv":5,"by":"p"}
-{"id":"w480307","sid":"w480307-s2","tid":"w176229","tsid":"w176229-s1","tp":"association","rv":4,"by":"p"}
+{"id":"w480307","sid":"w480307-s2","tid":"w176229","tsid":"w176229-s1","tp":"association","rv":4,"by":"p","hd":"r"}
 {"id":"w480664","sid":"w480664-s1","tid":"w176585","tsid":"w176585-s1","tp":"near","rv":4,"by":"p"}
 {"id":"w480267","sid":"w480267-s1","tid":"w178796","tsid":"w178796-s1","tp":"near","rv":3,"by":"p"}
 {"id":"w479732","sid":"w479732-s1","tid":"w178994","tsid":"w178994-s1","tp":"mood","rv":6,"by":"p"}
