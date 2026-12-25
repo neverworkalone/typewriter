@@ -1737,7 +1737,7 @@
 {"id":"w53276","sid":"w53276-s1","tid":"w437515","tsid":"w437515-s1","tp":"association","rv":6,"ver":1,"fm":["복록"],"rfm":[]}
 {"id":"w53276","sid":"w53276-s1","tid":"w292335","tsid":"w292335-s1","tp":"near","rv":3,"ver":1,"fm":["전조"],"rfm":[]}
 {"id":"w53280","sid":"w53280-s1","tid":"w390194","tsid":"w390194-s2","tp":"association","rv":5,"ver":1,"fm":["가지"],"rfm":[]}
-{"id":"w53280","sid":"w53280-s1","tid":"w78169","tsid":"w78169-s1","tp":"association","rv":5,"ver":1,"fm":["대나무"],"rfm":[]}
+{"id":"w53280","sid":"w53280-s1","tid":"w78169","tsid":"w78169-s1","tp":"association","rv":5,"ver":1,"fm":["대나무"],"rfm":[],"hd":"r"}
 {"id":"w53280","sid":"w53280-s1","tid":"w419060","tsid":"w419060-s1","tp":"association","rv":4,"ver":1,"fm":["막대기"],"rfm":[]}
 {"id":"w53280","sid":"w53280-s1","tid":"w447485","tsid":"w447485-s1","tp":"association","rv":4,"ver":1,"fm":["세장형"],"rfm":[]}
 {"id":"w53280","sid":"w53280-s1","tid":"w78777","tsid":"w78777-s1","tp":"association","rv":6,"ver":1,"fm":["당근"],"rfm":[]}
@@ -4436,8 +4436,8 @@
 {"id":"w53119","sid":"w53119-s1","tid":"w508646","tsid":"w508646-s1","tp":"association","rv":5,"by":"p"}
 {"id":"w53889","sid":"w53889-s2","tid":"w509738","tsid":"w509738-s1","tp":"sensory","rv":6,"by":"p","hd":"f"}
 {"id":"w53259","sid":"w53259-s1","tid":"w517435","tsid":"w517435-s3","tp":"association","rv":5,"by":"p"}
-{"id":"w52840","sid":"w52840-s2","tid":"w77899","tsid":"w77899-s2","tp":"mood","rv":5,"by":"p"}
-{"id":"w52841","sid":"w52841-s1","tid":"w77899","tsid":"w77899-s2","tp":"mood","rv":6,"by":"p"}
+{"id":"w52840","sid":"w52840-s2","tid":"w77899","tsid":"w77899-s2","tp":"mood","rv":5,"by":"p","hd":"r"}
+{"id":"w52841","sid":"w52841-s1","tid":"w77899","tsid":"w77899-s2","tp":"mood","rv":6,"by":"p","hd":"r"}
 {"id":"w52846","sid":"w52846-s1","tid":"w635705","tsid":"w635705-s1","tp":"near","rv":3,"by":"p"}
 {"id":"w52847","sid":"w52847-s1","tid":"w635705","tsid":"w635705-s1","tp":"near","rv":3,"by":"p"}
 {"id":"w52863","sid":"w52863-s1","tid":"w56270","tsid":"w56270-s1","tp":"sensory","rv":5,"by":"p"}
