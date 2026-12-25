@@ -1261,7 +1261,7 @@
 {"id":"w320195","sid":"w320195-s1","tid":"w433810","tsid":"w433810-s2","tp":"association","rv":4,"ver":1,"fm":["병력"],"rfm":[]}
 {"id":"w320195","sid":"w320195-s1","tid":"w483250","tsid":"w483250-s1","tp":"association","rv":4,"ver":1,"fm":["주둔"],"rfm":[]}
 {"id":"w320195","sid":"w320195-s1","tid":"w396823","tsid":"w396823-s1","tp":"association","rv":4,"ver":1,"fm":["군대"],"rfm":[]}
-{"id":"w320195","sid":"w320195-s1","tid":"w146556","tsid":"w146556-s1","tp":"scene","rv":6,"ver":1,"fm":["병영"],"rfm":[]}
+{"id":"w320195","sid":"w320195-s1","tid":"w146556","tsid":"w146556-s1","tp":"scene","rv":6,"ver":1,"fm":["병영"],"rfm":[],"hd":"r"}
 {"id":"w320195","sid":"w320195-s1","tid":"w446683","tsid":"w446683-s1","tp":"association","rv":5,"ver":1,"fm":["수송"],"rfm":[]}
 {"id":"w320195","sid":"w320195-s1","tid":"w498839","tsid":"w498839-s1","tp":"scene","rv":7,"ver":1,"fm":["행렬"],"rfm":[]}
 {"id":"w320195","sid":"w320195-s1","tid":"w486992","tsid":"w486992-s1","tp":"near","rv":1,"ver":1,"fm":["철병"],"rfm":[]}
@@ -3645,9 +3645,9 @@
 {"id":"w320464","sid":"w320464-s1","tid":"w144691","tsid":"w144691-s1","tp":"near","rv":2,"by":"p","hd":"r"}
 {"id":"w320068","sid":"w320068-s1","tid":"w146894","tsid":"w146894-s1","tp":"association","rv":4,"by":"p"}
 {"id":"w320465","sid":"w320465-s1","tid":"w146938","tsid":"w146938-s2","tp":"near","rv":1,"by":"p"}
-{"id":"w320696","sid":"w320696-s1","tid":"w147033","tsid":"w147033-s1","tp":"action","rv":3,"by":"p"}
-{"id":"w320697","sid":"w320697-s1","tid":"w147033","tsid":"w147033-s1","tp":"near","rv":3,"by":"p"}
-{"id":"w319925","sid":"w319925-s1","tid":"w147033","tsid":"w147033-s2","tp":"action","rv":4,"by":"p"}
+{"id":"w320696","sid":"w320696-s1","tid":"w147033","tsid":"w147033-s1","tp":"action","rv":3,"by":"p","hd":"r"}
+{"id":"w320697","sid":"w320697-s1","tid":"w147033","tsid":"w147033-s1","tp":"near","rv":3,"by":"p","hd":"r"}
+{"id":"w319925","sid":"w319925-s1","tid":"w147033","tsid":"w147033-s2","tp":"action","rv":4,"by":"p","hd":"r"}
 {"id":"w319989","sid":"w319989-s1","tid":"w147666","tsid":"w147666-s1","tp":"sensory","rv":5,"by":"p"}
 {"id":"w320292","sid":"w320292-s1","tid":"w148349","tsid":"w148349-s1","tp":"near","rv":1,"by":"p"}
 {"id":"w320767","sid":"w320767-s1","tid":"w148522","tsid":"w148522-s1","tp":"near","rv":3,"by":"p"}
