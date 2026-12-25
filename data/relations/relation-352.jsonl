@@ -71,7 +71,7 @@
 {"id":"w447014","sid":"w447014-s1","tid":"w465588","tsid":"w465588-s1","tp":"association","rv":4,"ver":1,"fm":["외제"],"rfm":[]}
 {"id":"w447014","sid":"w447014-s1","tt":"수입산","tp":"near","rv":3}
 {"id":"w447014","sid":"w447014-s1","tid":"w131712","tsid":"w131712-s1","tp":"association","rv":4,"ver":1,"fm":["반입"],"rfm":[]}
-{"id":"w447014","sid":"w447014-s1","tid":"w125792","tsid":"w125792-s1","tp":"association","rv":5,"ver":1,"fm":["밀수"],"rfm":[]}
+{"id":"w447014","sid":"w447014-s1","tid":"w125792","tsid":"w125792-s1","tp":"association","rv":5,"ver":1,"fm":["밀수"],"rfm":[],"hd":"r"}
 {"id":"w447017","sid":"w447017-s1","tid":"w499843","tsid":"w499843-s1","tp":"association","rv":4,"ver":1,"fm":["피해자"],"rfm":[]}
 {"id":"w447017","sid":"w447017-s1","tt":"트라우마","tp":"mood","rv":5}
 {"id":"w447017","sid":"w447017-s1","tid":"w5236","tsid":"w5236-s1","tp":"association","rv":4,"ver":1,"fm":["가해자"],"rfm":[],"hd":"r"}
@@ -1405,7 +1405,7 @@
 {"id":"w447558","sid":"w447558-s2","tid":"w426988","tsid":"w426988-s1","tp":"near","rv":3,"ver":1,"fm":["바스락대다"],"rfm":[]}
 {"id":"w447558","sid":"w447558-s2","tid":"w154656","tsid":"w154656-s1","tp":"near","rv":3,"ver":1,"fm":["부스럭대다"],"rfm":[]}
 {"id":"w447559","sid":"w447559-s1","tid":"w43345","tsid":"w43345-s1","tp":"near","rv":2,"ver":1,"fm":["귓속말"],"rfm":[],"hd":"r"}
-{"id":"w447559","sid":"w447559-s1","tid":"w125805","tsid":"w125805-s1","tp":"near","rv":3,"ver":1,"fm":["밀담"],"rfm":[]}
+{"id":"w447559","sid":"w447559-s1","tid":"w125805","tsid":"w125805-s1","tp":"near","rv":3,"ver":1,"fm":["밀담"],"rfm":[],"hd":"r"}
 {"id":"w447559","sid":"w447559-s1","tid":"w437536","tsid":"w437536-s1","tp":"association","rv":4,"ver":1,"fm":["비밀"],"rfm":[]}
 {"id":"w447559","sid":"w447559-s1","tid":"w196810","tsid":"w196810-s1","tp":"near","rv":2,"ver":1,"fm":["속닥이다"],"rfm":[]}
 {"id":"w447559","sid":"w447559-s1","tid":"w233190","tsid":"w233190-s1","tp":"scene","rv":6,"ver":1,"fm":["연인"],"rfm":[]}
@@ -1553,7 +1553,7 @@
 {"id":"w447607","sid":"w447607-s1","tt":"쑥향","tp":"sensory","rv":5}
 {"id":"w447607","sid":"w447607-s1","tid":"w501982","tsid":"w501982-s1","tp":"association","rv":7,"ver":1,"fm":["화상"],"rfm":[]}
 {"id":"w447607","sid":"w447607-s1","tid":"w435662","tsid":"w435662-s1","tp":"association","rv":4,"ver":1,"fm":["불"],"rfm":[]}
-{"id":"w447607","sid":"w447607-s1","tid":"w126035","tsid":"w126035-s1","tp":"association","rv":5,"ver":1,"fm":["민간요법"],"rfm":[]}
+{"id":"w447607","sid":"w447607-s1","tid":"w126035","tsid":"w126035-s1","tp":"association","rv":5,"ver":1,"fm":["민간요법"],"rfm":[],"hd":"r"}
 {"id":"w447608","sid":"w447608-s1","tid":"w446604","tsid":"w446604-s4","tp":"near","rv":5,"ver":1,"fm":["소인"],"rfm":[]}
 {"id":"w447608","sid":"w447608-s1","tid":"w473730","tsid":"w473730-s1","tp":"near","rv":4,"ver":1,"fm":["저"],"rfm":[]}
 {"id":"w447608","sid":"w447608-s1","tid":"w18090","tsid":"w18090-s1","tp":"association","rv":3,"ver":1,"fm":["겸칭"],"rfm":[]}
@@ -3334,9 +3334,9 @@
 {"id":"w447833","sid":"w447833-s1","tid":"w121203","tsid":"w121203-s1","tp":"near","rv":2,"by":"p","hd":"r"}
 {"id":"w447056","sid":"w447056-s1","tid":"w121209","tsid":"w121209-s1","tp":"association","rv":2,"by":"p","hd":"r"}
 {"id":"w448142","sid":"w448142-s3","tid":"w123623","tsid":"w123623-s2","tp":"near","rv":4,"by":"p"}
-{"id":"w447499","sid":"w447499-s3","tid":"w125203","tsid":"w125203-s1","tp":"near","rv":3,"by":"p"}
+{"id":"w447499","sid":"w447499-s3","tid":"w125203","tsid":"w125203-s1","tp":"near","rv":3,"by":"p","hd":"r"}
 {"id":"w448006","sid":"w448006-s2","tid":"w125203","tsid":"w125203-s1","tp":"near","rv":2,"by":"p"}
-{"id":"w447540","sid":"w447540-s1","tid":"w126143","tsid":"w126143-s1","tp":"action","rv":3,"by":"p"}
+{"id":"w447540","sid":"w447540-s1","tid":"w126143","tsid":"w126143-s1","tp":"action","rv":3,"by":"p","hd":"r"}
 {"id":"w447951","sid":"w447951-s1","tid":"w12722","tsid":"w12722-s1","tp":"association","rv":5,"by":"p"}
 {"id":"w448131","sid":"w448131-s1","tid":"w128369","tsid":"w128369-s1","tp":"sensory","rv":5,"by":"p"}
 {"id":"w448080","sid":"w448080-s1","tid":"w128533","tsid":"w128533-s1","tp":"near","rv":4,"by":"p"}
