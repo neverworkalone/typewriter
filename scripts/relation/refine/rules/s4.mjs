@@ -671,6 +671,13 @@ export async function spacedTextDrops(root, shard, targets, reader) {
   return [...drops.values()];
 }
 
+/** The base of an integration replay (`apply --base`): a full commit SHA that HEAD descends from. */
+export function assertReplayBase(root, base, head, name) {
+  if (!/^[a-f0-9]{40}$/u.test(base)) fail(`${name} apply --base requires a full commit SHA`);
+  try { execFileSync('git', ['merge-base', '--is-ancestor', base, head], { cwd: root, stdio: 'ignore' }); }
+  catch { fail(`${name} apply base is not an ancestor of HEAD`); }
+}
+
 /** `apply`: every saved chunk decision, resolved, through one Polish plan from HEAD. */
 export async function applyCheckpoint({ shard, root, checkpoint, readView, base = null }, cfg = S4) {
   const label = cfg.label;
@@ -679,9 +686,7 @@ export async function applyCheckpoint({ shard, root, checkpoint, readView, base 
   let baseReader = null;
   let latestChanges = new Set();
   if (base !== null) {
-    if (!/^[a-f0-9]{40}$/u.test(base)) fail(`${label} apply --base requires a full commit SHA`);
-    try { execFileSync('git', ['merge-base', '--is-ancestor', base, head], { cwd: root, stdio: 'ignore' }); }
-    catch { fail(`${label} apply base is not an ancestor of HEAD`); }
+    assertReplayBase(root, base, head, label);
     const inputs = execFileSync('git', ['diff', '--name-only', '--no-renames', base, head, '--', 'data/canonical', ...inputPaths],
       { cwd: root, encoding: 'utf8' }).trim();
     if (inputs) fail(`${label} Canonical or selection inputs changed since the saved decisions`);

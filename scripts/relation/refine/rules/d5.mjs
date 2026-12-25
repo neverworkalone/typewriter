@@ -16,7 +16,7 @@ import { jsonlEntries, mergeJsonl } from '../../relation-delta.mjs';
 import { escapeField, fail, gitHead, RefineInputError, viewDigest } from '../core.mjs';
 import { diffSize, workBase } from './d1.mjs';
 import {
-  amendTargets, assertCleanSources, dataStatus, planOps, prState, revisionReader, writePlanned,
+  amendTargets, assertCleanSources, assertReplayBase, dataStatus, planOps, prState, revisionReader, writePlanned,
 } from './s4.mjs';
 
 export const label = 'D5';
@@ -232,53 +232,59 @@ export function parseDecisionText(text, view, checkpoint, { explicit = false } =
 
 /**
  * The verdicts of an answer by shown Sense number: `{ N, codes: relation n -> Set of codes }`. `complete` is false when
- * a line is not D/N grammar over shown numbers: a Sense's D lines may then be incomplete.
+ * a line is not D/N grammar over shown numbers. `lastKeeps` are the Senses of an `N` line the answer ends in.
  */
 function verdictLines(text, view) {
   const senses = new Map(view.senses.map((sense) => [String(sense.n), sense]));
   const relations = relationIndex(view);
   const found = new Map(view.senses.map((sense) => [sense.n, { N: false, codes: new Map() }]));
   let complete = true;
-  let last = null;
+  let lastKeeps = [];
   for (const line of answerLines(text, view)) {
     const drop = /^D\s+(\d+)\s+(D5-0[12])$/u.exec(line);
-    last = null;
+    lastKeeps = [];
     if (drop && relations.has(drop[1])) {
       const { sense, relation } = relations.get(drop[1]);
       const codes = found.get(sense.n).codes;
       codes.set(relation.n, (codes.get(relation.n) ?? new Set()).add(drop[2]));
-      last = sense.n;
     } else if (/^N(?:\s+\d+)+$/u.test(line)) {
       for (const n of line.split(/\s+/u).slice(1)) {
-        if (senses.has(n)) found.get(Number(n)).N = true;
-        else complete = false;
+        if (senses.has(n)) {
+          found.get(Number(n)).N = true;
+          lastKeeps.push(Number(n));
+        } else complete = false;
       }
     } else complete = false;
   }
-  return { found, complete, last };
+  return { found, complete, lastKeeps };
 }
 
+const judged = (verdict) => Boolean(verdict && (verdict.N || verdict.codes.size));
+
 /**
- * The verdicts an answer settles for one prepared view. An `N` alone settles its Sense. A Sense's D lines settle only
- * when the whole answer is well formed, and not for the Sense the answer ends in while other Senses are still missing
- * (a truncated answer may lack some of its lines). `keepText` holds verdicts settled earlier on the same view: they win.
- * Nothing is filled in; the strict save stays the authority.
+ * The verdicts an answer settles for one prepared view. D lines come in any number and order, so a refused answer
+ * never proves a Sense's D list whole: alone, it settles only `N` Senses, and a D Sense is judged again. With
+ * `keepText` (the settled verdicts of the same view, which win) the answer is instead the reply for the other Senses:
+ * its D lines are joined as they are, and the strict save stays the authority. Nothing is filled in.
  */
 export function salvageDecisions(text, view, keepText = null) {
   const kept = keepText === null ? null : verdictLines(keepText, view).found;
   const answered = verdictLines(text, view);
-  const unanswered = view.senses.some(({ n }) => [kept?.get(n), answered.found.get(n)].every((verdict) => !verdict || (!verdict.N && !verdict.codes.size)));
+  // A cut answer may end inside a number: "N 1" cut from "N 12" settles nothing while Sense 12 is unanswered.
+  const last = answered.lastKeeps.at(-1);
+  const cut = kept === null && view.senses.some(({ n }) => n !== last && String(n).startsWith(String(last))
+    && !judged(answered.found.get(n))) ? last : null;
   const settled = [];
   const unresolved = [];
   const conflicts = [];
   for (const sense of view.senses) {
     const before = kept?.get(sense.n);
-    const earlier = Boolean(before && (before.N || before.codes.size));
-    const verdict = earlier ? before : answered.found.get(sense.n);
+    const verdict = judged(before) ? before : answered.found.get(sense.n);
     const codes = new Map([...verdict.codes].map(([n, set]) => [n, [...set][0]]));
     const conflicting = (verdict.N && codes.size > 0) || [...verdict.codes.values()].some((set) => set.size > 1)
       || keepsNone(sense, codes);
-    const whole = verdict.N || (codes.size > 0 && (earlier || (answered.complete && !(unanswered && answered.last === sense.n))));
+    const joined = kept !== null && codes.size > 0 && (judged(before) || answered.complete);
+    const whole = joined || (verdict.N && sense.n !== cut);
     if (!conflicting && whole) settled.push({ sense, codes });
     else {
       unresolved.push(sense.n);
@@ -317,6 +323,23 @@ async function boundDecisions(checkpoint, readView) {
   }
   if (senses.size !== bySense.size) fail(`${label} checkpoint judges a Sense that no prepared view shows`);
   return { decisions: checkpoint.decisions, senses };
+}
+
+/**
+ * Every judgment rests on the headword, part of speech and whole gloss the model was shown, of the Sense and of each
+ * related Sense: when the Canonical data says otherwise now, nothing is applied, amended or verified.
+ */
+function assertJudgedContext(senses, canonical) {
+  const changed = new Set();
+  const check = (id, shown) => {
+    const found = canonical.index.senses.get(id);
+    if (!found || found.record.lemma !== shown.lemma || found.sense.pos !== shown.pos || found.sense.gloss !== shown.gloss) changed.add(id);
+  };
+  for (const [id, sense] of senses) {
+    check(id, sense);
+    for (const relation of sense.relations) if ('to' in relation) check(relation.to, relation);
+  }
+  if (changed.size) fail(`${label} Canonical context changed since the judgments were made: ${[...changed].slice(0, 20).join(', ')}`);
 }
 
 /**
@@ -428,11 +451,13 @@ const describe = (decision, senses) => {
  * replay (`--base`) is the same plan over the integrated HEAD: a judgment names its key and direction, so a row the
  * latest data removed is not restored, a direction it hid stays hidden and a superseded deletion is withheld.
  */
-export async function applyCheckpoint({ shard, root, checkpoint, readView }) {
-  gitHead(root);
+export async function applyCheckpoint({ shard, root, checkpoint, readView, base = null }) {
+  const head = gitHead(root);
   assertCleanSources(root, label);
+  if (base !== null) assertReplayBase(root, base, head, label);
   const canonical = await loadCanonical(root);
   const { decisions, senses } = await boundDecisions(checkpoint, readView);
+  assertJudgedContext(senses, canonical);
   const differing = new Set(dataStatus(root));
   const plan = planByKey(decisions, senses);
   const rows = await rowsTouching(root, judgedSenses(plan), revisionReader(root, 'HEAD', differing));
@@ -553,6 +578,7 @@ export async function amendDecisions({ shard, root, base, head, text, saved }) {
   const checkpointText = await saved.checkpointText();
   const checkpoint = saved.parseCheckpoint(checkpointText);
   const { decisions, senses } = await boundDecisions(checkpoint, saved.readView);
+  assertJudgedContext(senses, canonical);
   const bySense = new Map(decisions.map((decision) => [decision.sense, decision]));
   const changes = new Map();
   for (const line of lines.slice(1)) {
@@ -613,6 +639,8 @@ export async function amendDecisions({ shard, root, base, head, text, saved }) {
 export async function verifyDecisions({ shard, root, base, head, saved, history = null }) {
   const checkpoint = await saved.loadCheckpoint();
   const { decisions, senses } = await boundDecisions(checkpoint, saved.readView);
+  assertCleanSources(root, label);
+  assertJudgedContext(senses, await loadCanonical(root));
   const errors = git(root, ['diff', '--name-only', '--no-renames', base, head]).split('\n')
     .filter((file) => file && !/^data\/relations\/relation-\d{3}\.jsonl$/u.test(file))
     .map((file) => `${file}: a ${label} PR changes Relation files only`);

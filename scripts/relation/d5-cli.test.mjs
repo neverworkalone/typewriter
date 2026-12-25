@@ -6,6 +6,7 @@ import path from 'node:path';
 import test from 'node:test';
 
 import { run } from './d5-cli.mjs';
+import { salvageDecisions } from './refine/rules/d5.mjs';
 
 // #13994 examples: 웃다/기쁘다 families (same root) and 회복, with a reverse row in an opendict shard (430).
 const record = (id, lemma, senses) => ({ id, lemma, search_forms: [lemma],
@@ -86,7 +87,16 @@ test('D5 shows every approved direction of a Sense and refuses a partial or empt
   const cut = await salvage(`chunk 001\nD ${n('웃음')} D5-02\n`);
   assert.deepEqual([cut.text, cut.unresolved], ['chunk 001\n', [1, 2]]);
   const whole = await salvage(`chunk 001\nN 2\nD ${n('웃음')} D5-02\n`);
-  assert.deepEqual([whole.text, whole.unresolved], [`chunk 001\nD ${n('웃음')} D5-02\nN 2\n`, []]);
+  // D lines come in any order, so an N after them proves no D list whole: that Sense is judged again.
+  assert.deepEqual([whole.text, whole.unresolved], ['chunk 001\nN 2\n', [1]]);
+  // The reply for the open Senses joins the settled verdicts with its D lines.
+  const joined = await repo.cli('salvage-chunk', '--shard', '001', '--chunk', '001', '--expect-view-sha256', view.view_sha256,
+    '--in', await repo.input('reply.txt', `chunk 001\nD ${n('웃음')} D5-02\nD ${n('비웃음')} D5-02\n`),
+    '--keep', await repo.input('kept.txt', whole.text));
+  assert.deepEqual([joined.text, joined.unresolved], [`chunk 001\nD ${n('웃음')} D5-02\nD ${n('비웃음')} D5-02\nN 2\n`, []]);
+  // An answer cut inside a Sense number settles nothing for the shorter number.
+  const many = { chunk: '001', senses: Array.from({ length: 12 }, (_, index) => ({ n: index + 1, relations: [] })) };
+  assert.equal(salvageDecisions('chunk 001\nN 2 1\n', many).text, 'chunk 001\nN 2\n');
 
   await repo.cli('prepare', '--shard', '430');
   assert.equal((await repo.cli('read-chunk', '--shard', '430', '--chunk', '001')).relation_count, 1);
@@ -116,12 +126,42 @@ test('D5 apply: D5-01 deletes the link, D5-02 hides one direction; verify, amend
   await assert.rejects(cli('verify', '--shard', '001', '--base', base), /verify failed/u);
   git('reset', '-q', '--hard', data);
 
+  // A gloss the model was shown changed afterwards: neither verify nor amend trusts the judgments.
+  await regloss(repo);
+  const reworded = repo.commit('gloss edit');
+  for (const argv of [['verify', '--shard', '001', '--base', reworded],
+    ['amend', '--shard', '001', '--base', reworded, '--in', await repo.input('amend.txt', 'amend\nN w1-s1\n')]]) {
+    await assert.rejects(cli(...argv), /Canonical context changed[^]*w4-s1/u);
+  }
+  git('reset', '-q', '--hard', data);
+
   // amend: keep 조롱하다's whole list after all; the data is rebuilt from the base.
   await cli('amend', '--shard', '001', '--base', base, '--in', await repo.input('amend.txt', 'amend\nN w1-s1\n'));
   assert.equal(await read('430'), jsonl([link('w8', 'w1')]));
   assert.equal(await read('001'), jsonl(RELATIONS['001'].filter((row) => row.tsid !== 'w7-s1')));
   repo.commit('amend');
   assert.equal((await cli('verify', '--shard', '001', '--base', base)).ok, true);
+});
+
+// 웃음's gloss, shown as a related Sense of 조롱하다, is reworded.
+async function regloss({ root }) {
+  const target = path.join(root, 'data/canonical/stdict-0002.jsonl');
+  await writeFile(target, (await readFile(target, 'utf8')).replace('웃는 일.', '소리 내어 웃는 일.'));
+}
+
+test('D5 apply stops when the judged Canonical context changed', async (t) => {
+  const repo = await repository(t);
+  const { base, cli, read } = repo;
+  await cli('prepare', '--shard', '001');
+  await cli('save-chunk', '--shard', '001', '--in', await repo.input('answer.txt', (await answer(repo)).body));
+  await regloss(repo);
+  repo.commit('gloss edit');
+  const before = await read('001');
+  for (const extra of [[], ['--base', base]]) {
+    await assert.rejects(cli('apply', '--shard', '001', ...extra), /Canonical context changed[^]*w4-s1/u);
+  }
+  await assert.rejects(cli('apply', '--shard', '001', '--base', 'a'.repeat(40)), /not an ancestor/u);
+  assert.equal(await read('001'), before);
 });
 
 test('D5 replay merges both DROPs of one pair and restores nothing the latest data removed', async (t) => {
