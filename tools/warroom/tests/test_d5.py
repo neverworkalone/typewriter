@@ -1,14 +1,18 @@
 """D5 (#13998): the Stage's registration, its 001..430 range and its answer rule over the real CLI view."""
+import hashlib
 import json
 import subprocess
+import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from warroom import prompts, refine
 from warroom.store import DROP_METHOD
 
 refine.stages()   # register every Stage in run order before importing single Stage modules
 from warroom import stage_d1, stage_d4, stage_d5   # noqa: E402
+from warroom.s3parallel import ParallelStage3   # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[3]
 
@@ -59,14 +63,40 @@ class D5Stage(unittest.TestCase):
         answer = "chunk 001\n```\nD 1 D5-01\nD 2 D5-3\nN 2-2\n```"
         text, warnings = rule.normalize_decisions(answer, "001", context)
         self.assertEqual((text, len(warnings)), ("chunk 001\nD 1 D5-01\nD 2 D5-3\nN 2\n", 2))
-        # `END` survives only as the end of the judgments; a record answer is joined, so it never carries it.
+        # `END` survives only as the end of the judgments.
         self.assertEqual(rule.normalize_decisions("chunk 001\n```\nN 1 2\nEND\n```", "001", context)[0],
                          "chunk 001\nN 1 2\nEND\n")
         self.assertEqual(rule.normalize_decisions("chunk 001\nN 1\nEND\nN 2", "001", context)[0], "chunk 001\nN 1\nN 2\n")
-        self.assertEqual(rule.normalize_decisions("chunk 001\nN 1 2\nEND", "001", {**context, "record": "w1"})[0],
-                         "chunk 001\nN 1 2\n")
+        # A record answer is joined unsaved: its D lines need `END` here.
+        record = {**context, "record": "w1"}
+        with self.assertRaises(refine.NoJudgment):
+            rule.normalize_decisions("chunk 001\nD 1 D5-01", "001", record)
+        self.assertEqual(rule.normalize_decisions("chunk 001\nD 1 D5-01\nEND", "001", record)[0],
+                         "chunk 001\nD 1 D5-01\nEND\n")
+        self.assertTrue(rule.correctable_rejection("D5 chunk 001 has D lines but no END line: the answer may be cut", "001"))
         self.assertTrue(rule.correctable_rejection("D5 chunk 001 keeps no representative for Sense 1 with D5-02", "001"))
         self.assertFalse(rule.correctable_rejection("D5 chunk 001 view changed since it was launched", "001"))
+
+    def test_record_answers_are_joined_under_one_end(self):
+        answers = {"001-w1": "chunk 001\nD 1 D5-01\nEND\n", "001-w3": "chunk 001\nN 2\n"}
+        with tempfile.TemporaryDirectory() as directory:
+            sup = mock.MagicMock()
+            sup._decisions = lambda _b, task: Path(directory) / f"{task}.txt"
+            kids = []
+            for task, text in [*answers.items(), ("001-w5", None)]:
+                response = {} if text is None else {"view_sha256": "v", "sha256": hashlib.sha256(text.encode()).hexdigest()}
+                if text is not None:
+                    (Path(directory) / f"{task}.txt").write_text(text, "utf-8")
+                kids.append({"task": task, "state": "POLICY" if text is None else "RESPONDED",
+                             "data": json.dumps({"response": response})})
+            parent = {"task": "001", "view_sha256": "v",
+                      "data": json.dumps({"split": {"records": ["w1", "w3", "w5"], "reason": "r", "run_id": 1}})}
+            ops = mock.MagicMock()
+            ops.read_chunk_by_number.return_value = ({"senses": []}, "", "v", False)
+            with mock.patch.object(refine, "ops", return_value=ops):
+                ParallelStage3._compose(sup, {"id": 1, "method": DROP_METHOD, "batch": "d5", "shard": "001", "producer": "p"},
+                                    parent, kids)
+            self.assertEqual((Path(directory) / "001.txt").read_text("utf-8"), "chunk 001\nD 1 D5-01\nN 2\nP w5\nEND\n")
 
     def test_prompts_and_pr_body(self):
         b = {"id": 1, "method": DROP_METHOD, "batch": "d5", "shard": "429", "branch": "d5-luna-429", "pr_number": 7,

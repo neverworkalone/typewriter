@@ -16,7 +16,7 @@ from .refine import NoJudgment, RefineError
 # The official save's refusals of what the answer itself says (`parseDecisionText` of `rules/d5.mjs`).
 _ANSWER_REFUSAL = (r"(?:has no verdict for Sense|has no judgment|judges (?:Sense|relation) \d+ more than once"
                    r"|names unknown (?:Sense|relation|record)|D must be|N names no Sense|has an unknown line"
-                   r"|keeps no representative)")
+                   r"|keeps no representative|has D lines but no END)")
 _D = re.compile(r"D\s+([1-9]\d*)\s+(D5-0[12])")
 _N = re.compile(r"N((?:\s+[1-9]\d*)+)")
 # A last line that says the answer was written to its end: the CLI settles a partial D list only with it.
@@ -24,6 +24,9 @@ _END = "END"
 
 
 class D5Rule(DropRule):
+    # A record answer keeps it until the chunk answer is composed, which closes the joined answer with one (#10047).
+    closing_line = _END
+
     def __init__(self, label: str):
         self.label = label
         self._LINE = {"D": _D, "N": _N}
@@ -106,15 +109,15 @@ class D5Rule(DropRule):
 
     def normalize_decisions(self, answer: str | None, chunk: str, context: dict) -> tuple[str, list[str]]:
         """Discard only lines without any digit (fences, headings); every other line stays for the CLI's strict save.
-        `END` stays only when no judgment line follows it, and never on a record answer (#10047), which is joined into
-        its chunk's answer. Explicit ascending `N` ranges within this view are expanded. No usable line is `NoJudgment`."""
+        `END` stays only when no judgment line follows it. A record answer (#10047) is joined into its chunk's answer
+        without a save of its own, so its `D` lines without `END` are no judgment here. Explicit ascending `N` ranges within this view are expanded. No usable line is `NoJudgment`."""
         if not isinstance(context, dict) or context.get("chunk") != chunk or not isinstance(context.get("senses"), list):
             raise RefineError(f"{self.label} decision context does not match chunk {chunk}")
         lines = self._lines(answer, chunk, NoJudgment)
         accepted, warnings = [], []
         numbers = {sense["n"] for sense in context["senses"]}
         judged = [line for line in lines[1:] if line == _END or re.search(r"\d", line)]
-        ended = bool(judged) and judged[-1] == _END and context.get("record") is None
+        ended = bool(judged) and judged[-1] == _END
         for line in lines[1:]:
             if line == _END:
                 continue
@@ -135,4 +138,6 @@ class D5Rule(DropRule):
             accepted.append(" ".join(parts))
         if not accepted:
             raise NoJudgment("유효한 D/N 판정이 없는 응답입니다")
+        if context.get("record") is not None and not ended and any(line.split()[0] == "D" for line in accepted):
+            raise NoJudgment("D 판정이 있는데 마지막 END 줄이 없어 잘렸을 수 있는 record 응답입니다")
         return "\n".join([f"chunk {chunk}", *accepted, *([_END] if ended else [])]) + "\n", warnings

@@ -62,7 +62,7 @@ async function answer(repo, { keep = false } = {}) {
   const relations = view.senses.flatMap((sense) => sense.relations);
   const n = (name) => relations.find((relation) => (relation.lemma ?? relation.text) === name).n;
   return { view, n, body: keep ? `chunk 001\nN ${view.senses.map((sense) => sense.n).join(' ')}\n`
-    : `chunk 001\nD ${n('웃음')} D5-02\nD ${n('비웃음')} D5-02\nD ${n('비웃다')} D5-02\nD ${n('헛웃음')} D5-02\nD ${n('기쁨')} D5-02\n` };
+    : `chunk 001\nD ${n('웃음')} D5-02\nD ${n('비웃음')} D5-02\nD ${n('비웃다')} D5-02\nD ${n('헛웃음')} D5-02\nD ${n('기쁨')} D5-02\nEND\n` };
 }
 
 test('D5 shows every approved direction of a Sense and refuses a partial or empty judgment', async (t) => {
@@ -81,6 +81,9 @@ test('D5 shows every approved direction of a Sense and refuses a partial or empt
     [`chunk 001\n${all}\nN 2\n`, /keeps no representative/u],
     ['chunk 001\nD 99 D5-01\nN 1 2\n', /unknown relation/u],
   ]) await assert.rejects(save(body), refusal);
+  // Every Sense shown, but no END: the D lists may be cut, so the save refuses and only the N Sense is kept.
+  const open = `chunk 001\nD ${n('웃음')} D5-02\nN 2\n`;
+  await assert.rejects(save(open), /has D lines but no END/u);
   // D lines come in any order, so only a closing END proves a D list whole, for a first answer and for a reply.
   const salvage = async (body, keep = null) => repo.cli('salvage-chunk', '--shard', '001', '--chunk', '001',
     '--expect-view-sha256', view.view_sha256, '--in', await repo.input('cut.txt', body),
@@ -101,6 +104,11 @@ test('D5 shows every approved direction of a Sense and refuses a partial or empt
   const many = { chunk: '001', senses: Array.from({ length: 12 }, (_, index) => ({ n: index + 1, relations: [] })) };
   assert.equal(salvageDecisions('chunk 001\nN 2 1\n', many).text, 'chunk 001\nN 2\nEND\n');
   assert.equal((await save(joined.text)).d5_02, 2);
+  // A closed answer is saved as it is, its P line included.
+  const other = await repository(t);
+  await other.cli('prepare', '--shard', '001');
+  const closed = await other.input('closed.txt', `chunk 001\nD ${n('웃음')} D5-02\nP w2\nEND\n`);
+  assert.equal((await other.cli('save-chunk', '--shard', '001', '--in', closed)).policy_skipped, 1);
 
   await repo.cli('prepare', '--shard', '430');
   assert.equal((await repo.cli('read-chunk', '--shard', '430', '--chunk', '001')).relation_count, 1);

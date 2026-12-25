@@ -63,7 +63,7 @@ export const usage = `Usage:
 SSS is 001..${LAST_SHARD}. A chunk answer is "chunk NNN" and then, for every shown Sense, either D lines or one N entry:
   D <relation number> <D5-01|D5-02>   drop that relation
   N <Sense number> [<Sense number>...]   keep the Sense's whole list
-and a last line "END". Partial recovery keeps a D list only from an answer that ends with it.
+and a last line "END". An answer with D lines and no END is refused; partial recovery then keeps only its N Senses.
 A Sense with a D5-02 keeps at least one relation. An amend delta is "amend" and then, for every Sense it changes,
 N <sense_id> or all of its D <sense_id> <D5-01|D5-02> <target sense_id | text> lines.`;
 
@@ -177,7 +177,7 @@ const keepsNone = (sense, codes) => codes.size === sense.relations.length && [..
  */
 export function parseDecisionText(text, view, checkpoint, { explicit = false } = {}) {
   if (typeof text !== 'string') fail(`${label} chunk decisions must be text`);
-  const lines = splitEnd(answerLines(text, view)).body;
+  const { body: lines, ended } = splitEnd(answerLines(text, view));
   if (!explicit && checkpoint.completed_chunks.includes(view.chunk)) fail(`${label} chunk ${view.chunk} is already saved`);
   if (!lines.length) fail(`${label} chunk ${view.chunk} has no judgment`);
   const at = `${label} chunk ${view.chunk}`;
@@ -222,6 +222,8 @@ export function parseDecisionText(text, view, checkpoint, { explicit = false } =
   if (missing.length) fail(`${at} has no verdict for Sense ${missing.slice(0, 20).join(', ')}`);
   const empty = view.senses.filter((sense) => drops.has(sense.n) && keepsNone(sense, drops.get(sense.n))).map((sense) => sense.n);
   if (empty.length) fail(`${at} keeps no representative for Sense ${empty.slice(0, 20).join(', ')} with D5-02`);
+  // A D list cut before its last line would silently keep the rest, so D lines count only in a closed answer.
+  if (drops.size && !ended) fail(`${at} has D lines but no END line: the answer may be cut`);
   const digest = viewDigest(view);
   const decisions = view.senses.map((sense) => {
     const codes = drops.get(sense.n);
