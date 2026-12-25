@@ -457,7 +457,7 @@
 {"id":"w24583","sid":"w24583-s1","tt":"사원증","tp":"association","rv":6}
 {"id":"w24583","sid":"w24583-s1","tid":"w509085","tsid":"w509085-s1","tp":"association","rv":4,"ver":1,"fm":["계약직"],"rfm":[]}
 {"id":"w24583","sid":"w24583-s1","tid":"w475895","tsid":"w475895-s1","tp":"near","rv":3,"ver":1,"fm":["입사"],"rfm":[]}
-{"id":"w24583","sid":"w24583-s1","tid":"w175114","tsid":"w175114-s1","tp":"association","rv":4,"ver":1,"fm":["생계"],"rfm":[]}
+{"id":"w24583","sid":"w24583-s1","tid":"w175114","tsid":"w175114-s1","tp":"association","rv":4,"ver":1,"fm":["생계"],"rfm":[],"hd":"r"}
 {"id":"w24583","sid":"w24583-s1","tid":"w491913","tsid":"w491913-s1","tp":"near","rv":2,"ver":1,"fm":["채용되다"],"rfm":[]}
 {"id":"w24583","sid":"w24583-s1","tid":"w279856","tsid":"w279856-s1","tp":"near","rv":3,"ver":1,"fm":["임용되다"],"rfm":[]}
 {"id":"w24583","sid":"w24583-s1","tid":"w493713","tsid":"w493713-s1","tp":"near","rv":2,"ver":1,"fm":["취직하다"],"rfm":[]}
@@ -479,7 +479,7 @@
 {"id":"w24584","sid":"w24584-s1","tid":"w453189","tsid":"w453189-s2","tp":"association","rv":4,"ver":1,"fm":["실업"],"rfm":[]}
 {"id":"w24584","sid":"w24584-s1","tid":"w503311","tsid":"w503311-s1","tp":"association","rv":4,"ver":1,"fm":["품삯"],"rfm":[]}
 {"id":"w24584","sid":"w24584-s1","tid":"w352213","tsid":"w352213-s1","tp":"association","rv":3,"ver":1,"fm":["품팔이"],"rfm":[],"hd":"f"}
-{"id":"w24584","sid":"w24584-s1","tid":"w175114","tsid":"w175114-s1","tp":"association","rv":5,"ver":1,"fm":["생계"],"rfm":[]}
+{"id":"w24584","sid":"w24584-s1","tid":"w175114","tsid":"w175114-s1","tp":"association","rv":5,"ver":1,"fm":["생계"],"rfm":[],"hd":"r"}
 {"id":"w24585","sid":"w24585-s1","tid":"w534230","tsid":"w534230-s1","tp":"association","rv":5,"ver":1,"fm":["알바"],"rfm":[]}
 {"id":"w24585","sid":"w24585-s1","tid":"w45627","tsid":"w45627-s1","tp":"association","rv":3,"ver":1,"fm":["근로계약"],"rfm":[],"hd":"r"}
 {"id":"w24585","sid":"w24585-s1","tid":"w473379","tsid":"w473379-s1","tp":"association","rv":4,"ver":1,"fm":["일자리"],"rfm":[],"hd":"f"}
@@ -3865,7 +3865,7 @@
 {"id":"w24869","sid":"w24869-s1","tid":"w155901","tsid":"w155901-s1","tp":"association","rv":2,"by":"p"}
 {"id":"w24610","sid":"w24610-s1","tid":"w158222","tsid":"w158222-s1","tp":"sensory","rv":3,"by":"p"}
 {"id":"w24708","sid":"w24708-s1","tid":"w169866","tsid":"w169866-s2","tp":"scene","rv":3,"by":"p"}
-{"id":"w25482","sid":"w25482-s1","tid":"w175180","tsid":"w175180-s1","tp":"near","rv":3,"by":"p"}
+{"id":"w25482","sid":"w25482-s1","tid":"w175180","tsid":"w175180-s1","tp":"near","rv":3,"by":"p","hd":"r"}
 {"id":"w24803","sid":"w24803-s1","tid":"w177374","tsid":"w177374-s1","tp":"association","rv":5,"by":"p"}
 {"id":"w25026","sid":"w25026-s1","tid":"w177408","tsid":"w177408-s1","tp":"near","rv":2,"by":"p"}
 {"id":"w25566","sid":"w25566-s1","tid":"w189666","tsid":"w189666-s1","tp":"association","rv":3,"by":"p"}
