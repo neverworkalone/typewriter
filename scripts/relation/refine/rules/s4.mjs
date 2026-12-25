@@ -18,7 +18,7 @@ import path from 'node:path';
 
 import { scanApprovedRelationFiles, validateScannedApprovedRelations } from '../../../build/authored-relations.mjs';
 import { ACTION_TARGET_POS, AdmissionVerifyError, normalizeCandidate, sameSpellingTargets, shardSenseIds } from '../../admission.mjs';
-import { ADMISSION_TYPES, exclusionKey, parseRelationJsonl, parseRelationJsonlLinesMatching } from '../../persisted-jsonl.mjs';
+import { ADMISSION_TYPES, exclusionKey, hiddenFrom, parseRelationJsonl, parseRelationJsonlLinesMatching } from '../../persisted-jsonl.mjs';
 import {
   addSpacingProblem, apply as polishApply, discardStaged, hasInternalSpace, installStaged, loadCanonical, PolishInputError, scanTouching,
   spacedTextOnly, SPACED_TEXT_REASON, stageText,
@@ -834,6 +834,7 @@ const parsedLines = (lines, relative) => (lines.length ? parseRelationJsonl(`${l
  * The Polish edits that take the base data files to the head data files, by relation key. Rows serialize
  * deterministically, so only the lines that differ between a file's base and head are parsed (#10171): an unchanged
  * line is an unchanged row. A key whose line changed, or moved to another file, is compared as rows.
+ * Besides `add`/`drop`/`set`, a changed search direction (#13998) is one `hide` or `show` op per direction.
  */
 export async function opsBetween(baseRead, headRead, files) {
   const gone = new Map();
@@ -843,6 +844,14 @@ export async function opsBetween(baseRead, headRead, files) {
     if (old.type !== row.type || old.relevance !== row.relevance) {
       ops.push({ op: 'set', source_sense_id: row.source_sense_id, ...rowTarget(row), type: row.type, relevance: row.relevance });
     }
+    if (old.hidden === row.hidden) return;
+    // #13998: a direction is named by the Sense whose search no longer shows the row, not by the row's stored order.
+    const was = hiddenFrom(old);
+    const now = hiddenFrom(row);
+    const direction = (op, from) => ({ op, source_sense_id: from,
+      target_sense_id: from === row.source_sense_id ? row.target_sense_id : row.source_sense_id });
+    for (const from of now) if (!was.has(from)) ops.push(direction('hide', from));
+    for (const from of was) if (!now.has(from)) ops.push(direction('show', from));
   };
   for (const relative of files.filter((file) => file.startsWith('data/relations/'))) {
     const before = lineSet(await baseRead(relative));
@@ -1040,10 +1049,13 @@ export async function verifyShards({ shard, root, base, head }) {
   return affectedShards(await opsBetween(state.baseRead, state.headRead, state.changed), canonical, shard);
 }
 
+const HIDDEN_SUFFIX = /,"hd":"[fr]"\}$/u;
+
 /**
- * True only when `after` is `before` with whole lines removed: every remaining line, blank lines included, is an
- * original line in the original order with no more copies than before (an order-preserving subsequence). A pure
- * deletion cannot create a new problem in the remaining rows, so its file needs no structural re-check (#10277).
+ * True only when `after` is `before` with whole lines removed or a direction hidden (`hd`, serialized last, added to an
+ * ID row): every remaining line, blank lines included, is an original line in the original order with no more copies
+ * than before (an order-preserving subsequence). Neither can create a new problem in the remaining rows, so its file
+ * needs no structural re-check (#10277, #13998).
  */
 export function pureDeletion(before, after) {
   if (after === null || after === '') return true;
@@ -1051,7 +1063,8 @@ export function pureDeletion(before, after) {
   const original = before.split('\n');
   let index = 0;
   for (const line of after.split('\n')) {
-    while (index < original.length && original[index] !== line) index += 1;
+    const shown = HIDDEN_SUFFIX.test(line) ? line.replace(HIDDEN_SUFFIX, '}') : line;
+    while (index < original.length && original[index] !== line && original[index] !== shown) index += 1;
     if (index === original.length) return false;
     index += 1;
   }
@@ -1074,6 +1087,9 @@ export async function verifyPlan({ shard, root, base, head, canonical }, cfg = S
     const problem = addSpacingProblem(op, canonical.index);
     return problem ? [`${keyText(opKey(op))}: added, but ${problem}`] : [];
   });
+  for (const op of ops.filter((edit) => edit.op === 'hide' || edit.op === 'show')) {
+    errors.push(`${keyText(opKey(op))}: a ${cfg.label} PR never changes a search direction (${op.op})`);
+  }
   const selection = await loadSelection(root, shard, canonical.rowsByShard.get(shard), cfg.label, cfg.decision);
   const forced = await spacedTextDrops(root, shard, selection.targets, state.baseRead);
   if (forced.length) {
@@ -1093,7 +1109,7 @@ export async function verifyPlan({ shard, root, base, head, canonical }, cfg = S
  */
 export async function structuralShards({ ops, changed, baseRead, headRead, canonical }) {
   const validated = new Set();
-  for (const op of ops.filter((edit) => edit.op !== 'drop')) {
+  for (const op of ops.filter((edit) => edit.op === 'add' || edit.op === 'set')) {
     for (const senseId of [op.source_sense_id, op.target_sense_id].filter(Boolean)) {
       const owner = canonical.shardOfSense.get(senseId);
       if (owner) validated.add(owner);

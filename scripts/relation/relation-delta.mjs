@@ -10,12 +10,17 @@
  *
  * For each key the delta changed (`base` → `ours`), the latest (`theirs`) value decides: still equal to `base` → the
  * delta applies; added, changed or removed since → the latest value is kept and the key is reported as a conflict.
+ * An ID Relation's hidden search directions (D5, #13998) merge apart from its content, per "from" Sense: a direction one
+ * side hid stays hidden, type/tier keep the latest-wins rule above, hiding both directions deletes the row, a delete of
+ * this delta beats a direction the latest data hid, and a row the latest data deleted is never restored.
+ *
  * Keys the delta did not change keep the latest value. Unchanged lines keep their exact bytes and order; added keys
  * are appended in the delta's order. The result is deterministic for the same three inputs.
  */
 import { normalizeCandidate } from './candidate-contract.mjs';
 import {
-  deserializeDropRow, deserializeRelationRow, exclusionKey, isExclusionRow, serializeDropRow, serializeRelationRow,
+  deserializeDropRow, deserializeRelationRow, exclusionKey, hiddenFrom, isExclusionRow, serializeDropRow, serializeRelationRow,
+  withHiddenFrom,
 } from './persisted-jsonl.mjs';
 
 const FAMILIES = new Set(['Relation', 'Drop']);
@@ -73,6 +78,15 @@ export function mergeJsonl({ base, ours, theirs, family, label = family, present
   for (const key of changed) {
     const latest = theirRows.get(key);
     if (sameValue(latest, ourRows.get(key))) continue;   // the latest data already has this exact change
+    const directed = family === 'Relation' ? mergeDirections(baseRows.get(key), ourRows.get(key), latest) : null;
+    if (directed) {
+      if (directed.conflict) conflicts.push(key);
+      if (!sameValue(latest, directed.entry)) {
+        take.set(key, directed.entry);
+        if (!directed.conflict) applied.push(key);
+      }
+      continue;
+    }
     // `present`: an added ID pair the latest data already stores in another file (#13330): the existing link wins.
     if (sameValue(latest, baseRows.get(key)) && !(present.has(key) && !baseRows.has(key))) {
       take.set(key, ourRows.get(key) ?? null);
@@ -109,6 +123,40 @@ export function mergeJsonl({ base, ours, theirs, family, label = family, present
   lines.push(...tail);
   if (!lines.length) return { text: theirs === null ? null : '', applied, conflicts, carried };
   return { text: `${lines.join('\n')}\n`, applied, conflicts, carried };
+}
+
+// ---- hidden search directions (D5 #13998) ------------------------------------------------------------------------
+
+const decodeEntry = (entry) => deserializeRelationRow(JSON.parse(entry.value));
+const entryOf = (row) => {
+  if (!row) return null;
+  const value = JSON.stringify(serializeRelationRow(row));
+  return { line: value, value };
+};
+const contentOf = (row) => JSON.stringify(serializeRelationRow(withHiddenFrom(row, new Set())));
+const sameSet = (left, right) => left.size === right.size && [...left].every((item) => right.has(item));
+
+/**
+ * The merge of one ID key whose hidden directions matter: `{ entry, conflict }` (`entry` null: the row is deleted), or
+ * null when no side hides a direction or the plain key rule decides (a text key, an added or latest-deleted row).
+ */
+function mergeDirections(base, ours, latest) {
+  if (!base || !latest) return null;
+  const rows = [base, ours, latest].map((entry) => (entry ? decodeEntry(entry) : null));
+  const [before, mine, theirs] = rows;
+  if ('text' in before || !rows.some((row) => row?.hidden)) return null;
+  const content = contentOf(before);
+  // Our delete beats a direction the latest data hid; a latest type/tier change keeps the latest row.
+  if (!mine) return { entry: contentOf(theirs) === content ? null : latest, conflict: contentOf(theirs) !== content };
+  const [b, o, t] = [before, mine, theirs].map(hiddenFrom);
+  const from = new Set([...b, ...o, ...t].filter((id) => (o.has(id) !== b.has(id) ? o.has(id) : t.has(id))));
+  const ourContent = contentOf(mine);
+  const latestContent = contentOf(theirs);
+  const chosen = latestContent === content ? mine : theirs;
+  const conflict = latestContent !== content && ourContent !== content && ourContent !== latestContent;
+  // The latest row's orientation is kept when its content wins, so an unchanged result keeps its bytes.
+  if (sameSet(from, t) && contentOf(chosen) === latestContent) return { entry: latest, conflict };
+  return { entry: entryOf(withHiddenFrom(chosen, from)), conflict };
 }
 
 // ---- Text -> ID conversions (D4 Link Repair #13330, an S4/S5 rebind) -----------------------------------------------

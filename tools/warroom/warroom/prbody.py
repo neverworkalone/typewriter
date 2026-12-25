@@ -21,6 +21,9 @@ D3_ISSUE_LINK = re.compile(rf"(?:#{D3_ISSUE}|issues/{D3_ISSUE})(?!\d)")
 D4_ISSUE = 13329   # the D4 standing execution directive: Link Repair of the shard's own text-only Relations
 D4_TITLE = re.compile(r"^\[D4/[^\]/\s]+\] (\d{3})$")
 D4_ISSUE_LINK = re.compile(rf"(?:#{D4_ISSUE}|issues/{D4_ISSUE})(?!\d)")
+D5_ISSUE = 13994   # the D5 standing execution directive: same-root related words
+D5_TITLE = re.compile(r"^\[D5/[^\]/\s]+\] (\d{3})$")
+D5_ISSUE_LINK = re.compile(rf"(?:#{D5_ISSUE}|issues/{D5_ISSUE})(?!\d)")
 S5_ISSUE = 12314   # the S5 standing production Issue: final Polish of confirmed Skip Senses with a value judgment
 S5_TITLE = re.compile(r"^\[S5/[^\]/\s]+\] (\d{3})$")
 S5_ISSUE_LINK = re.compile(rf"(?:#{S5_ISSUE}|issues/{S5_ISSUE})(?!\d)")
@@ -254,6 +257,41 @@ def d4_body(model: str, shard: str, *, result: dict, cost: str | None = None) ->
         f"- AI Tokens / Duration: {cost or '미측정'}",
     ]
     return "\n".join(lines + ["", f"Refs #{D4_ISSUE}"]) + "\n"
+
+
+def d5_summary(result: dict) -> str:
+    """The D5 counts of an apply result (#13998): Senses and shown direction relations by verdict."""
+    s = result.get("senses") if isinstance(result.get("senses"), dict) else {}
+    c = lambda name: _n(_count(s.get(name)))
+    return (f"Target Senses: {c('target_senses')}, direction relations {c('shown_relations')} "
+            f"(D5-01 DROP {c('d5_01')}, D5-02 DROP {c('d5_02')}, KEEP {c('kept')}; "
+            f"all-KEEP Senses {c('not_target')}, Policy Skip {c('policy_skipped')})")
+
+
+def d5_body(model: str, shard: str, *, result: dict, cost: str | None = None) -> str:
+    """The D5 PR body from the persisted apply result (#13998); missing members stay unmeasured. A D5 PR refers to the
+    standing directive and never closes it."""
+    done, total = _count(result.get("chunks_done")), _count(result.get("chunks_total"))
+    listed = lambda name: len(result[name]) if isinstance(result.get(name), list) else None
+    lines = [
+        "- Method: D5 same-root related words",
+        f"- Model: {model}",
+        f"- Shard: {shard}",
+        "- Scope: every approved direction relation of this shard's Senses (DROP or one-way hiding only)",
+        f"- Completed Chunks: {'미측정' if done is None or total is None else f'{done}/{total}'}",
+        f"- Incomplete Chunks: {_n(None if done is None or total is None else total - done)}",
+        f"- {d5_summary(result)}",
+        f"- Stored Rows Deleted: {_n(_count(result.get('deleted_rows')))}, "
+        f"Directions Hidden: {_n(_count(result.get('hidden_directions')))}, "
+        f"Already Applied (no change): {_n(_count(result.get('unchanged')))}",
+        f"- Possible Lost Representatives (not restored): {_n(_count(result.get('lost_representative_suspects')))}",
+        f"- Latest Approved Keys Kept (replay conflicts): {_n(listed('replay_conflicts'))}",
+        f"- Changed Files: {_n(listed('changed_files'))}",
+        "- Edit Apply: PASS",
+        "- D5 Judgment Verify: PASS",
+        f"- AI Tokens / Duration: {cost or '미측정'}",
+    ]
+    return "\n".join(lines + ["", f"Refs #{D5_ISSUE}"]) + "\n"
 
 
 def s5_sense_summary(result: dict) -> str:

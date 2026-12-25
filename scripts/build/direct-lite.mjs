@@ -65,7 +65,7 @@ function setMetadata(database, values) {
 /**
  * Write the authored ID and text relations into the private Base copy and prove, against the Base's own
  * `meaning_members` (not the projection's map), the contract the Full provenance tables prove: every approved ID row
- * reaches exactly one forward and one reverse entry whose Senses belong to the relation's source and target meanings,
+ * reaches exactly one entry per shown direction (forward and reverse, or one of them when it hides the other, D5) whose Senses belong to the relation's source and target meanings,
  * every kept relation has its kept contributor with matching origin/type/tier, deduplicated rows have the same
  * pair/type and no better tier, authored positions follow the STDICT ones, and every approved text row is kept or a
  * duplicate of a kept `(meaning, text, type)` with no better tier.
@@ -131,7 +131,7 @@ function writeAuthoredRelations(lite, { approved, authored, meanings, layout }) 
     }
   });
   for (let row = 0; row < seen.length; row += 1) {
-    if (seen[row] !== 3) throw sourceBoundError(`approved ID row ${row} does not reach both directions`);
+    if (seen[row] !== id.directions[row]) throw sourceBoundError(`approved ID row ${row} does not reach exactly its shown directions`);
   }
   const idDeduplicated = contributions - authored.relationCount;
 

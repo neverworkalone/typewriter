@@ -63,7 +63,7 @@ source and scope:
   shards, a confirmed Skip Sense that clearly fits a #10171 whole-Drop
   category is neither admitted nor kept as a source or exact ID target; see
   [relation-factory.md](relation-factory.md#확정-skip-전체-drop-선제-적용-10265).
-- **ID↔ID bidirectional exploration.** Authored exact links remain available both ways. Under #2446, every persisted ID row uses one source `tp`/`rv` judgment in both directions, including previously approved rows; **equal reverse values are required, not review defects**. Do not independently re-score reverse links or exempt historical approvals from the current storage contract. Preserve historical review evidence and STDICT relations; text-only has no reverse.
+- **ID↔ID bidirectional exploration.** Authored exact links remain available both ways, except that D5 (#13994) may hide one search direction of a same-root duplicate (`hd`, relation-factory.md §4-L). Under #2446, every persisted ID row uses one source `tp`/`rv` judgment in both directions, including previously approved rows; **equal reverse values are required, not review defects**. Do not independently re-score reverse links or exempt historical approvals from the current storage contract. Preserve historical review evidence and STDICT relations; text-only has no reverse.
 - **Headword-promotion candidates** are collected separately, never in the
   relation rows: `data/headword-candidates/pr-<PR number>.jsonl` in the
   Schema v1 defined in #838 (`term`, `meaning_hint`, `source_lemma`,

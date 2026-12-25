@@ -36,9 +36,9 @@ const idRow = (over = {}) => {
 const textRow = (over = {}) => ({ source_record_id: 'w001', source_sense_id: 'w001-s1', text: '새 말', type: 'scene', relevance: 4, ...over });
 // Two senses of w004 reach w002 with one pair/type (deduplication); w005 holds text duplicates across senses.
 const RELATIONS = {
-  '001': [idRow(), textRow(), idRow({ target_record_id: 'w002', target_sense_id: 'w002-s1', type: 'mood', relevance: 3 })],
+  '001': [idRow(), textRow(), idRow({ target_record_id: 'w002', target_sense_id: 'w002-s1', type: 'mood', relevance: 3, hidden: 'r' })],
   '002': [
-    idRow({ source_record_id: 'w004', source_sense_id: 'w004-s1', target_record_id: 'w002', target_sense_id: 'w002-s1', type: 'sensory', relevance: 5 }),
+    idRow({ source_record_id: 'w004', source_sense_id: 'w004-s1', target_record_id: 'w002', target_sense_id: 'w002-s1', type: 'sensory', relevance: 5, hidden: 'f' }),
     idRow({ source_record_id: 'w004', source_sense_id: 'w004-s2', target_record_id: 'w002', target_sense_id: 'w002-s1', type: 'sensory', relevance: 2 }),
     textRow({ source_record_id: 'w005', source_sense_id: 'w005-s1', text: '겹친 말', type: 'action', relevance: 6 }),
     textRow({ source_record_id: 'w005', source_sense_id: 'w005-s2', text: '겹친 말', type: 'action', relevance: 3 }),

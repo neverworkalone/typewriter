@@ -24,7 +24,7 @@ _PLACEHOLDER = re.compile(r"\{\{\s*([A-Za-z_]\w*)\s*\}\}")
 _MAINTAIN = {"issue", "branch"}
 _STAGE3 = {"shard", "branch", "chunk_id", "chunk_input", "session_note", "s3_policy_card"}   # a refinement chunk
 _STAGE3_FIX = {"pr", "head", "branch", "shard", "review_events", "session_note", "relation_path",
-               "drop_path", "source_context"}
+               "drop_path", "source_context", "s3_policy_card"}
 ALLOWED = {"m_fix": {"issue", "pr", "head", "branch", "review_events", "session_note"},
            "m": _MAINTAIN, "m_recovery": _MAINTAIN, "whole_drop_card": set(),
            "recovery": {"case_key", "case_facts"}}   # the Recovery lane's run contract (former recovery-desk brief)
@@ -123,7 +123,7 @@ def stage3_partial(chunk_id: str, view: str, *, note: str | None = None) -> str:
 
 def fix(b, events, resumed: bool, directory: Path | None = None, source_context: str = "",
         retry_note: str = "") -> str:
-    lines = []
+    lines, values_card = [], ""
     for e in events:
         loc = f" {e['path']}:{e.get('line')}" if e.get("path") else ""
         lines.append(f"--- {e['kind']} by {e['author']}{loc} [{e['key']}]\n{e['body']}\n")
@@ -139,12 +139,14 @@ def fix(b, events, resumed: bool, directory: Path | None = None, source_context:
         if retry_note:
             note += (" The Supervisor could not apply the previous submission and wrote nothing: "
                      f"{retry_note} Correct the judgment and write the response file again.")
+        if spec.fix_embeds_card:   # #13998: the review fix judges by the same card as the chunks
+            values_card = render(spec.policy_card, {"whole_drop_rule": _whole_drop_rule(directory)}, directory).rstrip()
     else:
         raise PromptError(f"{b['method']!r}의 리뷰 수정 프롬프트가 없습니다")
     values = {"pr": b["pr_number"], "head": b["head_sha"], "branch": b["branch"],
               "shard": b["shard"], "batch": b["batch"],
               "review_events": "\n".join(lines), "session_note": note,
-              "source_context": source_context}
+              "source_context": source_context, "s3_policy_card": values_card}
     if b["method"] == MAINTENANCE_METHOD:
         values["issue"] = b["batch"]
     if b["method"] in ("s3", "drop"):

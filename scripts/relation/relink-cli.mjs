@@ -161,6 +161,8 @@ export async function relink({ shard, corrections }, { root = REPOSITORY_DIRECTO
     const matches = compactRows.flatMap((compact, position) => compact !== null && rowIdentity(compact) === rowIdentity(correction.expected) ? [position] : []);
     if (matches.length === 0) errors.push(`${correction.at}: expected row ${correction.expected.sid} -> ${correction.expected.tsid} does not match any persisted row of shard ${shard} (stale or not an ID row)`);
     else if (matches.length > 1) errors.push(`${correction.at}: expected row matches ${matches.length} persisted rows; the target is ambiguous`);
+    // D5 (#13998): a rebuilt row would lose its hidden search direction.
+    else if (ownRows[matches[0]].hidden) errors.push(`${correction.at}: the row has a hidden search direction (hd); relink does not rebuild it`);
     else targets.set(matches[0], correction);
   }
   if (errors.length > 0) fail(errors);

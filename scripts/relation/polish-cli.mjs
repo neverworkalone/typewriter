@@ -45,8 +45,8 @@ import {
 import { listCanonicalShardFiles } from '../lib/canonical-shards.mjs';
 import { parseCandidateJsonl } from './candidate-contract.mjs';
 import {
-  deserializeDropRow, deserializeRelationRow, exclusionKey, isExclusionRow, parseDropExclusionJsonlLinesMatching,
-  parseDropJsonlLinesMatching, parseRelationJsonlLinesMatching, serializeDropRow, serializeRelationRow,
+  deserializeDropRow, deserializeRelationRow, exclusionKey, hiddenFrom, isExclusionRow, parseDropExclusionJsonlLinesMatching,
+  parseDropJsonlLinesMatching, parseRelationJsonlLinesMatching, serializeDropRow, serializeRelationRow, shownFrom, withHiddenFrom,
 } from './persisted-jsonl.mjs';
 import { writeFilesAtomically } from './refine/core.mjs';
 
@@ -57,6 +57,8 @@ const EDIT_KEYS = {
   add: ['op', 'reason', 'relevance', 'source_sense_id', 'type'],
   set: ['op', 'reason', 'relevance', 'source_sense_id', 'type'],
   drop: ['op', 'reason', 'source_sense_id'],
+  // D5 (#13998), Relation-only: hide the ID Relation's search direction from `source_sense_id` to `target_sense_id`.
+  hide: ['op', 'reason', 'source_sense_id'],
   deduplicate: ['op', 'reason', 'source_sense_id', 'drop_sha256', 'keep_sha256'],
 };
 const sha256 = (text) => createHash('sha256').update(text, 'utf8').digest('hex');
@@ -220,6 +222,8 @@ export async function show(options, root = REPOSITORY_DIRECTORY) {
           type: row.type,
           relevance: row.relevance,
           by: provenanceOf(row),
+          // D5 (#13998): whether a search of this Sense, or of the counterpart, no longer shows the Relation.
+          ...(row.hidden ? { hidden: shownFrom(row, senseId) ? 'counterpart' : 'this' } : {}),
           stored: `${file}:${line}`,
           row_sha256: sha256(JSON.stringify(serializeRelationRow(row))),
         };
@@ -242,7 +246,7 @@ function renderShow(result) {
     for (const link of sense.relations) {
       const target = link.text !== undefined ? `text ${JSON.stringify(link.text)}`
         : `${link.counterpart.sense_id}\t${link.counterpart.lemma}\t${link.counterpart.pos}\t${link.counterpart.gloss}`;
-      lines.push(`  R\t${link.type}\t${link.relevance}\t${link.direction}\t${target}\t${link.by}\t${link.stored}`);
+      lines.push(`  R\t${link.type}\t${link.relevance}\t${link.direction}\t${target}\t${link.by}\t${link.stored}${link.hidden ? `\thidden:${link.hidden}` : ''}`);
     }
     for (const exclusion of sense.polish_exclusions) {
       const target = exclusion.text !== undefined ? `text ${JSON.stringify(exclusion.text)}` : `${exclusion.counterpart.sense_id}\t${exclusion.counterpart.lemma}`;
@@ -283,6 +287,8 @@ function parseEdits(input, index, { allowEmpty = false } = {}) {
       if ('text' in row || ![edit.drop_sha256, edit.keep_sha256].every((hash) => /^[a-f0-9]{64}$/u.test(hash ?? ''))) {
         throw new PolishInputError(`${at}: deduplicate needs an ID pair and both exact row SHA-256 values`);
       }
+    } else if (edit.op === 'hide') {
+      if ('text' in row) throw new PolishInputError(`${at}: a text-only Relation has one direction; drop it`);
     } else if (edit.op !== 'drop') {
       if (!ADMISSION_TYPES.includes(edit.type)) throw new PolishInputError(`${at}: type must be one of ${ADMISSION_TYPES.join('/')}`);
       if (!Number.isInteger(edit.relevance) || edit.relevance < 1 || edit.relevance > 9) throw new PolishInputError(`${at}: relevance must be an integer 1..9`);
@@ -314,7 +320,7 @@ class FilePlan {
   async open(root, relative) {
     if (!this.files.has(relative)) {
       const text = this.lazy ? undefined : await this.reader(relative);
-      this.files.set(relative, { original: text, lines: this.lazy ? null : linesOf(text), removed: new Set(), replaced: new Map(), appended: [] });
+      this.files.set(relative, { original: text, lines: this.lazy ? null : linesOf(text), removed: new Set(), replaced: new Map(), hidden: new Set(), appended: [] });
     }
     return this.files.get(relative);
   }
@@ -481,6 +487,11 @@ export async function apply(input, { root = REPOSITORY_DIRECTORY, dryRun = false
     if (extra.length) throw new Error(`relation key ${edit.key.replaceAll('\u0000', '|')} is stored more than once (${[existing, ...extra].map((entry) => `${entry.file}:${entry.line}`).join(', ')})`);
     const exclusions = findExclusions(edit.key);
     const keyText = edit.key.replaceAll('\u0000', '|');
+    // D5 (#13998): an Add never "succeeds" on, or restores, a pair with a hidden search direction.
+    if (edit.op === 'add' && existing?.row.hidden) {
+      throw new PolishInputError(`edits[${edit.position}]: ${keyText} exists at ${existing.file}:${existing.line} with a hidden search direction (D5); an Add may not restore it — use set or drop`);
+    }
+    if (edit.op === 'hide' && !relationsOnly) throw new PolishInputError('hide is a Relation-only edit');
     if (edit.op === 'add' && existing && existing.row.type === edit.type && existing.row.relevance === edit.relevance) {
       results.push({ op: 'add', key: keyText, status: 'unchanged', stored: `${existing.file}:${existing.line}`, reason: edit.reason });
       continue;
@@ -506,6 +517,24 @@ export async function apply(input, { root = REPOSITORY_DIRECTORY, dryRun = false
     }
     if (!existing) throw new PolishInputError(`edits[${edit.position}]: no approved relation ${edit.key.replaceAll('\u0000', '|')} to ${edit.op}`);
     const relationFile = await plan.open(root, existing.file);
+    if (edit.op === 'hide') {
+      const from = hiddenFrom(existing.row);
+      if (from.has(edit.row.source_sense_id)) {
+        results.push({ op: 'hide', key: keyText, status: 'unchanged', stored: `${existing.file}:${existing.line}`, reason: edit.reason });
+        continue;
+      }
+      const row = withHiddenFrom(existing.row, from.add(edit.row.source_sense_id));
+      if (row) {
+        relationFile.replaced.set(existing.line, JSON.stringify(serializeRelationRow(row)));
+        relationFile.hidden.add(existing.line);
+        replacedRows.set(`${existing.file}\u0000${existing.line}`, row);
+      } else {
+        relationFile.removed.add(existing.line);
+        removedRows.push(existing.row);
+      }
+      results.push({ op: 'hide', key: keyText, stored: `${existing.file}:${existing.line}`, deleted: !row, reason: edit.reason });
+      continue;
+    }
     if (edit.op === 'set') {
       if (existing.row.type === edit.type && existing.row.relevance === edit.relevance) {
         results.push({ op: 'set', key: edit.key.replaceAll('\u0000', '|'), status: 'unchanged', stored: `${existing.file}:${existing.line}`, reason: edit.reason });
@@ -633,7 +662,8 @@ export async function apply(input, { root = REPOSITORY_DIRECTORY, dryRun = false
  */
 async function settleRelationsOnly({ root, plan, read, index, rowsByShard, before, replacedRows, addedRows, shardOfSense,
   dryRun, returnTexts, stage, results, affectedShards }) {
-  const dropsOnly = (edits) => edits.replaced.size === 0 && edits.appended.length === 0;
+  // A hidden direction (D5) adds only the serializer-checked `hd` to an unchanged row, so like a drop it needs no re-check.
+  const dropsOnly = (edits) => [...edits.replaced.keys()].every((line) => edits.hidden.has(line)) && edits.appended.length === 0;
   let after = null;   // built only if some changed file gains or retypes a row
   const context = () => {
     if (after) return after;

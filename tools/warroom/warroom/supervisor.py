@@ -1249,12 +1249,12 @@ class Supervisor:
             if occupied:
                 choice = refine.Choice("wait", note=f"{spec.label} 샤드 {occupied['shard']} 작업 점유")
             else:
-                # #10512: a Stage whose final shard is complete (`<id>_ok_<SHARDS>`: its merged-and-verified PR or its
+                # #10512: a Stage whose final shard is complete (`<id>_ok_<its last shard>`: its merged-and-verified PR or its
                 # official no-change completion, reachable only after every earlier shard in sequence) is skipped
                 # without any PR lookup; only the first unfinished Stage selects its next shard.
-                final, choice = f"{refine.SHARDS:03d}", refine.Choice("done")
+                choice = refine.Choice("done")
                 for spec in refine.stages(method):
-                    if self.store.get(spec.ok_key(final)):
+                    if self.store.get(spec.ok_key(spec.final_shard)):
                         continue
                     latest = self.gh.latest_refine_production(base, spec)
                     sha = self.git.fetch_base(base)
@@ -3799,7 +3799,7 @@ class Supervisor:
                 return False
             if self.store.get(refine.ops(b).ok_key(b["shard"])) == merge_sha:
                 return True
-            if refine.spec_for(b).cross_shard and b["shard"] != f"{refine.SHARDS:03d}":
+            if refine.spec_for(b).cross_shard and b["shard"] != refine.spec_for(b).final_shard:
                 # Owner decision (PR #11494): a merged shard's data is fixed by relation key whenever a defect is found,
                 # before publication, and the next shard's finalize verify (nearly every shard) and Deep CI find it; a
                 # blocking verify here only delays the next shard. The final shard, whose record completes the Stage

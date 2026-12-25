@@ -36,7 +36,7 @@ export function createDropCli(rule, moduleUrl) {
       if (![5, 7].includes(argv.length) || !shard || !/^[a-f0-9]{40}$/u.test(base ?? '') || (argv.length === 7) !== Boolean(judgments)) {
         fail(`verify requires --shard SSS --base <sha> [--judgments <worktree>]\n${rule.usage}`);
       }
-      assertShard(shard);
+      (rule.checkShard ?? assertShard)(shard);
       // The judgments worktree's HEAD is the PR head: after a squash merge its replay merges prove the keys a
       // relation-key replay kept at the latest value (#10338).
       const payload = await rule.verifyDecisions({ shard, root, base, head: gitHead(root),

@@ -218,6 +218,24 @@ test('an authored ID relation projects the persisted type/tier in both direction
   }
 });
 
+test('#13998 a hidden search direction is not projected; the other direction builds and validates', async () => {
+  for (const [hidden, expected] of [
+    ['f', { source_meaning_id: 'm003', target_meaning_id: 'm001', origin: 'typewriter-authored-reverse' }],
+    ['r', { source_meaning_id: 'm001', target_meaning_id: 'm003', origin: 'typewriter-authored' }],
+  ]) {
+    const built = await build([idRow({ hidden })]);
+    try {
+      const lite = new DatabaseSync(built.lite, { readOnly: true });
+      const rows = lite.prepare("SELECT source_meaning_id, target_meaning_id, origin FROM meaning_relations WHERE origin LIKE 'typewriter-authored%'").all().map((row) => ({ ...row }));
+      assert.deepEqual(rows, [expected]);
+      assert.doesNotThrow(() => validatePackagedDictionary(lite, { expectedSourceRevision: undefined }));
+      lite.close();
+    } finally {
+      await rm(built.directory, { recursive: true, force: true });
+    }
+  }
+});
+
 test('the same approved Relations reproduce the same relation rows', async () => {
   const rows = [textRow(), idRow()];
   const files = { '002': [idRow({ source_sense_id: 'w004-s2', source_record_id: 'w004', target_record_id: 'w002', target_sense_id: 'w002-s1', type: 'sensory', relevance: 3 })] };

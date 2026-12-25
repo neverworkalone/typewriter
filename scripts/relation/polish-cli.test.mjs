@@ -8,6 +8,8 @@ import test from 'node:test';
 import { prepareShard, loadShard, loadTouchingExclusions, verifyAccounting } from './admission.mjs';
 import { apply, installStaged, PolishInputError, show, stageText } from './polish-cli.mjs';
 import { parseDropJsonl, parseRelationJsonl } from './persisted-jsonl.mjs';
+import { opsBetween, pureDeletion } from './refine/rules/s4.mjs';
+import { mergeJsonl } from './relation-delta.mjs';
 
 const jsonl = (rows) => rows.map((row) => JSON.stringify(row)).join('\n') + (rows.length ? '\n' : '');
 const sense = (id, pos = 'noun') => ({ id, pos, gloss: `뜻:${id}.` });
@@ -335,4 +337,30 @@ test('#12401 a spaced Add is refused for every Polish caller; a Set keeps a spac
   await writeFile(path.join(root, 'data/relations/relation-001.jsonl'), jsonl([R_WAVE, R_STAR, spacedLink, spacedText, plainText]));
   await assert.rejects(apply({ edits: [{ op: 'set', source_sense_id: 'w1-s1', text: '깊은 밤', type: 'mood', relevance: 2, reason: 'x' }] },
     { ...options, scope: ['w1-s1'] }), /spaced text-only Relation; the CLI drops it/u);
+});
+
+test('#13998 hidden search directions: Relation-only hide, refused Add, and a per-direction merge', async (t) => {
+  const root = await repository(t);
+  const file = 'data/relations/relation-001.jsonl';
+  const hide = (source, target) => ({ op: 'hide', source_sense_id: source, target_sense_id: target, reason: '동일 어근 대표어 정리' });
+
+  await apply({ edits: [hide('w1-s1', 'w3-s1')] }, { root, relationsOnly: true });
+  assert.equal(await read(root, file), jsonl([{ ...R_WAVE, hd: 'f' }, R_STAR]), 'hd is written last; other rows keep their bytes');
+  await assert.rejects(() => apply({ edits: [{ op: 'add', source_sense_id: 'w1-s1', target_sense_id: 'w3-s1', type: 'scene', relevance: 4,
+    reason: '다시 추가' }] }, { root, relationsOnly: true }), /hidden/u);
+  await apply({ edits: [hide('w3-s1', 'w1-s1')] }, { root, relationsOnly: true });
+  assert.equal(await read(root, file), jsonl([R_STAR]), 'a row hidden in both directions is deleted');
+
+  const merge = (ours, theirs) => mergeJsonl({ base: jsonl([R_WAVE]), ours, theirs, family: 'Relation' }).text;
+  const forward = jsonl([{ ...R_WAVE, hd: 'f' }]);
+  const reverse = jsonl([{ ...R_WAVE, hd: 'r' }]);
+  assert.equal(merge(forward, reverse), '', 'independent DROPs of both directions delete the row');
+  assert.equal(merge(forward, jsonl([{ ...R_WAVE, rv: 5 }])), jsonl([{ ...R_WAVE, rv: 5, hd: 'f' }]));
+  assert.equal(merge('', reverse), '', 'a full delete beats a newly hidden direction');
+  assert.equal(merge(forward, ''), '', 'a latest delete is never restored');
+
+  assert.ok(pureDeletion(jsonl([R_WAVE, R_STAR]), jsonl([{ ...R_STAR, hd: 'r' }])));
+  const texts = (text) => async () => text;
+  assert.deepEqual(await opsBetween(texts(jsonl([R_WAVE])), texts(reverse), [file]),
+    [{ op: 'hide', source_sense_id: 'w3-s1', target_sense_id: 'w1-s1' }]);
 });

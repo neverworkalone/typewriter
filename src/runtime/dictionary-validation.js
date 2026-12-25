@@ -195,25 +195,15 @@ export function validatePackedStorage(database, layout) {
 
   const numbers = new Set(selectRows(database, 'SELECT id FROM meanings').map(({ id }) => meaningNumber(id)));
   if (layout.idCompression) {
-    const pairs = new Map();
     for (const { source, data } of selectRows(database, 'SELECT source, data FROM packed_meaning_relations')) {
       if (!numbers.has(Number(source))) throw new Error(`packed relation source ${source} is not a Meaning`);
       const seen = new Set();
-      const targets = new Set();
       for (const row of decodePackedRelations(data)) {
         if (!numbers.has(row.target) || row.target === Number(source)) throw new Error(`packed relation target ${row.target} of ${source} is invalid`);
         const key = `${row.target}:${row.type}`;
         if (seen.has(key)) throw new Error(`packed relations of ${source} repeat (target,type) ${key}`);
         seen.add(key);
-        targets.add(row.target);
         counts.idRelations += 1;
-      }
-      pairs.set(Number(source), targets);
-    }
-    // An authored relation is shown in both directions: each forward row needs some authored row back.
-    for (const [source, targets] of pairs) {
-      for (const target of targets) {
-        if (!pairs.get(target)?.has(source)) throw new Error(`packed authored relation ${source} -> ${target} has no reverse`);
       }
     }
   }
