@@ -350,7 +350,7 @@
 {"id":"w87825","sid":"w87825-s1","tid":"w36627","tsid":"w36627-s1","tp":"near","rv":3,"ver":1,"fm":["구박하다"],"rfm":[]}
 {"id":"w87830","sid":"w87830-s1","tid":"w403526","tsid":"w403526-s1","tp":"near","rv":3,"ver":1,"fm":["균열"],"rfm":[]}
 {"id":"w87830","sid":"w87830-s1","tid":"w498788","tsid":"w498788-s1","tp":"near","rv":4,"ver":1,"fm":["틈"],"rfm":[]}
-{"id":"w87830","sid":"w87830-s1","tid":"w180142","tsid":"w180142-s1","tp":"association","rv":6,"ver":1,"fm":["석공"],"rfm":[]}
+{"id":"w87830","sid":"w87830-s1","tid":"w180142","tsid":"w180142-s1","tp":"association","rv":6,"ver":1,"fm":["석공"],"rfm":[],"hd":"r"}
 {"id":"w87830","sid":"w87830-s1","tid":"w477098","tsid":"w477098-s1","tp":"association","rv":6,"ver":1,"fm":["정"],"rfm":[]}
 {"id":"w87830","sid":"w87830-s1","tid":"w430604","tsid":"w430604-s1","tp":"association","rv":3,"ver":1,"fm":["바위"],"rfm":[]}
 {"id":"w87830","sid":"w87830-s1","tid":"w457037","tsid":"w457037-s1","tp":"association","rv":3,"ver":1,"fm":["암석"],"rfm":[]}
@@ -1239,7 +1239,7 @@
 {"id":"w88018","sid":"w88018-s1","tid":"w159353","tsid":"w159353-s1","tp":"scene","rv":6,"ver":1,"fm":["비계"],"rfm":[],"hd":"r"}
 {"id":"w88018","sid":"w88018-s1","tid":"w314719","tsid":"w314719-s1","tp":"association","rv":5,"ver":1,"fm":["진척"],"rfm":[]}
 {"id":"w88019","sid":"w88019-s2","tid":"w413478","tsid":"w413478-s1","tp":"scene","rv":5,"ver":1,"fm":["동굴"],"rfm":[],"hd":"f"}
-{"id":"w88019","sid":"w88019-s2","tid":"w180747","tsid":"w180747-s1","tp":"scene","rv":5,"ver":1,"fm":["석굴"],"rfm":[]}
+{"id":"w88019","sid":"w88019-s2","tid":"w180747","tsid":"w180747-s1","tp":"scene","rv":5,"ver":1,"fm":["석굴"],"rfm":[],"hd":"r"}
 {"id":"w88019","sid":"w88019-s2","tid":"w501398","tsid":"w501398-s1","tp":"scene","rv":6,"ver":1,"fm":["협곡"],"rfm":[]}
 {"id":"w88019","sid":"w88019-s2","tid":"w403494","tsid":"w403494-s1","tp":"association","rv":4,"ver":1,"fm":["기암괴석"],"rfm":[]}
 {"id":"w88019","sid":"w88019-s2","tid":"w179268","tsid":"w179268-s1","tp":"association","rv":6,"ver":1,"fm":["석회암"],"rfm":[]}
@@ -1447,7 +1447,7 @@
 {"id":"w88072","sid":"w88072-s1","tid":"w474395","tsid":"w474395-s1","tp":"association","rv":7,"ver":1,"fm":["적석"],"rfm":[]}
 {"id":"w88072","sid":"w88072-s1","tid":"w393366","tsid":"w393366-s1","tp":"scene","rv":6,"ver":1,"fm":["고갯길"],"rfm":[]}
 {"id":"w88078","sid":"w88078-s1","tid":"w419227","tsid":"w419227-s1","tp":"association","rv":3,"ver":1,"fm":["마름질"],"rfm":[]}
-{"id":"w88078","sid":"w88078-s1","tid":"w180142","tsid":"w180142-s1","tp":"association","rv":5,"ver":1,"fm":["석공"],"rfm":[]}
+{"id":"w88078","sid":"w88078-s1","tid":"w180142","tsid":"w180142-s1","tp":"association","rv":5,"ver":1,"fm":["석공"],"rfm":[],"hd":"r"}
 {"id":"w88078","sid":"w88078-s1","tid":"w444032","tsid":"w444032-s1","tp":"association","rv":4,"ver":1,"fm":["석재"],"rfm":[]}
 {"id":"w88078","sid":"w88078-s1","tid":"w74157","tsid":"w74157-s1","tp":"association","rv":4,"ver":1,"fm":["다듬질"],"rfm":[]}
 {"id":"w88078","sid":"w88078-s1","tid":"w335413","tsid":"w335413-s1","tp":"association","rv":3,"ver":1,"fm":["치수"],"rfm":[]}
@@ -1469,7 +1469,7 @@
 {"id":"w88080","sid":"w88080-s1","tid":"w401231","tsid":"w401231-s1","tp":"scene","rv":7,"ver":1,"fm":["그늘"],"rfm":[]}
 {"id":"w88080","sid":"w88080-s2","tid":"w316526","tsid":"w316526-s1","tp":"near","rv":2,"ver":1,"fm":["채석장"],"rfm":[]}
 {"id":"w88080","sid":"w88080-s2","tid":"w444032","tsid":"w444032-s1","tp":"association","rv":3,"ver":1,"fm":["석재"],"rfm":[]}
-{"id":"w88080","sid":"w88080-s2","tid":"w180142","tsid":"w180142-s1","tp":"association","rv":5,"ver":1,"fm":["석공"],"rfm":[]}
+{"id":"w88080","sid":"w88080-s2","tid":"w180142","tsid":"w180142-s1","tp":"association","rv":5,"ver":1,"fm":["석공"],"rfm":[],"hd":"r"}
 {"id":"w88080","sid":"w88080-s2","tid":"w374120","tsid":"w374120-s1","tp":"association","rv":5,"ver":1,"fm":["화강암"],"rfm":[]}
 {"id":"w88080","sid":"w88080-s2","tid":"w135982","tsid":"w135982-s1","tp":"association","rv":4,"ver":1,"fm":["발파"],"rfm":[],"hd":"r"}
 {"id":"w88080","sid":"w88080-s2","tid":"w414077","tsid":"w414077-s1","tp":"association","rv":5,"ver":1,"fm":["대리석"],"rfm":[]}
@@ -2518,7 +2518,6 @@
 {"id":"w88464","sid":"w88464-s1","tid":"w422786","tsid":"w422786-s2","tp":"association","rv":5,"ver":1,"fm":["말"],"rfm":[]}
 {"id":"w88464","sid":"w88464-s1","tid":"w426598","tsid":"w426598-s2","tp":"near","rv":4,"ver":1,"fm":["박하다"],"rfm":[],"hd":"f"}
 {"id":"w88473","sid":"w88473-s1","tid":"w275441","tsid":"w275441-s1","tp":"scene","rv":4,"ver":1,"fm":["자갈길"],"rfm":[]}
-{"id":"w88473","sid":"w88473-s1","tid":"w180142","tsid":"w180142-s1","tp":"association","rv":6,"ver":1,"fm":["석공"],"rfm":[],"hd":"f"}
 {"id":"w88473","sid":"w88473-s1","tid":"w132425","tsid":"w132425-s1","tp":"association","rv":4,"ver":1,"fm":["박석"],"rfm":[],"hd":"r"}
 {"id":"w88473","sid":"w88473-s1","tid":"w397136","tsid":"w397136-s1","tp":"scene","rv":5,"ver":1,"fm":["골목길"],"rfm":[],"hd":"f"}
 {"id":"w88473","sid":"w88473-s1","tid":"w470899","tsid":"w470899-s2","tp":"association","rv":4,"ver":1,"fm":["자갈"],"rfm":[],"hd":"f"}
