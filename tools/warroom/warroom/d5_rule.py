@@ -19,6 +19,8 @@ _ANSWER_REFUSAL = (r"(?:has no verdict for Sense|has no judgment|judges (?:Sense
                    r"|keeps no representative)")
 _D = re.compile(r"D\s+([1-9]\d*)\s+(D5-0[12])")
 _N = re.compile(r"N((?:\s+[1-9]\d*)+)")
+# A last line that says the answer was written to its end: the CLI settles a partial D list only with it.
+_END = "END"
 
 
 class D5Rule(DropRule):
@@ -31,7 +33,8 @@ class D5Rule(DropRule):
 
     def decision_text(self, answer: str, chunk: str) -> str:
         lines = self._lines(answer, chunk, RefineError)
-        if len(lines) < 2 or any(not (_D.fullmatch(line) or _N.fullmatch(line)) for line in lines[1:]):
+        body = lines[:-1] if lines[-1] == _END else lines
+        if len(body) < 2 or any(not (_D.fullmatch(line) or _N.fullmatch(line)) for line in body[1:]):
             raise RefineError(f"{self.label} answer must contain only D and N lines")
         return "\n".join(lines) + "\n"
 
@@ -62,7 +65,7 @@ class D5Rule(DropRule):
                                             or any(s["record_id"] != record for s in senses)))):
             raise RefineError(f"{self.label} prepared view numbering does not match chunk {chunk}")
         return {"chunk": chunk, "sense_count": len(senses), "relation_count": len(relations), "senses": senses,
-                "relations": relations}
+                "relations": relations, "record": record}
 
     def validate_prompt_view(self, prompt_view, context: dict, total: int) -> None:
         """Fail closed unless the compact view binds to the same chunk, Senses and relations in order: `W` rows
@@ -103,13 +106,18 @@ class D5Rule(DropRule):
 
     def normalize_decisions(self, answer: str | None, chunk: str, context: dict) -> tuple[str, list[str]]:
         """Discard only lines without any digit (fences, headings); every other line stays for the CLI's strict save.
-        Explicit ascending `N` ranges within this view are expanded. No usable line is `NoJudgment`."""
+        `END` stays only when no judgment line follows it, and never on a record answer (#10047), which is joined into
+        its chunk's answer. Explicit ascending `N` ranges within this view are expanded. No usable line is `NoJudgment`."""
         if not isinstance(context, dict) or context.get("chunk") != chunk or not isinstance(context.get("senses"), list):
             raise RefineError(f"{self.label} decision context does not match chunk {chunk}")
         lines = self._lines(answer, chunk, NoJudgment)
         accepted, warnings = [], []
         numbers = {sense["n"] for sense in context["senses"]}
+        judged = [line for line in lines[1:] if line == _END or re.search(r"\d", line)]
+        ended = bool(judged) and judged[-1] == _END and context.get("record") is None
         for line in lines[1:]:
+            if line == _END:
+                continue
             if not re.search(r"\d", line):
                 warnings.append(f"판정이 아닌 줄 폐기: {line[:100]}")
                 continue
@@ -127,4 +135,4 @@ class D5Rule(DropRule):
             accepted.append(" ".join(parts))
         if not accepted:
             raise NoJudgment("유효한 D/N 판정이 없는 응답입니다")
-        return "\n".join([f"chunk {chunk}", *accepted]) + "\n", warnings
+        return "\n".join([f"chunk {chunk}", *accepted, *([_END] if ended else [])]) + "\n", warnings

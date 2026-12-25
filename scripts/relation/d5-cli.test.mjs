@@ -81,22 +81,26 @@ test('D5 shows every approved direction of a Sense and refuses a partial or empt
     [`chunk 001\n${all}\nN 2\n`, /keeps no representative/u],
     ['chunk 001\nD 99 D5-01\nN 1 2\n', /unknown relation/u],
   ]) await assert.rejects(save(body), refusal);
-  // A truncated answer settles only complete verdicts.
-  const salvage = async (body) => repo.cli('salvage-chunk', '--shard', '001', '--chunk', '001', '--expect-view-sha256', view.view_sha256,
-    '--in', await repo.input('cut.txt', body));
+  // D lines come in any order, so only a closing END proves a D list whole, for a first answer and for a reply.
+  const salvage = async (body, keep = null) => repo.cli('salvage-chunk', '--shard', '001', '--chunk', '001',
+    '--expect-view-sha256', view.view_sha256, '--in', await repo.input('cut.txt', body),
+    ...(keep === null ? [] : ['--keep', await repo.input('kept.txt', keep)]));
   const cut = await salvage(`chunk 001\nD ${n('웃음')} D5-02\n`);
-  assert.deepEqual([cut.text, cut.unresolved], ['chunk 001\n', [1, 2]]);
-  const whole = await salvage(`chunk 001\nN 2\nD ${n('웃음')} D5-02\n`);
-  // D lines come in any order, so an N after them proves no D list whole: that Sense is judged again.
-  assert.deepEqual([whole.text, whole.unresolved], ['chunk 001\nN 2\n', [1]]);
-  // The reply for the open Senses joins the settled verdicts with its D lines.
-  const joined = await repo.cli('salvage-chunk', '--shard', '001', '--chunk', '001', '--expect-view-sha256', view.view_sha256,
-    '--in', await repo.input('reply.txt', `chunk 001\nD ${n('웃음')} D5-02\nD ${n('비웃음')} D5-02\n`),
-    '--keep', await repo.input('kept.txt', whole.text));
-  assert.deepEqual([joined.text, joined.unresolved], [`chunk 001\nD ${n('웃음')} D5-02\nD ${n('비웃음')} D5-02\nN 2\n`, []]);
+  assert.deepEqual([cut.text, cut.unresolved], ['chunk 001\nEND\n', [1, 2]]);
+  const first = await salvage(`chunk 001\nD ${n('웃음')} D5-02\nN 2\n`);
+  assert.deepEqual([first.text, first.unresolved], ['chunk 001\nN 2\nEND\n', [1]]);
+  // The reply for Sense 1 stops before its second D line: nothing of Sense 1 is joined, and the save refuses.
+  const short = await salvage(`chunk 001\nD ${n('웃음')} D5-02\n`, first.text);
+  assert.deepEqual([short.text, short.unresolved], ['chunk 001\nN 2\nEND\n', [1]]);
+  await assert.rejects(save(short.text), /no verdict for Sense 1/u);
+  // The whole reply is joined and saved; its text settles the same again.
+  const joined = await salvage(`chunk 001\nD ${n('웃음')} D5-02\nD ${n('비웃음')} D5-02\nEND\n`, first.text);
+  assert.deepEqual([joined.text, joined.unresolved], [`chunk 001\nD ${n('웃음')} D5-02\nD ${n('비웃음')} D5-02\nN 2\nEND\n`, []]);
+  assert.equal((await salvage(joined.text)).text, joined.text);
   // An answer cut inside a Sense number settles nothing for the shorter number.
   const many = { chunk: '001', senses: Array.from({ length: 12 }, (_, index) => ({ n: index + 1, relations: [] })) };
-  assert.equal(salvageDecisions('chunk 001\nN 2 1\n', many).text, 'chunk 001\nN 2\n');
+  assert.equal(salvageDecisions('chunk 001\nN 2 1\n', many).text, 'chunk 001\nN 2\nEND\n');
+  assert.equal((await save(joined.text)).d5_02, 2);
 
   await repo.cli('prepare', '--shard', '430');
   assert.equal((await repo.cli('read-chunk', '--shard', '430', '--chunk', '001')).relation_count, 1);

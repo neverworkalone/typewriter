@@ -59,6 +59,12 @@ class D5Stage(unittest.TestCase):
         answer = "chunk 001\n```\nD 1 D5-01\nD 2 D5-3\nN 2-2\n```"
         text, warnings = rule.normalize_decisions(answer, "001", context)
         self.assertEqual((text, len(warnings)), ("chunk 001\nD 1 D5-01\nD 2 D5-3\nN 2\n", 2))
+        # `END` survives only as the end of the judgments; a record answer is joined, so it never carries it.
+        self.assertEqual(rule.normalize_decisions("chunk 001\n```\nN 1 2\nEND\n```", "001", context)[0],
+                         "chunk 001\nN 1 2\nEND\n")
+        self.assertEqual(rule.normalize_decisions("chunk 001\nN 1\nEND\nN 2", "001", context)[0], "chunk 001\nN 1\nN 2\n")
+        self.assertEqual(rule.normalize_decisions("chunk 001\nN 1 2\nEND", "001", {**context, "record": "w1"})[0],
+                         "chunk 001\nN 1 2\n")
         self.assertTrue(rule.correctable_rejection("D5 chunk 001 keeps no representative for Sense 1 with D5-02", "001"))
         self.assertFalse(rule.correctable_rejection("D5 chunk 001 view changed since it was launched", "001"))
 

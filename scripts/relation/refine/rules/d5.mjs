@@ -38,6 +38,7 @@ export function checkShard(shard) {
 
 const CODES = new Set(['D5-01', 'D5-02']);
 const VERDICTS = new Set(['D', 'N', 'P']);
+const END = 'END';
 const sha256 = (text) => (text === null ? null : createHash('sha256').update(text, 'utf8').digest('hex'));
 const keyOf = (row) => exclusionKey(row);
 const keyText = (key) => key.replaceAll('\u0000', '|');
@@ -62,6 +63,7 @@ export const usage = `Usage:
 SSS is 001..${LAST_SHARD}. A chunk answer is "chunk NNN" and then, for every shown Sense, either D lines or one N entry:
   D <relation number> <D5-01|D5-02>   drop that relation
   N <Sense number> [<Sense number>...]   keep the Sense's whole list
+and a last line "END". Partial recovery keeps a D list only from an answer that ends with it.
 A Sense with a D5-02 keeps at least one relation. An amend delta is "amend" and then, for every Sense it changes,
 N <sense_id> or all of its D <sense_id> <D5-01|D5-02> <target sense_id | text> lines.`;
 
@@ -160,6 +162,8 @@ const answerLines = (text, view) => {
   if (lines[0]?.split(/\s+/u).join(' ') !== `chunk ${view.chunk}`) fail(`decision input must begin with "chunk ${view.chunk}"`);
   return lines.slice(1);
 };
+/** A last line `END` says the answer was written to its end; it is no judgment. */
+const splitEnd = (lines) => (lines.at(-1) === END ? { body: lines.slice(0, -1), ended: true } : { body: lines, ended: false });
 
 const relationIndex = (view) => new Map(view.senses.flatMap((sense) => sense.relations.map((relation) => [String(relation.n), { sense, relation }])));
 const dropOf = (relation, code) => ('text' in relation ? { text: relation.text, code } : { to: relation.to, code });
@@ -173,7 +177,7 @@ const keepsNone = (sense, codes) => codes.size === sense.relations.length && [..
  */
 export function parseDecisionText(text, view, checkpoint, { explicit = false } = {}) {
   if (typeof text !== 'string') fail(`${label} chunk decisions must be text`);
-  const lines = answerLines(text, view);
+  const lines = splitEnd(answerLines(text, view)).body;
   if (!explicit && checkpoint.completed_chunks.includes(view.chunk)) fail(`${label} chunk ${view.chunk} is already saved`);
   if (!lines.length) fail(`${label} chunk ${view.chunk} has no judgment`);
   const at = `${label} chunk ${view.chunk}`;
@@ -232,7 +236,7 @@ export function parseDecisionText(text, view, checkpoint, { explicit = false } =
 
 /**
  * The verdicts of an answer by shown Sense number: `{ N, codes: relation n -> Set of codes }`. `complete` is false when
- * a line is not D/N grammar over shown numbers. `lastKeeps` are the Senses of an `N` line the answer ends in.
+ * a line is not D/N grammar over shown numbers. `lastKeeps` are the Senses of an `N` line the judgments end in.
  */
 function verdictLines(text, view) {
   const senses = new Map(view.senses.map((sense) => [String(sense.n), sense]));
@@ -240,7 +244,8 @@ function verdictLines(text, view) {
   const found = new Map(view.senses.map((sense) => [sense.n, { N: false, codes: new Map() }]));
   let complete = true;
   let lastKeeps = [];
-  for (const line of answerLines(text, view)) {
+  const { body, ended } = splitEnd(answerLines(text, view));
+  for (const line of body) {
     const drop = /^D\s+(\d+)\s+(D5-0[12])$/u.exec(line);
     lastKeeps = [];
     if (drop && relations.has(drop[1])) {
@@ -256,24 +261,24 @@ function verdictLines(text, view) {
       }
     } else complete = false;
   }
-  return { found, complete, lastKeeps };
+  return { found, complete, ended, lastKeeps };
 }
 
 const judged = (verdict) => Boolean(verdict && (verdict.N || verdict.codes.size));
 
 /**
- * The verdicts an answer settles for one prepared view. D lines come in any number and order, so a refused answer
- * never proves a Sense's D list whole: alone, it settles only `N` Senses, and a D Sense is judged again. With
- * `keepText` (the settled verdicts of the same view, which win) the answer is instead the reply for the other Senses:
- * its D lines are joined as they are, and the strict save stays the authority. Nothing is filled in.
+ * The verdicts an answer settles for one prepared view. D lines come in any number and order, so only an answer closed
+ * by `END` proves a Sense's D list whole: without it, a first answer and a reply alike settle `N` Senses only, and a D
+ * Sense is judged again. `keepText` holds the verdicts settled earlier on the same view: they win. Nothing is filled
+ * in; the strict save stays the authority.
  */
 export function salvageDecisions(text, view, keepText = null) {
   const kept = keepText === null ? null : verdictLines(keepText, view).found;
   const answered = verdictLines(text, view);
   // A cut answer may end inside a number: "N 1" cut from "N 12" settles nothing while Sense 12 is unanswered.
   const last = answered.lastKeeps.at(-1);
-  const cut = kept === null && view.senses.some(({ n }) => n !== last && String(n).startsWith(String(last))
-    && !judged(answered.found.get(n))) ? last : null;
+  const cut = !answered.ended && view.senses.some(({ n }) => n !== last && String(n).startsWith(String(last))
+    && !judged(answered.found.get(n)) && !judged(kept?.get(n))) ? last : null;
   const settled = [];
   const unresolved = [];
   const conflicts = [];
@@ -283,8 +288,8 @@ export function salvageDecisions(text, view, keepText = null) {
     const codes = new Map([...verdict.codes].map(([n, set]) => [n, [...set][0]]));
     const conflicting = (verdict.N && codes.size > 0) || [...verdict.codes.values()].some((set) => set.size > 1)
       || keepsNone(sense, codes);
-    const joined = kept !== null && codes.size > 0 && (judged(before) || answered.complete);
-    const whole = joined || (verdict.N && sense.n !== cut);
+    const listed = codes.size > 0 && (judged(before) || (answered.ended && answered.complete));
+    const whole = listed || (verdict.N && (judged(before) || sense.n !== cut));
     if (!conflicting && whole) settled.push({ sense, codes });
     else {
       unresolved.push(sense.n);
@@ -295,7 +300,8 @@ export function salvageDecisions(text, view, keepText = null) {
   for (const { codes } of settled) for (const [n, code] of codes) lines.push(`D ${n} ${code}`);
   const keeps = settled.filter(({ codes }) => !codes.size).map(({ sense }) => sense.n);
   if (keeps.length) lines.push(`N ${keeps.join(' ')}`);
-  return { text: `${lines.join('\n')}\n`, unresolved, conflicts };
+  // What is settled is whole, so a later read of this text settles it again.
+  return { text: `${[...lines, END].join('\n')}\n`, unresolved, conflicts };
 }
 
 // ---- kept judgments -------------------------------------------------------------------------------------------

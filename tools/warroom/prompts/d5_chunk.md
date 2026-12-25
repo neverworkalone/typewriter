@@ -15,12 +15,14 @@ chunk {{chunk_id}}
 D 2 D5-01
 D 5 D5-02
 N 2 3
+END
 ```
 
 - `D <relation number> <D5-01|D5-02>` drop that relation under that criterion. One line per relation.
 - `N <Sense number...>` nothing in these Senses' lists is dropped.
 - Every shown Sense has either `D` lines or appears exactly once in `N`, never both. A Sense with a `D5-02` keeps at least one relation.
 - List each number separately with spaces; do not write ranges. Always include the `chunk` header.
+- The last line is `END`, written only after every judgment.
 
 Check before answering that no shown Sense was skipped. A missing, repeated or unknown number refuses the whole answer; nothing is filled in. No prose, Markdown fences or other lines.
 
