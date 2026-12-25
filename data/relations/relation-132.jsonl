@@ -1332,7 +1332,7 @@
 {"id":"w177122","sid":"w177122-s1","tt":"브랜드파워","tp":"association","rv":6}
 {"id":"w177122","sid":"w177122-s1","tid":"w202881","tsid":"w202881-s1","tp":"association","rv":4,"ver":1,"fm":["시장 가치"],"rfm":[]}
 {"id":"w177122","sid":"w177122-s1","tid":"w474052","tsid":"w474052-s1","tp":"association","rv":5,"ver":1,"fm":["인기"],"rfm":[]}
-{"id":"w177122","sid":"w177122-s1","tid":"w111940","tsid":"w111940-s1","tp":"association","rv":5,"ver":1,"fm":["매출"],"rfm":[]}
+{"id":"w177122","sid":"w177122-s1","tid":"w111940","tsid":"w111940-s1","tp":"association","rv":5,"ver":1,"fm":["매출"],"rfm":[],"hd":"r"}
 {"id":"w177122","sid":"w177122-s1","tid":"w202863","tsid":"w202863-s2","tp":"association","rv":5,"ver":1,"fm":["시장"],"rfm":[]}
 {"id":"w177122","sid":"w177122-s1","tt":"브랜딩","tp":"association","rv":6}
 {"id":"w177122","sid":"w177122-s1","tid":"w384170","tsid":"w384170-s1","tp":"association","rv":5,"ver":1,"fm":["가격"],"rfm":[]}
@@ -2164,7 +2164,6 @@
 {"id":"w177416","sid":"w177416-s1","tid":"w37225","tsid":"w37225-s1","tp":"association","rv":5,"ver":1,"fm":["구두"],"rfm":[],"hd":"r"}
 {"id":"w177416","sid":"w177416-s1","tt":"족소지","tp":"near","rv":1}
 {"id":"w177416","sid":"w177416-s1","tid":"w177417","tsid":"w177417-s1","tp":"association","rv":2,"ver":1,"fm":["새끼발톱"],"rfm":["새끼발가락"]}
-{"id":"w177416","sid":"w177416-s1","tid":"w112654","tsid":"w112654-s1","tp":"association","rv":6,"ver":1,"fm":["맨발"],"rfm":[]}
 {"id":"w177416","sid":"w177416-s1","tt":"발가락지","tp":"association","rv":6}
 {"id":"w177416","sid":"w177416-s1","tid":"w124390","tsid":"w124390-s1","tp":"scene","rv":5,"ver":1,"fm":["문지방"],"rfm":[]}
 {"id":"w177416","sid":"w177416-s1","tid":"w229121","tsid":"w229121-s1","tp":"association","rv":4,"ver":1,"fm":["엄지발가락"],"rfm":[]}
@@ -2889,8 +2888,8 @@
 {"id":"w177685","sid":"w177685-s1","tid":"w502811","tsid":"w502811-s2","tp":"near","rv":3,"ver":1,"fm":["해치다"],"rfm":[]}
 {"id":"w177685","sid":"w177685-s1","tid":"w4584","tsid":"w4584-s1","tp":"association","rv":6,"ver":1,"fm":["간사하다"],"rfm":[]}
 {"id":"w177685","sid":"w177685-s1","tt":"뒷공작","tp":"association","rv":5}
-{"id":"w176520","sid":"w176520-s1","tid":"w112369","tsid":"w112369-s1","tp":"near","rv":2,"by":"p"}
-{"id":"w176522","sid":"w176522-s1","tid":"w112369","tsid":"w112369-s1","tp":"near","rv":2,"by":"p"}
+{"id":"w176520","sid":"w176520-s1","tid":"w112369","tsid":"w112369-s1","tp":"near","rv":2,"by":"p","hd":"r"}
+{"id":"w176522","sid":"w176522-s1","tid":"w112369","tsid":"w112369-s1","tp":"near","rv":2,"by":"p","hd":"r"}
 {"id":"w176520","sid":"w176520-s1","tid":"w114335","tsid":"w114335-s1","tp":"near","rv":1,"by":"p"}
 {"id":"w176522","sid":"w176522-s1","tid":"w114335","tsid":"w114335-s1","tp":"near","rv":1,"by":"p"}
 {"id":"w176903","sid":"w176903-s1","tid":"w119127","tsid":"w119127-s1","tp":"association","rv":5,"by":"p"}
