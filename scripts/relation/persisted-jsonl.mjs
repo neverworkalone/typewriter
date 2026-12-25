@@ -20,6 +20,12 @@ const LEGACY_RELATION_KEYS = new Set([
 ]);
 const LEGACY_DROP_KEYS = new Set(['source_record_id', 'source_sense_id', 'candidate', 'reason']);
 const keysOf = (value) => Object.keys(value).sort().join(',');
+// D5 (#13998): an ID row may hide one search direction: `hd:"f"` the forward one (sid -> tsid), `hd:"r"` the reverse one
+// (tsid -> sid). A row without it is shown both ways; a row hidden both ways is never stored (the row is deleted), and a
+// text-only row never carries it. In memory the field is `hidden`.
+export const HIDDEN_DIRECTIONS = Object.freeze(['f', 'r']);
+/** `row` without its optional direction state, for the exact key-set contracts. */
+const withoutHidden = (row) => { const { hidden, ...rest } = row; return rest; };
 const isPlainObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
 
 function assertCompactFields(row, expected, family, location) {
@@ -37,13 +43,17 @@ function assertCompactFields(row, expected, family, location) {
 /** Decode one compact persisted Relation into the descriptive in-memory contract. */
 export function deserializeRelationRow(row, location = 'Relation JSONL row') {
   if (!isPlainObject(row)) throw new Error(`${location} must be an object`);
+  const directed = Object.hasOwn(row, 'hd');
+  if (directed && !HIDDEN_DIRECTIONS.includes(row.hd)) throw new Error(`${location} hd must be "f" or "r"`);
   let keys = keysOf(row);
+  if (directed) keys = keys.split(',').filter((key) => key !== 'hd').join(',');
   const polish = keys === POLISH_RELATION_ID_KEYS || keys === POLISH_RELATION_TEXT_KEYS;
   if (polish) {
     if (row.by !== POLISH_MARKER) throw new Error(`${location} by must be ${JSON.stringify(POLISH_MARKER)} on a Relation`);
     keys = keys === POLISH_RELATION_ID_KEYS ? RELATION_ID_KEYS : RELATION_TEXT_KEYS;
   }
   if (keys === RELATION_TEXT_KEYS) {
+    if (directed) throw new Error(`${location} a text-only Relation has no hd`);
     return {
       source_record_id: row.id,
       source_sense_id: row.sid,
@@ -65,6 +75,7 @@ export function deserializeRelationRow(row, location = 'Relation JSONL row') {
       reverse_type: row.tp,
       reverse_relevance: row.rv,
       ...(polish ? { polish: true } : {}),
+      ...(directed ? { hidden: row.hd } : {}),
     };
     if (keys === ASSIGNED_RELATION_ID_KEYS) {
       relation.candidate_assignment_version = row.ver;
@@ -83,6 +94,10 @@ export function serializeRelationRow(row, location = 'Relation in-memory row') {
   const polish = Object.hasOwn(row, 'polish');
   if (polish && row.polish !== true) throw new Error(`${location} polish must be true when present`);
   const by = polish ? { by: POLISH_MARKER } : {};
+  const directed = Object.hasOwn(row, 'hidden');
+  if (directed && (Object.hasOwn(row, 'text') || !HIDDEN_DIRECTIONS.includes(row.hidden))) {
+    throw new Error(`${location} hidden must be "f" or "r" on an ID Relation`);
+  }
   if (Object.hasOwn(row, 'text')) {
     const expected = polish ? POLISH_TEXT_ROW_KEYS : TEXT_ROW_KEYS;
     if (keysOf(row) !== expected) throw new Error(`${location} must have exactly ${expected}`);
@@ -91,7 +106,7 @@ export function serializeRelationRow(row, location = 'Relation in-memory row') {
 
   const hasAssignment = Object.hasOwn(row, 'candidate_assignment_version');
   const expected = polish ? POLISH_ID_ROW_KEYS : hasAssignment ? ASSIGNED_ID_ROW_KEYS : LEGACY_ID_ROW_KEYS;
-  if (keysOf(row) !== expected) throw new Error(`${location} must have exactly ${expected}`);
+  if (keysOf(withoutHidden(row)) !== expected) throw new Error(`${location} must have exactly ${expected}`);
   if (row.reverse_type !== row.type || row.reverse_relevance !== row.relevance) {
     throw new Error(`${location} has legacy reverse judgments; restart or finish this Stage 2 Part at the compact schema boundary`);
   }
@@ -109,7 +124,7 @@ export function serializeRelationRow(row, location = 'Relation in-memory row') {
     compact.fm = row.candidate_forms;
     compact.rfm = row.reverse_candidate_forms;
   }
-  return { ...compact, ...by };
+  return { ...compact, ...by, ...(directed ? { hd: row.hidden } : {}) };
 }
 
 /** Decode one compact persisted Drop into the descriptive in-memory contract. */
@@ -252,12 +267,13 @@ export function relationRowShapeError(row, at) {
   if (!isPlainObject(row)) return `${at}: must be an object`;
   const isTextRow = 'text' in row;
   const assignedId = !isTextRow && Object.hasOwn(row, 'candidate_assignment_version');
+  const shape = isTextRow ? row : withoutHidden(row);
   if (Object.hasOwn(row, 'polish')) {
     const polishExpected = isTextRow ? POLISH_TEXT_ROW_KEYS : POLISH_ID_ROW_KEYS;
-    return keysOf(row) === polishExpected && row.polish === true ? undefined : `${at}: Polish Relation must have exactly ${polishExpected} with polish true`;
+    return keysOf(shape) === polishExpected && row.polish === true ? undefined : `${at}: Polish Relation must have exactly ${polishExpected} with polish true`;
   }
   const expected = isTextRow ? TEXT_ROW_KEYS : assignedId ? ASSIGNED_ID_ROW_KEYS : LEGACY_ID_ROW_KEYS;
-  if (keysOf(row) === expected) return undefined;
+  if (keysOf(shape) === expected) return undefined;
   return `${at}: must have exactly ${expected}${!isTextRow && !assignedId ? ` or ${ASSIGNED_ID_ROW_KEYS}` : ''}`;
 }
 
@@ -280,6 +296,7 @@ export function relationRowFieldErrors(row, at, { resolvesForm } = {}) {
   }
   if (!ADMISSION_TYPES.includes(row.reverse_type)) errors.push(`${at}: reverse_type ${JSON.stringify(row.reverse_type)} is not one of ${ADMISSION_TYPES.join('/')}`);
   if (!isTier(row.reverse_relevance)) errors.push(`${at}: reverse_relevance must be an integer 1..9`);
+  if (Object.hasOwn(row, 'hidden') && !HIDDEN_DIRECTIONS.includes(row.hidden)) errors.push(`${at}: hidden must be "f" or "r"`);
   if (row.reverse_type !== row.type || row.reverse_relevance !== row.relevance) {
     errors.push(`${at}: reverse_type and reverse_relevance must match type and relevance`);
   }
@@ -343,6 +360,24 @@ export const exclusionKey = (row) => ('text' in row
   : `i\u0000${[row.source_sense_id, row.target_sense_id].sort().join('\u0000')}`);
 /** The exclusion key a Relation would re-approve. */
 export const relationExclusionKey = (row) => exclusionKey(row);
+
+/** The source Senses whose search direction an ID row hides (orientation-independent: a set of "from" Senses). */
+export const hiddenFrom = (row) => new Set(!row?.hidden ? [] : [row.hidden === 'f' ? row.source_sense_id : row.target_sense_id]);
+
+/** True when the ID or text row is shown to a search of `senseId` (it is an end of the row). */
+export const shownFrom = (row, senseId) => (row.source_sense_id === senseId ? row.hidden !== 'f' : row.hidden !== 'r');
+
+/**
+ * `row` with exactly the directions of the `from` Senses hidden: the row itself without `hidden`, with one of them, or
+ * null when both are hidden (the row is deleted).
+ */
+export function withHiddenFrom(row, from) {
+  const forward = from.has(row.source_sense_id);
+  const reverse = from.has(row.target_sense_id);
+  if (forward && reverse) return null;
+  const shown = withoutHidden(row);
+  return forward || reverse ? { ...shown, hidden: forward ? 'f' : 'r' } : shown;
+}
 
 /** Duplicate keys shared by the official verifier and the data PR check: ID pairs (both directions), text and Drop. */
 export const relationPairKey = (sourceSense, targetRecord, targetSense) => `${sourceSense}\u0000${targetRecord}\u0000${targetSense}`;

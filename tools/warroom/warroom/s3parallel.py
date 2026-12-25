@@ -593,6 +593,7 @@ class ParallelStage3:
         if completed or sha != parent["view_sha256"]:
             return self._held(b, parent, data, f"[{chunk}] 거부된 청크가 이미 저장됐거나 view가 바뀌어 합성하지 않습니다")
         body, policy = [], []
+        closing, closed = getattr(refine.spec_for(b).rule, "closing_line", None), False
         for record, kid in zip(split["records"], kids):
             if kid["state"] == "POLICY":
                 policy.append((record, (_data(kid).get("policy") or {}).get("reason") or split["reason"]))
@@ -605,9 +606,12 @@ class ParallelStage3:
             if not response or hashlib.sha256(raw).hexdigest() != response.get("sha256") or response.get("view_sha256") != sha:
                 return self._held(b, parent, data, f"[{chunk}] record {record}의 보존 응답이 응답 identity와 달라 합성하지 않습니다")
             lines = [line.strip() for line in raw.decode("utf-8").splitlines() if line.strip()][1:]
+            if closing in lines:   # one closing line ends the joined answer, after the `P` line
+                lines, closed = [line for line in lines if line != closing], True
             if lines != ["none"]:
                 body.extend(lines)
         lines = [f"chunk {chunk}", *body] + ([f"P {' '.join(record for record, _ in policy)}"] if policy else [])
+        lines += [closing] if closed else []
         text = "\n".join(lines if len(lines) > 1 else [*lines, "none"]) + "\n"
         if policy:
             spec = refine.spec_for(b)

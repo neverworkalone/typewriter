@@ -332,6 +332,20 @@ D4([#13329](https://github.com/neverworkalone/typewriter/issues/13329))는 D3 �
 - **착수·운영:** D 라인에서 D3 최종 완료 뒤 001→428 순차. `assignments.d4`가 없으면 `assignments.d1`(모델·effort·permission_profile·fast)을 쓴다(`profile_fallback`). 하드코딩 모델은 없고 D1 설정은 바뀌지 않는다. 실생산은 오너 지시로 시작한다.
 - **PR·리뷰:** `[D4/<Model>] SSS`, `Refs #13329`(닫지 않는다), 자기 `relation-SSS.jsonl` 하나. 리뷰는 S4/S5와 같은 형식·기술 리뷰다(`docs/review/prompts/d4.md`). 리뷰 수정(FIXING)은 `amend` 문법 `L <source_sense_id> "<text>" <sense_id> [<원형>]`·`X …`·`K …`로 보존 판정을 고치고, base에서 전체 계획을 다시 계산해 checkpoint와 함께 설치한다.
 
+### 4-L. D5 — 동일 어근 관계어 제거 (#13994, #13998)
+
+D5([#13994](https://github.com/neverworkalone/typewriter/issues/13994), 구현 [#13998](https://github.com/neverworkalone/typewriter/issues/13998))는 D4 다음의 Drop 라인 단계다. 검색 Sense의 말의 결·연상 목록에서 명백한 어근 중복만 지운다. 판단 기준의 권위는 #13994(모델 카드 `tools/warroom/prompts/d5_policy_card.md`)다. 새 엔진은 없고 공용 Drop CLI·Refinement 코어(keyed, Cross-shard, Relation 전용, `keepDecisions`)에 규칙 `rules/d5.mjs`를 더했다.
+
+- **방향별 저장:** ID 행은 선택 필드 `hd`를 가질 수 있다(항상 마지막 필드). `"f"`는 `sid` 검색에서, `"r"`은 `tsid` 검색에서 이 관계를 숨긴다. 없으면 현행 양방향이다. 양방향이 모두 숨으면 행을 지우고, text-only 행에는 쓰지 않는다. 기존 행은 마이그레이션하지 않아 바이트가 바뀌지 않는다. Full·Lite는 보이는 방향만 투영한다.
+- **방향별 병합(§5-C):** `hd`는 방향별 3-way로, `tp`/`rv`는 기존 키 규칙으로 따로 합친다. 같은 pair의 `f`와 `r`이 동시에 생기면 행이 지워진다. 행 삭제는 상대가 더한 `hd`를 이기고, 최신 쪽이 지운 행은 되살리지 않는다. `relation:polish`의 `set`은 `hd`를 보존하고, `add`는 숨긴 방향이 있는 pair를 거부하며, `relink`는 `hd` 행을 거부한다. 방향 숨김은 Relation 전용 Polish의 `hide` op이다.
+- **대상:** selection p/s/e와 무관하게, 승인 관계가 실제로 노출되는 샤드의 모든 Sense. 자기 파일의 정방향·text와 모든 파일의 역방향을 보이고, 이미 숨긴 방향은 빼며, 공식 STDICT `direct/antonym`은 넣지 않는다. record를 나누지 않고 관계 350~500개 단위 청크를 만든다(Sense 하나의 목록은 나뉘지 않는다). 샤드는 우리말샘 429·430을 포함한 001~430이다(D1~D4·S4·S5의 001~428은 그대로).
+- **답:** `D <관계 번호> <D5-01|D5-02>`, `N <Sense 번호...>`, `P <record>`(Policy Skip). 보인 Sense마다 D 줄이 있거나 N에 정확히 한 번 있어야 한다. 누락·중복·모르는 번호·D와 N 동시, D5-02가 있는데 남는 관계가 없는 Sense는 답 전체를 거부한다. 암묵적 KEEP은 없다. D 줄은 순서가 자유라, 답은 마지막 줄 `END`로 판정의 끝을 표시하며 D 줄이 있는데 `END`가 없으면 저장을 거부한다(record 단위 응답은 합치기 전에 War Room이 확인한다). 부분 복구(첫 답과 재판정 응답 모두)는 `END`로 끝난 답의 D 목록만 보존하고, 없으면 `N` Sense만 보존해 D Sense를 다시 판정한다. 판정에 보인 표제어·품사·뜻풀이(대상 Sense 포함)가 현재 Canonical과 다르면 apply·amend·verify를 중단한다.
+- **적용:** D5-01은 ID 행 삭제(양방향), D5-02는 판정한 Sense에서 나가는 방향만 숨긴다. text-only는 둘 다 행 삭제다. 판정은 관계 키와 방향을 지목하므로 통합 replay(`apply --base`)도 최신 HEAD에 같은 계획을 적용한다: 지워진 행은 되살리지 않고 숨긴 방향은 유지하며, 판정 뒤 Type·Tier가 바뀐 행은 삭제하지 않고 최신 값을 보존해 충돌로 보고한다.
+- **verify(`d5-scope`):** 판정한 모든 키가 base 행에서 계획대로만 바뀌었고, 다른 키·Type·Tier·파일 변경이 없어야 한다. 최신 승인 키(replay 충돌, work base 뒤 master가 더한 키)는 base 값이어야 한다.
+- **집계·보고:** 대상 Sense, 방향별 관계 수, D5-01/D5-02, KEEP, Policy Skip, 삭제 행·숨긴 방향·이미 반영된 수, 보호한 충돌 키, 미완료 청크, 토큰·시간. D5-01로 지운 링크의 반대편 Sense가 D5-02를 가졌거나 이미 숨긴 방향이 있으면 "대표어 소실 의심"으로 센다(복원·차단하지 않는다).
+- **운영:** `d4_ok_428` 뒤 001→430 순차. 대상이 없으면 공식 무변경 완료다. `assignments.d5`가 없으면 `assignments.d1`을 쓴다. 001~429의 머지 후 verify 생략·최종 샤드 verify는 Cross-shard Stage의 기존 규칙과 같다. 실생산은 오너 지시로 시작한다.
+- **PR·리뷰:** `[D5/<Model>] SSS`, `Refs #13994`(닫지 않는다). 리뷰는 형식·기술 리뷰다(`docs/review/prompts/d5.md`). 리뷰 수정은 `amend` 문법 `N <sense_id>`·`D <sense_id> <D5-0x> <target sense_id | text>`로 Sense의 판정을 통째로 바꾸고 base에서 다시 계산한다.
+
 ## 5. Polish — 직접 Relation 편집과 동시 변경 (#8784, #8777)
 
 **Polish**는 오너가 지정한 단어의 현재 승인 Relation을 직접 Add/Drop/Set하는 상시 작업이다([#8777](https://github.com/neverworkalone/typewriter/issues/8777), `#8777 <단어> 진행해`). 새 Candidate를 만들거나 Stage 1/2를 다시 실행하지 않는다. 해당 단어·샤드의 Stage/배치가 미시작이든 진행 중이든 완료든 관계없이 실행한다. 편집 기준은 [relation-editorial-policy.md](relation-editorial-policy.md)와 같다. 공식 `direct/antonym`, Canonical, 생성 SQLite는 수정하지 않는다.
@@ -447,7 +461,7 @@ S4·S5·Polish·D3·D4가 같은 정의(`hasInternalSpace`, `spacedTextOnly`, `a
 - ID 행 하나 → `meaning_relations` 두 행: 정방향과 역방향 모두 같은 저장 `tp`/`rv`를 사용한다. 둘 다 기존 `source_meaning_id` 조회·정렬 경로와 `idx_meaning_relations_target`를 그대로 쓰며, 같은 한 쌍은 한 행에서만 만들어져 중복 투영되지 않는다. 같은 두 meaning·같은 type에 여러 sense가 닿으면 가장 앞선 Tier 하나만 남긴다.
 - text-only 행 → `meaning_text_relations`(Full/Lite 공통). 결과에는 텍스트로만 나오고 target이 없어 클릭·역방향이 생기지 않는다.
 - authored 행은 STDICT `note` 대신 빈 note를 가지며 `direct/antonym`을 쓸 수 없다. 기존 STDICT 관계와 같은 쌍·type이면 조용히 병합하지 않고 빌드가 실패한다.
-- Full에는 승인 파일 샤드·행 번호와 Canonical sense를 묶는 `meaning_relation_authored_sources`가 있고 Lite에는 싣지 않는다. 빌드 검증이 쌍 존재, 출처 존재, sense→meaning 결속을 확인한다. SQLite 스키마 버전 11.
+- Full에는 승인 파일 샤드·행 번호와 Canonical sense를 묶는 `meaning_relation_authored_sources`가 있고 Lite에는 싣지 않는다. 숨긴 방향(`hd`, §4-L)은 투영하지 않는다. Direct Lite 빌드가 행마다 보여야 할 방향만 투영됐는지 확인하고, 제품 DB 검증은 출처 존재와 sense→meaning 결속을 확인한다(authored 역방향 쌍은 요구하지 않는다). SQLite 스키마 버전 11.
 
 **PR CI (#5807):** 순수 Stage 1 Candidate PR과 Stage 2/3 Relation/Drop PR은 변경 경로와 허용된 변경 범위만 검사하고 데이터 내용은 읽지 않는다([development.md](development.md#continuous-integration) 참고). 정확한 Sense 결속, 교차 샤드 충돌, 후보 accounting은 생산 CLI가 저장 전에 지킨다. 누적 데이터의 저장 계약과 구조적 무결성은 Deep CI가 전수 확인한다(Relation: `approved-relations`. Drop·Candidate 전수 검사는 #13995에서 제거했다). 후보 accounting은 Deep CI 대상이 아니다.
 

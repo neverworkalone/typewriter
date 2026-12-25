@@ -26,7 +26,7 @@ from typing import Callable
 SHARDS = 428
 # Refinement Stage modules in run order — the single registration entry point. Each Stage names its line
 # (`RefineSpec.method`): the Refinement line runs S4, S5 (#12318), ...; the Drop line (#10171) runs D1, D2 (#11943), D3 (#12318), ...
-STAGE_MODULES = ("stage4", "stage5", "stage_d1", "stage_d2", "stage_d3", "stage_d4")
+STAGE_MODULES = ("stage4", "stage5", "stage_d1", "stage_d2", "stage_d3", "stage_d4", "stage_d5")
 RESERVED_ROLES = ("maintainer", "recovery")   # assignment roles that are not refinement Stages
 
 
@@ -111,6 +111,14 @@ class RefineSpec:
     gate_waits: bool = False
     # #13330: (runs) -> the PR body's cost line; None: `prbody.run_cost` (total tokens / minutes).
     cost_report: Callable | None = None
+    # #13998: the last shard of this Stage (D5 also covers the opendict shards 429 and 430).
+    shards: int = SHARDS
+    # #13998: the fix prompt embeds the policy card (`{{s3_policy_card}}`).
+    fix_embeds_card: bool = False
+
+    @property
+    def final_shard(self) -> str:
+        return f"{self.shards:03d}"
 
     def title_for(self, model: str, shard: str) -> str:
         return f"[{self.short}/{model}] {shard}"
@@ -326,11 +334,11 @@ class RefineOps:
         spec, label = self.spec, self.spec.label
         previous = int(spec.title.fullmatch(latest_pr["title"]).group(1)) if latest_pr else 0
         # A no-change completion has no PR: continue over the contiguous recorded ones after the last merged shard.
-        while spec.no_change_complete and previous < SHARDS and kv.get(spec.nochange_key(f"{previous + 1:03d}")):
+        while spec.no_change_complete and previous < spec.shards and kv.get(spec.nochange_key(f"{previous + 1:03d}")):
             previous += 1
-        if previous >= SHARDS:
+        if previous >= spec.shards:
             # #10512: a merged last PR alone is not completion; the final shard's recorded completion is.
-            final = f"{SHARDS:03d}"
+            final = spec.final_shard
             if not kv.get(spec.ok_key(final)):
                 return Choice("unready", note=f"{label} 최종 샤드 {final} 완료 기록 없음 / 실행 종료")
             return Choice("done", note=f"{label} 전체 샤드 생산이 완료되었습니다.")

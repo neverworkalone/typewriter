@@ -274,6 +274,8 @@ const referenceRun = new AsyncLocalStorage();
  */
 export function createRefineCli(rule) {
   const { label } = rule;
+  // The Stage line's shard range is 001..428; a rule whose scope is wider names its own check (D5: 001..430, #13998).
+  const checkShard = rule.checkShard ?? assertShard;
   const decisionKey = (decision) => JSON.stringify(rule.decisionIdentity(decision));
   const orderDecisions = (decisions) => (rule.keyed
     ? [...decisions].sort((a, b) => a.chunk.localeCompare(b.chunk) || decisionKey(a).localeCompare(decisionKey(b)))
@@ -347,7 +349,7 @@ export function createRefineCli(rule) {
   }
 
   async function loadRelationContext(shard, root, { relationText } = {}) {
-    const loaded = await loadShard(shard, root, { candidates: false });
+    const loaded = await loadShard(shard, root, { candidates: false, checkShard });
     const relationFile = RELATION_PATH(shard, root);
     const ownRelations = relationText === undefined ? await loadOptionalRelationJsonl(relationFile)
       : parseRelationJsonl(relationText, path.basename(relationFile));
@@ -446,7 +448,7 @@ export function createRefineCli(rule) {
   }
 
   async function prepare(shard, root, scope = null) {
-    assertShard(shard);
+    checkShard(shard);
     const checkpointPath = CHECKPOINT_PATH(shard, root, scope);
     if (existsSync(checkpointPath)) {
       const checkpoint = await loadCheckpoint(shard, root, scope);
@@ -759,7 +761,7 @@ export function createRefineCli(rule) {
   }
 
   async function reportEdits(shard, root) {
-    assertShard(shard);
+    checkShard(shard);
     gitHead(root);
     if (rule.keyed) return { shard, ...await rule.reportWorktree({ shard, root, saved: savedDecisions(shard, root) }) };
     const diff = await parseDiffRows(root, shard);
@@ -808,7 +810,7 @@ export function createRefineCli(rule) {
 
   /** The decisions a refinement PR made, recovered from its own Git diff: the PR is its own state, there is no ledger. */
   async function listDecisions(shard, root, base, senses = null) {
-    assertShard(shard);
+    checkShard(shard);
     if (rule.keyed) return rule.listDecisions({ shard, root, base, head: prRevisions(shard, root, base), senses, saved: savedDecisions(shard, root) });
     const state = prState(shard, root, base);
     const { index } = await loadShard(shard, root);
@@ -829,7 +831,7 @@ export function createRefineCli(rule) {
    * same delta after an interruption reaches the same bytes; the receipt carries the sha256 of each file it set.
    */
   async function amendDecisions(shard, root, base, inputPath) {
-    assertShard(shard);
+    checkShard(shard);
     if (rule.keyed) {
       const head = prRevisions(shard, root, base);
       const input = path.isAbsolute(inputPath) ? inputPath : path.resolve(root, inputPath);
@@ -890,7 +892,7 @@ export function createRefineCli(rule) {
       if (options[key] !== null) fail(`${flag} may be supplied only once`);
       options[key] = value;
     }
-    assertShard(options.shard);
+    checkShard(options.shard);
     if (command === 'salvage-chunk' && (options.chunk === null || options.expect === null || options.input === null)) {
       fail(`salvage-chunk requires --chunk, --in and --expect-view-sha256\n${rule.usage}`);
     }

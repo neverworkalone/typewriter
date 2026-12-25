@@ -227,6 +227,16 @@ const RAW_CI_CATEGORIES = Object.freeze({
           'scripts/relation/persisted-jsonl.mjs',
         ]),
       },
+      affectedTestCheck('scripts/relation/d5-cli.test.mjs', 'Test D5 same-root judgments, one-way hiding, verify, amend and replay', [
+        'scripts/relation/d5-cli.mjs',
+        'scripts/relation/refine/core.mjs',
+        'scripts/relation/refine/drop-cli.mjs',
+        'scripts/relation/refine/rules/d5.mjs',
+        'scripts/relation/refine/rules/s4.mjs',
+        'scripts/relation/polish-cli.mjs',
+        'scripts/relation/relation-delta.mjs',
+        'scripts/relation/persisted-jsonl.mjs',
+      ]),
       affectedTestCheck('tests/relation-relevance.test.mjs', 'Test exploratory relation relevance contract', [
         'scripts/build/dictionary.mjs',
         'scripts/build/query.mjs',

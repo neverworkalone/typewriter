@@ -110,12 +110,13 @@ test('meaning relation provenance: valid mapping passes; deleted, mis-bound and 
         VALUES ('m002', 50, 0, 'forward', 'w002-s1', 'w003-s1', '001', 1),
                ('m003', 50, 0, 'reverse', 'w002-s1', 'w003-s1', '001', 1);
     `)), {});
-    // An authored row without its pair or without approved-file provenance is a violation.
+    // An authored row without approved-file provenance is a violation. Without its reverse row it is not: a hidden
+    // search direction leaves a one-way link (#13998), and the build's per-row direction check covers the pair.
     await copyFile(good, copy('authored-unpaired.sqlite'));
     assert.deepEqual(violations(copy('authored-unpaired.sqlite'), (db) => db.exec(
       "INSERT INTO meaning_relations (source_meaning_id, position, target_meaning_id, type, note, relevance, origin) "
       + "VALUES ('m002', 50, 'm003', 'near', '', 3, 'typewriter-authored')",
-    )), { authored_relation_without_pair: 1, authored_relation_without_provenance: 1 });
+    )), { authored_relation_without_provenance: 1 });
     await copyFile(good, copy('origin.sqlite'));
     assert.throws(() => violations(copy('origin.sqlite'), (db) => db.exec(
       "UPDATE meaning_relations SET origin = 'other' WHERE source_meaning_id = 'm001' AND position = 0",

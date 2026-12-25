@@ -10,8 +10,8 @@ import { deserializeRelationRow, isText, relationTextKey } from '../relation/per
 /**
  * Approved Relations JSONL (Issue #928) -> product meaning relations.
  *
- * Invariant: every approved ID relation becomes exactly two navigable rows, both using the one persisted type/tier, each
- * in the same `meaning_relations` table and index path as every other
+ * Invariant: every approved ID relation becomes exactly two navigable rows (one when the row hides a search direction,
+ * D5 #13998), both using the one persisted type/tier, each in the same `meaning_relations` table and index path as every other
  * relation; every text-only relation becomes one non-navigable `meaning_text_relations` row with no reverse. Candidate
  * and Drop files are never read. A row that duplicates an existing STDICT-derived relation of the same pair and type
  * fails the build instead of being silently merged.
@@ -156,6 +156,8 @@ export async function scanApprovedRelationFiles(files, { collect = false } = {})
   const id = collect ? {
     source: new Column(Int32Array), target: new Column(Int32Array), type: new Column(Uint16Array),
     relevance: new Column(Uint8Array), file: new Column(Uint16Array), line: new Column(Int32Array),
+    // The row's directions that are projected: 1 forward, 2 reverse, 3 both (D5 #13998 hides one).
+    directions: new Column(Uint8Array),
   } : null;
   const text = collect ? {
     source: new Column(Int32Array), values: [], type: new Column(Uint16Array),
@@ -197,6 +199,7 @@ export async function scanApprovedRelationFiles(files, { collect = false } = {})
         id.relevance.push(row.relevance);
         id.file.push(fileNumber);
         id.line.push(line);
+        id.directions.push(row.hidden === 'f' ? 2 : row.hidden === 'r' ? 1 : 3);
       }
     }
   }
@@ -353,20 +356,24 @@ export function projectAuthoredRelations({ approved, meanings, existing }) {
   const entryTarget = (entry) => meaningOfSense[(entry & 1) === 0 ? id.target[entry >> 1] : id.source[entry >> 1]];
   const groupStarts = new Int32Array(meanings.length + 1);
   for (let row = 0; row < rowCount; row += 1) {
-    groupStarts[meaningOfSense[id.source[row]] + 1] += 1;
-    groupStarts[meaningOfSense[id.target[row]] + 1] += 1;
+    if (id.directions[row] & 1) groupStarts[meaningOfSense[id.source[row]] + 1] += 1;
+    if (id.directions[row] & 2) groupStarts[meaningOfSense[id.target[row]] + 1] += 1;
   }
   for (let meaning = 1; meaning <= meanings.length; meaning += 1) groupStarts[meaning] += groupStarts[meaning - 1];
   const cursor = groupStarts.slice(0, meanings.length);
-  const grouped = new Int32Array(rowCount * 2);
+  const grouped = new Int32Array(groupStarts[meanings.length]);
   for (const row of tierRows) {
     // Forward before reverse within one row.
-    const forward = meaningOfSense[id.source[row]];
-    grouped[cursor[forward]] = row * 2;
-    cursor[forward] += 1;
-    const reverse = meaningOfSense[id.target[row]];
-    grouped[cursor[reverse]] = row * 2 + 1;
-    cursor[reverse] += 1;
+    if (id.directions[row] & 1) {
+      const forward = meaningOfSense[id.source[row]];
+      grouped[cursor[forward]] = row * 2;
+      cursor[forward] += 1;
+    }
+    if (id.directions[row] & 2) {
+      const reverse = meaningOfSense[id.target[row]];
+      grouped[cursor[reverse]] = row * 2 + 1;
+      cursor[reverse] += 1;
+    }
   }
 
   const relationPosition = new Int32Array(rowCount * 2);

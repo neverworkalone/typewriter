@@ -233,7 +233,7 @@ class GhClient:
                 or (head.get("repo") or {}).get("full_name", "").lower() != self.repo.lower()
                 or not match or not branch or match.group(2) != branch.group(2)
                 or (match.group(1) and match.group(1).lower() != branch.group(1).lower())
-                or not 1 <= int(match.group(2)) <= 428
+                or not 1 <= int(match.group(2)) <= spec.shards
                 or not spec.issue_link.search(detail.get("body") or "")
                 or not re.fullmatch(r"[a-f0-9]{40}", detail.get("merge_commit_sha") or "")):
             raise GhError(f"latest {label} PR identity or merge evidence is incomplete")
