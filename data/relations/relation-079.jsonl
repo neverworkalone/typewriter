@@ -133,7 +133,7 @@
 {"id":"w108072","sid":"w108072-s1","tid":"w423429","tsid":"w423429-s2","tp":"association","rv":4,"ver":1,"fm":["무게"],"rfm":[]}
 {"id":"w108072","sid":"w108072-s1","tid":"w310046","tsid":"w310046-s1","tp":"association","rv":4,"ver":1,"fm":["중대사"],"rfm":[]}
 {"id":"w108072","sid":"w108072-s1","tid":"w392260","tsid":"w392260-s1","tp":"association","rv":6,"ver":1,"fm":["결단"],"rfm":[]}
-{"id":"w108074","sid":"w108074-s1","tid":"w38839","tsid":"w38839-s1","tp":"association","rv":5,"ver":1,"fm":["국정"],"rfm":[]}
+{"id":"w108074","sid":"w108074-s1","tid":"w38839","tsid":"w38839-s1","tp":"association","rv":5,"ver":1,"fm":["국정"],"rfm":[],"hd":"r"}
 {"id":"w108074","sid":"w108074-s1","tid":"w411404","tsid":"w411404-s1","tp":"near","rv":4,"ver":1,"fm":["대사"],"rfm":[]}
 {"id":"w108074","sid":"w108074-s1","tid":"w310046","tsid":"w310046-s1","tp":"near","rv":3,"ver":1,"fm":["중대사"],"rfm":[]}
 {"id":"w108074","sid":"w108074-s1","tid":"w480149","tsid":"w480149-s1","tp":"near","rv":4,"ver":1,"fm":["정사"],"rfm":[]}
@@ -842,7 +842,7 @@
 {"id":"w108391","sid":"w108391-s1","tt":"쫀드기","tp":"association","rv":5}
 {"id":"w108391","sid":"w108391-s1","tid":"w124368","tsid":"w124368-s2","tp":"scene","rv":4,"ver":1,"fm":["문방구"],"rfm":[]}
 {"id":"w108391","sid":"w108391-s1","tt":"달고나","tp":"association","rv":5}
-{"id":"w108391","sid":"w108391-s1","tid":"w38176","tsid":"w38176-s1","tp":"scene","rv":5,"ver":1,"fm":["구멍가게"],"rfm":[]}
+{"id":"w108391","sid":"w108391-s1","tid":"w38176","tsid":"w38176-s1","tp":"scene","rv":5,"ver":1,"fm":["구멍가게"],"rfm":[],"hd":"r"}
 {"id":"w108391","sid":"w108391-s1","tid":"w206643","tsid":"w206643-s1","tp":"near","rv":4,"ver":1,"fm":["싸구려"],"rfm":[]}
 {"id":"w108391","sid":"w108391-s1","tid":"w405389","tsid":"w405389-s1","tp":"association","rv":4,"ver":1,"fm":["군것질"],"rfm":[]}
 {"id":"w108391","sid":"w108391-s1","tid":"w308377","tsid":"w308377-s2","tp":"association","rv":5,"ver":1,"fm":["주전부리"],"rfm":[]}
@@ -3454,7 +3454,6 @@
 {"id":"w108062","sid":"w108062-s1","tid":"w108439","tsid":"w108439-s1","tp":"association","rv":2,"by":"p"}
 {"id":"w108070","sid":"w108070-s1","tid":"w523812","tsid":"w523812-s1","tp":"association","rv":4,"by":"p"}
 {"id":"w108072","sid":"w108072-s1","tid":"w467144","tsid":"w467144-s2","tp":"near","rv":4,"by":"p"}
-{"id":"w108074","sid":"w108074-s1","tid":"w38888","tsid":"w38888-s1","tp":"near","rv":4,"by":"p"}
 {"id":"w108074","sid":"w108074-s1","tid":"w39098","tsid":"w39098-s1","tp":"association","rv":5,"by":"p"}
 {"id":"w108075","sid":"w108075-s1","tid":"w397415","tsid":"w397415-s1","tp":"near","rv":1,"by":"p"}
 {"id":"w108075","sid":"w108075-s1","tid":"w503318","tsid":"w503318-s1","tp":"association","rv":3,"by":"p"}
@@ -3664,7 +3663,7 @@
 {"id":"w109072","sid":"w109072-s1","tid":"w493639","tsid":"w493639-s1","tp":"near","rv":1,"by":"p"}
 {"id":"w109072","sid":"w109072-s1","tid":"w73336","tsid":"w73336-s1","tp":"near","rv":2,"by":"p"}
 {"id":"w109073","sid":"w109073-s1","tid":"w73675","tsid":"w73675-s1","tp":"near","rv":1,"by":"p"}
-{"id":"w109074","sid":"w109074-s1","tid":"w38389","tsid":"w38389-s1","tp":"near","rv":1,"by":"p"}
+{"id":"w109074","sid":"w109074-s1","tid":"w38389","tsid":"w38389-s1","tp":"near","rv":1,"by":"p","hd":"r"}
 {"id":"w109075","sid":"w109075-s1","tid":"w142165","tsid":"w142165-s1","tp":"near","rv":3,"by":"p"}
 {"id":"w109076","sid":"w109076-s1","tid":"w423108","tsid":"w423108-s1","tp":"near","rv":2,"by":"p"}
 {"id":"w109077","sid":"w109077-s1","tid":"w19616","tsid":"w19616-s1","tp":"near","rv":3,"by":"p"}
