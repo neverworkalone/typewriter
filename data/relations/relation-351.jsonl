@@ -912,7 +912,7 @@
 {"id":"w446124","sid":"w446124-s2","tid":"w183198","tsid":"w183198-s1","tp":"association","rv":5,"ver":1,"fm":["서열"],"rfm":[]}
 {"id":"w446125","sid":"w446125-s1","tid":"w449392","tsid":"w449392-s1","tp":"association","rv":3,"ver":1,"fm":["소"],"rfm":[]}
 {"id":"w446125","sid":"w446125-s1","tid":"w11566","tsid":"w11566-s1","tp":"association","rv":3,"ver":1,"fm":["거름"],"rfm":[],"hd":"r"}
-{"id":"w446125","sid":"w446125-s1","tid":"w119589","tsid":"w119589-s1","tp":"scene","rv":5,"ver":1,"fm":["목장"],"rfm":[]}
+{"id":"w446125","sid":"w446125-s1","tid":"w119589","tsid":"w119589-s1","tp":"scene","rv":5,"ver":1,"fm":["목장"],"rfm":[],"hd":"r"}
 {"id":"w446125","sid":"w446125-s1","tid":"w228032","tsid":"w228032-s1","tp":"association","rv":6,"ver":1,"fm":["연료"],"rfm":[]}
 {"id":"w446125","sid":"w446125-s1","tid":"w38323","tsid":"w38323-s1","tp":"sensory","rv":3,"ver":1,"fm":["구린내"],"rfm":[],"hd":"r"}
 {"id":"w446125","sid":"w446125-s1","tid":"w436644","tsid":"w436644-s1","tp":"association","rv":4,"ver":1,"fm":["분뇨"],"rfm":[]}
@@ -3669,10 +3669,9 @@
 {"id":"w446367","sid":"w446367-s1","tid":"w116656","tsid":"w116656-s1","tp":"near","rv":3,"by":"p"}
 {"id":"w445995","sid":"w445995-s1","tid":"w116896","tsid":"w116896-s1","tp":"action","rv":5,"by":"p"}
 {"id":"w446181","sid":"w446181-s1","tid":"w119057","tsid":"w119057-s1","tp":"near","rv":2,"by":"p"}
-{"id":"w446640","sid":"w446640-s1","tid":"w119500","tsid":"w119500-s1","tp":"near","rv":1,"by":"p"}
 {"id":"w446640","sid":"w446640-s1","tid":"w119506","tsid":"w119506-s1","tp":"scene","rv":5,"by":"p"}
-{"id":"w446264","sid":"w446264-s1","tid":"w119760","tsid":"w119760-s1","tp":"action","rv":3,"by":"p"}
-{"id":"w446265","sid":"w446265-s1","tid":"w119760","tsid":"w119760-s1","tp":"action","rv":3,"by":"p"}
+{"id":"w446264","sid":"w446264-s1","tid":"w119760","tsid":"w119760-s1","tp":"action","rv":3,"by":"p","hd":"r"}
+{"id":"w446265","sid":"w446265-s1","tid":"w119760","tsid":"w119760-s1","tp":"action","rv":3,"by":"p","hd":"r"}
 {"id":"w446440","sid":"w446440-s2","tid":"w119888","tsid":"w119888-s1","tp":"near","rv":3,"by":"p"}
 {"id":"w446334","sid":"w446334-s1","tid":"w119977","tsid":"w119977-s1","tp":"near","rv":1,"by":"p"}
 {"id":"w446733","sid":"w446733-s1","tid":"w120342","tsid":"w120342-s1","tp":"near","rv":3,"by":"p"}
