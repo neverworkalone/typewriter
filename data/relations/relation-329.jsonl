@@ -315,7 +315,7 @@
 {"id":"w418363","sid":"w418363-s8","tid":"w451116","tsid":"w451116-s1","tp":"association","rv":5,"ver":1,"fm":["승급"],"rfm":[]}
 {"id":"w418363","sid":"w418363-s8","tid":"w470896","tsid":"w470896-s2","tp":"association","rv":3,"ver":1,"fm":["자격"],"rfm":[]}
 {"id":"w418363","sid":"w418363-s8","tid":"w515993","tsid":"w515993-s2","tp":"near","rv":1,"ver":1,"fm":["따내다"],"rfm":[]}
-{"id":"w418367","sid":"w418367-s1","tid":"w134838","tsid":"w134838-s3","tp":"near","rv":2,"ver":1,"fm":["밟다"],"rfm":[]}
+{"id":"w418367","sid":"w418367-s1","tid":"w134838","tsid":"w134838-s3","tp":"near","rv":2,"ver":1,"fm":["밟다"],"rfm":[],"hd":"r"}
 {"id":"w418367","sid":"w418367-s1","tid":"w488675","tsid":"w488675-s1","tp":"association","rv":5,"ver":1,"fm":["착지"],"rfm":[]}
 {"id":"w418367","sid":"w418367-s1","tid":"w490351","tsid":"w490351-s1","tp":"association","rv":5,"ver":1,"fm":["첫걸음"],"rfm":[]}
 {"id":"w418367","sid":"w418367-s2","tid":"w112654","tsid":"w112654-s1","tp":"association","rv":5,"ver":1,"fm":["맨발"],"rfm":[]}
@@ -996,7 +996,7 @@
 {"id":"w418591","sid":"w418591-s1","tid":"w470899","tsid":"w470899-s1","tp":"association","rv":6,"ver":1,"fm":["자갈"],"rfm":[]}
 {"id":"w418591","sid":"w418591-s1","tid":"w456150","tsid":"w456150-s3","tp":"sensory","rv":4,"ver":1,"fm":["알"],"rfm":[]}
 {"id":"w418591","sid":"w418591-s2","tt":"꼬들밥","tp":"association","rv":3}
-{"id":"w418591","sid":"w418591-s2","tid":"w135129","tsid":"w135129-s1","tp":"sensory","rv":4,"ver":1,"fm":["밥알"],"rfm":[]}
+{"id":"w418591","sid":"w418591-s2","tid":"w135129","tsid":"w135129-s1","tp":"sensory","rv":4,"ver":1,"fm":["밥알"],"rfm":[],"hd":"r"}
 {"id":"w418591","sid":"w418591-s2","tid":"w488475","tsid":"w488475-s1","tp":"association","rv":6,"ver":1,"fm":["찬밥"],"rfm":[]}
 {"id":"w418598","sid":"w418598-s1","tid":"w470899","tsid":"w470899-s2","tp":"sensory","rv":5,"ver":1,"fm":["자갈"],"rfm":[]}
 {"id":"w418598","sid":"w418598-s1","tid":"w413988","tsid":"w413988-s1","tp":"near","rv":3,"ver":1,"fm":["도르르"],"rfm":[]}
@@ -2826,7 +2826,7 @@
 {"id":"w419321","sid":"w419321-s1","tid":"w459232","tsid":"w459232-s1","tp":"association","rv":3,"ver":1,"fm":["연날리기"],"rfm":[]}
 {"id":"w419321","sid":"w419321-s1","tid":"w503497","tsid":"w503497-s1","tp":"scene","rv":5,"ver":1,"fm":["하늘"],"rfm":[]}
 {"id":"w419321","sid":"w419321-s1","tt":"공중부양","tp":"association","rv":4}
-{"id":"w419321","sid":"w419321-s1","tid":"w135845","tsid":"w135845-s1","tp":"association","rv":4,"ver":1,"fm":["배"],"rfm":[]}
+{"id":"w419321","sid":"w419321-s1","tid":"w135845","tsid":"w135845-s1","tp":"association","rv":4,"ver":1,"fm":["배"],"rfm":[],"hd":"r"}
 {"id":"w419321","sid":"w419321-s1","tid":"w504608","tsid":"w504608-s1","tp":"scene","rv":6,"ver":1,"fm":["호수"],"rfm":[]}
 {"id":"w419321","sid":"w419321-s1","tid":"w391806","tsid":"w391806-s1","tp":"scene","rv":6,"ver":1,"fm":["강물"],"rfm":[]}
 {"id":"w419321","sid":"w419321-s2","tt":"팝업","tp":"association","rv":3}
@@ -4430,10 +4430,9 @@
 {"id":"w419911","sid":"w419911-s1","tid":"w131539","tsid":"w131539-s1","tp":"sensory","rv":3,"by":"p"}
 {"id":"w419147","sid":"w419147-s1","tid":"w131660","tsid":"w131660-s1","tp":"action","rv":4,"by":"p","hd":"r"}
 {"id":"w419740","sid":"w419740-s3","tid":"w131660","tsid":"w131660-s2","tp":"near","rv":3,"by":"p"}
-{"id":"w418275","sid":"w418275-s4","tid":"w134838","tsid":"w134838-s3","tp":"action","rv":3,"by":"p"}
+{"id":"w418275","sid":"w418275-s4","tid":"w134838","tsid":"w134838-s3","tp":"action","rv":3,"by":"p","hd":"r"}
 {"id":"w418583","sid":"w418583-s15","tid":"w135183","tsid":"w135183-s2","tp":"near","rv":3,"by":"p"}
 {"id":"w418583","sid":"w418583-s15","tid":"w135216","tsid":"w135216-s1","tp":"near","rv":1,"by":"p"}
-{"id":"w419650","sid":"w419650-s1","tid":"w135485","tsid":"w135485-s3","tp":"near","rv":2,"by":"p"}
 {"id":"w418488","sid":"w418488-s3","tid":"w137241","tsid":"w137241-s1","tp":"near","rv":3,"by":"p"}
 {"id":"w419853","sid":"w419853-s1","tid":"w137405","tsid":"w137405-s1","tp":"action","rv":6,"by":"p"}
 {"id":"w419671","sid":"w419671-s2","tid":"w138334","tsid":"w138334-s1","tp":"near","rv":2,"by":"p"}
