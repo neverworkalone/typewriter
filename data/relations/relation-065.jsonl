@@ -2058,7 +2058,7 @@
 {"id":"w83178","sid":"w83178-s1","tid":"w302118","tsid":"w302118-s1","tp":"association","rv":4,"ver":1,"fm":["조각"],"rfm":[]}
 {"id":"w83178","sid":"w83178-s1","tid":"w283951","tsid":"w283951-s1","tp":"association","rv":5,"ver":1,"fm":["전각"],"rfm":[]}
 {"id":"w83178","sid":"w83178-s1","tid":"w352381","tsid":"w352381-s1","tp":"association","rv":5,"ver":1,"fm":["판각"],"rfm":[]}
-{"id":"w83178","sid":"w83178-s1","tid":"w57110","tsid":"w57110-s1","tp":"association","rv":4,"ver":1,"fm":["끌"],"rfm":[]}
+{"id":"w83178","sid":"w83178-s1","tid":"w57110","tsid":"w57110-s1","tp":"association","rv":4,"ver":1,"fm":["끌"],"rfm":[],"hd":"r"}
 {"id":"w83178","sid":"w83178-s1","tid":"w159392","tsid":"w159392-s1","tp":"association","rv":5,"ver":1,"fm":["비석"],"rfm":[]}
 {"id":"w83178","sid":"w83178-s1","tid":"w415878","tsid":"w415878-s1","tp":"association","rv":5,"ver":1,"fm":["도장"],"rfm":[]}
 {"id":"w83178","sid":"w83178-s1","tid":"w255830","tsid":"w255830-s1","tp":"association","rv":4,"ver":1,"fm":["음각"],"rfm":[]}
@@ -3617,7 +3617,6 @@
 {"id":"w83587","sid":"w83587-s1","tt":"도벌목","tp":"near","rv":3}
 {"id":"w83587","sid":"w83587-s1","tid":"w443011","tsid":"w443011-s1","tp":"association","rv":4,"ver":1,"fm":["산림 절도"],"rfm":[]}
 {"id":"w83587","sid":"w83587-s1","tid":"w213147","tsid":"w213147-s1","tp":"scene","rv":4,"ver":1,"fm":["아궁이"],"rfm":[]}
-{"id":"w83587","sid":"w83587-s1","tid":"w57763","tsid":"w57763-s1","tp":"association","rv":4,"ver":1,"fm":["나무꾼"],"rfm":[]}
 {"id":"w83587","sid":"w83587-s1","tid":"w416181","tsid":"w416181-s1","tp":"near","rv":3,"ver":1,"fm":["땔나무"],"rfm":[]}
 {"id":"w83587","sid":"w83587-s1","tid":"w86646","tsid":"w86646-s1","tp":"association","rv":4,"ver":1,"fm":["도둑질"],"rfm":[]}
 {"id":"w83587","sid":"w83587-s1","tid":"w120092","tsid":"w120092-s1","tp":"association","rv":3,"ver":1,"fm":["몰래"],"rfm":[]}
@@ -5136,8 +5135,8 @@
 {"id":"w83329","sid":"w83329-s1","tid":"w53246","tsid":"w53246-s2","tp":"near","rv":3,"by":"p","hd":"r"}
 {"id":"w83863","sid":"w83863-s2","tid":"w532794","tsid":"w532794-s1","tp":"near","rv":3,"by":"p"}
 {"id":"w83373","sid":"w83373-s1","tid":"w533611","tsid":"w533611-s2","tp":"near","rv":3,"by":"p"}
-{"id":"w82679","sid":"w82679-s1","tid":"w56463","tsid":"w56463-s2","tp":"near","rv":3,"by":"p"}
-{"id":"w82888","sid":"w82888-s1","tid":"w56463","tsid":"w56463-s2","tp":"near","rv":3,"by":"p"}
+{"id":"w82679","sid":"w82679-s1","tid":"w56463","tsid":"w56463-s2","tp":"near","rv":3,"by":"p","hd":"r"}
+{"id":"w82888","sid":"w82888-s1","tid":"w56463","tsid":"w56463-s2","tp":"near","rv":3,"by":"p","hd":"r"}
 {"id":"w82723","sid":"w82723-s2","tid":"w58851","tsid":"w58851-s2","tp":"association","rv":6,"by":"p"}
 {"id":"w82591","sid":"w82591-s1","tid":"w59894","tsid":"w59894-s2","tp":"association","rv":4,"by":"p"}
 {"id":"w83599","sid":"w83599-s1","tid":"w60923","tsid":"w60923-s1","tp":"near","rv":1,"by":"p"}
@@ -5574,10 +5573,9 @@
 {"id":"w83655","sid":"w83655-s1","tid":"w508705","tsid":"w508705-s1","tp":"mood","rv":6,"by":"p"}
 {"id":"w83656","sid":"w83656-s1","tid":"w508705","tsid":"w508705-s1","tp":"mood","rv":7,"by":"p"}
 {"id":"w82971","sid":"w82971-s1","tid":"w55798","tsid":"w55798-s1","tp":"association","rv":5,"by":"p","hd":"r"}
-{"id":"w82983","sid":"w82983-s2","tid":"w56270","tsid":"w56270-s1","tp":"sensory","rv":5,"by":"p"}
+{"id":"w82983","sid":"w82983-s2","tid":"w56270","tsid":"w56270-s1","tp":"sensory","rv":5,"by":"p","hd":"r"}
 {"id":"w83017","sid":"w83017-s1","tid":"w56270","tsid":"w56270-s1","tp":"sensory","rv":6,"by":"p"}
-{"id":"w83564","sid":"w83564-s1","tid":"w56781","tsid":"w56781-s1","tp":"association","rv":5,"by":"p"}
-{"id":"w82969","sid":"w82969-s1","tid":"w57321","tsid":"w57321-s1","tp":"near","rv":4,"by":"p"}
+{"id":"w83564","sid":"w83564-s1","tid":"w56781","tsid":"w56781-s1","tp":"association","rv":5,"by":"p","hd":"r"}
 {"id":"w83320","sid":"w83320-s1","tid":"w59336","tsid":"w59336-s4","tp":"sensory","rv":6,"by":"p"}
 {"id":"w82621","sid":"w82621-s1","tid":"w621804","tsid":"w621804-s1","tp":"near","rv":3,"by":"p"}
 {"id":"w83863","sid":"w83863-s4","tid":"w642699","tsid":"w642699-s1","tp":"near","rv":3,"by":"p"}
