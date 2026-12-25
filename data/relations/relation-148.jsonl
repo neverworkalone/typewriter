@@ -823,7 +823,6 @@
 {"id":"w195932","sid":"w195932-s2","tid":"w70260","tsid":"w70260-s1","tp":"scene","rv":6,"ver":1,"fm":["농촌"],"rfm":[]}
 {"id":"w195934","sid":"w195934-s1","tid":"w474876","tsid":"w474876-s1","tp":"association","rv":4,"ver":1,"fm":["재봉틀"],"rfm":[]}
 {"id":"w195934","sid":"w195934-s1","tid":"w132117","tsid":"w132117-s1","tp":"association","rv":3,"ver":1,"fm":["바늘귀"],"rfm":[]}
-{"id":"w195934","sid":"w195934-s1","tid":"w128867","tsid":"w128867-s1","tp":"association","rv":4,"ver":1,"fm":["바늘방석"],"rfm":[]}
 {"id":"w195934","sid":"w195934-s1","tid":"w472454","tsid":"w472454-s1","tp":"association","rv":6,"ver":1,"fm":["인두"],"rfm":[]}
 {"id":"w195934","sid":"w195934-s1","tid":"w453571","tsid":"w453571-s1","tp":"association","rv":3,"ver":1,"fm":["실"],"rfm":[]}
 {"id":"w195934","sid":"w195934-s1","tid":"w505125","tsid":"w505125-s1","tp":"association","rv":4,"ver":1,"fm":["홈질"],"rfm":[]}
@@ -1143,12 +1142,10 @@
 {"id":"w196050","sid":"w196050-s1","tid":"w372496","tsid":"w372496-s1","tp":"association","rv":5,"ver":1,"fm":["행운아"],"rfm":[]}
 {"id":"w196051","sid":"w196051-s1","tid":"w64430","tsid":"w64430-s1","tp":"association","rv":3,"ver":1,"fm":["냉수마찰"],"rfm":[]}
 {"id":"w196051","sid":"w196051-s1","tid":"w303164","tsid":"w303164-s1","tp":"association","rv":4,"ver":1,"fm":["족욕"],"rfm":[]}
-{"id":"w196051","sid":"w196051-s1","tid":"w127833","tsid":"w127833-s1","tp":"association","rv":3,"ver":1,"fm":["물리치료"],"rfm":[]}
 {"id":"w196051","sid":"w196051-s1","tid":"w307176","tsid":"w307176-s1","tp":"association","rv":3,"ver":1,"fm":["증기욕"],"rfm":[]}
 {"id":"w196051","sid":"w196051-s1","tid":"w239512","tsid":"w239512-s1","tp":"association","rv":3,"ver":1,"fm":["온천욕"],"rfm":[]}
 {"id":"w196051","sid":"w196051-s1","tt":"냉온욕","tp":"association","rv":4}
 {"id":"w196051","sid":"w196051-s1","tid":"w132829","tsid":"w132829-s1","tp":"association","rv":5,"ver":1,"fm":["반신욕"],"rfm":[]}
-{"id":"w196051","sid":"w196051-s1","tid":"w128619","tsid":"w128619-s1","tp":"near","rv":1,"ver":1,"fm":["물치료"],"rfm":[]}
 {"id":"w196052","sid":"w196052-s1","tid":"w471761","tsid":"w471761-s2","tp":"association","rv":3,"ver":1,"fm":["임치"],"rfm":[]}
 {"id":"w196052","sid":"w196052-s1","tid":"w450637","tsid":"w450637-s1","tp":"near","rv":1,"ver":1,"fm":["수탁물"],"rfm":[]}
 {"id":"w196052","sid":"w196052-s1","tid":"w471762","tsid":"w471762-s1","tp":"near","rv":2,"ver":1,"fm":["임치물"],"rfm":[]}
@@ -1698,7 +1695,7 @@
 {"id":"w196261","sid":"w196261-s1","tid":"w432061","tsid":"w432061-s1","tp":"sensory","rv":3,"ver":1,"fm":["부채질"],"rfm":[]}
 {"id":"w196261","sid":"w196261-s1","tid":"w428449","tsid":"w428449-s1","tp":"sensory","rv":4,"ver":1,"fm":["바람결"],"rfm":[]}
 {"id":"w196261","sid":"w196261-s1","tid":"w448223","tsid":"w448223-s1","tp":"association","rv":5,"ver":1,"fm":["손사래"],"rfm":[]}
-{"id":"w196261","sid":"w196261-s1","tid":"w128444","tsid":"w128444-s1","tp":"sensory","rv":4,"ver":1,"fm":["미풍"],"rfm":[]}
+{"id":"w196261","sid":"w196261-s1","tid":"w128444","tsid":"w128444-s1","tp":"sensory","rv":4,"ver":1,"fm":["미풍"],"rfm":[],"hd":"r"}
 {"id":"w196261","sid":"w196261-s2","tid":"w449424","tsid":"w449424-s1","tp":"near","rv":3,"ver":1,"fm":["손재주"],"rfm":[]}
 {"id":"w196261","sid":"w196261-s2","tid":"w271915","tsid":"w271915-s1","tp":"near","rv":1,"ver":1,"fm":["일솜씨"],"rfm":[]}
 {"id":"w196261","sid":"w196261-s2","tid":"w449977","tsid":"w449977-s1","tp":"near","rv":2,"ver":1,"fm":["수완"],"rfm":[]}
@@ -3644,8 +3641,8 @@
 {"id":"w196885","sid":"w196885-s1","tid":"w124453","tsid":"w124453-s1","tp":"near","rv":2,"by":"p"}
 {"id":"w196796","sid":"w196796-s1","tid":"w124616","tsid":"w124616-s1","tp":"association","rv":4,"by":"p","hd":"r"}
 {"id":"w196517","sid":"w196517-s1","tid":"w127017","tsid":"w127017-s2","tp":"near","rv":2,"by":"p"}
-{"id":"w196042","sid":"w196042-s2","tid":"w127950","tsid":"w127950-s1","tp":"association","rv":3,"by":"p"}
-{"id":"w196043","sid":"w196043-s2","tid":"w127950","tsid":"w127950-s1","tp":"association","rv":3,"by":"p"}
+{"id":"w196042","sid":"w196042-s2","tid":"w127950","tsid":"w127950-s1","tp":"association","rv":3,"by":"p","hd":"r"}
+{"id":"w196043","sid":"w196043-s2","tid":"w127950","tsid":"w127950-s1","tp":"association","rv":3,"by":"p","hd":"r"}
 {"id":"w196339","sid":"w196339-s1","tid":"w129490","tsid":"w129490-s1","tp":"scene","rv":4,"by":"p"}
 {"id":"w196375","sid":"w196375-s1","tid":"w129620","tsid":"w129620-s2","tp":"near","rv":4,"by":"p"}
 {"id":"w195897","sid":"w195897-s2","tid":"w130554","tsid":"w130554-s1","tp":"near","rv":3,"by":"p"}
