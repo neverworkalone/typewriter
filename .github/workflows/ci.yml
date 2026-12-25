@@ -9,11 +9,17 @@ on:
 permissions:
   contents: read
 
+# A new PR push cancels that PR's older run. Merge-queue runs are never canceled.
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   validate:
     name: Validate and test Typewriter
     if: ${{ github.event_name == 'pull_request' || github.event_name == 'merge_group' }}
-    runs-on: ubuntu-slim
+    # Standard 4-core runners are free while the repository is public; a private one uses 1-core slim (#13995).
+    runs-on: ${{ github.event.repository.private == false && 'ubuntu-24.04' || 'ubuntu-slim' }}
     env:
       EVENT_NAME: ${{ github.event_name }}
       INTEGRATION_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
