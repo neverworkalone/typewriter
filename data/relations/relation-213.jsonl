@@ -831,7 +831,7 @@
 {"id":"w276258","sid":"w276258-s1","tid":"w241165","tsid":"w241165-s1","tp":"association","rv":5,"ver":1,"fm":["오리엔테이션"],"rfm":[]}
 {"id":"w276258","sid":"w276258-s1","tid":"w381501","tsid":"w381501-s1","tp":"scene","rv":3,"ver":1,"fm":["회사"],"rfm":[]}
 {"id":"w276258","sid":"w276258-s1","tid":"w88693","tsid":"w88693-s1","tp":"association","rv":4,"ver":1,"fm":["동료"],"rfm":[]}
-{"id":"w276258","sid":"w276258-s1","tid":"w198600","tsid":"w198600-s1","tp":"association","rv":5,"ver":1,"fm":["수습"],"rfm":[]}
+{"id":"w276258","sid":"w276258-s1","tid":"w198600","tsid":"w198600-s1","tp":"association","rv":5,"ver":1,"fm":["수습"],"rfm":[],"hd":"r"}
 {"id":"w276260","sid":"w276260-s1","tid":"w427207","tsid":"w427207-s1","tp":"association","rv":3,"ver":1,"fm":["반사"],"rfm":[]}
 {"id":"w276260","sid":"w276260-s1","tid":"w399827","tsid":"w399827-s3","tp":"association","rv":3,"ver":1,"fm":["굴절"],"rfm":[]}
 {"id":"w276260","sid":"w276260-s1","tid":"w498802","tsid":"w498802-s5","tp":"association","rv":3,"ver":1,"fm":["파동"],"rfm":[]}
@@ -4090,8 +4090,8 @@
 {"id":"w276762","sid":"w276762-s3","tid":"w167959","tsid":"w167959-s1","tp":"near","rv":5,"by":"p"}
 {"id":"w276762","sid":"w276762-s2","tid":"w182516","tsid":"w182516-s1","tp":"association","rv":5,"by":"p"}
 {"id":"w276980","sid":"w276980-s1","tid":"w185653","tsid":"w185653-s1","tp":"sensory","rv":5,"by":"p"}
-{"id":"w276460","sid":"w276460-s1","tid":"w198987","tsid":"w198987-s3","tp":"near","rv":5,"by":"p"}
-{"id":"w276461","sid":"w276461-s1","tid":"w198987","tsid":"w198987-s3","tp":"near","rv":5,"by":"p"}
+{"id":"w276460","sid":"w276460-s1","tid":"w198987","tsid":"w198987-s3","tp":"near","rv":5,"by":"p","hd":"r"}
+{"id":"w276461","sid":"w276461-s1","tid":"w198987","tsid":"w198987-s3","tp":"near","rv":5,"by":"p","hd":"r"}
 {"id":"w276462","sid":"w276462-s1","tid":"w198987","tsid":"w198987-s3","tp":"near","rv":5,"by":"p"}
 {"id":"w276834","sid":"w276834-s1","tid":"w207470","tsid":"w207470-s1","tp":"mood","rv":4,"by":"p"}
 {"id":"w276094","sid":"w276094-s1","tid":"w208073","tsid":"w208073-s1","tp":"mood","rv":6,"by":"p"}
