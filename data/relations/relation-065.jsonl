@@ -4047,7 +4047,7 @@
 {"id":"w83863","sid":"w83863-s2","tid":"w49680","tsid":"w49680-s4","tp":"near","rv":3,"ver":1,"fm":["기계적"],"rfm":[]}
 {"id":"w83863","sid":"w83863-s2","tid":"w400721","tsid":"w400721-s2","tp":"association","rv":5,"ver":1,"fm":["규격화"],"rfm":[]}
 {"id":"w83863","sid":"w83863-s2","tt":"클리셰","tp":"association","rv":5}
-{"id":"w83863","sid":"w83863-s3","tid":"w85997","tsid":"w85997-s1","tp":"association","rv":3,"ver":1,"fm":["도표"],"rfm":[]}
+{"id":"w83863","sid":"w83863-s3","tid":"w85997","tsid":"w85997-s1","tp":"association","rv":3,"ver":1,"fm":["도표"],"rfm":[],"hd":"r"}
 {"id":"w83863","sid":"w83863-s3","tt":"흐름도","tp":"association","rv":4}
 {"id":"w83863","sid":"w83863-s3","tt":"개념도","tp":"association","rv":4}
 {"id":"w83863","sid":"w83863-s3","tid":"w401215","tsid":"w401215-s1","tp":"association","rv":5,"ver":1,"fm":["그래프"],"rfm":[]}
@@ -4241,7 +4241,6 @@
 {"id":"w83927","sid":"w83927-s1","tid":"w350263","tsid":"w350263-s1","tp":"association","rv":5,"ver":1,"fm":["투전"],"rfm":[]}
 {"id":"w83927","sid":"w83927-s1","tid":"w415882","tsid":"w415882-s1","tp":"association","rv":3,"ver":1,"fm":["도박"],"rfm":[]}
 {"id":"w83927","sid":"w83927-s1","tid":"w352792","tsid":"w352792-s1","tp":"association","rv":4,"ver":1,"fm":["판돈"],"rfm":[]}
-{"id":"w83927","sid":"w83927-s1","tid":"w85482","tsid":"w85482-s1","tp":"scene","rv":4,"ver":1,"fm":["도박판"],"rfm":[],"hd":"f"}
 {"id":"w83927","sid":"w83927-s1","tid":"w73857","tsid":"w73857-s2","tp":"association","rv":5,"ver":1,"fm":["단속"],"rfm":[]}
 {"id":"w83927","sid":"w83927-s1","tid":"w128570","tsid":"w128570-s1","tp":"scene","rv":5,"ver":1,"fm":["밀실"],"rfm":[]}
 {"id":"w83927","sid":"w83927-s1","tid":"w396949","tsid":"w396949-s1","tp":"association","rv":5,"ver":1,"fm":["골패"],"rfm":[],"hd":"f"}
@@ -4975,5 +4974,5 @@
 {"id":"w83536","sid":"w83536-s2","tid":"w76900","tsid":"w76900-s1","tp":"mood","rv":5,"by":"p","hd":"r"}
 {"id":"w83867","sid":"w83867-s1","tid":"w77766","tsid":"w77766-s1","tp":"near","rv":6,"by":"p","hd":"r"}
 {"id":"w83565","sid":"w83565-s1","tid":"w803985","tsid":"w803985-s1","tp":"near","rv":4,"by":"p"}
-{"id":"w83729","sid":"w83729-s2","tid":"w86326","tsid":"w86326-s1","tp":"near","rv":3,"by":"p"}
+{"id":"w83729","sid":"w83729-s2","tid":"w86326","tsid":"w86326-s1","tp":"near","rv":3,"by":"p","hd":"r"}
 {"id":"w83747","sid":"w83747-s1","tid":"w98136","tsid":"w98136-s2","tp":"association","rv":5,"by":"p"}
