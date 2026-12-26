@@ -775,7 +775,7 @@
 {"id":"w54515","sid":"w54515-s1","tid":"w394384","tsid":"w394384-s1","tp":"association","rv":5,"ver":1,"fm":["객기"],"rfm":[]}
 {"id":"w54515","sid":"w54515-s2","tid":"w476267","tsid":"w476267-s1","tp":"association","rv":6,"ver":1,"fm":["잡동사니"],"rfm":[]}
 {"id":"w54515","sid":"w54515-s2","tid":"w508275","tsid":"w508275-s2","tp":"near","rv":5,"ver":1,"fm":["흉하다"],"rfm":[]}
-{"id":"w54516","sid":"w54516-s1","tid":"w390768","tsid":"w390768-s2","tp":"near","rv":4,"ver":1,"fm":["건들거리다"],"rfm":[]}
+{"id":"w54516","sid":"w54516-s1","tid":"w390768","tsid":"w390768-s2","tp":"near","rv":4,"ver":1,"fm":["건들거리다"],"rfm":[],"hd":"r"}
 {"id":"w54516","sid":"w54516-s1","tid":"w370988","tsid":"w370988-s1","tp":"association","rv":4,"ver":1,"fm":["허황"],"rfm":[]}
 {"id":"w54516","sid":"w54516-s1","tid":"w373187","tsid":"w373187-s1","tp":"association","rv":4,"ver":1,"fm":["허튼소리"],"rfm":[]}
 {"id":"w54516","sid":"w54516-s1","tt":"뻥","tp":"association","rv":5}
@@ -1396,7 +1396,6 @@
 {"id":"w54737","sid":"w54737-s1","tid":"w350122","tsid":"w350122-s1","tp":"association","rv":6,"ver":1,"fm":["트램펄린"],"rfm":[]}
 {"id":"w54737","sid":"w54737-s1","tid":"w20058","tsid":"w20058-s1","tp":"sensory","rv":6,"ver":1,"fm":["경쾌하다"],"rfm":[]}
 {"id":"w54737","sid":"w54737-s1","tid":"w475253","tsid":"w475253-s1","tp":"association","rv":7,"ver":1,"fm":["장난"],"rfm":[]}
-{"id":"w54737","sid":"w54737-s2","tid":"w390903","tsid":"w390903-s2","tp":"association","rv":3,"ver":1,"fm":["건너뛰다"],"rfm":[],"hd":"f"}
 {"id":"w54737","sid":"w54737-s2","tid":"w448042","tsid":"w448042-s1","tp":"association","rv":7,"ver":1,"fm":["속성"],"rfm":[]}
 {"id":"w54737","sid":"w54737-s2","tid":"w446540","tsid":"w446540-s2","tp":"sensory","rv":4,"ver":1,"fm":["순서"],"rfm":[]}
 {"id":"w54737","sid":"w54737-s2","tt":"뛰엄뛰엄","tp":"near","rv":4}
@@ -4309,7 +4308,7 @@
 {"id":"w55798","sid":"w55798-s1","tid":"w506158","tsid":"w506158-s1","tp":"association","rv":5,"ver":1,"fm":["훈육"],"rfm":[]}
 {"id":"w55799","sid":"w55799-s1","tid":"w472429","tsid":"w472429-s1","tp":"association","rv":4,"ver":1,"fm":["인사"],"rfm":[]}
 {"id":"w55799","sid":"w55799-s1","tid":"w113901","tsid":"w113901-s2","tp":"mood","rv":3,"ver":1,"fm":["머쓱"],"rfm":[],"hd":"r"}
-{"id":"w55799","sid":"w55799-s1","tid":"w391826","tsid":"w391826-s2","tp":"association","rv":3,"ver":1,"fm":["고개"],"rfm":[]}
+{"id":"w55799","sid":"w55799-s1","tid":"w391826","tsid":"w391826-s2","tp":"association","rv":3,"ver":1,"fm":["고개"],"rfm":[],"hd":"r"}
 {"id":"w55799","sid":"w55799-s1","tid":"w126841","tsid":"w126841-s2","tp":"mood","rv":4,"ver":1,"fm":["민망"],"rfm":[]}
 {"id":"w55799","sid":"w55799-s1","tid":"w438135","tsid":"w438135-s1","tp":"association","rv":6,"ver":1,"fm":["사과"],"rfm":[]}
 {"id":"w55799","sid":"w55799-s1","tid":"w458323","tsid":"w458323-s1","tp":"mood","rv":4,"ver":1,"fm":["어색하다"],"rfm":[]}
@@ -5436,11 +5435,10 @@
 {"id":"w54814","sid":"w54814-s1","tid":"w389181","tsid":"w389181-s1","tp":"near","rv":2,"by":"p","hd":"f"}
 {"id":"w56018","sid":"w56018-s2","tid":"w389363","tsid":"w389363-s1","tp":"near","rv":3,"by":"p"}
 {"id":"w54517","sid":"w54517-s1","tid":"w390393","tsid":"w390393-s1","tp":"near","rv":3,"by":"p"}
-{"id":"w54737","sid":"w54737-s2","tid":"w390898","tsid":"w390898-s1","tp":"association","rv":3,"by":"p","hd":"f"}
 {"id":"w54260","sid":"w54260-s1","tid":"w391120","tsid":"w391120-s1","tp":"near","rv":2,"by":"p"}
 {"id":"w54260","sid":"w54260-s2","tid":"w391120","tsid":"w391120-s2","tp":"near","rv":2,"by":"p"}
 {"id":"w54506","sid":"w54506-s3","tid":"w391295","tsid":"w391295-s1","tp":"action","rv":4,"by":"p"}
-{"id":"w54508","sid":"w54508-s1","tid":"w391295","tsid":"w391295-s1","tp":"association","rv":4,"by":"p"}
+{"id":"w54508","sid":"w54508-s1","tid":"w391295","tsid":"w391295-s1","tp":"association","rv":4,"by":"p","hd":"r"}
 {"id":"w55379","sid":"w55379-s1","tid":"w393264","tsid":"w393264-s1","tp":"near","rv":3,"by":"p"}
 {"id":"w54397","sid":"w54397-s1","tid":"w393344","tsid":"w393344-s1","tp":"near","rv":4,"by":"p"}
 {"id":"w56060","sid":"w56060-s1","tid":"w394221","tsid":"w394221-s1","tp":"near","rv":3,"by":"p"}

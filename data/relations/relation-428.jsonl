@@ -331,7 +331,7 @@
 {"id":"w535735","sid":"w535735-s1","tid":"w456150","tsid":"w456150-s1","tp":"association","rv":4,"ver":1,"fm":["알"],"rfm":[]}
 {"id":"w535735","sid":"w535735-s1","tid":"w232691","tsid":"w232691-s2","tp":"scene","rv":6,"ver":1,"fm":["연못"],"rfm":[]}
 {"id":"w535735","sid":"w535735-s1","tid":"w461386","tsid":"w461386-s1","tp":"scene","rv":6,"ver":1,"fm":["어항"],"rfm":[]}
-{"id":"w535735","sid":"w535735-s1","tid":"w391391","tsid":"w391391-s1","tp":"scene","rv":6,"ver":1,"fm":["강"],"rfm":[]}
+{"id":"w535735","sid":"w535735-s1","tid":"w391391","tsid":"w391391-s1","tp":"scene","rv":6,"ver":1,"fm":["강"],"rfm":[],"hd":"r"}
 {"id":"w535736","sid":"w535736-s1","tid":"w355960","tsid":"w355960-s1","tp":"sensory","rv":7,"ver":1,"fm":["풍경"],"rfm":[],"hd":"r"}
 {"id":"w535736","sid":"w535736-s1","tid":"w401231","tsid":"w401231-s1","tp":"scene","rv":5,"ver":1,"fm":["그늘"],"rfm":[],"hd":"r"}
 {"id":"w535736","sid":"w535736-s1","tid":"w417210","tsid":"w417210-s1","tp":"association","rv":5,"ver":1,"fm":["마파람"],"rfm":[]}
@@ -1151,7 +1151,7 @@
 {"id":"w536063","sid":"w536063-s1","tid":"w68263","tsid":"w68263-s3","tp":"association","rv":4,"ver":1,"fm":["노하우"],"rfm":[],"hd":"r"}
 {"id":"w536063","sid":"w536063-s1","tid":"w462373","tsid":"w462373-s3","tp":"near","rv":4,"ver":1,"fm":["연륜"],"rfm":[]}
 {"id":"w536063","sid":"w536063-s1","tid":"w469671","tsid":"w469671-s2","tp":"association","rv":5,"ver":1,"fm":["이력"],"rfm":[]}
-{"id":"w536063","sid":"w536063-s1","tid":"w391049","tsid":"w391049-s2","tp":"association","rv":5,"ver":1,"fm":["경력"],"rfm":[]}
+{"id":"w536063","sid":"w536063-s1","tid":"w391049","tsid":"w391049-s2","tp":"association","rv":5,"ver":1,"fm":["경력"],"rfm":[],"hd":"r"}
 {"id":"w536063","sid":"w536063-s1","tt":"던전","tp":"scene","rv":7}
 {"id":"w536064","sid":"w536064-s2","tid":"w295673","tsid":"w295673-s1","tp":"association","rv":5,"ver":1,"fm":["정치권"],"rfm":[]}
 {"id":"w536064","sid":"w536064-s2","tid":"w297394","tsid":"w297394-s3","tp":"near","rv":2,"ver":1,"fm":["정치적"],"rfm":[]}
@@ -1282,7 +1282,7 @@
 {"id":"w536098","sid":"w536098-s1","tid":"w16591","tsid":"w16591-s1","tp":"association","rv":3,"ver":1,"fm":["검토"],"rfm":[],"hd":"r"}
 {"id":"w536098","sid":"w536098-s1","tt":"성과분석","tp":"association","rv":4}
 {"id":"w536098","sid":"w536098-s1","tid":"w504018","tsid":"w504018-s3","tp":"association","rv":4,"ver":1,"fm":["피드백"],"rfm":[]}
-{"id":"w536098","sid":"w536098-s1","tid":"w391002","tsid":"w391002-s2","tp":"association","rv":4,"ver":1,"fm":["결산"],"rfm":[]}
+{"id":"w536098","sid":"w536098-s1","tid":"w391002","tsid":"w391002-s2","tp":"association","rv":4,"ver":1,"fm":["결산"],"rfm":[],"hd":"r"}
 {"id":"w536098","sid":"w536098-s1","tid":"w496289","tsid":"w496289-s1","tp":"scene","rv":5,"ver":1,"fm":["토론회"],"rfm":[]}
 {"id":"w536098","sid":"w536098-s1","tt":"점검회의","tp":"near","rv":3}
 {"id":"w536100","sid":"w536100-s1","tt":"골밀도","tp":"association","rv":5}
@@ -1404,7 +1404,7 @@
 {"id":"w536138","sid":"w536138-s1","tid":"w437869","tsid":"w437869-s1","tp":"association","rv":4,"ver":1,"fm":["빚"],"rfm":[]}
 {"id":"w536138","sid":"w536138-s1","tid":"w445141","tsid":"w445141-s1","tp":"association","rv":5,"ver":1,"fm":["수납"],"rfm":[]}
 {"id":"w536138","sid":"w536138-s1","tid":"w191977","tsid":"w191977-s1","tp":"association","rv":6,"ver":1,"fm":["소송"],"rfm":[],"hd":"r"}
-{"id":"w536143","sid":"w536143-s1","tid":"w390805","tsid":"w390805-s1","tp":"association","rv":4,"ver":1,"fm":["견책"],"rfm":[]}
+{"id":"w536143","sid":"w536143-s1","tid":"w390805","tsid":"w390805-s1","tp":"association","rv":4,"ver":1,"fm":["견책"],"rfm":[],"hd":"r"}
 {"id":"w536143","sid":"w536143-s1","tid":"w9817","tsid":"w9817-s1","tp":"association","rv":4,"ver":1,"fm":["감봉"],"rfm":[],"hd":"r"}
 {"id":"w536143","sid":"w536143-s1","tid":"w356008","tsid":"w356008-s1","tp":"association","rv":4,"ver":1,"fm":["표결"],"rfm":[],"hd":"r"}
 {"id":"w536143","sid":"w536143-s1","tt":"탄핵안","tp":"association","rv":5}
@@ -1702,9 +1702,7 @@
 {"id":"w536092","sid":"w536092-s1","tid":"w387748","tsid":"w387748-s1","tp":"association","rv":4,"by":"p"}
 {"id":"w535846","sid":"w535846-s1","tid":"w387859","tsid":"w387859-s1","tp":"near","rv":3,"by":"p"}
 {"id":"w535743","sid":"w535743-s1","tid":"w389762","tsid":"w389762-s1","tp":"near","rv":1,"by":"p","hd":"r"}
-{"id":"w536150","sid":"w536150-s1","tid":"w390918","tsid":"w390918-s1","tp":"association","rv":3,"by":"p"}
-{"id":"w536184","sid":"w536184-s1","tid":"w391386","tsid":"w391386-s1","tp":"near","rv":1,"by":"p"}
-{"id":"w536057","sid":"w536057-s1","tid":"w391750","tsid":"w391750-s1","tp":"mood","rv":4,"by":"p"}
+{"id":"w536057","sid":"w536057-s1","tid":"w391750","tsid":"w391750-s1","tp":"mood","rv":4,"by":"p","hd":"r"}
 {"id":"w536181","sid":"w536181-s1","tid":"w392634","tsid":"w392634-s2","tp":"association","rv":5,"by":"p"}
 {"id":"w535986","sid":"w535986-s1","tid":"w392839","tsid":"w392839-s1","tp":"near","rv":1,"by":"p"}
 {"id":"w535839","sid":"w535839-s1","tid":"w395361","tsid":"w395361-s1","tp":"scene","rv":4,"by":"p"}
@@ -1911,9 +1909,9 @@
 {"id":"w536184","sid":"w536184-s1","tid":"w379463","tsid":"w379463-s2","tp":"mood","rv":5,"by":"p"}
 {"id":"w536189","sid":"w536189-s1","tid":"w380533","tsid":"w380533-s3","tp":"sensory","rv":4,"by":"p","hd":"r"}
 {"id":"w536182","sid":"w536182-s1","tid":"w380592","tsid":"w380592-s2","tp":"mood","rv":5,"by":"p"}
-{"id":"w536184","sid":"w536184-s1","tid":"w390821","tsid":"w390821-s1","tp":"mood","rv":4,"by":"p"}
-{"id":"w536060","sid":"w536060-s1","tid":"w391801","tsid":"w391801-s1","tp":"near","rv":2,"by":"p"}
-{"id":"w536184","sid":"w536184-s1","tid":"w391801","tsid":"w391801-s1","tp":"near","rv":3,"by":"p"}
+{"id":"w536184","sid":"w536184-s1","tid":"w390821","tsid":"w390821-s1","tp":"mood","rv":4,"by":"p","hd":"r"}
+{"id":"w536060","sid":"w536060-s1","tid":"w391801","tsid":"w391801-s1","tp":"near","rv":2,"by":"p","hd":"r"}
+{"id":"w536184","sid":"w536184-s1","tid":"w391801","tsid":"w391801-s1","tp":"near","rv":3,"by":"p","hd":"r"}
 {"id":"w535660","sid":"w535660-s1","tid":"w393262","tsid":"w393262-s1","tp":"near","rv":4,"by":"p"}
 {"id":"w535999","sid":"w535999-s1","tid":"w398323","tsid":"w398323-s2","tp":"mood","rv":6,"by":"p"}
 {"id":"w536060","sid":"w536060-s1","tid":"w403097","tsid":"w403097-s1","tp":"near","rv":3,"by":"p"}
