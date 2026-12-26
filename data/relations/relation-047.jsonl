@@ -2243,7 +2243,7 @@
 {"id":"w58523","sid":"w58523-s20","tid":"w496795","tsid":"w496795-s1","tp":"association","rv":5,"ver":1,"fm":["출행"],"rfm":[]}
 {"id":"w58523","sid":"w58523-s20","tid":"w334423","tsid":"w334423-s1","tp":"near","rv":5,"ver":1,"fm":["출동"],"rfm":[]}
 {"id":"w58523","sid":"w58523-s20","tid":"w490511","tsid":"w490511-s1","tp":"association","rv":5,"ver":1,"fm":["출발"],"rfm":[]}
-{"id":"w58523","sid":"w58523-s20","tid":"w365007","tsid":"w365007-s1","tp":"association","rv":6,"ver":1,"fm":["행선지"],"rfm":[]}
+{"id":"w58523","sid":"w58523-s20","tid":"w365007","tsid":"w365007-s1","tp":"association","rv":6,"ver":1,"fm":["행선지"],"rfm":[],"hd":"r"}
 {"id":"w58523","sid":"w58523-s20","tid":"w465129","tsid":"w465129-s3","tp":"action","rv":6,"ver":1,"fm":["움직이다"],"rfm":[]}
 {"id":"w58523","sid":"w58523-s21","tid":"w263905","tsid":"w263905-s1","tp":"association","rv":3,"ver":1,"fm":["이삿짐"],"rfm":[],"hd":"f"}
 {"id":"w58523","sid":"w58523-s21","tid":"w497568","tsid":"w497568-s2","tp":"near","rv":2,"ver":1,"fm":["퇴거"],"rfm":[],"hd":"f"}
@@ -3277,7 +3277,6 @@
 {"id":"w58846","sid":"w58846-s3","tid":"w497059","tsid":"w497059-s1","tp":"near","rv":3,"ver":1,"fm":["탈락하다"],"rfm":[]}
 {"id":"w58846","sid":"w58846-s3","tid":"w98003","tsid":"w98003-s8","tp":"near","rv":1,"ver":1,"fm":["떨어지다"],"rfm":[]}
 {"id":"w58846","sid":"w58846-s3","tid":"w474495","tsid":"w474495-s2","tp":"scene","rv":5,"ver":1,"fm":["재시험"],"rfm":[]}
-{"id":"w58846","sid":"w58846-s3","tid":"w365063","tsid":"w365063-s1","tp":"association","rv":5,"ver":1,"fm":["합격선"],"rfm":[],"hd":"f"}
 {"id":"w58846","sid":"w58846-s3","tid":"w447124","tsid":"w447124-s1","tp":"scene","rv":4,"ver":1,"fm":["시험"],"rfm":[],"hd":"f"}
 {"id":"w58846","sid":"w58846-s3","tid":"w447360","tsid":"w447360-s2","tp":"association","rv":5,"ver":1,"fm":["성적"],"rfm":[]}
 {"id":"w58846","sid":"w58846-s3","tid":"w478160","tsid":"w478160-s1","tp":"association","rv":5,"ver":1,"fm":["점수"],"rfm":[]}
