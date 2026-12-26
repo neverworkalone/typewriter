@@ -841,7 +841,13 @@ class Git:
 
 
     def changed_files(self, sha: str) -> list[str]:
-        """Paths a merged PR changed (first-parent diff of its merge/squash commit on the base branch)."""
+        """Paths a merged PR changed (first-parent diff of its merge/squash commit on the base branch).
+
+        A commit merged on GitHub moments ago may not be local yet and nothing else is bound to fetch it while its
+        Line is paused on this very fix (#14318), so a missing one is fetched by SHA first."""
+        if not self._git("cat-file", "-e", f"{sha}^{{commit}}", check=False).ok:
+            with self.repo_lock:
+                self._git("fetch", "origin", sha, net=True)
         out = self._git("diff", "--name-only", f"{sha}^1", sha).out
         return [p for p in out.splitlines() if p]
 

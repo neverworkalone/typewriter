@@ -1802,6 +1802,15 @@ class RealGitIntegration(unittest.TestCase):
         sh("git", "push", "-q", "origin", "HEAD:master", cwd=self.repo)
         return sh("git", "rev-parse", "HEAD", cwd=self.repo)
 
+    def test_changed_files_fetches_a_merge_commit_that_is_not_local_yet(self):
+        other = self.repo.parent / "other"
+        sh("git", "clone", "-q", "origin.git", "other", cwd=self.repo.parent)
+        (other / "validator.mjs").write_text("fixed\n")
+        sh("git", "commit", "-qam", "merged on GitHub", cwd=other)
+        sh("git", "push", "-q", "origin", "HEAD:master", cwd=other)
+        sha = sh("git", "rev-parse", "HEAD", cwd=other)
+        self.assertEqual(self.git.changed_files(sha), ["validator.mjs"])
+
     def test_diagnosis_cleanup_never_force_deletes_an_unmerged_branch(self):
         from warroom.gitops import CleanupBlocked
         sh("git", "checkout", "-q", "-b", "side", cwd=self.repo)

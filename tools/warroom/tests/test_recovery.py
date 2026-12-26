@@ -779,6 +779,21 @@ class Ownership(Base):
         self.assertEqual(w.adapter.launches, [])
         self.assertIsNone(w.store.recovery_case_by_key("defect:101"))
 
+    def test_a_merged_fix_waiting_for_its_release_is_not_a_failure_until_the_grace_ends(self):
+        w = self.w
+        mb, src = self.maintainer()
+        w.store.update(mb["id"], state="COMPLETE")
+        w.store.update_maintenance(101, state="DONE")
+        with w.store._conn() as c:
+            c.execute("UPDATE defects SET state='FIX_MERGED' WHERE id=?", (src["defect_id"] or 1,))
+        for _ in range(2):
+            self.step()
+            w.now += 1
+        self.assertIsNone(w.store.recovery_case_by_key("defect:101"))
+        w.now += w.sup.recovery.RELEASE_GRACE
+        self.step()
+        self.assertIsNotNone(w.store.recovery_case_by_key("defect:101"))
+
     def test_a_batch_case_follows_the_later_incident_so_its_maintainer_owns_the_boundary(self):
         w = self.w
         mb, src = self.maintainer()
