@@ -89,11 +89,23 @@ test('meaning search: candidates are records in STDICT order, at most 3 by defau
         getRecord: async () => { throw new Error('raw record not expected'); },
         getMeaningRecord: async (id) => getMeaningRecord(database, id),
       };
-      const kept = await new SearchSession({ runtime }).searchExact('가다');
+      const session = new SearchSession({ runtime, resetHistoryOnSearch: true });
+      const kept = await session.searchExact('가다');
       assert.equal(kept.status, 'ready');
       assert.equal(kept.results.length, 1);
-      const missing = await new SearchSession({ runtime }).searchExact('없는말');
+      session.selectCandidate('w010', 'm011');
+      await session.openRelationTarget('w003');
+      const pending = session.searchExact('나무');
+      session.cancelPending();
+      await pending;
+      assert.equal(session.back().selectedSenseId, 'm011');
+      assert.equal(session.forward().targetRecordId, 'w003');
+
+      await session.searchExact('나무');
+      assert.deepEqual(session.history.map(({ query }) => query), ['나무']);
+      const missing = await session.searchExact('없는말');
       assert.equal(missing.status, 'empty');
+      assert.deepEqual(session.history.map(({ query }) => query), ['없는말']);
     } finally {
       database.close();
     }

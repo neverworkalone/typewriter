@@ -85,7 +85,7 @@ function hasFullRecord(record) {
 }
 
 export class SearchSession {
-  constructor({ runtime, initialState = createInitialSearchState() } = {}) {
+  constructor({ runtime, initialState = createInitialSearchState(), resetHistoryOnSearch = false } = {}) {
     if (!runtime || (typeof runtime.getMeaningRecord !== 'function' && typeof runtime.getRecord !== 'function')) {
       throw new SearchDomainError(
         'INVALID_RUNTIME',
@@ -101,6 +101,7 @@ export class SearchSession {
     }
 
     this.runtime = runtime;
+    this._resetHistoryOnSearch = resetHistoryOnSearch;
     this._state = initialState;
     this._listeners = new Set();
     this._historySequence = 0;
@@ -420,6 +421,14 @@ export class SearchSession {
     }
 
     this._pendingOperation = null;
+    // The extension navigates back only within the current search and its relation targets.
+    if (
+      this._resetHistoryOnSearch
+      && state.mode === SEARCH_MODES.exact
+      && (state.status === SEARCH_STATUS.ready || state.status === SEARCH_STATUS.empty)
+    ) {
+      this._history.length = 1;
+    }
     this._history.push(operation.historyEntry);
     this._historyIndex = this._history.length - 1;
     operation.historyEntry.snapshot = state;

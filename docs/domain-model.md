@@ -91,6 +91,10 @@ source order나 canonical relation type을 재분류하지 않는다. 우선순�
   초기화하고, `back()`은 이전 record/sense 선택을 함께 복원한다.
 - `searchExact()` 또는 `openRelationTarget()`을 back 이후 실행하면 forward
   history branch를 버리고 새 항목을 추가한다.
+- 팝업과 탭이 직접 생성한 세션은 `resetHistoryOnSearch`를 켠다. 직접 검색이
+  `ready` 또는 `empty`로 확정되면 이전 검색의 탐색 이력과 관계어 페이지를
+  정리한다. 입력 중이거나 요청이 취소·실패하면 기존 탐색 경로를 유지한다.
+  일반 `SearchSession`은 기본적으로 이전 검색도 보관한다.
 
 상태의 `status`는 다음 다섯 값 중 하나다.
 
