@@ -2382,7 +2382,7 @@
 {"id":"w450183","sid":"w450183-s1","tt":"짐꾸러미","tp":"association","rv":6}
 {"id":"w450183","sid":"w450183-s1","tid":"w241601","tsid":"w241601-s1","tp":"scene","rv":5,"ver":1,"fm":["예약"],"rfm":[]}
 {"id":"w450183","sid":"w450183-s1","tid":"w107725","tsid":"w107725-s1","tp":"scene","rv":5,"ver":1,"fm":["리조트"],"rfm":[]}
-{"id":"w450184","sid":"w450184-s1","tid":"w204859","tsid":"w204859-s1","tp":"association","rv":5,"ver":1,"fm":["승객"],"rfm":[]}
+{"id":"w450184","sid":"w450184-s1","tid":"w204859","tsid":"w204859-s1","tp":"association","rv":5,"ver":1,"fm":["승객"],"rfm":[],"hd":"r"}
 {"id":"w450184","sid":"w450184-s1","tid":"w183127","tsid":"w183127-s1","tp":"association","rv":6,"ver":1,"fm":["선원"],"rfm":[],"hd":"r"}
 {"id":"w450184","sid":"w450184-s1","tid":"w142373","tsid":"w142373-s1","tp":"association","rv":6,"ver":1,"fm":["뱃사람"],"rfm":[]}
 {"id":"w450184","sid":"w450184-s1","tid":"w57728","tsid":"w57728-s1","tp":"association","rv":6,"ver":1,"fm":["나룻배"],"rfm":[]}
@@ -3096,8 +3096,8 @@
 {"id":"w449648","sid":"w449648-s1","tid":"w202945","tsid":"w202945-s1","tp":"near","rv":2,"by":"p"}
 {"id":"w449765","sid":"w449765-s4","tid":"w203047","tsid":"w203047-s1","tp":"sensory","rv":3,"by":"p"}
 {"id":"w449982","sid":"w449982-s1","tid":"w203780","tsid":"w203780-s1","tp":"near","rv":2,"by":"p"}
-{"id":"w449918","sid":"w449918-s1","tid":"w205046","tsid":"w205046-s1","tp":"sensory","rv":3,"by":"p"}
-{"id":"w450060","sid":"w450060-s1","tid":"w205046","tsid":"w205046-s1","tp":"sensory","rv":4,"by":"p"}
+{"id":"w449918","sid":"w449918-s1","tid":"w205046","tsid":"w205046-s1","tp":"sensory","rv":3,"by":"p","hd":"r"}
+{"id":"w450060","sid":"w450060-s1","tid":"w205046","tsid":"w205046-s1","tp":"sensory","rv":4,"by":"p","hd":"r"}
 {"id":"w449573","sid":"w449573-s1","tid":"w20533","tsid":"w20533-s2","tp":"near","rv":2,"by":"p"}
 {"id":"w450162","sid":"w450162-s1","tid":"w20619","tsid":"w20619-s1","tp":"association","rv":5,"by":"p","hd":"r"}
 {"id":"w449963","sid":"w449963-s1","tid":"w206207","tsid":"w206207-s1","tp":"action","rv":2,"by":"p"}
