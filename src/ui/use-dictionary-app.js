@@ -33,7 +33,7 @@ export const dictionaryAppProps = Object.freeze({
 // Each mounted surface owns its own SearchSession over the shared background dictionary runtime.
 export function useDictionaryApp(props) {
   const ownsRuntime = !props.runtime && !props.session;
-  const runtime = props.runtime || (props.session ? null : new DictionaryRuntime());
+  const runtime = props.runtime || (props.session ? null : new DictionaryRuntime({ omitTargetGloss: true }));
   const session = props.session || new SearchSession({ runtime, resetHistoryOnSearch: true });
   const settingsStore = props.settingsStore || createSettingsStore();
 

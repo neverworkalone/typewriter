@@ -157,10 +157,12 @@ export class DictionaryRuntime {
     timeoutMs = DEFAULT_RUNTIME_TIMEOUT_MS,
     workerFactory = createDefaultDictionaryWorker,
     workerPath = 'runtime/dictionary-worker.mjs',
+    omitTargetGloss = false,
   } = {}) {
     this.timeoutMs = timeoutMs;
     this.workerFactory = workerFactory;
     this.workerPath = workerPath;
+    this.omitTargetGloss = omitTargetGloss;
 
     this._worker = null;
     this._pending = new Map();
@@ -281,7 +283,8 @@ export class DictionaryRuntime {
 
   getMeaningRecord(recordId) {
     requireString(recordId, 'recordId');
-    return this._afterReady(REQUEST_METHODS.getMeaningRecord, { recordId });
+    const params = this.omitTargetGloss ? { recordId, omitTargetGloss: true } : { recordId };
+    return this._afterReady(REQUEST_METHODS.getMeaningRecord, params);
   }
 
   getMetadata() {

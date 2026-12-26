@@ -216,7 +216,9 @@ export function createDictionaryHost({
         case 'search':
           return findRecordsBySearchTerm(database, validateString(params.term, 'term'));
         case 'get-meaning-record':
-          return getMeaningRecord(database, validateString(params.recordId, 'recordId'), layout);
+          return getMeaningRecord(database, validateString(params.recordId, 'recordId'), layout, {
+            omitTargetGloss: params.omitTargetGloss === true,
+          });
         case 'metadata':
           return runtime.dictionaryMetadata;
         default:

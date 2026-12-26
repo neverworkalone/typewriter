@@ -118,11 +118,11 @@ function chunkedRows(database, sql, keys) {
 const SOURCE_NUMBER_SQL = "CAST(substr(meanings.id, 2) AS INTEGER)";
 
 /** Plain `meaning_relations` rows merged by position with the source's packed authored relations (Lite, ID compression). */
-function readMeaningRelationRows(database, meaningId, data) {
+function readMeaningRelationRows(database, meaningId, data, omitTargetGloss) {
   const rows = allRows(database, `
     SELECT relation.position, target.record_id AS target_record, relation.target_meaning_id AS target_sense,
       relation.type, relation.note, relation.relevance, relation.origin,
-      target.lemma AS target_lemma, target.gloss AS target_gloss
+      target.lemma AS target_lemma, ${omitTargetGloss ? 'NULL' : 'target.gloss'} AS target_gloss
     FROM meaning_relations AS relation
     INNER JOIN meanings AS target ON target.id = relation.target_meaning_id
     WHERE relation.source_meaning_id = ? ORDER BY relation.position`, [meaningId]);
@@ -131,7 +131,7 @@ function readMeaningRelationRows(database, meaningId, data) {
   const packed = decodePackedRelations(data);
   const targets = new Map(chunkedRows(
     database,
-    'SELECT id, record_id, lemma, gloss FROM meanings WHERE id IN (%)',
+    `SELECT id, record_id, lemma, ${omitTargetGloss ? 'NULL' : 'gloss'} AS gloss FROM meanings WHERE id IN (%)`,
     [...new Set(packed.map((row) => meaningIdOf(row.target)))],
   ).map((target) => [target.id, target]));
   const merged = [];
@@ -169,8 +169,8 @@ function readTextRelationRows(database, meaningId, layout, data) {
   });
 }
 
-function readMeaningRelations(database, meaningId, detail, data) {
-  return readMeaningRelationRows(database, meaningId, data).map((row) => detail ? {
+function readMeaningRelations(database, meaningId, detail, data, omitTargetGloss = false) {
+  return readMeaningRelationRows(database, meaningId, data, omitTargetGloss).map((row) => detail ? {
     position: row.position, target: row.target_record, target_sense: row.target_sense, type: row.type,
     note: row.note, relevance: row.relevance, target_lemma: row.target_lemma, target_gloss: row.target_gloss,
   } : {
@@ -192,8 +192,9 @@ export function getMeaningRelations(database, meaningId, layout = PLAIN_LAYOUT) 
  * senses, so the UI candidate unit is the Typewriter meaning. Each meaning carries its STDICT homograph number
  * (`homograph_no`; the caller orders by it), its member sense IDs (source evidence only) and its meaning relations; a relation target is the target
  * meaning's owner record plus the meaning ID, which `getMeaningRecord` can open again.
+ * Lists can request null target_gloss values without losing the opened record's own glosses.
  */
-export function getMeaningRecord(database, recordId, layout = PLAIN_LAYOUT) {
+export function getMeaningRecord(database, recordId, layout = PLAIN_LAYOUT, { omitTargetGloss = false } = {}) {
   const record = firstRow(database, `
     SELECT id, record_type, role, candidate_id, lemma
     FROM records
@@ -222,7 +223,7 @@ export function getMeaningRecord(database, recordId, layout = PLAIN_LAYOUT) {
       WHERE adjudication.reason = 'duplicate' AND adjudication.record_id = ?)
     ORDER BY meanings.id
   `, [recordId, recordId]).map(({ id_blob: idBlob, text_blob: textBlob, ...meaning }) => {
-    const links = readMeaningRelations(database, meaning.id, true, idBlob);
+    const links = readMeaningRelations(database, meaning.id, true, idBlob, omitTargetGloss);
     // Text-only authored relations (Issue #928) have no target record: plain text after the linked relations, never a link.
     const textRelations = readTextRelationRows(database, meaning.id, layout, textBlob).map((row) => ({
       position: links.length + row.position,
