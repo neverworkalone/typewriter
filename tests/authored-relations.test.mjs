@@ -408,7 +408,14 @@ test('all four Lite layouts return the Full output for links, interleaved positi
               assert.deepEqual(getMeaningRelations(lite, sense.id, layout), getMeaningRelations(full, sense.id), `${JSON.stringify(optimization)} ${sense.id}`);
               links += sense.relations.filter((relation) => relation.target !== null).length;
               texts += sense.relations.filter((relation) => relation.target === null).length;
+              for (const relation of sense.relations) {
+                if (relation.target === null) continue;
+                assert.equal(typeof relation.target_gloss, 'string');
+                relation.target_gloss = null;
+              }
             }
+            // List reads differ only in the related words' glosses, even with mixed plain and packed links.
+            assert.deepEqual(getMeaningRecord(lite, id, layout, { omitTargetGloss: true }), expected);
           }
           assert.ok(links >= 7 && texts === 4, `${JSON.stringify(optimization)} saw ${links} links and ${texts} texts`);
         } finally {
