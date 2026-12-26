@@ -249,7 +249,7 @@
 {"id":"w244984","sid":"w244984-s1","tid":"w475300","tsid":"w475300-s3","tp":"near","rv":2,"ver":1,"fm":["작은집"],"rfm":[]}
 {"id":"w244984","sid":"w244984-s1","tid":"w435526","tsid":"w435526-s1","tp":"scene","rv":5,"ver":1,"fm":["별채"],"rfm":[]}
 {"id":"w244984","sid":"w244984-s1","tid":"w494152","tsid":"w494152-s1","tp":"association","rv":4,"ver":1,"fm":["축첩"],"rfm":[]}
-{"id":"w244984","sid":"w244984-s1","tid":"w241772","tsid":"w241772-s2","tp":"association","rv":4,"ver":1,"fm":["외도"],"rfm":[]}
+{"id":"w244984","sid":"w244984-s1","tid":"w241772","tsid":"w241772-s2","tp":"association","rv":4,"ver":1,"fm":["외도"],"rfm":[],"hd":"r"}
 {"id":"w244984","sid":"w244984-s1","tid":"w457080","tsid":"w457080-s1","tp":"near","rv":3,"ver":1,"fm":["애첩"],"rfm":[]}
 {"id":"w244984","sid":"w244984-s1","tt":"내연녀","tp":"near","rv":3}
 {"id":"w244984","sid":"w244984-s1","tid":"w148173","tsid":"w148173-s1","tp":"association","rv":4,"ver":1,"fm":["본처"],"rfm":[],"hd":"r"}
@@ -2666,7 +2666,6 @@
 {"id":"w245891","sid":"w245891-s2","tid":"w142833","tsid":"w142833-s1","tp":"association","rv":6,"ver":1,"fm":["방호복"],"rfm":[]}
 {"id":"w245891","sid":"w245891-s2","tid":"w260","tsid":"w260-s2","tp":"association","rv":6,"ver":1,"fm":["가이거 계수기"],"rfm":[]}
 {"id":"w245892","sid":"w245892-s1","tid":"w81407","tsid":"w81407-s1","tp":"near","rv":2,"ver":1,"fm":["더럽히다"],"rfm":[]}
-{"id":"w245892","sid":"w245892-s1","tid":"w241985","tsid":"w241985-s1","tp":"association","rv":5,"ver":1,"fm":["오염원"],"rfm":[]}
 {"id":"w245892","sid":"w245892-s1","tt":"오염수","tp":"association","rv":5}
 {"id":"w245892","sid":"w245892-s1","tt":"오염물질","tp":"association","rv":4}
 {"id":"w245892","sid":"w245892-s1","tid":"w421931","tsid":"w421931-s1","tp":"action","rv":4,"ver":1,"fm":["물들이다"],"rfm":[]}
@@ -3460,7 +3459,6 @@
 {"id":"w246144","sid":"w246144-s1","tid":"w238972","tsid":"w238972-s1","tp":"near","rv":3,"ver":1,"fm":["오물"],"rfm":[]}
 {"id":"w246144","sid":"w246144-s1","tt":"유해물질","tp":"association","rv":5}
 {"id":"w246144","sid":"w246144-s1","tid":"w415841","tsid":"w415841-s1","tp":"association","rv":5,"ver":1,"fm":["독성"],"rfm":[]}
-{"id":"w246144","sid":"w246144-s1","tid":"w241985","tsid":"w241985-s1","tp":"association","rv":4,"ver":1,"fm":["오염원"],"rfm":[]}
 {"id":"w246144","sid":"w246144-s1","tid":"w496781","tsid":"w496781-s1","tp":"association","rv":5,"ver":1,"fm":["토양 오염"],"rfm":[]}
 {"id":"w246144","sid":"w246144-s1","tid":"w480890","tsid":"w480890-s1","tp":"association","rv":4,"ver":1,"fm":["정화"],"rfm":[]}
 {"id":"w246144","sid":"w246144-s1","tid":"w470546","tsid":"w470546-s1","tp":"association","rv":6,"ver":1,"fm":["유출"],"rfm":[]}
@@ -3683,8 +3681,7 @@
 {"id":"w245299","sid":"w245299-s1","tid":"w240995","tsid":"w240995-s2","tp":"near","rv":5,"by":"p"}
 {"id":"w245782","sid":"w245782-s1","tid":"w241031","tsid":"w241031-s1","tp":"near","rv":2,"by":"p","hd":"r"}
 {"id":"w245613","sid":"w245613-s1","tid":"w241945","tsid":"w241945-s1","tp":"near","rv":5,"by":"p"}
-{"id":"w246028","sid":"w246028-s1","tid":"w241956","tsid":"w241956-s1","tp":"near","rv":2,"by":"p"}
-{"id":"w245734","sid":"w245734-s1","tid":"w242182","tsid":"w242182-s1","tp":"sensory","rv":3,"by":"p"}
+{"id":"w246028","sid":"w246028-s1","tid":"w241956","tsid":"w241956-s1","tp":"near","rv":2,"by":"p","hd":"r"}
 {"id":"w245025","sid":"w245025-s1","tid":"w242449","tsid":"w242449-s1","tp":"mood","rv":5,"by":"p"}
 {"id":"w245931","sid":"w245931-s1","tid":"w242782","tsid":"w242782-s1","tp":"sensory","rv":4,"by":"p"}
 {"id":"w245046","sid":"w245046-s1","tid":"w243039","tsid":"w243039-s1","tp":"near","rv":3,"by":"p"}

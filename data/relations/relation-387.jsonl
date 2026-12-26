@@ -535,7 +535,7 @@
 {"id":"w488063","sid":"w488063-s1","tid":"w346424","tsid":"w346424-s1","tp":"association","rv":4,"ver":1,"fm":["통솔력"],"rfm":[]}
 {"id":"w488063","sid":"w488063-s1","tt":"군사조직","tp":"association","rv":6}
 {"id":"w488063","sid":"w488063-s1","tid":"w434101","tsid":"w434101-s1","tp":"association","rv":5,"ver":1,"fm":["복종"],"rfm":[]}
-{"id":"w488065","sid":"w488065-s1","tid":"w241208","tsid":"w241208-s1","tp":"association","rv":4,"ver":1,"fm":["오케스트라"],"rfm":[]}
+{"id":"w488065","sid":"w488065-s1","tid":"w241208","tsid":"w241208-s1","tp":"association","rv":4,"ver":1,"fm":["오케스트라"],"rfm":[],"hd":"r"}
 {"id":"w488065","sid":"w488065-s1","tt":"마에스트로","tp":"association","rv":4}
 {"id":"w488065","sid":"w488065-s1","tid":"w119888","tsid":"w119888-s1","tp":"association","rv":3,"ver":1,"fm":["몸짓"],"rfm":[]}
 {"id":"w488065","sid":"w488065-s1","tid":"w504760","tsid":"w504760-s1","tp":"association","rv":3,"ver":1,"fm":["합주"],"rfm":[]}
@@ -3643,9 +3643,8 @@
 {"id":"w488163","sid":"w488163-s1","tid":"w238156","tsid":"w238156-s1","tp":"association","rv":4,"by":"p"}
 {"id":"w488941","sid":"w488941-s1","tid":"w238956","tsid":"w238956-s1","tp":"near","rv":4,"by":"p"}
 {"id":"w488285","sid":"w488285-s1","tid":"w240368","tsid":"w240368-s1","tp":"near","rv":4,"by":"p"}
-{"id":"w488094","sid":"w488094-s2","tid":"w241208","tsid":"w241208-s1","tp":"scene","rv":3,"by":"p"}
+{"id":"w488094","sid":"w488094-s2","tid":"w241208","tsid":"w241208-s1","tp":"scene","rv":3,"by":"p","hd":"r"}
 {"id":"w488584","sid":"w488584-s1","tid":"w241653","tsid":"w241653-s1","tp":"action","rv":4,"by":"p"}
-{"id":"w489102","sid":"w489102-s1","tid":"w241722","tsid":"w241722-s1","tp":"near","rv":3,"by":"p"}
 {"id":"w488843","sid":"w488843-s1","tid":"w242274","tsid":"w242274-s1","tp":"association","rv":3,"by":"p"}
 {"id":"w488602","sid":"w488602-s1","tid":"w243371","tsid":"w243371-s1","tp":"sensory","rv":4,"by":"p"}
 {"id":"w488060","sid":"w488060-s1","tid":"w244974","tsid":"w244974-s1","tp":"association","rv":3,"by":"p"}
