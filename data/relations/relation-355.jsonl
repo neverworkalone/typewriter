@@ -340,7 +340,7 @@
 {"id":"w450579","sid":"w450579-s4","tid":"w487664","tsid":"w487664-s1","tp":"association","rv":4,"ver":1,"fm":["진술"],"rfm":[]}
 {"id":"w450579","sid":"w450579-s4","tid":"w453019","tsid":"w453019-s1","tp":"association","rv":4,"ver":1,"fm":["심문"],"rfm":[]}
 {"id":"w450579","sid":"w450579-s4","tid":"w270362","tsid":"w270362-s1","tp":"association","rv":5,"ver":1,"fm":["자수"],"rfm":[]}
-{"id":"w450579","sid":"w450579-s5","tid":"w370902","tsid":"w370902-s1","tp":"near","rv":3,"ver":1,"fm":["허가"],"rfm":[]}
+{"id":"w450579","sid":"w450579-s5","tid":"w370902","tsid":"w370902-s1","tp":"near","rv":3,"ver":1,"fm":["허가"],"rfm":[],"hd":"r"}
 {"id":"w450579","sid":"w450579-s5","tid":"w452654","tsid":"w452654-s1","tp":"association","rv":5,"ver":1,"fm":["심의"],"rfm":[]}
 {"id":"w450579","sid":"w450579-s5","tid":"w474368","tsid":"w474368-s1","tp":"near","rv":4,"ver":1,"fm":["재가"],"rfm":[]}
 {"id":"w450579","sid":"w450579-s5","tid":"w367254","tsid":"w367254-s1","tp":"association","rv":5,"ver":1,"fm":["행정행위"],"rfm":[]}
@@ -3481,9 +3481,8 @@
 {"id":"w451540","sid":"w451540-s2","tid":"w366445","tsid":"w366445-s2","tp":"association","rv":5,"by":"p"}
 {"id":"w451480","sid":"w451480-s1","tid":"w3669","tsid":"w3669-s1","tp":"near","rv":3,"by":"p"}
 {"id":"w450557","sid":"w450557-s1","tid":"w370574","tsid":"w370574-s1","tp":"near","rv":1,"by":"p"}
-{"id":"w451360","sid":"w451360-s1","tid":"w370892","tsid":"w370892-s1","tp":"near","rv":3,"by":"p"}
-{"id":"w451420","sid":"w451420-s1","tid":"w371284","tsid":"w371284-s1","tp":"near","rv":2,"by":"p"}
-{"id":"w451422","sid":"w451422-s1","tid":"w371284","tsid":"w371284-s1","tp":"near","rv":3,"by":"p"}
+{"id":"w451420","sid":"w451420-s1","tid":"w371284","tsid":"w371284-s1","tp":"near","rv":2,"by":"p","hd":"r"}
+{"id":"w451422","sid":"w451422-s1","tid":"w371284","tsid":"w371284-s1","tp":"near","rv":3,"by":"p","hd":"r"}
 {"id":"w451596","sid":"w451596-s1","tid":"w371843","tsid":"w371843-s2","tp":"near","rv":2,"by":"p"}
 {"id":"w450906","sid":"w450906-s1","tid":"w372243","tsid":"w372243-s1","tp":"association","rv":4,"by":"p"}
 {"id":"w451013","sid":"w451013-s1","tid":"w372753","tsid":"w372753-s1","tp":"near","rv":3,"by":"p"}
