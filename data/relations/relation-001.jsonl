@@ -921,7 +921,7 @@
 {"id":"w98100","sid":"w98100-s1","tid":"w287681","tsid":"w287681-s1","tp":"association","rv":7}
 {"id":"w98100","sid":"w98100-s1","tid":"w201980","tsid":"w201980-s1","tp":"association","rv":5}
 {"id":"w98100","sid":"w98100-s1","tid":"w409552","tsid":"w409552-s1","tp":"action","rv":4}
-{"id":"w98100","sid":"w98100-s1","tid":"w361398","tsid":"w361398-s1","tp":"association","rv":5}
+{"id":"w98100","sid":"w98100-s1","tid":"w361398","tsid":"w361398-s1","tp":"association","rv":5,"hd":"r"}
 {"id":"w98100","sid":"w98100-s1","tid":"w95495","tsid":"w95495-s1","tp":"association","rv":7,"hd":"r"}
 {"id":"w98100","sid":"w98100-s1","tid":"w51224","tsid":"w51224-s1","tp":"association","rv":5}
 {"id":"w98401","sid":"w98401-s1","tid":"w452458","tsid":"w452458-s1","tp":"near","rv":2}
@@ -3336,7 +3336,6 @@
 {"id":"w279253","sid":"w279253-s1","tid":"w456640","tsid":"w456640-s2","tp":"near","rv":4,"ver":1,"fm":["어울리다"],"rfm":["잡처하다"]}
 {"id":"w280247","sid":"w280247-s1","tid":"w495991","tsid":"w495991-s1","tp":"association","rv":5,"ver":1,"fm":["학업"],"rfm":["장학"]}
 {"id":"w280247","sid":"w280247-s1","tid":"w16358","tsid":"w16358-s1","tp":"near","rv":4,"ver":1,"fm":["격려"],"rfm":["장학"]}
-{"id":"w280247","sid":"w280247-s1","tid":"w361217","tsid":"w361217-s1","tp":"association","rv":4,"ver":1,"fm":["학문"],"rfm":["장학"]}
 {"id":"w280247","sid":"w280247-s1","tid":"w508392","tsid":"w508392-s1","tp":"association","rv":5,"ver":1,"fm":["후원"],"rfm":["장학"]}
 {"id":"w280247","sid":"w280247-s1","tid":"w398628","tsid":"w398628-s1","tp":"association","rv":4,"ver":1,"fm":["교육"],"rfm":["장학"]}
 {"id":"w280247","sid":"w280247-s1","tid":"w359086","tsid":"w359086-s1","tp":"association","rv":5,"ver":1,"fm":["학자금"],"rfm":["장학"]}
@@ -3506,7 +3505,7 @@
 {"id":"w303125","sid":"w303125-s2","tid":"w3673","tsid":"w3673-s1","tp":"mood","rv":3,"ver":1,"fm":["가혹"],"rfm":["주릿대질하다"]}
 {"id":"w303125","sid":"w303125-s2","tid":"w331309","tsid":"w331309-s1","tp":"near","rv":3,"ver":1,"fm":["체벌"],"rfm":["주릿대질하다"],"hd":"r"}
 {"id":"w303852","sid":"w303852-s1","tid":"w344134","tsid":"w344134-s1","tp":"association","rv":4,"ver":1,"fm":["통학"],"rfm":["주학생"],"hd":"r"}
-{"id":"w303852","sid":"w303852-s1","tid":"w361333","tsid":"w361333-s1","tp":"scene","rv":3,"ver":1,"fm":["학교"],"rfm":["주학생"]}
+{"id":"w303852","sid":"w303852-s1","tid":"w361333","tsid":"w361333-s1","tp":"scene","rv":3,"ver":1,"fm":["학교"],"rfm":["주학생"],"hd":"r"}
 {"id":"w303852","sid":"w303852-s1","tid":"w403461","tsid":"w403461-s1","tp":"scene","rv":3,"ver":1,"fm":["낮"],"rfm":["주학생"]}
 {"id":"w303852","sid":"w303852-s1","tid":"w309511","tsid":"w309511-s1","tp":"association","rv":3,"ver":1,"fm":["주간부"],"rfm":["주학생"]}
 {"id":"w304045","sid":"w304045-s1","tid":"w360623","tsid":"w360623-s1","tp":"near","rv":3,"ver":1,"fm":["하수"],"rfm":["졸기"]}
