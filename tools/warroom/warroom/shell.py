@@ -344,6 +344,9 @@ def transient(res: Result) -> str | None:
 # GitHub's API: every HTTP status (404/401/403/422 included), a GraphQL error, a timeout or a network failure is a
 # retryable API/network outcome; a missing binary or a usage/argument error is a local bug and stays definite.
 _GH_API_TOKENS = ("graphql:", "error connecting to", "api.github.com")
+# A response GitHub cut short or replaced (empty body, proxy HTML page): gh reports only Go's JSON decode error
+# (#14318: `gh pr create` answered this way although the PR had been created).
+_GH_BAD_RESPONSE = re.compile(r"unexpected end of json input|invalid character '.{1,6}' (?:looking for|after |in )")
 
 
 def gh_transient(res: Result) -> str | None:
@@ -354,6 +357,7 @@ def gh_transient(res: Result) -> str | None:
     if res.code == 124:
         return why or "timeout"
     text = f"{res.err}\n{res.out}".lower()
-    if _STATUS.search(text) or any(t in text for t in RATE_LIMIT_TOKENS + NETWORK_TOKENS + _GH_API_TOKENS):
+    if (_STATUS.search(text) or _GH_BAD_RESPONSE.search(text)
+            or any(t in text for t in RATE_LIMIT_TOKENS + NETWORK_TOKENS + _GH_API_TOKENS)):
         return why or "gh api"
     return None

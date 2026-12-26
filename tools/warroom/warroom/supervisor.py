@@ -799,6 +799,8 @@ class Supervisor:
             # holding it on a resume proof the merge itself invalidated (the deleted branch moves remote_head).
             if b["pr_number"] and self._recover_if_merged(b, force=ln["retry_batch"] == b["id"]):
                 return
+            if not b["pr_number"] and self._recover_unrecorded_merge(b):
+                return
             if ln["retry_batch"] != b["id"]:
                 return
             if not self.store.get(f"defect_hold_{b['id']}"):
@@ -917,6 +919,24 @@ class Supervisor:
         if not info["merged"]:
             return force and info.get("state", "").lower() != "open"
         return self._enter_merged(b, info, f"{b['state']} 상태에서")
+
+    def _recover_unrecorded_merge(self, b) -> bool:
+        """#14318: a shared-defect pause whose PR was created (the response was lost) and merged before any pass recorded
+        it. Only after this batch's data commit, and only a merged PR holding exactly the worktree HEAD ends the pause;
+        anything else, a failed lookup included, leaves it to Maintenance."""
+        key = f"last_merge_check_{b['id']}"
+        if (self.store.get(f"s3_commit_head_{b['id']}") is None
+                or self.clock() - float(self.store.get(key, "0")) < max(self.cfg["poll_seconds"], 60)):
+            return False
+        self.store.set(key, str(self.clock()))
+        try:
+            info = self._find_recovery_pr(b)
+            if info is None or not info["merged"] or info["head_sha"] != self.git.head(Path(b["worktree"])):
+                return False
+        except Exception as e:
+            self.store.log(b["id"], f"PAUSED 배치의 누락 PR 확인 실패(재시도 예정): {e}", "warn")
+            return False
+        return self._enter_merged(b, info, f"{b['state']} 상태에서 누락 PR 복구")
 
     def _handoff_recovered_pr(self, b, info, context: str) -> bool:
         """Attach a previously untracked, fully ownership-checked PR without rerunning production."""
