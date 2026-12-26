@@ -174,6 +174,8 @@ export class SearchSession {
         ? this.runtime.search
         : this.runtime.findRecordsByExactTerm;
       const rawResponse = await search.call(this.runtime, term);
+      if (!this._isCurrent(operation)) return null;
+
       let response;
       try {
         response = normalizeSearchResponse(rawResponse, term);
