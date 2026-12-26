@@ -1924,7 +1924,7 @@
 {"id":"w464228","sid":"w464228-s2","tid":"w392235","tsid":"w392235-s1","tp":"association","rv":4,"ver":1,"fm":["계급"],"rfm":[]}
 {"id":"w464228","sid":"w464228-s2","tid":"w202141","tsid":"w202141-s1","tp":"association","rv":4,"ver":1,"fm":["승진"],"rfm":[]}
 {"id":"w464228","sid":"w464228-s2","tid":"w387209","tsid":"w387209-s1","tp":"association","rv":5,"ver":1,"fm":["간부"],"rfm":[]}
-{"id":"w464228","sid":"w464228-s2","tid":"w255279","tsid":"w255279-s1","tp":"association","rv":5,"ver":1,"fm":["위상"],"rfm":[]}
+{"id":"w464228","sid":"w464228-s2","tid":"w255279","tsid":"w255279-s1","tp":"association","rv":5,"ver":1,"fm":["위상"],"rfm":[],"hd":"r"}
 {"id":"w464228","sid":"w464228-s2","tid":"w212803","tsid":"w212803-s1","tp":"association","rv":5,"ver":1,"fm":["신분"],"rfm":[],"hd":"r"}
 {"id":"w464228","sid":"w464228-s2","tid":"w270405","tsid":"w270405-s2","tp":"association","rv":4,"ver":1,"fm":["일인자"],"rfm":[]}
 {"id":"w464228","sid":"w464228-s2","tid":"w439413","tsid":"w439413-s2","tp":"association","rv":5,"ver":1,"fm":["상사"],"rfm":[]}
@@ -4842,9 +4842,9 @@
 {"id":"w464570","sid":"w464570-s1","tid":"w242182","tsid":"w242182-s1","tp":"sensory","rv":5,"by":"p","hd":"r"}
 {"id":"w464573","sid":"w464573-s1","tid":"w242182","tsid":"w242182-s1","tp":"sensory","rv":5,"by":"p"}
 {"id":"w463874","sid":"w463874-s1","tid":"w249024","tsid":"w249024-s1","tp":"near","rv":4,"by":"p"}
-{"id":"w463772","sid":"w463772-s1","tid":"w255522","tsid":"w255522-s1","tp":"near","rv":4,"by":"p"}
+{"id":"w463772","sid":"w463772-s1","tid":"w255522","tsid":"w255522-s1","tp":"near","rv":4,"by":"p","hd":"r"}
 {"id":"w463806","sid":"w463806-s1","tid":"w255522","tsid":"w255522-s1","tp":"sensory","rv":5,"by":"p"}
-{"id":"w463863","sid":"w463863-s1","tid":"w255522","tsid":"w255522-s1","tp":"near","rv":4,"by":"p"}
+{"id":"w463863","sid":"w463863-s1","tid":"w255522","tsid":"w255522-s1","tp":"near","rv":4,"by":"p","hd":"r"}
 {"id":"w463852","sid":"w463852-s1","tid":"w267926","tsid":"w267926-s1","tp":"mood","rv":5,"by":"p"}
 {"id":"w464661","sid":"w464661-s1","tid":"w276094","tsid":"w276094-s1","tp":"mood","rv":4,"by":"p"}
 {"id":"w464633","sid":"w464633-s1","tid":"w291761","tsid":"w291761-s1","tp":"mood","rv":4,"by":"p"}
