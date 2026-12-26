@@ -535,6 +535,8 @@ class Recovery:
                 if d is None or d["state"] == "REPORTED" or not d["issue_number"]:
                     return None   # the Maintainer's intake has not linked an Issue yet
                 st = self.maintainer_state(d["issue_number"], obs)
+                if st == "none" and self._release_pending(b, d, obs):
+                    return None
                 return ("maintainer", f"공통 결함 Issue #{d['issue_number']}의 Maintainer가 진행하지 않습니다") \
                     if st in ("stopped", "none") else None
             return "task", f"PAUSED: {b['error'] or ''}"
@@ -560,6 +562,19 @@ class Recovery:
         first = seen.setdefault(key, self.now())
         self._save_obs(obs)
         return self.now() - first < self.INTAKE_GRACE
+
+    RELEASE_GRACE = 600
+
+    def _release_pending(self, b, d, obs: dict) -> bool:
+        """A finished Maintainer's merged fix gets RELEASE_GRACE to be applied (checkout update, Supervisor restart,
+        release) before the still-paused batch counts as a failure."""
+        m = self.store.maintenance(d["issue_number"])
+        if m is None or m["state"] != "DONE" or d["state"] != "FIX_MERGED":
+            return False
+        seen = obs.setdefault("release", {})
+        first = seen.setdefault(f"{b['id']}:{d['id']}", self.now())
+        self._save_obs(obs)
+        return self.now() - first < self.RELEASE_GRACE
 
     def _group_batches(self, key: str, issue: int | None, b) -> list[int]:
         if issue is None:
