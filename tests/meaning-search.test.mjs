@@ -53,7 +53,7 @@ function search(database, term) {
   return projectSearchResults(records, response.matches);
 }
 
-test('meaning search: candidates are records in STDICT order, at most 3 by default', async () => {
+test('meaning search: candidates are records in STDICT order, at most 3 by default', async (t) => {
   const directory = await mkdtemp(path.join(tmpdir(), 'typewriter-meaning-search-'));
   try {
     const database = new DatabaseSync(await buildFixture(directory), { readOnly: true });
@@ -95,13 +95,16 @@ test('meaning search: candidates are records in STDICT order, at most 3 by defau
       assert.equal(kept.results.length, 1);
       session.selectCandidate('w010', 'm011');
       await session.openRelationTarget('w003');
+      const details = t.mock.method(runtime, 'getMeaningRecord');
       const pending = session.searchExact('나무');
       session.cancelPending();
       await pending;
+      assert.equal(details.mock.callCount(), 0);
       assert.equal(session.back().selectedSenseId, 'm011');
       assert.equal(session.forward().targetRecordId, 'w003');
 
       await session.searchExact('나무');
+      assert.equal(details.mock.callCount(), 1);
       assert.deepEqual(session.history.map(({ query }) => query), ['나무']);
       const missing = await session.searchExact('없는말');
       assert.equal(missing.status, 'empty');
