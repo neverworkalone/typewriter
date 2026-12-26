@@ -1380,7 +1380,7 @@
 {"id":"w439309","sid":"w439309-s2","tid":"w403370","tsid":"w403370-s2","tp":"scene","rv":6,"ver":1,"fm":["꽃밭"],"rfm":[]}
 {"id":"w439309","sid":"w439309-s2","tid":"w404311","tsid":"w404311-s1","tp":"action","rv":5,"ver":1,"fm":["날다"],"rfm":[]}
 {"id":"w439309","sid":"w439309-s3","tid":"w69148","tsid":"w69148-s1","tp":"association","rv":5,"ver":1,"fm":["누출"],"rfm":[]}
-{"id":"w439309","sid":"w439309-s3","tid":"w397023","tsid":"w397023-s1","tp":"association","rv":4,"ver":1,"fm":["구멍"],"rfm":[]}
+{"id":"w439309","sid":"w439309-s3","tid":"w397023","tsid":"w397023-s1","tp":"association","rv":4,"ver":1,"fm":["구멍"],"rfm":[],"hd":"r"}
 {"id":"w439309","sid":"w439309-s3","tid":"w499363","tsid":"w499363-s1","tp":"sensory","rv":5,"ver":1,"fm":["파이프"],"rfm":[]}
 {"id":"w439309","sid":"w439309-s3","tid":"w306536","tsid":"w306536-s1","tp":"association","rv":6,"ver":1,"fm":["증기"],"rfm":[]}
 {"id":"w439309","sid":"w439309-s4","tid":"w19543","tsid":"w19543-s1","tp":"sensory","rv":3,"ver":1,"fm":["경적"],"rfm":[]}
@@ -2414,7 +2414,7 @@
 {"id":"w439741","sid":"w439741-s1","tt":"발언권","tp":"association","rv":5}
 {"id":"w439741","sid":"w439741-s1","tt":"촛불","tp":"scene","rv":5}
 {"id":"w439741","sid":"w439741-s1","tid":"w197826","tsid":"w197826-s2","tp":"association","rv":4,"ver":1,"fm":["시민"],"rfm":[]}
-{"id":"w439741","sid":"w439741-s1","tid":"w397793","tsid":"w397793-s1","tp":"association","rv":4,"ver":1,"fm":["공동체"],"rfm":[]}
+{"id":"w439741","sid":"w439741-s1","tid":"w397793","tsid":"w397793-s1","tp":"association","rv":4,"ver":1,"fm":["공동체"],"rfm":[],"hd":"r"}
 {"id":"w439741","sid":"w439741-s1","tid":"w425389","tsid":"w425389-s2","tp":"association","rv":3,"ver":1,"fm":["목소리"],"rfm":[]}
 {"id":"w439741","sid":"w439741-s1","tt":"시민권","tp":"association","rv":5}
 {"id":"w439741","sid":"w439741-s1","tid":"w33965","tsid":"w33965-s2","tp":"scene","rv":4,"ver":1,"fm":["광장"],"rfm":[],"hd":"r"}
@@ -2672,7 +2672,6 @@
 {"id":"w439828","sid":"w439828-s1","tid":"w74424","tsid":"w74424-s1","tp":"scene","rv":4,"ver":1,"fm":["담벼락"],"rfm":[],"hd":"r"}
 {"id":"w439828","sid":"w439828-s1","tid":"w77475","tsid":"w77475-s1","tp":"scene","rv":4,"ver":1,"fm":["담장"],"rfm":[]}
 {"id":"w439828","sid":"w439828-s1","tid":"w401231","tsid":"w401231-s1","tp":"sensory","rv":5,"ver":1,"fm":["그늘"],"rfm":[]}
-{"id":"w439828","sid":"w439828-s1","tid":"w397136","tsid":"w397136-s1","tp":"near","rv":2,"ver":1,"fm":["골목길"],"rfm":[]}
 {"id":"w439828","sid":"w439828-s1","tid":"w419654","tsid":"w419654-s1","tp":"near","rv":5,"ver":1,"fm":["뒷길"],"rfm":[]}
 {"id":"w439828","sid":"w439828-s1","tid":"w125884","tsid":"w125884-s1","tp":"association","rv":6,"ver":1,"fm":["미로"],"rfm":[],"hd":"r"}
 {"id":"w439828","sid":"w439828-s1","tid":"w485728","tsid":"w485728-s1","tp":"association","rv":6,"ver":1,"fm":["지름길"],"rfm":[]}
@@ -3658,9 +3657,9 @@
 {"id":"w439137","sid":"w439137-s1","tid":"w395213","tsid":"w395213-s1","tp":"near","rv":3,"by":"p","hd":"r"}
 {"id":"w439482","sid":"w439482-s1","tid":"w396309","tsid":"w396309-s1","tp":"near","rv":2,"by":"p"}
 {"id":"w439327","sid":"w439327-s2","tid":"w396637","tsid":"w396637-s1","tp":"near","rv":3,"by":"p"}
-{"id":"w439972","sid":"w439972-s1","tid":"w396851","tsid":"w396851-s1","tp":"association","rv":5,"by":"p"}
-{"id":"w439140","sid":"w439140-s1","tid":"w397127","tsid":"w397127-s2","tp":"near","rv":3,"by":"p"}
-{"id":"w439140","sid":"w439140-s1","tid":"w397127","tsid":"w397127-s3","tp":"near","rv":4,"by":"p"}
+{"id":"w439972","sid":"w439972-s1","tid":"w396851","tsid":"w396851-s1","tp":"association","rv":5,"by":"p","hd":"r"}
+{"id":"w439140","sid":"w439140-s1","tid":"w397127","tsid":"w397127-s2","tp":"near","rv":3,"by":"p","hd":"r"}
+{"id":"w439140","sid":"w439140-s1","tid":"w397127","tsid":"w397127-s3","tp":"near","rv":4,"by":"p","hd":"r"}
 {"id":"w439334","sid":"w439334-s1","tid":"w397277","tsid":"w397277-s2","tp":"action","rv":5,"by":"p"}
 {"id":"w439126","sid":"w439126-s1","tid":"w397515","tsid":"w397515-s1","tp":"scene","rv":5,"by":"p"}
 {"id":"w439567","sid":"w439567-s1","tid":"w397751","tsid":"w397751-s1","tp":"association","rv":2,"by":"p"}
