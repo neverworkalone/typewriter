@@ -3437,10 +3437,10 @@
 {"id":"w111420","sid":"w111420-s1","tid":"w291760","tsid":"w291760-s1","tp":"association","rv":2,"ver":1,"fm":["정답"],"rfm":[]}
 {"id":"w111420","sid":"w111420-s1","tid":"w338613","tsid":"w338613-s1","tp":"scene","rv":3,"ver":1,"fm":["퀴즈"],"rfm":[]}
 {"id":"w111420","sid":"w111420-s1","tid":"w447124","tsid":"w447124-s1","tp":"scene","rv":4,"ver":1,"fm":["시험"],"rfm":[]}
-{"id":"w111420","sid":"w111420-s1","tid":"w322146","tsid":"w322146-s1","tp":"association","rv":5,"ver":1,"fm":["채점"],"rfm":[]}
+{"id":"w111420","sid":"w111420-s1","tid":"w322146","tsid":"w322146-s1","tp":"association","rv":5,"ver":1,"fm":["채점"],"rfm":[],"hd":"r"}
 {"id":"w111420","sid":"w111420-s1","tid":"w95444","tsid":"w95444-s1","tp":"association","rv":5,"ver":1,"fm":["득점"],"rfm":[],"hd":"r"}
 {"id":"w111420","sid":"w111420-s1","tid":"w413896","tsid":"w413896-s2","tp":"association","rv":3,"ver":1,"fm":["답"],"rfm":[],"hd":"f"}
-{"id":"w111420","sid":"w111420-s1","tid":"w322018","tsid":"w322018-s3","tp":"association","rv":5,"ver":1,"fm":["척척"],"rfm":[]}
+{"id":"w111420","sid":"w111420-s1","tid":"w322018","tsid":"w322018-s3","tp":"association","rv":5,"ver":1,"fm":["척척"],"rfm":[],"hd":"r"}
 {"id":"w111420","sid":"w111420-s1","tid":"w128887","tsid":"w128887-s1","tp":"association","rv":2,"ver":1,"fm":["문제"],"rfm":[]}
 {"id":"w111420","sid":"w111420-s1","tid":"w78918","tsid":"w78918-s1","tp":"association","rv":4,"ver":1,"fm":["답안"],"rfm":[],"hd":"f"}
 {"id":"w111420","sid":"w111420-s1","tid":"w238535","tsid":"w238535-s1","tp":"association","rv":4,"ver":1,"fm":["오답"],"rfm":[],"hd":"f"}
@@ -5194,7 +5194,7 @@
 {"id":"w111599","sid":"w111599-s1","tid":"w60923","tsid":"w60923-s1","tp":"near","rv":4,"by":"p"}
 {"id":"w111802","sid":"w111802-s2","tid":"w111618","tsid":"w111618-s2","tp":"near","rv":3,"by":"p"}
 {"id":"w111623","sid":"w111623-s1","tid":"w120943","tsid":"w120943-s2","tp":"near","rv":3,"by":"p"}
-{"id":"w111623","sid":"w111623-s1","tid":"w321078","tsid":"w321078-s1","tp":"near","rv":3,"by":"p"}
+{"id":"w111623","sid":"w111623-s1","tid":"w321078","tsid":"w321078-s1","tp":"near","rv":3,"by":"p","hd":"r"}
 {"id":"w111623","sid":"w111623-s2","tid":"w283839","tsid":"w283839-s3","tp":"near","rv":4,"by":"p","hd":"r"}
 {"id":"w111623","sid":"w111623-s2","tid":"w98153","tsid":"w98153-s1","tp":"near","rv":2,"by":"p","hd":"r"}
 {"id":"w111630","sid":"w111630-s1","tid":"w315265","tsid":"w315265-s1","tp":"sensory","rv":4,"by":"p"}
