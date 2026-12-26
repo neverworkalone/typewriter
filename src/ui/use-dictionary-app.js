@@ -34,7 +34,7 @@ export const dictionaryAppProps = Object.freeze({
 export function useDictionaryApp(props) {
   const ownsRuntime = !props.runtime && !props.session;
   const runtime = props.runtime || (props.session ? null : new DictionaryRuntime());
-  const session = props.session || new SearchSession({ runtime });
+  const session = props.session || new SearchSession({ runtime, resetHistoryOnSearch: true });
   const settingsStore = props.settingsStore || createSettingsStore();
 
   const query = ref('');
@@ -59,6 +59,16 @@ export function useDictionaryApp(props) {
   ));
 
   function applyState(nextState) {
+    const previous = searchState.value;
+    // Cancellation restores the same history ID. Back navigation skips loading altogether.
+    if (
+      previous.status === 'loading'
+      && nextState.historyId !== previous.historyId
+      && nextState.mode === 'exact'
+      && (nextState.status === 'ready' || nextState.status === 'empty')
+    ) {
+      relationPages.value = {};
+    }
     searchState.value = nextState;
 
     if (nextState.status === 'ready') {
@@ -97,7 +107,6 @@ export function useDictionaryApp(props) {
     const term = typeof value === 'string' ? value : '';
     if (!term.trim()) return;
 
-    relationPages.value = {};
     query.value = term;
     await session.searchExact(term);
     await nextTick();
