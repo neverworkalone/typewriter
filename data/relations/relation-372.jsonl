@@ -1200,7 +1200,7 @@
 {"id":"w471107","sid":"w471107-s1","tid":"w502490","tsid":"w502490-s1","tp":"association","rv":5,"ver":1,"fm":["화물"],"rfm":[]}
 {"id":"w471107","sid":"w471107-s1","tt":"출고장","tp":"scene","rv":5}
 {"id":"w471107","sid":"w471107-s1","tid":"w179775","tsid":"w179775-s2","tp":"association","rv":5,"ver":1,"fm":["상하차"],"rfm":[]}
-{"id":"w471109","sid":"w471109-s2","tid":"w323219","tsid":"w323219-s2","tp":"scene","rv":4,"ver":1,"fm":["창구"],"rfm":[]}
+{"id":"w471109","sid":"w471109-s2","tid":"w323219","tsid":"w323219-s2","tp":"scene","rv":4,"ver":1,"fm":["창구"],"rfm":[],"hd":"r"}
 {"id":"w471109","sid":"w471109-s2","tid":"w470617","tsid":"w470617-s2","tp":"association","rv":3,"ver":1,"fm":["인출"],"rfm":[]}
 {"id":"w471109","sid":"w471109-s2","tt":"잔액조회","tp":"association","rv":6}
 {"id":"w471109","sid":"w471109-s2","tt":"대기번호","tp":"scene","rv":7}
@@ -3504,8 +3504,6 @@
 {"id":"w471414","sid":"w471414-s3","tid":"w321603","tsid":"w321603-s1","tp":"association","rv":4,"by":"p"}
 {"id":"w470638","sid":"w470638-s3","tid":"w322224","tsid":"w322224-s1","tp":"near","rv":3,"by":"p","hd":"r"}
 {"id":"w471542","sid":"w471542-s1","tid":"w323155","tsid":"w323155-s2","tp":"action","rv":4,"by":"p"}
-{"id":"w471101","sid":"w471101-s1","tid":"w323629","tsid":"w323629-s1","tp":"action","rv":3,"by":"p"}
-{"id":"w471529","sid":"w471529-s1","tid":"w323629","tsid":"w323629-s1","tp":"action","rv":2,"by":"p"}
 {"id":"w470812","sid":"w470812-s1","tid":"w324020","tsid":"w324020-s1","tp":"near","rv":4,"by":"p"}
 {"id":"w470827","sid":"w470827-s2","tid":"w324498","tsid":"w324498-s1","tp":"association","rv":4,"by":"p"}
 {"id":"w470673","sid":"w470673-s3","tid":"w325080","tsid":"w325080-s1","tp":"near","rv":1,"by":"p"}
