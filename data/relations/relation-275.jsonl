@@ -1622,7 +1622,7 @@
 {"id":"w352194","sid":"w352194-s2","tid":"w63759","tsid":"w63759-s1","tp":"association","rv":5,"ver":1,"fm":["내부자"],"rfm":[]}
 {"id":"w352194","sid":"w352194-s2","tid":"w447320","tsid":"w447320-s1","tp":"association","rv":4,"ver":1,"fm":["소문"],"rfm":[]}
 {"id":"w352194","sid":"w352194-s2","tt":"찌라시","tp":"association","rv":5}
-{"id":"w352195","sid":"w352195-s1","tid":"w310916","tsid":"w310916-s1","tp":"association","rv":4,"ver":1,"fm":["지푸라기"],"rfm":[]}
+{"id":"w352195","sid":"w352195-s1","tid":"w310916","tsid":"w310916-s1","tp":"association","rv":4,"ver":1,"fm":["지푸라기"],"rfm":[],"hd":"r"}
 {"id":"w352195","sid":"w352195-s1","tid":"w498364","tsid":"w498364-s1","tp":"association","rv":4,"ver":1,"fm":["티끌"],"rfm":[]}
 {"id":"w352195","sid":"w352195-s1","tid":"w391767","tsid":"w391767-s1","tp":"association","rv":6,"ver":1,"fm":["겨"],"rfm":[]}
 {"id":"w352195","sid":"w352195-s1","tid":"w436785","tsid":"w436785-s1","tp":"association","rv":6,"ver":1,"fm":["불쏘시개"],"rfm":[]}
@@ -2419,9 +2419,9 @@
 {"id":"w351836","sid":"w351836-s3","tid":"w303039","tsid":"w303039-s1","tp":"sensory","rv":4,"by":"p"}
 {"id":"w352005","sid":"w352005-s2","tid":"w306367","tsid":"w306367-s1","tp":"near","rv":3,"by":"p","hd":"r"}
 {"id":"w351841","sid":"w351841-s1","tid":"w310609","tsid":"w310609-s1","tp":"scene","rv":4,"by":"p"}
-{"id":"w351842","sid":"w351842-s1","tid":"w310609","tsid":"w310609-s1","tp":"scene","rv":4,"by":"p"}
-{"id":"w351794","sid":"w351794-s1","tid":"w311322","tsid":"w311322-s1","tp":"sensory","rv":4,"by":"p"}
-{"id":"w352352","sid":"w352352-s1","tid":"w311322","tsid":"w311322-s1","tp":"near","rv":3,"by":"p"}
+{"id":"w351842","sid":"w351842-s1","tid":"w310609","tsid":"w310609-s1","tp":"scene","rv":4,"by":"p","hd":"r"}
+{"id":"w351794","sid":"w351794-s1","tid":"w311322","tsid":"w311322-s1","tp":"sensory","rv":4,"by":"p","hd":"r"}
+{"id":"w352352","sid":"w352352-s1","tid":"w311322","tsid":"w311322-s1","tp":"near","rv":3,"by":"p","hd":"r"}
 {"id":"w351900","sid":"w351900-s1","tid":"w311597","tsid":"w311597-s1","tp":"association","rv":4,"by":"p"}
 {"id":"w352223","sid":"w352223-s1","tid":"w311822","tsid":"w311822-s1","tp":"sensory","rv":5,"by":"p"}
 {"id":"w351820","sid":"w351820-s1","tid":"w313336","tsid":"w313336-s2","tp":"near","rv":2,"by":"p"}
